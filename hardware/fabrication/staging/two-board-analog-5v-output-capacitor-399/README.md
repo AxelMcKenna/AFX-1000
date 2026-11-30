@@ -1,0 +1,7 @@
+# LT3045 output capacitor and remote sense
+
+P_C254, the 22 µF output capacitor, now sits on the back of the board near regulator P_U22. The output current reaches the positive land through the existing plated terminal P_J2 pin 6 and a 0.55 mm back-layer trace. A separate 8.21 mm trace connects OUTS to the capacitor land. Removing the capacitor footprint in a connectivity check separated OUT and OUTS, confirming that the sense trace meets the load path at the land. The ground land connects to an existing ground via through a 0.70 mm trace. [Layout](layout.json) · [Connectivity](connectivity.json)
+
+Two nearby tracks shift by 0.08 mm to retain ground coverage around the sense via. The new In4.Cu ground copper references the inner sense trace. All five new branches have continuous ground coverage on their adjacent reference layer outside the terminal clearances. [Copper measurements](plane-review.json) · [Refill](refill.json)
+
+KiCad reports 689 open connections, zero geometry violations and zero schematic-parity findings. The power schematic retains two isolated-reference warnings. The capacitor clears neighboring modeled component envelopes. Installed housing fit, assembly tolerances and loaded regulator behavior remain unverified. [DRC](drc.json) · [ERC](erc.json) · [Capacitor placement](component-placement.json) · [Enclosure comparison](placement.json) · [Isolation survey](isolation-midlines.json)
