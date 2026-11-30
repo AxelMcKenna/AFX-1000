@@ -1,6 +1,6 @@
 # Signal PCB completion
 
-The [latest routing project](native-routes-100/signal_main.kicad_pro) has **29 open connections**. The A_D601 and A_D603 flyback diodes connect to their respective relay coil drivers. The 5 V via at A_D101 clears the diode solder land by 0.18 mm. KiCad reports zero geometry and ERC findings. A_U201 still needs the ES9292QPRO footprint. [Latest routing review](native-routes-100/README.md)
+The [current signal layout](native-routes-102/signal_main.kicad_pro) has **27 open connections**. The right-channel common-mode connection now reaches A_U102 pin 2. KiCad reports zero geometry and ERC findings. A_U201 still needs the ES9292QPRO footprint. [Routing and ground-return checks](native-routes-102/README.md)
 
 ## Assembly workflow checkpoint 02
 
