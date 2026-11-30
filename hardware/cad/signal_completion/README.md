@@ -1,6 +1,6 @@
 # Signal PCB completion
 
-The [current signal layout](native-routes-107/signal_main.kicad_pro) has **22 open connections**. The processor heartbeat now reaches the bypass controller header. KiCad reports zero geometry and ERC findings. A_U201 still needs the ES9292QPRO footprint. [Routing and ground-return checks](native-routes-107/README.md)
+The [current signal layout](native-routes-108/signal_main.kicad_pro) has **21 open connections**. The LOCAL_OK input at A_U605 now connects to the bypass status circuit. KiCad reports zero geometry and ERC findings. A_U201 still needs the ES9292QPRO footprint. [Routing and ground-return checks](native-routes-108/README.md)
 
 ## Assembly workflow checkpoint 02
 
@@ -70,7 +70,7 @@ checkpoints. No host CAD runtime is used.
 
 ## Remaining completion work
 
-The [current signal-board DRC report](native-routes-107/drc.json) lists 22 open connections across 22 nets. Continue from this layout,
+The [current signal-board DRC report](native-routes-108/drc.json) lists 21 open connections across 21 nets. Continue from this layout,
 prioritizing bounded LED escapes, ADC reference/bias/monitor paths, remaining
 bypass/output paths and the two-board digital/audio interfaces. Any new via
 requires explicit return-path proof and a retained-reference audit after native
