@@ -1,0 +1,5 @@
+# Negative 19 V ramp capacitors N_C23 and N_C24
+
+N_C23 and N_C24 now sit on the back beside the ramp capacitor bank. A 1.81 mm trace connects the N_C23 timing node, and a 5.78 mm trace connects the N_C23 return to the post-protection rail. Two 1.89 mm traces connect N_C24 directly to N_C23. All four traces are 0.30 mm wide. The moves remove 21 superseded track segments and five through vias. [Copper geometry](layout.json) · [Placement and clearances](component-placement.json) · [Ground coverage](plane-review.json)
+
+A 29.47 mm return trace with two through vias joins N_C16, N_C19 and N_C25 to the rest of the timing bank. The layer transitions are within 2.50 mm of ground vias. KiCad verified that all twelve capacitors from N_C14 through N_C25 share both bank nodes. The power board has 638 open connections, zero geometry or schematic parity findings and two existing isolated-reference ERC warnings. An independent refill reproduced the stored copper. Startup ramp timing still requires measurement. [Connectivity](connectivity.json) · [DRC](drc.json) · [ERC](erc.json) · [Placement](placement.json)
