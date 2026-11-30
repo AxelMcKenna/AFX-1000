@@ -1,0 +1,7 @@
+# Negative 19 V disconnect driver
+
+E_U2 pin 8 reaches both MOSFET gates through the 22 Ω E_R9 gate resistor. The 22.82 mm drive connection uses 0.26 mm front and back copper. The 25.03 mm return uses 0.38 mm front and back copper between E_U2 pin 5 and the source pad of E_Q4. The new copper clears the board outline by at least 1.47 mm. The six source pads on E_Q3 and E_Q4 retain their copper contact. [Pad groups](gate-pairs.json) · [Routes](layout.json) · [Source copper](source-copper.json)
+
+Four 0.65 mm vias with 0.30 mm drills carry the driver connections. Changes to the two DC-input sheets are confined to via clearances. Each sheet remains contiguous. On 0.25 mm and 0.18 mm meshes, the largest modeled resistance change across 253 contact pairs per sheet is 39.13 µΩ. Every terminal pair changes by less than 0.07% relative to the preceding layout. At 6 A, the largest resistance change would add 0.235 mV on an individual sheet. The existing ground fills retain their region counts and their coverage beneath previously routed traces. [Plane review](plane-review.json) · [DC sheet comparison](dc-plane-comparison.json)
+
+KiCad 10.0.8 reports 520 open connections, zero geometry violations and zero schematic parity findings. Repeating the copper refill reproduces the saved fills. All 13 reviewed isolation packages have clear midlines. Switching timing, loaded rail operation and installed assembly qualification remain open. [Connectivity](connectivity.json) · [Design rules](drc.json) · [Isolation geometry](isolation-midlines.json)
