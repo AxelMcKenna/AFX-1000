@@ -3,7 +3,7 @@
 **The complete unit is not ready for fabrication.** This inventory targets the
 first prototype of the full 12 V higher-headroom standalone design. B1 is separate.
 
-The power/protection board has **535 open connections**. The 2.5 V auxiliary regulator output reaches 224 of its 230 assigned pads. The signal board has **21 open connections** and still needs the ES9292QPRO footprint. Both editable KiCad projects are in the [current project index](active/README.md). [Power routing review](staging/two-board-negative-supervisor-bias-feed-466/README.md) · [Signal routing review](../cad/signal_completion/native-routes-108/README.md) · [Via clearances to plotted mask and paste](staging/two-board-via-assembly-review-01/README.md)
+The power/protection board has **534 open connections**. The 2.5 V auxiliary regulator output reaches 224 of its 230 assigned pads. The signal board has **21 open connections** and still needs the ES9292QPRO footprint. Both editable KiCad projects are in the [current project index](active/README.md). [Power routing review](staging/two-board-input-valid-supervisor-bias-467/README.md) · [Signal routing review](../cad/signal_completion/native-routes-108/README.md) · [Via clearances to plotted mask and paste](staging/two-board-via-assembly-review-01/README.md)
 
 The [TBP73 review](staging/two-board-power-aux-local-distribution-native-03/README.md), [AUX distribution survey](staging/two-board-aux-distribution-survey-07/inventory.json) and [signal DAC-r46 review](../cad/two_board_sensor_05/signal_dac/README.md) retain the measurements for those earlier boards. Full-board routing, analog performance, power distribution, startup and thermal qualification remain open.
 
@@ -587,7 +587,7 @@ vias. R220/R221 move to the feedback side, and a smaller 100 nF / 50 V boot
 capacitor permits 2.02/1.79 mm boot/return paths. The previously unrouted N_U28
 buffer moves with its local bypass capacitor to free the feedback region.
 The seven-section schematic retains 1,088 parts and 3,424 pin entries. Native
-checks find **2,535 opens**, zero geometry/parity/ERC errors and the same two
+checks find **2,534 opens**, zero geometry/parity/ERC errors and the same two
 isolated-reference warnings. The independent audit preserves all 3,287 prior
 native connection groups, all earlier tracks/vias and the complete pin/net map.
 
