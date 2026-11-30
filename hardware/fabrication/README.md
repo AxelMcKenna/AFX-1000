@@ -3,7 +3,7 @@
 **The complete unit is not ready for fabrication.** This inventory targets the
 first prototype of the full 12 V higher-headroom standalone design. B1 is separate.
 
-The power/protection board has **654 open connections**. The 2.5 V auxiliary regulator output reaches 219 of its 230 assigned pads. The signal board has **27 open connections** and still needs the ES9292QPRO footprint. Both editable KiCad projects are in the [current project index](active/README.md). [Power routing review](staging/two-board-regulated5-overvoltage-sense-414/README.md) · [Signal routing review](../cad/signal_completion/native-routes-102/README.md) · [Via clearances to plotted mask and paste](staging/two-board-via-assembly-review-01/README.md)
+The power/protection board has **654 open connections**. The 2.5 V auxiliary regulator output reaches 219 of its 230 assigned pads. The signal board has **26 open connections** and still needs the ES9292QPRO footprint. Both editable KiCad projects are in the [current project index](active/README.md). [Power routing review](staging/two-board-regulated5-overvoltage-sense-414/README.md) · [Signal routing review](../cad/signal_completion/native-routes-103/README.md) · [Via clearances to plotted mask and paste](staging/two-board-via-assembly-review-01/README.md)
 
 The [TBP73 review](staging/two-board-power-aux-local-distribution-native-03/README.md), [AUX distribution survey](staging/two-board-aux-distribution-survey-07/inventory.json) and [signal DAC-r46 review](../cad/two_board_sensor_05/signal_dac/README.md) retain the measurements for those earlier boards. Full-board routing, analog performance, power distribution, startup and thermal qualification remain open.
 
@@ -365,7 +365,7 @@ groups the blocking FET/pulldown pair, connects both input pins and routes
 the output capacitors with a 2 mm front bus and expanded In1 return/reference.
 Five footprints move, including C104 to the back using the identical C102
 package. Twenty-four tracks and six vias are added; three PG tracks are
-explicitly replaced. **2,427 opens remain**, with zero native geometry/parity/
+explicitly replaced. **2,426 opens remain**, with zero native geometry/parity/
 ERC errors and two isolated-reference warnings. Independent checks preserve
 all 3,178 previous connection groups and every retained track/via, verify
 all 27 changed pad instances and seven unchanged earlier regions, and prove
@@ -697,7 +697,7 @@ The separate [coordinated SD/LED routing trial](staging/digital-coordinated-nati
 reduces SD carrier length spread to 6.00 mm with one via per signal and evaluates renewed placement/escapes.
 The retained [six-layer checkpoint](staging/digital-native-spacing-native-01/README.md) has 71 opens.
 The latest [eight-layer routing comparison](staging/digital-led16-closed-native-01/README.md)
-has **27 opens** and zero native layout/parity/ERC findings with every check category enabled.
+has **26 opens** and zero native layout/parity/ERC findings with every check category enabled.
 All prior pad connections are preserved, including 201 power/ground pads, 39 local,
 33 thermal and all 32 front-control connections. All four actual plane copper unions remain connected.
 The board has 3,342 tracks and 535 vias. SERIAL_0 and 26 LED outputs remain open.
@@ -723,7 +723,7 @@ LED16 was the shortest. This does not prove that multiple routes are globally im
 
 The [2026-11-04 continuation review](staging/digital-routing-continuation-27-01/README.md)
 records twelve unsuccessful follow-up searches and one rejected native LED30 trial.
-That trial closes LED30 but disconnects U3002.30 from LATCH, retaining 27 opens
+That trial closes LED30 but disconnects U3002.30 from LATCH, retaining 26 opens
 and introducing two dangling-track warnings. It is not adopted; the verified
 LED16 board and all current unit selections remain unchanged.
 
