@@ -1,6 +1,6 @@
 # Signal PCB completion
 
-The [current signal layout](native-routes-104/signal_main.kicad_pro) has **25 open connections**. LINK_ADC_DATA now reaches the processor at D_U1001 pin 32. KiCad reports zero geometry and ERC findings. A_U201 still needs the ES9292QPRO footprint. [Routing and ground-return checks](native-routes-104/README.md)
+The [current signal layout](native-routes-105/signal_main.kicad_pro) has **24 open connections**. PROCESS_HEALTH now connects the A_U602 and A_U606 groups. KiCad reports zero geometry and ERC findings. A_U201 still needs the ES9292QPRO footprint. [Routing and ground-return checks](native-routes-105/README.md)
 
 ## Assembly workflow checkpoint 02
 
@@ -70,7 +70,7 @@ checkpoints. No host CAD runtime is used.
 
 ## Remaining completion work
 
-The [current signal-board DRC report](native-routes-104/drc.json) lists 25 open connections across 25 nets. Continue from this layout,
+The [current signal-board DRC report](native-routes-105/drc.json) lists 24 open connections across 24 nets. Continue from this layout,
 prioritizing bounded LED escapes, ADC reference/bias/monitor paths, remaining
 bypass/output paths and the two-board digital/audio interfaces. Any new via
 requires explicit return-path proof and a retained-reference audit after native
