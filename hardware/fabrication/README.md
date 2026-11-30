@@ -3,7 +3,7 @@
 **The complete unit is not ready for fabrication.** This inventory targets the
 first prototype of the full 12 V higher-headroom standalone design. B1 is separate.
 
-The power/protection board has **537 open connections**. The 2.5 V auxiliary regulator output reaches 224 of its 230 assigned pads. The signal board has **21 open connections** and still needs the ES9292QPRO footprint. Both editable KiCad projects are in the [current project index](active/README.md). [Power routing review](staging/two-board-vin-valid-supervisor-timing-464/README.md) · [Signal routing review](../cad/signal_completion/native-routes-108/README.md) · [Via clearances to plotted mask and paste](staging/two-board-via-assembly-review-01/README.md)
+The power/protection board has **536 open connections**. The 2.5 V auxiliary regulator output reaches 224 of its 230 assigned pads. The signal board has **21 open connections** and still needs the ES9292QPRO footprint. Both editable KiCad projects are in the [current project index](active/README.md). [Power routing review](staging/two-board-negative-controller-bias-465/README.md) · [Signal routing review](../cad/signal_completion/native-routes-108/README.md) · [Via clearances to plotted mask and paste](staging/two-board-via-assembly-review-01/README.md)
 
 The [TBP73 review](staging/two-board-power-aux-local-distribution-native-03/README.md), [AUX distribution survey](staging/two-board-aux-distribution-survey-07/inventory.json) and [signal DAC-r46 review](../cad/two_board_sensor_05/signal_dac/README.md) retain the measurements for those earlier boards. Full-board routing, analog performance, power distribution, startup and thermal qualification remain open.
 
