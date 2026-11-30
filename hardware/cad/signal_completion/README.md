@@ -70,7 +70,7 @@ checkpoints. No host CAD runtime is used.
 
 ## Remaining completion work
 
-The 143 existing opens span 96 nets. Continue from the fresh native capture,
+The [current signal-board DRC report](native-routes-103/drc.json) lists 26 open connections across 26 nets. Continue from this layout,
 prioritizing bounded LED escapes, ADC reference/bias/monitor paths, remaining
 bypass/output paths and the two-board digital/audio interfaces. Any new via
 requires explicit return-path proof and a retained-reference audit after native
