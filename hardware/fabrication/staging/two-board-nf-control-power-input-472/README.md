@@ -1,0 +1,5 @@
+# Protected NF control-power input bypass
+
+A 1.82 mm, 0.50 mm-wide B.Cu trace joins the 100 nF input capacitor F_C401 to the existing supply via serving F_U401. Both input capacitors now reach the switch input and enable pins. The ground trace from F_C403 to a ground via is 5.78 mm, down from 8.52 mm. The corresponding path for F_C404 is 3.80 mm, down from 5.00 mm. Both vias join the inner ground plane. The input trace has continuous ground reference up to the supply via clearance. The F_C403 ground trace crosses a gap in the inner ground fill and provides the copper return through that area. The switch ground, capacitor returns and connector return share the same ground network. [Switch connectivity](fan-output.json) · [Reference coverage](plane-review.json) · [Trace spacing](adjacency.json)
+
+KiCad 10.0.8 reports 529 open connections, zero geometry violations and zero schematic parity findings. Repeating the copper refill reproduces the saved fills. Loaded startup, voltage drop and installed operation remain open. [Native connectivity](connectivity.json) · [Design-rule report](drc.json)
