@@ -1,0 +1,5 @@
+# Positive raw-rail feedback divider
+
+P_R1 and P_R2 now sit on the back of the power board near the existing output and feedback copper. A 4.74 mm trace connects P_R1 to the output capacitor group containing P_C6. The two resistors share a 1.10 mm midpoint trace, and a 6.02 mm trace connects P_R2 to the feedback group containing P_R3 and P_C12. All three traces use 0.20 mm copper on the back layer. The controller feedback pin P_U1 pin 1 still needs a connection. [Route geometry](layout.json) · [Component positions and clearances](component-placement.json)
+
+KiCad verified the three pad-group joins and reproduced the stored ground fills with an independent refill. The adjacent In6.Cu ground covers the new traces outside terminal clearances. The board has 649 open connections, zero geometry or schematic parity findings and two existing isolated-reference ERC warnings. Both boards match the enclosure placement model. Regulation and loop stability still require bench verification. [Connectivity](connectivity.json) · [Ground coverage](plane-review.json) · [DRC](drc.json) · [ERC](erc.json) · [Placement](placement.json)
