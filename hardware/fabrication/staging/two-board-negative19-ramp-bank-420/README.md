@@ -1,0 +1,5 @@
+# Negative 19 V ramp capacitor N_C18
+
+N_C18 now sits on the back beside N_C17 and N_C20. A 1.30 mm trace retains its timing-node connection and a 1.09 mm trace joins its second pad to the post-protection rail. Both traces are 0.30 mm wide. The previous 4.50 mm front-layer trace from N_C18 to N_C16 was removed. The adjacent ground plane covers both new branches. [Copper geometry](layout.json) · [Placement and clearances](component-placement.json) · [Ground coverage](plane-review.json)
+
+KiCad verified that N_C14, N_C17, N_C18 and N_C20 share the same two bank nodes and that all other named pad groups match the expected connectivity. The power board has 641 open connections, zero geometry or schematic parity findings and two existing isolated-reference ERC warnings. An independent refill reproduced the stored copper. Both boards match the enclosure placement model. Startup ramp timing still requires measurement. [Connectivity](connectivity.json) · [DRC](drc.json) · [ERC](erc.json) · [Placement](placement.json)
