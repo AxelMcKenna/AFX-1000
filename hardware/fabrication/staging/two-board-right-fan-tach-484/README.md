@@ -1,0 +1,9 @@
+# Right fan tachometer input
+
+F_R17 pin 2 now reaches F_U1 pin 5, the ATtiny84A right-fan tachometer input. The 1 kΩ series resistor follows the F_U3 buffered tach output. The 37.98 mm connection uses 0.26 mm copper on F.Cu and In5.Cu and two 0.65 mm through vias with 0.30 mm drills. KiCad counts 513 power-board opens, down from 514, and confirms the intended pad groups. [Route](layout.json) · [Connectivity](connectivity.json)
+
+The new trace has adjacent ground along its length outside the signal-via clearances. Existing ground vias 1.77 mm and 2.44 mm from the transitions join both reference planes. The refill preserves the DC-input sheets and their modeled resistance between all 253 contact pairs on each sheet at both mesh pitches. [Return paths](reference.json) · [Plane changes](plane-review.json) · [DC sheet comparison](dc-plane-comparison.json)
+
+On the front layer the tach trace runs alongside E28_SOURCE_READY for 3.59 mm at a minimum copper gap of 0.397 mm. The nearest inner-layer neighbor is the fan controller’s 3.3 V supply at 0.219 mm. A two-dimensional electrostatic model estimates up to 0.087 pF of coupling to the front-layer status trace across the six combinations of reference-plane spacing and mesh pitch tested. Fabricator stack dimensions and installed noise margin still need verification. [Measured spacing](adjacency.json) · [Model parameters and results](adjacent-capacitance.json)
+
+KiCad reproduces the saved fill and reports zero geometry or schematic-parity findings. The two existing isolated-reference ERC warnings remain. The full-board mask and paste check covers 1,464 power-board drills. The signal board remains at 21 opens. [DRC](drc.json) · [ERC](erc.json) · [Assembly placement](placement.json) · [Drill clearances](../two-board-via-assembly-review-01/README.md)
