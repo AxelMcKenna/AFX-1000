@@ -1,0 +1,7 @@
+# Auxiliary fault and rail-disconnect ready signals
+
+The auxiliary fault signal now connects N_U48 pin 13 to N_R17 pin 1 and N_U58 pin 4. The rail-disconnect ready signal connects E_U22 pin 11 to E_U26 pin 13. The two routes measure 41.11 mm and 40.80 mm, with three and four through vias respectively. Each net still has one open connection. [Connected pads](branch-connectivity.json) · [Routing](layout.json)
+
+All nine trace sections have ground coverage outside the terminal clearances. The closest adjacent parallel sections identified on the watchdog-arm and output-undervoltage signals have edge clearances of 0.492 mm and 0.539 mm. The refilled In1.Cu ground boundary also shifted over 0.000033 mm² outside the via neighborhoods. That change lies within 0.010 mm of the old boundary, with no change in region count or measurable loss of reference for existing traces above the review threshold of 0.000001 mm². Both DC-input sheets retained their copper geometry. [Trace reference](trace-reference.json) · [Adjacent copper](adjacency.json) · [Ground boundary measurement](edge-rounding.json) · [DC input model](dc-plane-comparison.json)
+
+KiCad reports 446 open connections, zero geometry or schematic-parity violations, and two inherited isolated-reference ERC warnings. The saved fills reproduce. All mask and paste openings clear the via drills by at least 0.120 mm. [DRC](drc.json) · [ERC](erc.json) · [Paired placement](placement.json)
