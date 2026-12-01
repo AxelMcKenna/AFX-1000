@@ -1,0 +1,7 @@
+# Negative 19 V gate compensation
+
+N_R70 (10 Ω) and N_C28 (47 nF) now sit 3.58 mm apart, center to center, on the back of the power board. The gate of pass transistor N_Q1 connects through N_R70 and N_C28 to the local negative-source return. The added tracks total 23.74 mm, including the 2.25 mm link between the resistor and capacitor. KiCad verifies all three new pad-group joins. N_C28 pin 2 connects directly to the filled return copper. The existing shunt load feed also passes its independent connectivity check. [Pad groups](connectivity.json) · [Layout](layout.json) · [Shunt check](force-cut.json)
+
+The moved parts clear the modeled component bodies, connector tails, and rear hardware. N_C28 is the closer part to a mounting hole, at 17.85 mm from its edge. Each added trace has adjacent ground coverage outside terminal clearances. The transition between ground reference layers is 2.54 mm from a ground via that contacts both planes. The four DC-input sheet models match revision 505. [Component envelopes](component-placement.json) · [Spacing and layer transitions](clearance.json) · [Copper comparison](reference-review.json) · [DC-input models](dc-plane-comparison.json)
+
+The power board has 465 open connections, zero geometry or schematic parity violations, and two inherited isolated-reference ERC warnings. Gate response under load and final enclosure fit still require qualification. [DRC](drc.json) · [ERC](erc.json) · [Placement](placement.json)
