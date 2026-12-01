@@ -5,3 +5,7 @@ All four pads on N12_CLAMP_LED_MID now share one copper connection. A 0.30 mm tr
 The added trace removes 5.36 mm² from the secondary In5.Cu ground pour. Both original ground regions retain continuity. The plane comparison finds no lost ground reference underneath retained traces, and the four DC-input mesh comparisons retain their original port resistances. [Ground review](plane-review.json) · [DC-input models](dc-plane-comparison.json)
 
 KiCad reports 469 open connections, zero geometry or schematic parity violations, and two inherited isolated-reference ERC warnings. The board still requires routing, operating checks and manufacturing qualification. [Connectivity and refill](connectivity.json) · [DRC](drc.json) · [ERC](erc.json) · [Assembly placement](placement.json)
+
+## Negative 19 V shunt feed
+
+The reported connectivity on PWR_N19_SOURCE includes the 0.44 mm controller-reference trace at the element-facing edge of N_R69 pin 1. Removing its first segment in an in-memory copy of this layout isolates that shunt pad from both bulk capacitors, N_C26 and N_C27. The source connector P_J2 pin 3 is already separate. A connector-to-capacitor trace alone would therefore leave the controller-reference trace as the only route to the shunt terminal. The independent load feed at the outer edge of the shunt remains open. [KiCad pad groups before and after the cut](n19-force-path.json) · [Controller-reference layout](../two-board-controller-reference-501/layout.json)
