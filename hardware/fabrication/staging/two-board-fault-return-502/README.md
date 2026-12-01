@@ -1,0 +1,7 @@
+# Negative startup fault-status connection
+
+All seven pads on NF_NO_FAULT now share one copper connection. A 0.27 mm trace on In5.Cu joins the three-pad N_U38 group to the four-pad N_U37 group using an existing via at each end. The two vias are about 97 mm apart. The trace runs 116.77 mm around existing copper. [Pad groups](branch-connectivity.json) · [Route geometry](layout.json)
+
+In6.Cu ground covers the trace between the existing via clearances. The closest other-net track on In5.Cu clears the new trace by 0.822 mm. KiCad reproduced the saved fills, and the plane comparison found no change in the filled copper. The four modeled DC-input sheet comparisons across 253 port pairs each also match the preceding revision. Fault assertion and reset timing under operating conditions still require qualification. [Reference measurements](trace-reference.json) · [Copper comparison](plane-review.json) · [DC-input models](dc-plane-comparison.json)
+
+The power board has 472 open connections, zero geometry or schematic-parity violations and two inherited isolated-reference ERC warnings. The adjacent negative-controller shunt trace is documented in revision 501. Signal revision 110 has 19 open connections and still needs the A_U201 land pattern. The paired component envelopes match the assembly capture. [DRC](drc.json) · [ERC](erc.json) · [Shunt reference](../two-board-controller-reference-501/README.md) · [Paired placement](placement.json) · [Assembly openings](../two-board-via-assembly-review-01/README.md)
