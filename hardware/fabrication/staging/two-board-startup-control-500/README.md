@@ -10,4 +10,4 @@ In6.Cu ground covers the route up to the clearance around the connector's plated
 
 Across the four mask and paste plots, the minimum via-drill edge clearance is 0.120 mm. The largest modeled DC-input sheet resistance change across 253 port pairs per sheet at both mesh pitches is 0.00 µΩ. [DC comparison](dc-plane-comparison.json) · [Paired placement check](placement.json)
 
-The power board has 474 open connections, zero geometry or schematic-parity violations and the two existing isolated-reference ERC warnings. The signal board has 21 open connections. [DRC](drc.json) · [ERC](erc.json)
+The power board has 474 open connections, zero geometry or schematic-parity violations and the two existing isolated-reference ERC warnings. The signal layout paired with this power revision at the time had 21 opens. The [updated paired placement](../../../cad/signal_completion/native-routes-109/placement.json) uses the 20-open signal layout. [DRC](drc.json) · [ERC](erc.json)
