@@ -1,0 +1,7 @@
+# Power board routing revision 503
+
+The left fan tachometer reaches all four assigned pads. The 79.31 mm, 0.27 mm trace joins F_J202 pin 3 to the F_R14 group through an existing via. A separate 62.13 mm, 1.25 mm trace connects N_J2 pin 1 to P_J2 pin 3 on the negative supply input. Four connections remain open on that supply net. At the documented 25 mA allocation the new trace contributes an estimated 1.19 mV drop with 18 µm copper at 20 °C. [Pad groups](branch-connectivity.json) · [Trace measurements](trace-reference.json)
+
+Both traces run on In5.Cu with continuous adjacent In6.Cu ground between terminal clearances. Refilling removed 69.28 mm² from the secondary In5.Cu ground pour. Of that area, 2.60 mm² lies more than 0.52 mm from the added copper. Both pre-existing ground regions retain continuity, every measured ground contact retains its overlap and existing traces retain reference coverage. The DC-input supply pours and all 253 port-pair resistances on each of four meshes match revision 502. [Ground geometry](ground-impact.json) · [Reference and supply changes](plane-review.json) · [DC comparison](dc-plane-comparison.json)
+
+KiCad reports 470 open connections, zero geometry or schematic parity violations, and two inherited isolated-reference ERC warnings. Connector and harness selection, operating checks and fabrication qualification remain open. [Connectivity and refill](connectivity.json) · [DRC](drc.json) · [ERC](erc.json) · [Placement](placement.json)
