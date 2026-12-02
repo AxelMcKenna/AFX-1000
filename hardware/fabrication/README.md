@@ -3,7 +3,7 @@
 **The complete unit is not ready for fabrication.** This inventory targets the
 first prototype of the full 12 V higher-headroom standalone design. B1 is separate.
 
-The power/protection board has **378 open connections**. The 2.5 V auxiliary regulator output reaches 224 of its 230 assigned pads. The signal board has **14 open connections** and still needs the ES9292QPRO footprint. Both editable KiCad projects are in the [current project index](active/README.md). [Power routing review](staging/two-board-positive-header-551/README.md) · [Signal routing review](../cad/signal_completion/native-routes-121/README.md) · [Via clearances to plotted mask and paste](staging/two-board-via-assembly-review-01/README.md)
+The power/protection board has **377 open connections**. The 2.5 V auxiliary regulator output reaches 224 of its 230 assigned pads. The signal board has **14 open connections** and still needs the ES9292QPRO footprint. Both editable KiCad projects are in the [current project index](active/README.md). [Power routing review](staging/two-board-negative-feedback-552/README.md) · [Signal routing review](../cad/signal_completion/native-routes-121/README.md) · [Via clearances to plotted mask and paste](staging/two-board-via-assembly-review-01/README.md)
 
 The [TBP73 review](staging/two-board-power-aux-local-distribution-native-03/README.md), [AUX distribution survey](staging/two-board-aux-distribution-survey-07/inventory.json) and [signal DAC-r46 review](../cad/two_board_sensor_05/signal_dac/README.md) retain the measurements for those earlier boards. Full-board routing, analog performance, power distribution, startup and thermal qualification remain open.
 
@@ -315,7 +315,7 @@ accepted stack and complete installed fit remain unfinished.
 The [previous power checkpoint](staging/two-board-power-fast-ov-return-native-02/README.md)
 shortens Q103's gate connection and corrects the fast-OV ground-reference
 gaps. All 33 current route sections have adjacent ground coverage, excluding
-their own signal-via antipads. **2,378 opens remain**, unchanged this pass,
+their own signal-via antipads. **2,377 opens remain**, unchanged this pass,
 with zero native geometry/parity/ERC errors and two retained isolated-reference
 warnings. All 3,121 prior connection groups and AUX split-return topology
 are preserved. All 14 regions remain contiguous; nine fills remain exact.
