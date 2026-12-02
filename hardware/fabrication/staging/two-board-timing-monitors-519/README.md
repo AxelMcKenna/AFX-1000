@@ -1,0 +1,7 @@
+# Gate-driver timing and monitor connections
+
+E_R3 and E_R11 now sit beside the timing inputs of E_U1 and E_U2. Their 2.05 mm and 2.18 mm branches complete P19_TT and N19_TT. N_R85 connects to the negative 12 V bias-valid logic through a 2.75 mm branch. The 44.49 mm REF_LOW_OK route joins the E_R86 and E_U38 pad groups. N12_BIAS_VALID has two remaining opens and REF_LOW_OK has one. [Routing](layout.json) · [Connected pads](branch-connectivity.json)
+
+All six resistor lands and all nine signal-trace sections have adjacent ground coverage outside their terminal clearances. The three resistor bodies clear the modeled assembly and mounting holes. The In5.Cu fill changed by 0.00574 mm² outside the reviewed routing neighborhoods, all within 0.05 mm of the previous boundary. The fill retained its region count and the review found no lost reference for retained traces. Both DC-input planes remain continuous. Across 253 port pairs on each plane at two mesh pitches, the largest modeled resistance change was 13.10 µΩ. [Placement](component-placement.json) · [Land contacts](filter-lands.json) · [Ground coverage](trace-reference.json) · [Boundary changes](edge-rounding.json) · [DC-input comparison](dc-plane-comparison.json)
+
+KiCad reports 441 open connections, zero geometry or schematic-parity violations, and two inherited isolated-reference ERC warnings. Saved fills reproduce. Through-via drills clear all plotted mask and paste openings by at least 0.120 mm. [DRC](drc.json) · [ERC](erc.json) · [Paired board check](placement.json)
