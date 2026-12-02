@@ -3,7 +3,7 @@
 **The complete unit is not ready for fabrication.** This inventory targets the
 first prototype of the full 12 V higher-headroom standalone design. B1 is separate.
 
-The power/protection board has **372 open connections**. The 2.5 V auxiliary regulator output reaches 224 of its 230 assigned pads. The signal board has **14 open connections** and still needs the ES9292QPRO footprint. Both editable KiCad projects are in the [current project index](active/README.md). [Power routing review](staging/two-board-source-ready-header-557/README.md) · [Signal routing review](../cad/signal_completion/native-routes-121/README.md) · [Via clearances to plotted mask and paste](staging/two-board-via-assembly-review-01/README.md)
+The power/protection board has **371 open connections**. The 2.5 V auxiliary regulator output reaches 224 of its 230 assigned pads. The signal board has **14 open connections** and still needs the ES9292QPRO footprint. Both editable KiCad projects are in the [current project index](active/README.md). [Power routing review](staging/two-board-monitor-uv-reference-558/README.md) · [Signal routing review](../cad/signal_completion/native-routes-121/README.md) · [Via clearances to plotted mask and paste](staging/two-board-via-assembly-review-01/README.md)
 
 The [TBP73 review](staging/two-board-power-aux-local-distribution-native-03/README.md), [AUX distribution survey](staging/two-board-aux-distribution-survey-07/inventory.json) and [signal DAC-r46 review](../cad/two_board_sensor_05/signal_dac/README.md) retain the measurements for those earlier boards. Full-board routing, analog performance, power distribution, startup and thermal qualification remain open.
 
@@ -285,7 +285,7 @@ adapter/TVS/jack/copper fault coordination remain unqualified.
 
 The [previous input-TVS checkpoint](staging/two-board-power-input-tvs-native-01/README.md)
 moves D101 beside the input MOSFET and connects its source and return through
-broad back copper, closing two connections. **2,372 opens remain**; all ten
+broad back copper, closing two connections. **2,371 opens remain**; all ten
 pads on the fused DC-input net now connect. Native geometry/parity/ERC errors
 are zero, with two isolated-reference warnings. All 3,112 earlier connection
 groups remain intact; 1,100 complete footprints stay unchanged and D101's two
@@ -299,7 +299,7 @@ remaining routing and installed fit remain unqualified.
 
 The [previous inlet checkpoint](staging/two-board-power-inlet-corridor-native-02/README.md)
 connects the fused inlet and return through paired internal planes, closing
-nine connections: **2,372 opens remain**, with zero native geometry/parity/ERC
+nine connections: **2,371 opens remain**, with zero native geometry/parity/ERC
 errors and two isolated-reference warnings. All 3,121 previous connection
 groups and 1,101 complete footprints remain unchanged. All 33 fast-OV route
 sections retain adjacent ground coverage, and the AUX return remains separate.
@@ -315,7 +315,7 @@ accepted stack and complete installed fit remain unfinished.
 The [previous power checkpoint](staging/two-board-power-fast-ov-return-native-02/README.md)
 shortens Q103's gate connection and corrects the fast-OV ground-reference
 gaps. All 33 current route sections have adjacent ground coverage, excluding
-their own signal-via antipads. **2,372 opens remain**, unchanged this pass,
+their own signal-via antipads. **2,371 opens remain**, unchanged this pass,
 with zero native geometry/parity/ERC errors and two retained isolated-reference
 warnings. All 3,121 prior connection groups and AUX split-return topology
 are preserved. All 14 regions remain contiguous; nine fills remain exact.
