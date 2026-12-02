@@ -1,0 +1,7 @@
+# Negative converter inductor connection
+
+P_L7 pin 2 joins transfer capacitor P_C63 pin 1 and regulator P_U13 pin 6, completing LO_N_SW. The added 0.65 mm copper runs 14.65 mm through two 0.65 mm vias with 0.30 mm drills. The rectifier-to-regulator ground return remains 3.83 mm on front copper. [Route geometry](layout.json) · [Rectifier return](inverter-diode-return.json)
+
+The two switch vias change from front copper to In5.Cu and back. The nearest ground vias bonding their reference planes are 0.90 mm and 5.57 mm away. The added 0.60 mm ground via bonds the reference planes at the capacitor end. [Switch and ground pads](switch-node.json) The trace has continuous adjacent ground coverage outside the switch vias’ own clearance openings. The supply pours retained their geometry. The ground regions on the two reference layers remain connected across the converter. [Ground coverage](trace-reference.json) · [Plane comparison](plane-review.json)
+
+KiCad reproduced the saved fills and confirmed the intended pad groups. The board has 386 open connections, zero geometry or schematic-parity violations, and two inherited ERC warnings. Nominal drills clear the plotted solder-mask and paste openings. Installed fit, switch-node ringing and thermal performance under load remain unverified. [Connectivity](connectivity.json) · [DRC](drc.json) · [ERC](erc.json) · [Openings](openings.json) · [Placement](placement.json)
