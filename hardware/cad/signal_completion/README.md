@@ -1,6 +1,6 @@
 # Signal PCB completion
 
-The [current signal layout](native-routes-108/signal_main.kicad_pro) has **21 open connections**. The LOCAL_OK input at A_U605 now connects to the bypass status circuit. KiCad reports zero geometry and ERC findings. A_U201 still needs the ES9292QPRO footprint. [Routing and ground-return checks](native-routes-108/README.md)
+The current signal layout has **14 open connections** across thirteen LED channels and SERIAL_0. KiCad reports zero geometry and schematic ERC violations. A_U201 still needs the ES9292QPRO footprint. [KiCad project](native-routes-121/signal_main.kicad_pro) · [Routing and ground-return checks](native-routes-121/README.md)
 
 ## Assembly workflow checkpoint 02
 
