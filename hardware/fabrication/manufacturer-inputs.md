@@ -10,7 +10,7 @@ The selected codec's PCB remains incomplete. The available
 does not provide the revisioned package and recommended land-pattern inputs
 required by the project's [package review](../electronics/converter/package_review/README.md).
 The public [codec listing](https://www.esstech.com/products-overview/codecs/)
-was checked again on 2026-11-19 and still links the 183-page v0.1 datasheet.
+was checked again on 2026-12-02. The ES9292PRO row identifies the package as 48QFN and links the same v0.1 datasheet. It provides no separate package or land-pattern drawing.
 A focused connected-Drive search for `ES9292` on 2026-11-04 returned no matching files.
 The November 19 search of ESS’s public media catalog returned the datasheet and a product photo. The revisioned package, land and stencil drawings remain outstanding.
 
