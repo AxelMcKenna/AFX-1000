@@ -1,0 +1,7 @@
+# LED output 47 and serial-data breakout
+
+D_U3002 pin 28 now connects to LED header D_J3002 pin 13. The front trace reaches a new via beside the driver and follows 125.04 mm of In2.Cu to the header. Both trace layers use In1.Cu as their ground reference. The serial-data via moved, and two local traces on LINK_CODEC_RUN and POT_ADC_08 were rerouted. KiCad confirms the LED connection and every previously connected pad group. [Routing](layout.json) · [Pad connectivity](native-review.json)
+
+Local 5 V supply connections restore power to D_U3007 and bridge sections of the digital supply plane. With all four LED headers drawing 96 mA each, the worst modeled drop increased from 5.46 to 8.24 mV at 0.20 mm mesh spacing and from 5.28 to 8.00 mV at 0.15 mm. The model uses 18 µm copper at 20 °C. Loaded hardware and connector voltage drops still need verification. The signal traces retain ground coverage outside their terminal clearances, and the new supply copper has ground coverage outside its supply lands and their clearances. [Supply comparison](supply-comparison.json) · [Signal references](reference-review.json) · [Supply references](rail-reference.json)
+
+KiCad reports 16 open connections, zero geometry violations, and zero schematic ERC violations. The missing ES9292QPRO footprint at A_U201 remains the sole schematic-parity issue. All 1,234 through-via drills clear the plotted mask and paste openings by more than 0.10 mm. [DRC](drc.json) · [ERC](erc.json) · [Placement](placement.json)
