@@ -1,13 +1,13 @@
 # Current hardware designs
 
-The fan watchdog and logic 3.3 V supply reaches all 31 assigned pads. The 2.5 V auxiliary regulator output reaches 226 of its 230 assigned pads. [Revision 578](../staging/two-board-twelve-volt-overvoltage-input-578/README.md)
+The fan watchdog and logic 3.3 V supply reaches all 31 assigned pads. The 2.5 V auxiliary regulator output reaches 228 of its 230 assigned pads. [Revision 579](../staging/two-board-auxiliary-isolator-and-protection-reference-579/README.md)
 [TBP50](../staging/two-board-fabrication-status-50/status.json) remains an earlier recorded selection.
 Neither board is ready for fabrication.
 
 | Design | Editable project | Review |
 | --- | --- | --- |
 | Signal main | [KiCad project](../../cad/signal_completion/native-routes-125/signal_main.kicad_pro) | [10 opens and missing codec footprint](../../cad/signal_completion/native-routes-125/README.md) |
-| Power/protection | [KiCad project](../staging/two-board-twelve-volt-overvoltage-input-578/power_protection.kicad_pro) | [346 opens and unfinished AUX source distribution](../staging/two-board-twelve-volt-overvoltage-input-578/README.md) |
+| Power/protection | [KiCad project](../staging/two-board-auxiliary-isolator-and-protection-reference-579/power_protection.kicad_pro) | [344 opens and unfinished AUX source distribution](../staging/two-board-auxiliary-isolator-and-protection-reference-579/README.md) |
 
 Supporting inventories retain their own revision scope; the latest [control-return survey](../staging/two-board-control-return-survey-after-08/survey.json) covers TBP67. Earlier inventories cover [startup connectivity](../staging/two-board-startup-connectivity-survey-06/README.md),
 [local startup cells](../staging/two-board-startup-cell-survey-04/README.md) and
