@@ -1,0 +1,7 @@
+# Positive 12 V undervoltage monitor
+
+M_R30 pin 2 now connects to M_R29 pin 1 and comparator M_U2 pin 2. Two signal vias carry P12_UV_OK between the front face and In5.Cu. The adjacent ground planes cover the route. A 0.50 mm ground trace ties the local In1.Cu copper to the main plane between two plated ground vias. The combined copper retains a continuous 0.40 mm path through both via centers. [Ground connection](ground-strap.json) The 5 V monitor also retains its ground return after moving a shared-area ground via. [Route](layout.json) · [P12 return paths](ground-corridor.json) · [5 V return paths](v5-ground-corridor.json)
+
+The inlet planes retain their connected regions. Local clearance holes change the copper width near several drill sites. All previously connected plated-contact pairs retain a path at each sampled width from 0.5 to 8 mm. The largest port-pair resistance change across the three modeled supply planes was 46.8 µΩ on the tested grids. [Local widths](inlet-sheet.json) · [Port-pair widths](global-widths.json) · [Sheet resistance](dc-plane-comparison.json)
+
+KiCad reports 355 open connections, zero geometry or schematic parity violations, and two inherited ERC warnings on the negative-source isolators. An independent refill reproduced the saved copper. Opening a signal via restored the previous pad groups. Full routing, loaded power tests, enclosure fit and manufacturing qualification remain open. [Connectivity](connectivity.json) · [Cut test](monitor-cut.json) · [Design rules](drc.json)
