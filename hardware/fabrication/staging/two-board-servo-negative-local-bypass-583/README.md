@@ -1,0 +1,5 @@
+# Servo amplifier negative-rail bypass
+
+The 100 nF P_C61 capacitor sits on the front face beside the supply via for P_U6 pin 4. Its supply branch uses 0.30 mm front copper and 0.60 mm back copper. A separate ground via closes the local bypass loop. The moved capacitor clears the nearest component body by 0.438 mm and its courtyard by 0.448 mm. The amplifier and bypass still need their regulated negative supply feed. [Layout](layout.json) · [Mechanical fit](component-placement.json) · [Courtyards](courtyard-proof.json)
+
+KiCad reports 340 open connections, zero geometry violations and zero schematic-parity differences. Removing the supply via restores the previous supply pad groups. Removing the capacitor ground via isolates only P_C61 pin 2. The supply via antipad trims ground at the edge of P_U6 pin 4 and preserves the ground beneath the pad center. Two existing ERC warnings concern the negative-source isolators. [Connectivity](connectivity.json) · [Ground cut](capacitor-ground-cut.json) · [Terminal copper](terminal-clearance.json) · [DRC](drc.json)
