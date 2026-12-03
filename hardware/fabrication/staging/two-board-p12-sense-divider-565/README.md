@@ -1,0 +1,9 @@
+# Positive 12 V undervoltage sense divider
+
+M_C9 and M_R26 now sit on the rear face near comparator M_U2. The capacitor pad is 18.60 mm from M_U2 pin 5, down from 125.74 mm. The nearest rear courtyard is 0.47 mm away. [Placement](component-placement.json) · [Courtyard measurements](courtyard-proof.json)
+
+The comparator and M_R29 now connect to the filter and M_R25 pin 2. The new 0.21 mm traces measure 19.72 mm and 2.66 mm. Their ground stitches sit 2.47 mm and 3.05 mm from the corresponding signal vias. Removing both signal vias restores the original three sense-node groups. Both filter ground pads reach P_U13 pin 11. [Connectivity cuts](divider-cuts.json) · [Reference coverage](filter-environment.json) · [Copper changes](layout.json)
+
+The DC input and digital supply planes retained their connected regions after refill. The largest modeled inlet sheet-resistance increase was 0.624%. On the tested digital supply path the 0.25 mm mesh predicted a 1.556% increase. Refining the mesh to 0.125, 0.100 and 0.085 mm and shifting the 0.100 mm grid by half a cell gave increases of at most 0.923%. These comparisons use ideal via contacts and exclude barrel, connector and thermal effects. [Inlet comparison](inlet-sheet.json) · [Digital supply comparison](digital-plane.json) · [Fine mesh](digital-plane-fine.json) · [Grid refinement and offset](digital-convergence.json) · [Antipad measurements](rail-edges.json)
+
+KiCad reproduced the saved fills and reported 363 open power-board connections, zero geometry or schematic parity violations, and two inherited ERC warnings for the negative-source isolators. The active signal board has 13 open connections and needs the ES9292QPRO footprint. Full-board routing and manufacturing qualification remain open. [Connectivity](connectivity.json) · [DRC](drc.json) · [ERC](erc.json) · [Mask and paste](openings.json)
