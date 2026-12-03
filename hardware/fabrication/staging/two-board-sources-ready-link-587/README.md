@@ -1,0 +1,9 @@
+# Power-source readiness signal
+
+The P03 source-ready signal now connects the protected-rail disconnect circuitry at E_J9 pin 2 to P_J22 pin 1. The 122.03 mm route uses two 0.30 mm drills. The closest ground connections at its layer transitions are 0.87 mm and 1.24 mm away. The six connected pads are E_J9 pin 2, E_R142 pin 1, E_U28 pin 11, P_J22 pin 1, P_R316 pin 2 and P_U25 pin 12. The smallest same-layer bend angle is 127.7°. The adjacent ground covers the full trace outside the terminal antipads. [Route](layout.json) · [Ground coverage](ground-corridor-0.json)
+
+The closest monitored gate or clock copper is 1.39 mm away. The plotted In5 ground bridge stays continuous along its 12.05 mm centerline after removing 0.20 mm of copper from each edge. [Plotted copper measurements](ground-bridge-film.json) · [Gerber verification script](verify_ground_bridge.py) · [Terminal ground connections](terminal-returns.json) · [Reference and sense clearances](sensitive-neighbors.json)
+
+The refill represents a distant 41.87 mm² ground strip as a separate polygon on In5. The strip has two ground contacts. Its Gerber window has the same copper-region count as revision 586 at every tested erosion from 0.001 to 0.20 mm. The ground pours preserve reference coverage for existing copper. [Ground strip comparison](remote-ground-film.json) · [Ground contacts](ground-regions.json) [Switching-node clearance](switching-clearance.json) · [Reference-plane changes](planes.json)
+
+KiCad reports 336 open connections, zero geometry violations and zero schematic-parity violations. Independent refill reproduced the saved copper. Removing the first trace restores the previous pad groups. Two existing ERC warnings concern the negative-source isolators. [Connectivity](connectivity.json) · [DRC](drc.json) · [Trace cut](monitor-cut-0.json)
