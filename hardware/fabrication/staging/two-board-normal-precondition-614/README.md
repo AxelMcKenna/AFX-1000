@@ -1,0 +1,7 @@
+# Rail-disconnect normal precondition
+
+E_U24 pin 8 and E_U27 pin 9 now share the E28_NORMAL_PRE connection. The 79.34 mm route has two layer transitions. Continuous ground covers the traces outside the terminal clearances. Each via shares a reference region or has a bonded ground connection within 3 mm. The switching-conductor screen found no conductor within its 12 mm search distance. Rail sequencing and logic timing still require verification under load. The In5.Cu ground near the middle of the route remains connected to 38 ground vias 12–27 mm away after a 0.18 mm inward offset. At 0.25 mm offset, the local patch separates in the model. All three trace sections reference the continuous In6.Cu ground. [Ground continuity](ground-bridge.json) Removing a segment restores the previous pad groups. [Layout](layout.json) · [Switching clearance](switching-clearance.json) · [Ground coverage and transfers](ground-corridor-0.json) · [Cut test](monitor-cut-0.json)
+
+Across both mesh pitches the largest modeled change in terminal resistance was 0.00 µΩ. The sampled widths preserve all previous whole-plane terminal connections. [Local widths](all-local-widths.json) · [Whole-plane widths](all-supply-widths.json) · [Terminal resistance](terminal-resistance.json)
+
+KiCad reports 307 open connections, zero geometry or schematic-parity violations, and two existing ERC warnings. An independent refill reproduces the saved copper. Electrical and manufacturing qualification remain open. [DRC](drc.json) · [Connectivity](connectivity.json) · [Mask and paste](openings.json)
