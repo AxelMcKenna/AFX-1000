@@ -1,6 +1,6 @@
 # Via clearances to mask and paste openings
 
-This check measures the nominal edge of each through-via drill against the nearest opening in the four KiCad Gerber plots. Distances below are in mm. All 3,082 drills clear the plotted openings on both faces. [Signal board](../../../cad/signal_completion/native-routes-125/signal_main.kicad_pcb) · [Power board](../two-board-servo-negative-bulk-bypass-585/power_protection.kicad_pcb)
+This check measures the nominal edge of each through-via drill against the nearest opening in the four KiCad Gerber plots. Distances below are in mm. All 3,082 drills clear the plotted openings on both faces. [Signal board](../../../cad/signal_completion/native-routes-125/signal_main.kicad_pcb) · [Power board](../two-board-v5-undervoltage-divider-586/power_protection.kicad_pcb)
 
 | Board | Vias | Front mask | Back mask | Front paste | Back paste |
 | --- | ---: | ---: | ---: | ---: | ---: |
