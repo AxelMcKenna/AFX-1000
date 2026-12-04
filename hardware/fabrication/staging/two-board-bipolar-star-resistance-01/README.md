@@ -16,6 +16,8 @@ The first output searches placed a transfer at y=108.500 mm on the board cut, or
 
 A later trial places the transfer 4.25 mm inside the board edge and connects all five output drain lands with a modeled 10.7466 mΩ from drain to header. [Protected output feed trial](p19-output-feed-trial/README.md)
 
+A separate single-zone trial reduces the capacitor-to-header path from 6.9496 to 2.2287 mΩ. [Output capacitor and header trial](p19-bulk-header-trial/README.md)
+
 The solver reads copper geometry and fills from the native board, samples 0.12, 0.08 and 0.05 mm meshes, and reports the board hash and KiCad version. It treats each package terminal as equipotential across its own physical solder lands. The model assumes eight uniformly spaced copper layers over a 1.6 mm board, 25 µm hole-wall plating, and uniform copper temperature. The two modeled stack cases use 35 µm copper at 20 °C and 70 µm at 85 °C. Actual stackup, current sharing inside each package, transient behavior and temperature rise still require verification.
 
 Run from the repository root with the KiCad 10 Python bindings, NumPy, SciPy and Shapely. [Solver](verify_star.py)
