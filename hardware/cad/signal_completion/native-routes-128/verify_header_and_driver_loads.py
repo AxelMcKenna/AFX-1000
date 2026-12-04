@@ -52,6 +52,17 @@ def geometry(board_path):
         for z in board.Zones()
         if z.GetNetname() == NET and z.IsOnLayer(plane_id) and not z.GetIsRuleArea()
     ]
+    auxiliary = {}
+    for zone in board.Zones():
+        if zone.GetIsRuleArea() or zone.GetNetname() != NET:
+            continue
+        for layer in board.GetEnabledLayers().CuStack():
+            if layer == plane_id or not zone.IsOnLayer(layer):
+                continue
+            fill = polygon_set(zone.GetFilledPolysList(layer))
+            if not fill.is_empty:
+                auxiliary.setdefault(board.GetLayerName(layer), []).append(fill)
+
     lands, drills, tracks, bores = {}, {}, {}, []
     terminals = {}
     items = list(board.GetTracks()) + [
@@ -93,11 +104,12 @@ def geometry(board_path):
         drills,
         tracks,
         terminals,
+        auxiliary,
     )
 
 
-def solve(layout, pitch, options, add_plates, auxiliary_pitch):
-    plane, lands, drills, tracks, terminals = layout
+def solve(layout, pitch, auxiliary_pitch):
+    plane, lands, drills, tracks, terminals, auxiliary = layout
     x0, y0, x1, y1 = plane.bounds
 
     def centers(low, high):
@@ -156,8 +168,7 @@ def solve(layout, pitch, options, add_plates, auxiliary_pitch):
             return node((point, layer))
 
         # Mesh the entire length of each track touching an auxiliary pour.
-        # The parent meshes the same tracks with the candidate pour omitted.
-        candidates = options.get(layer)
+        candidates = auxiliary.get(layer)
         distributed_tracks = set()
         if candidates is not None:
             pour_extent = union_all(candidates)
@@ -166,7 +177,7 @@ def solve(layout, pitch, options, add_plates, auxiliary_pitch):
                     distributed_tracks.add((a, b, width))
             field = union_all(
                 [
-                    *(candidates if add_plates else []),
+                    *candidates,
                     *[
                         LineString([a, b]).buffer(width / 2)
                         for a, b, width in distributed_tracks
@@ -293,33 +304,20 @@ def solve(layout, pitch, options, add_plates, auxiliary_pitch):
 
 if __name__ == "__main__":
     parent, candidate, output = map(Path, sys.argv[1:4])
-    target = pcbnew.LoadBoard(str(candidate))
-    options = {}
-    for zone in target.Zones():
-        if zone.GetIsRuleArea() or zone.GetNetname() != NET:
-            continue
-        for layer in target.GetEnabledLayers().CuStack():
-            name = target.GetLayerName(layer)
-            if name == PLANE or not zone.IsOnLayer(layer):
-                continue
-            shape = polygon_set(zone.GetFilledPolysList(layer))
-            if not shape.is_empty:
-                options.setdefault(name, []).append(shape)
-    assert set(options) == {"B.Cu", "In3.Cu", "F.Cu"}
     results = dict(
         assumptions="18 µm copper at 20°C, 20 µm plating, full 1.6 mm barrels. Four 96 mA headers plus 90 mA for each of four LED drivers, fed at D_J1001 pin 1. Excludes connectors, harness, other system loads and temperature rise.",
         order=HEADERS,
-        auxiliary_fill_area_mm2={k: union_all(v).area for k, v in options.items()},
     )
-    for label, path, plates in [
-        ("parent", parent, False),
-        ("candidate", candidate, True),
-    ]:
+    for label, path in [("parent", parent), ("candidate", candidate)]:
         results[label + "_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
         grid = geometry(path)
+        areas = {layer: union_all(fills).area for layer, fills in grid[-1].items()}
+        results[label + "_auxiliary_fill_area_mm2"] = areas
+        if label == "candidate":
+            results["auxiliary_fill_area_mm2"] = areas
         rows = []
         for pitch, auxiliary_pitch in ((0.20, 0.12), (0.15, 0.08)):
-            row = solve(grid, pitch, options, plates, auxiliary_pitch)
+            row = solve(grid, pitch, auxiliary_pitch)
             row["auxiliary_pitch_mm"] = auxiliary_pitch
             rows.append(row)
             print(label, pitch, auxiliary_pitch, row["four_96mA_drop_mV"], flush=True)
