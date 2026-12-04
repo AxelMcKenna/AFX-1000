@@ -18,6 +18,19 @@ The historical **six-layer** E28 candidate requests 70–90 µm finished foil, 2
 
 The 63 µm and 20 µm cases perturb foil and plating independently using the reference copper resistivity of 1.724 × 10⁻⁸ Ω·m at 20 °C and coefficient 0.00393/°C. The uniform 70 µm historical-material case uses a barrel mean diameter equal to the nominal tool diameter less one wall thickness. The combined mixed-foil stress case additionally reduces the assumed tool diameter by 25 µm and scales the historical centroid spacings to a total of 1.7 mm. These are conditional parameter choices. The numerical mesh holds the native XY copper geometry fixed and excludes etch loss, package terminals, solder, harness and mating contacts. Supplier limits on foil, wall, tool/finished-hole diameter, centroid spacings, registration and actual material properties are still needed for a manufacturing bound. [Auxiliary-branch inputs and per-leg results](native-auxiliary-branches/process-corners.json) · [Drain-transfer inputs and per-leg results](native-drain-transfers/process-corners.json)
 
+## Mesh refinement
+
+| Native copper route and construction | 0.075 mm | 0.050 mm | 0.040 mm |
+| --- | ---: | ---: | ---: |
+| Auxiliary branches, reference | 0.95136 mΩ | 0.92935 mΩ | 0.92880 mΩ |
+| Auxiliary branches, historical material maxima | 1.06896 mΩ | 1.04470 mΩ | 1.04312 mΩ |
+| Auxiliary branches, mixed-process stress | 1.19463 mΩ | 1.16799 mΩ | 1.16426 mΩ |
+| Drain transfers, reference | 0.50973 mΩ | 0.49666 mΩ | 0.49489 mΩ |
+| Drain transfers, historical material maxima | 0.57315 mΩ | 0.55881 mΩ | 0.55666 mΩ |
+| Drain transfers, mixed-process stress | 0.65012 mΩ | 0.63433 mΩ | 0.63144 mΩ |
+
+On the drain-transfer routing, refining the pitch from 0.050 mm to 0.040 mm changes the reference result by 0.36% and the mixed-process result by 0.46%, relative to their respective 0.040 mm estimates. The corresponding auxiliary-branch changes are 0.06% and 0.32%. Successive mesh differences describe numerical sensitivity. Supplier acceptance and actual dimensional variation are separate from mesh resolution.
+
 Run the following from the repository root with its KiCad Python environment. Pass the exact reconstructed board identified by the corresponding report hash.
 
 ```sh
