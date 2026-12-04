@@ -1,10 +1,10 @@
 # Via clearances to mask and paste openings
 
-This check measures the nominal edge of each through-via drill against the nearest opening in the four KiCad Gerber plots. Distances below are in mm. All 3,193 drills clear the plotted openings on both faces. [Signal board](../../../cad/signal_completion/native-routes-126/signal_main.kicad_pcb) · [Power board](../two-board-n12-output-capacitor-638/power_protection.kicad_pcb)
+This check measures the nominal edge of each through-via drill against the nearest opening in the four KiCad Gerber plots. Distances below are in mm. All 3,197 drills clear the plotted openings on both faces. [Signal board](../../../cad/signal_completion/native-routes-127/signal_main.kicad_pcb) · [Power board](../two-board-n12-output-capacitor-638/power_protection.kicad_pcb)
 
 | Board | Vias | Front mask | Back mask | Front paste | Back paste |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Signal | 1,265 | 0.1200 | 0.1247 | 0.1253 | 0.1247 |
+| Signal | 1,269 | 0.1200 | 0.1247 | 0.1253 | 0.1247 |
 | Power | 1,928 | 0.1200 | 0.1050 | 0.1200 | 0.1050 |
 
 Both boards specify eight copper layers and 1.6 mm thickness. All via drills are 0.30 mm. The 0.60 and 0.65 mm lands provide 0.15 and 0.175 mm nominal annular rings. On the signal board, 21 vias meet thermal ground lands under D_U3001, D_U3002 and D_U3003. Their drills clear the separate paste deposits and mask openings. Supplier review still needs to establish finished-hole tolerance, registration and tenting capability for this stack. [Signal lands](signal-lands.json) · [Signal plotted openings](signal-openings.json) · [Power lands](power-lands.json) · [Power plotted openings](power-openings.json)
@@ -21,7 +21,7 @@ Each hit in the exported plated and nonplated Excellon files matches one native 
 
 | Board revision | Plated vias | Plated component holes | Nonplated holes | Total drill hits |
 | --- | ---: | ---: | ---: | ---: |
-| Signal 126 | 1,265 | 334 | 12 | 1,611 |
+| Signal 127 | 1,269 | 334 | 12 | 1,615 |
 | Power 638 | 1,928 | 183 | 23 | 2,134 |
 
 The results record the SHA-256 of each tested board. [Signal drill export](signal-drill-export.json) · [Power drill export](power-drill-export.json)
