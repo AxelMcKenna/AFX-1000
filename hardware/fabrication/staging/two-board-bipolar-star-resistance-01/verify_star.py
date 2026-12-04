@@ -120,12 +120,14 @@ def board_geometry(board, net, source, sink):
     return region.bounds, copper, barrels, terminals
 
 
-def measure_mesh(bounds, copper, barrels, terminals, source, sink, pitch):
+def mesh_network(bounds, copper, barrels, terminals, source, sink, pitch):
+    """Discretize the native geometry once for independent manufacturing cases."""
     left, top, right, bottom = bounds
     xx, yy = np.meshgrid(np.arange(left + pitch / 2, right, pitch),
                          np.arange(top + pitch / 2, bottom, pitch))
     count = 0
     edges = []
+    layer_edge_counts = []
     annuli = {}
     electrodes = {}
     for layer in LAYERS:
@@ -136,6 +138,7 @@ def measure_mesh(bounds, copper, barrels, terminals, source, sink, pitch):
         for first, second in ((nodes[1:], nodes[:-1]), (nodes[:, 1:], nodes[:, :-1])):
             both = (first >= 0) & (second >= 0)
             edges.append((first[both], second[both]))
+        layer_edge_counts.append(sum(len(a) for a, _ in edges[-2:]))
         nodes, px, py = nodes[inside], xx[inside], yy[inside]
         for uid, (_, _, lands) in barrels.items():
             if layer in lands:
@@ -160,38 +163,57 @@ def measure_mesh(bounds, copper, barrels, terminals, source, sink, pitch):
     end = node_map[electrodes[sink][0]]
     first = np.concatenate([node_map[a] for a, _ in edges])
     second = np.concatenate([node_map[b] for _, b in edges])
-    sheet_edges = len(first)
     vertical = []
     for uid, (_, diameter, _) in barrels.items():
-        for upper, lower in zip(LAYERS, LAYERS[1:]):
+        for layer_index, (upper, lower) in enumerate(zip(LAYERS, LAYERS[1:])):
             a = annuli.get((upper, uid), [])
             b = annuli.get((lower, uid), [])
             if len(a) and len(b):
-                vertical.append((node_map[a[0]], node_map[b[0]], diameter))
-    first = np.r_[first, np.array([a for a, _, _ in vertical], dtype=int)]
-    second = np.r_[second, np.array([b for _, b, _ in vertical], dtype=int)]
+                vertical.append((node_map[a[0]], node_map[b[0]], diameter, layer_index))
+    first = np.r_[first, np.array([row[0] for row in vertical], dtype=int)]
+    second = np.r_[second, np.array([row[1] for row in vertical], dtype=int)]
+    topology = coo_matrix((np.ones(len(first)), (first, second)), shape=(count, count)).tocsr()
+    _, groups = connected_components(topology, directed=False)
+    if groups[start] != groups[end]:
+        raise ValueError(f"Terminal paths disconnected at {pitch} mm mesh")
+    use = np.flatnonzero((groups == groups[start]) & (np.arange(count) != end))
+    injected = np.searchsorted(use, start)
+    return count, first, second, use, injected, layer_edge_counts, vertical
+
+
+def solve_construction(network, layer_copper_um, sheet_rho, barrel_rho, wall_mm,
+                       interlayer_mm, mean_diameter_offset_mm=0.0):
+    """Solve one stack case. Resistivities use ohm mm²/m and output uses milli-ohms."""
+    count, first, second, use, injected, layer_edge_counts, vertical = network
+    if len(layer_copper_um) != len(LAYERS) or len(interlayer_mm) != len(LAYERS) - 1:
+        raise ValueError("Finished foil and centroid spacings must match the native layer count")
+    if min(*layer_copper_um, *interlayer_mm, sheet_rho, barrel_rho, wall_mm) <= 0:
+        raise ValueError("Construction dimensions and resistivities must be positive")
+    sheet = np.repeat(np.asarray(layer_copper_um) / 1000 / sheet_rho, layer_edge_counts)
+    barrel_g = []
+    for _, _, diameter, layer_index in vertical:
+        mean_diameter = diameter + mean_diameter_offset_mm
+        if mean_diameter <= 0:
+            raise ValueError("The barrel mean diameter must be positive")
+        barrel_g.append(math.pi * mean_diameter * wall_mm / (interlayer_mm[layer_index] * barrel_rho))
+    conductance = np.r_[sheet, barrel_g]
+    matrix = coo_matrix((
+        np.r_[conductance, conductance, -conductance, -conductance],
+        (np.r_[first, second, first, second], np.r_[first, second, second, first]),
+    ), shape=(count, count)).tocsr()
+    currents = np.zeros(len(use))
+    currents[injected] = 1
+    return float(spsolve(matrix[use][:, use], currents)[injected])
+
+
+def measure_mesh(bounds, copper, barrels, terminals, source, sink, pitch):
+    network = mesh_network(bounds, copper, barrels, terminals, source, sink, pitch)
     rows = []
     for copper_um, temperature in ((35, 20), (70, 85)):
-        # Resistivity in ohm mm² / m, with millimetre geometry yielding milli-ohms.
         rho = .01724 * (1 + .00393 * (temperature - 20))
-        sheet = np.full(sheet_edges, copper_um / 1000 / rho)
-        vertical_g = [math.pi * diameter * .025 / ((1.6 / 7) * rho)
-                      for _, _, diameter in vertical]
-        conductance = np.r_[sheet, vertical_g]
-        matrix = coo_matrix((
-            np.r_[conductance, conductance, -conductance, -conductance],
-            (np.r_[first, second, first, second], np.r_[first, second, second, first]),
-        ), shape=(count, count)).tocsr()
-        _, groups = connected_components(matrix, directed=False)
-        if groups[start] != groups[end]:
-            raise ValueError(f"Terminal paths disconnected at {pitch} mm mesh")
-        use = np.flatnonzero((groups == groups[start]) & (np.arange(count) != end))
-        injected = np.searchsorted(use, start)
-        currents = np.zeros(len(use))
-        currents[injected] = 1
-        resistance = spsolve(matrix[use][:, use], currents)[injected]
+        resistance = solve_construction(network, [copper_um] * 8, rho, rho, .025, [1.6 / 7] * 7)
         rows.append(dict(mesh_mm=pitch, copper_um=copper_um, temperature_C=temperature,
-                         resistance_mohm=float(resistance)))
+                         resistance_mohm=resistance))
     return rows
 
 
