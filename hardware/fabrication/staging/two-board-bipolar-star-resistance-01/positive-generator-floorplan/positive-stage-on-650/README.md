@@ -7,3 +7,5 @@ KiCad counts 265 opens before the final refill compared with 270 on revision 650
 All 20 moved footprints passed the pad-position, courtyard and captured body-envelope checks against revision 650. The 1,101 power footprints and 477 signal footprints agree with the updated receiving-envelope capture for signal revision 131. The capture retains the supplier-height and complete-harness qualifications. [Moved footprints](moved-placement.json) · [Paired placement comparison](paired-placement.json)
 
 This intermediate layout has 45 dangling track or via findings before cleanup. Full geometry, power-plane width, resistance and thermal checks remain in progress. The selected power PCB continues to be tracked separately in the active hardware index. [Active hardware](../../../../active/README.md)
+
+Seven newly joined land groups and zero dangling ends remain after trimming the routed branches and connecting the monitor directly to the supply trunk. [Cleaned routing on revision 650](cleaned/README.md)
