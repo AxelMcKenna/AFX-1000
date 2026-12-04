@@ -1,0 +1,13 @@
+# Fan health gate, overvoltage indication and watchdog timing
+
+The fan health signal runs 35.37 mm from F_U12 pin 4 to F_U13 pin 1 on 0.21 mm copper. MCU_HEALTH and HW_NOFAULT keep their original widths through the two local detours. The negative overvoltage indication reaches N_U43 pin 10 from N_U15 pin 13 on a 4.43 mm, 0.21 mm branch. [Fan route](../fan-health-gate-on-653/README.md) · [Overvoltage gate](../negative-output-overvoltage-gate-on-653/README.md)
+
+The 56 nF watchdog timing capacitor N_C1 sits on the back near N_U3. Its 0.20 mm timing trace spans 3.40 mm. The nearest component body and same-side courtyard are 0.557 mm and 0.567 mm away. The body clears the board outline and holes by 1.068 mm. [Capacitor placement](mechanical.json) · [Watchdog layout study](../two-board-watchdog-timing-placement-study-01/README.md)
+
+The 2.5 V auxiliary supply keeps the original 0.30 mm and 0.40 mm widths near N_U3. At 85 °C with 35 µm copper, the moved transfer and replacement traces increase modeled resistance from N_U3 pin 1 to the eastern branch by 0.600 mΩ and reduce it to the western branch by 1.609 mΩ. [Copper resistance and widths](foil-resistance.json) · [Filled copper](fill-effects.json) · [Ground references](reference-final.json)
+
+At each of the five routing transfers, the nearest via bonded to both main ground planes is within 2.80 mm. A 0.000014 mm² edge of one HW_NOFAULT segment falls outside the adjacent ground field. Its centerline retains continuous ground. The fan-area In5 pour divides locally. Its 24.42 mm² portion retains 2 plated bonds to both main ground planes. Changes to filled zones are confined to nine ground zone layers, with the power-rail pours preserved. [Ground bonds](split-bonds.json) [Reference coverage](reference-final.json) · [All filled-zone differences](fill-effects.json)
+
+KiCad reports 259 open connections, zero design-rule violations and zero schematic-parity differences. An independent refill reproduced all 465 zone layers. The three receiver cuts each restore one open. Restoring the original tracks and capacitor placement reproduces every previous physical pad group, all original copper zones and 262 opens. [Connectivity](connectivity.json) · [Receiver cuts](cut-checks.json) · [Reversal](inverse.json) · [DRC](drc.json) · [Strict project rules](strict-project.json) · [ERC](erc.json)
+
+The native drill export contains 2,172 holes, including 1,966 through vias. The five routing transfers include a relocated auxiliary supply via, adding four drills overall. [Drill export](drill-export.json) · [Mask and paste](openings.json) · [Paired placement](placement.json) · [Previous power board](../two-board-clamp-led-supply-654/README.md)
