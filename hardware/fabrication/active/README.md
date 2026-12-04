@@ -6,7 +6,7 @@ Neither board is ready for fabrication.
 
 | Design | Editable project | Review |
 | --- | --- | --- |
-| Signal main | [KiCad project](../../cad/signal_completion/native-routes-129/signal_main.kicad_pro) | [6 opens and missing codec footprint](../../cad/signal_completion/native-routes-129/README.md) |
+| Signal main | [KiCad project](../../cad/signal_completion/native-routes-130/signal_main.kicad_pro) | [5 opens and missing codec footprint](../../cad/signal_completion/native-routes-130/README.md) |
 | Power/protection | [KiCad project](../staging/two-board-n12-timer-capacitor-644/power_protection.kicad_pro) | [276 opens and verified timer connectivity](../staging/two-board-n12-timer-capacitor-644/README.md) |
 
 Supporting inventories retain their own revision scope; the latest [control-return survey](../staging/two-board-control-return-survey-after-08/survey.json) covers TBP67. Earlier inventories cover [startup connectivity](../staging/two-board-startup-connectivity-survey-06/README.md),
