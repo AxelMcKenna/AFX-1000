@@ -6,7 +6,7 @@ Neither board is ready for fabrication.
 
 | Design | Editable project | Review |
 | --- | --- | --- |
-| Signal main | [KiCad project](../../cad/signal_completion/native-routes-130/signal_main.kicad_pro) | [5 opens and missing codec footprint](../../cad/signal_completion/native-routes-130/README.md) |
+| Signal main | [KiCad project](../../cad/signal_completion/native-routes-131/signal_main.kicad_pro) | [4 opens and missing codec footprint](../../cad/signal_completion/native-routes-131/README.md) |
 | Power/protection | [KiCad project](../staging/two-board-negative-set-divider-649/power_protection.kicad_pro) | [271 opens and verified negative regulator divider](../staging/two-board-negative-set-divider-649/README.md) |
 
 Supporting inventories retain their own revision scope; the latest [control-return survey](../staging/two-board-control-return-survey-after-08/survey.json) covers TBP67. Earlier inventories cover [startup connectivity](../staging/two-board-startup-connectivity-survey-06/README.md),
