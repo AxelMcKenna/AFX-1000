@@ -1,4 +1,4 @@
-"""Screen the two long conductors of the relocated 19 V SET servo."""
+"""Screen the independent-sense and shared-trace layouts of the 19 V SET servo."""
 
 import argparse
 import itertools
@@ -22,7 +22,10 @@ def line_admittance(length, velocity, impedance, width):
     return 1 / (characteristic * np.tanh(propagation)), -1 / (characteristic * np.sinh(propagation))
 
 
-def responses(length, velocity, impedance, width, drive_ohms, isolate_at_amplifier, rfactor, cset, cfactor):
+def responses(
+    length, velocity, impedance, width, drive_ohms, isolate_at_amplifier,
+    rfactor, cset, cfactor, sense_spur_m=None,
+):
     # O is the op-amp output pin, D1/D2 are the drive trace ends, S is the
     # regulator SET land, X is the remote divider input and F is the inverting input.
     # The resistor may be at either end of the drive trace. The compensation
@@ -52,7 +55,12 @@ def responses(length, velocity, impedance, width, drive_ohms, isolate_at_amplifi
     line(O, D1, first_span)
     element(D1, D2, 1 / (6800 * rfactor))
     line(D2, SET, length - first_span)
-    line(SET, X, length)
+    if sense_spur_m is None:
+        line(SET, X, length)
+    else:
+        # On the shared route the divider branches on the amplifier side of
+        # the long SET conductor, downstream of the isolation resistor.
+        line(D2, X, sense_spur_m)
     element(X, F, 1 / 660000)
     element(F, None, 1 / 100000)
     element(SET, None, S * cset)
@@ -61,15 +69,18 @@ def responses(length, velocity, impedance, width, drive_ohms, isolate_at_amplifi
     return solved[:, F, 0], solved[:, SET, 0]
 
 
-def run():
+def run(shared_set=False):
     output = []
-    for near in (False, True):
+    lengths = (0.25, 0.30) if shared_set else (0.20, 0.30)
+    sense_spurs = (0.004, 0.020) if shared_set else (None,)
+    placements = (True,) if shared_set else (False, True)
+    for near in placements:
         count = 0
         minimum = 180.0
         peakmax = 0.0
         worst = {}
-        for length, velocity, impedance, width, rout, rf, cs, cf in itertools.product(
-            (0.20, 0.30),
+        for length, velocity, impedance, width, rout, rf, cs, cf, spur in itertools.product(
+            lengths,
             (1.5e8, 1.9e8),
             (40.0, 100.0),
             (0.20, 0.40),
@@ -77,8 +88,9 @@ def run():
             (0.99, 1.01),
             (50e-9, 120e-9),
             (0.95, 1.05),
+            sense_spurs,
         ):
-            beta, transfer = responses(length, velocity, impedance, width, rout, near, rf, cs, cf)
+            beta, transfer = responses(length, velocity, impedance, width, rout, near, rf, cs, cf, spur)
             for a0, gb, pole in itertools.product((1e6, 1e7), (5e6, 15e6), (1.5, 3.0)):
                 amp = a0 / ((1 + S / (2 * np.pi * gb / a0)) * (1 + S / (2 * np.pi * gb * pole)))
                 loop = amp * beta
@@ -105,6 +117,8 @@ def run():
                         second_pole_multiple=pole,
                         crossover_upper_sample_Hz=FREQUENCY[j],
                     )
+                    if spur is not None:
+                        worst["sense_spur_m"] = spur
                 peakmax = max(peakmax, peak)
                 count += 1
         output.append(
@@ -116,8 +130,8 @@ def run():
                 worst=worst,
             )
         )
-    return dict(
-        length_each_m=[0.20, 0.30],
+    result = dict(
+        length_each_m=list(lengths),
         amplifier_side_lead_m=0.025,
         regulator_side_lead_m=0.005,
         phase_velocity_m_s=[1.5e8, 1.9e8],
@@ -133,8 +147,17 @@ def run():
     )
 
 
+    if shared_set:
+        result["drive_length_m"] = result.pop("length_each_m")
+        result["sense_spur_m"] = list(sense_spurs)
+        result["sense_junction"] = "Amplifier-side end of the shared SET line, after R23"
+        result.pop("regulator_side_lead_m")
+    return result
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("output", type=Path)
+    p.add_argument("--shared-set", action="store_true", help="Model the routed common drive and sense conductor")
     a = p.parse_args()
-    a.output.write_text(json.dumps(run(), indent=2) + "\n")
+    a.output.write_text(json.dumps(run(a.shared_set), indent=2) + "\n")
