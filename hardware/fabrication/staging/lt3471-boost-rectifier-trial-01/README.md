@@ -1,0 +1,7 @@
+# LT3471 positive boost rectifier
+
+This trial joins the SS16 rectifier anode P_D1:2 to the existing P_L1:2 and LT3471 SW1 pad P_U1:10. Two 0.64 mm front traces run 2.75 mm from the inductor land to a pair of 0.60/0.30 mm through vias. Back traces of 1.36 mm and 1.81 mm reach the anode. The diode cathode and the output bypass retain their placement. KiCad reports 279 opens on the revision 641 parent and 278 on this board, with zero rule violations or schematic-parity differences. All unrelated physical pad groups match. [Connectivity](saved-connectivity.json) · [DRC](drc.json)
+
+Analog Devices identifies the SW terminal as a source of EMI and specifies short switch-node connections, local exposed-pad grounding and separate high-current returns in the suggested boost/inverter layout. On the parent copper the back traces project onto ground on In6. The 2.75 mm front traces cross a gap in In1 ground. Local return geometry, dynamic switch-node behavior and heating remain under review. [Copper projections](coupling-before.json) · [LT3471 data sheet, pin functions and Figure 5](https://www.analog.com/media/en/technical-documentation/data-sheets/lt3471.pdf)
+
+The patch applies to the revision 641 PCB with SHA-256 `2e8245eabb15cc2b1a08e5ffecd34f96e4792ff6ff0229f704521b24511699c8`. Applying and reversing the patch reproduced both boards byte for byte. Open the patched board in the revision 641 KiCad project. [Board patch](boost-diode.patch)
