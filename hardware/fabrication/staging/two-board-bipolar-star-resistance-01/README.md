@@ -8,6 +8,8 @@ The routed input and common-source copper on the +19 V disconnect total **4.321 
 | +19 V common source | All three E_Q1 source lands to all three E_Q2 source lands | [3.2338 mΩ](p19-common.json) |
 | −19 V common source | All three E_Q3 source lands to all three E_Q4 source lands | [0.2715 mΩ](n19-common.json) |
 
+The front copper trial reduces the two +19 V sections to 2.576 mΩ. [Front copper trial](p19-spreading-trial/README.md)
+
 The design also allocates 6 mΩ per hot MOSFET and screens a steady 26 mA load on each rail. With that load, the two measured +19 V sections contribute 0.1124 mV of modeled drop before the output copper, package, contacts and harness. Revision 638 has an open +19 V output and open −19 V input and output. Each end-to-end supply and ground loop still needs verification.
 
 The solver reads copper geometry and fills from the native board, samples 0.12, 0.08 and 0.05 mm meshes, and reports the board hash and KiCad version. It treats each package terminal as equipotential across its own physical solder lands. The model assumes eight uniformly spaced copper layers over a 1.6 mm board, 25 µm hole-wall plating, and uniform copper temperature. The two modeled stack cases use 35 µm copper at 20 °C and 70 µm at 85 °C. Actual stackup, current sharing inside each package, transient behavior and temperature rise still require verification.
