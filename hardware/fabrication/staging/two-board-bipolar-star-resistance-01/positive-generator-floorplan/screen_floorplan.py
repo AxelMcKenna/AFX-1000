@@ -32,7 +32,7 @@ def xy(item):
     return (pos.x / 1e6, pos.y / 1e6)
 
 
-def run(preserve_filters, back_switches, thermal, power_first):
+def run(preserve_filters, back_switches, thermal, power_first, passive_only=False):
     cap = json.loads(CAPTURE.read_text())
     power = next(b for b in cap['boards'] if b['id'] == 'power')
     area = Polygon(power['outline']).difference(union_all(
@@ -123,7 +123,10 @@ def run(preserve_filters, back_switches, thermal, power_first):
     for target, candidates in probes.items():
         fits = []
         proposals = []
-        if power_first and target=='load_takeoff':
+        if passive_only and target=='load_takeoff':
+            passive_sites=[row for row in candidates if all(n.split('_')[-1][:1] in ('R','C') for n in row[-1])]
+            ranked=sorted(passive_sites,key=lambda c:(c[0][1],c[0][0],c[0][2],c[1],c[2],c[3]))
+        elif power_first and target=='load_takeoff':
             candidates=[row for row in candidates if len(row[-1])<=4]
             ranked=sorted(candidates,key=lambda c:(c[0][1],c[0][0],c[0][2],c[1],c[2],c[3]))
         else:
@@ -147,80 +150,81 @@ def run(preserve_filters, back_switches, thermal, power_first):
                 break
         result[target] = dict(samples_with_zero_fixed_body_conflicts=sum(row[0][0]==0 for row in candidates),
                               nearest_clear_pair=fits, fewest_local_body_conflicts=proposals)
-    seed = result['load_takeoff']['fewest_local_body_conflicts'][0]
-    angle = seed['additional_pair_rotation_deg']
-    offset = seed['q1_center_mm']
-    pair_bodies = [translate(rotate(g, angle, origin=(0, 0)), *offset) for g in motion]
-    input_land = translate(rotate(union_all([g for _, pin, g in banks[0] if pin == '3']).centroid,
-                                  angle, origin=(0, 0)), *offset)
-    regulator = ('P_U7', 'P_C35', 'P_C37')
-    fixed_parts = [(n, geom, z) for n, (geom, z) in env.items()
-                   if n not in (*regulator, *PAIR, *seed['bodies_to_relocate'])]
-    fixed_parts += [(n, box(*bounds), z) for n,bounds,z in cap['rear_body_envelopes'] + cap['tail_envelopes']]
-    fixed_parts += [(o['id'], box(*o['xy']), o['z']) for o in cap['context'] if 'xy' in o and 'z' in o]
-    origin = xy(fps['P_U7'])
-    volumes = []
-    for n in regulator:
-        body, z = env[n]
-        objs = [(a,g) for a,g,h in fixed_parts if min(z[1],h[1]) > max(z[0],h[0])]
-        face = pcbnew.B_CrtYd if fps[n].IsFlipped() else pcbnew.F_CrtYd
-        for name,f in fps.items():
-            if name in (*regulator, *PAIR, *seed['bodies_to_relocate']):
-                continue
-            court = shape(f.GetCourtyard(face))
-            if not court.is_empty:
-                objs.append((name,court))
-        objnames = [v[0] for v in objs]
-        volumes.append((n,translate(union_all([body,shape(fps[n].GetCourtyard(face))]),-origin[0],-origin[1]),
-                        STRtree([v[1] for v in objs]),objnames))
-    backside=[]
-    for item in [*b.GetTracks(),*[p for f in fps.values() for p in f.Pads()]]:
-        if not item.IsOnLayer(pcbnew.B_Cu) or item.GetNetname()=='PWR_P19_SRC':
-            continue
-        ref=item.GetParentFootprint().GetReference() if item.GetClass()=='PAD' else None
-        if ref in (*regulator,*PAIR,*seed['bodies_to_relocate']):
-            continue
-        bb=item.GetBoundingBox()
-        if not (35<bb.GetRight()/1e6 and bb.GetLeft()/1e6<105 and 110<bb.GetBottom()/1e6 and bb.GetTop()/1e6<185):
-            continue
-        nat=pcbnew.SHAPE_POLY_SET();item.TransformShapeToPolygon(nat,pcbnew.B_Cu,0,1000,pcbnew.ERROR_OUTSIDE)
-        backside.append((ref or item.GetClass(),item.GetNetname(),shape(nat)))
-    back_index=STRtree([g for _,_,g in backside])
-    source_offset = translate(points['generator'],-origin[0],-origin[1])
-    options = []
-    for rot in (0,90,180,270):
-        relative = [(n,rotate(body,rot,origin=(0,0)),tree,names) for n,body,tree,names in volumes]
-        terminal_offset = rotate(source_offset,rot,origin=(0,0))
-        for ix in range(-10,11):
-            for iy in range(-10,11):
-                x,y = round(input_land.x)+ix, round(input_land.y)+iy
-                hits = set()
-                for n,g,tree,names in relative:
-                    here = translate(g,x,y)
-                    if not allowed.covers(here) or (min(env[n][1][1], z1)>max(env[n][1][0], z0) and any(here.distance(v)<GAP for v in pair_bodies)):
-                        hits.add('outside allocation')
-                        break
-                    hits.update(names[j] for j in tree.query(here,predicate='dwithin',distance=GAP-1e-6))
-                if any(n not in fps or n in immovable or '_J' in n or '_H' in n for n in hits):
+    if result['load_takeoff']['fewest_local_body_conflicts']:
+        seed = result['load_takeoff']['fewest_local_body_conflicts'][0]
+        angle = seed['additional_pair_rotation_deg']
+        offset = seed['q1_center_mm']
+        pair_bodies = [translate(rotate(g, angle, origin=(0, 0)), *offset) for g in motion]
+        input_land = translate(rotate(union_all([g for _, pin, g in banks[0] if pin == '3']).centroid,
+                                      angle, origin=(0, 0)), *offset)
+        regulator = ('P_U7', 'P_C35', 'P_C37')
+        fixed_parts = [(n, geom, z) for n, (geom, z) in env.items()
+                       if n not in (*regulator, *PAIR, *seed['bodies_to_relocate'])]
+        fixed_parts += [(n, box(*bounds), z) for n,bounds,z in cap['rear_body_envelopes'] + cap['tail_envelopes']]
+        fixed_parts += [(o['id'], box(*o['xy']), o['z']) for o in cap['context'] if 'xy' in o and 'z' in o]
+        origin = xy(fps['P_U7'])
+        volumes = []
+        for n in regulator:
+            body, z = env[n]
+            objs = [(a,g) for a,g,h in fixed_parts if min(z[1],h[1]) > max(z[0],h[0])]
+            face = pcbnew.B_CrtYd if fps[n].IsFlipped() else pcbnew.F_CrtYd
+            for name,f in fps.items():
+                if name in (*regulator, *PAIR, *seed['bodies_to_relocate']):
                     continue
-                electrode = translate(terminal_offset,x,y)
-                reserve=translate(rotate(box(-4,-3,4,3),rot,origin=(0,0)),x,y)
-                overlaps=back_index.query(reserve,predicate='intersects')
-                disrupted=sum(reserve.intersection(backside[j][2]).area for j in overlaps) if thermal else 0.
-                options.append((disrupted,len(hits),electrode.distance(input_land),x,y,rot,sorted(hits)))
-    if options:
-        disrupted,count,dist,x,y,rot,hits = min(options)
-        result['paired_regulator_and_switches_at_load'] = dict(
-            q1_center_mm=offset, q2_center_mm=seed['q2_center_mm'], regulator_parts=list(regulator),
-            backside_copper_intrusion_sum_mm2=disrupted if thermal else None,
-            regulator_center_mm=[x,y], regulator_rotation_deg=rot, input_drain_to_regulator_output_mm=dist,
-            output_drain_to_load_takeoff_mm=seed['output_drain_to_load_takeoff_mm'],
-            regulator_displacement_mm=Point(origin).distance(Point(x,y)),
-            additional_bodies_to_relocate=hits, switch_bodies_to_relocate=seed['bodies_to_relocate'])
+                court = shape(f.GetCourtyard(face))
+                if not court.is_empty:
+                    objs.append((name,court))
+            objnames = [v[0] for v in objs]
+            volumes.append((n,translate(union_all([body,shape(fps[n].GetCourtyard(face))]),-origin[0],-origin[1]),
+                            STRtree([v[1] for v in objs]),objnames))
+        backside=[]
+        for item in [*b.GetTracks(),*[p for f in fps.values() for p in f.Pads()]]:
+            if not item.IsOnLayer(pcbnew.B_Cu) or item.GetNetname()=='PWR_P19_SRC':
+                continue
+            ref=item.GetParentFootprint().GetReference() if item.GetClass()=='PAD' else None
+            if ref in (*regulator,*PAIR,*seed['bodies_to_relocate']):
+                continue
+            bb=item.GetBoundingBox()
+            if not (35<bb.GetRight()/1e6 and bb.GetLeft()/1e6<105 and 110<bb.GetBottom()/1e6 and bb.GetTop()/1e6<185):
+                continue
+            nat=pcbnew.SHAPE_POLY_SET();item.TransformShapeToPolygon(nat,pcbnew.B_Cu,0,1000,pcbnew.ERROR_OUTSIDE)
+            backside.append((ref or item.GetClass(),item.GetNetname(),shape(nat)))
+        back_index=STRtree([g for _,_,g in backside])
+        source_offset = translate(points['generator'],-origin[0],-origin[1])
+        options = []
+        for rot in (0,90,180,270):
+            relative = [(n,rotate(body,rot,origin=(0,0)),tree,names) for n,body,tree,names in volumes]
+            terminal_offset = rotate(source_offset,rot,origin=(0,0))
+            for ix in range(-10,11):
+                for iy in range(-10,11):
+                    x,y = round(input_land.x)+ix, round(input_land.y)+iy
+                    hits = set()
+                    for n,g,tree,names in relative:
+                        here = translate(g,x,y)
+                        if not allowed.covers(here) or (min(env[n][1][1], z1)>max(env[n][1][0], z0) and any(here.distance(v)<GAP for v in pair_bodies)):
+                            hits.add('outside allocation')
+                            break
+                        hits.update(names[j] for j in tree.query(here,predicate='dwithin',distance=GAP-1e-6))
+                    if any(n not in fps or n in immovable or '_J' in n or '_H' in n or (passive_only and n.split('_')[-1][:1] not in ('R','C')) for n in hits):
+                        continue
+                    electrode = translate(terminal_offset,x,y)
+                    reserve=translate(rotate(box(-4,-3,4,3),rot,origin=(0,0)),x,y)
+                    overlaps=back_index.query(reserve,predicate='intersects')
+                    disrupted=sum(reserve.intersection(backside[j][2]).area for j in overlaps) if thermal else 0.
+                    options.append((disrupted,len(hits),electrode.distance(input_land),x,y,rot,sorted(hits)))
+        if options:
+            disrupted,count,dist,x,y,rot,hits = min(options)
+            result['paired_regulator_and_switches_at_load'] = dict(
+                q1_center_mm=offset, q2_center_mm=seed['q2_center_mm'], regulator_parts=list(regulator),
+                backside_copper_intrusion_sum_mm2=disrupted if thermal else None,
+                regulator_center_mm=[x,y], regulator_rotation_deg=rot, input_drain_to_regulator_output_mm=dist,
+                output_drain_to_load_takeoff_mm=seed['output_drain_to_load_takeoff_mm'],
+                regulator_displacement_mm=Point(origin).distance(Point(x,y)),
+                additional_bodies_to_relocate=hits, switch_bodies_to_relocate=seed['bodies_to_relocate'])
     raw = points['generator'].distance(points['load_takeoff'])
     rho = .01724 * (1 + .00393 * (85 - 20))
     return dict(board_sha256=hashlib.sha256(BOARD.read_bytes()).hexdigest(),
-                preserve_rail_bulk_and_inductors=preserve_filters, switch_mounting_face="B.Cu" if back_switches else "F.Cu",
+                preserve_rail_bulk_and_inductors=preserve_filters,restrict_displaced_parts_to_resistors_and_capacitors=passive_only, switch_mounting_face="B.Cu" if back_switches else "F.Cu",
                 switch_body_z_mm=[z0,z1],
                 capture_sha256=hashlib.sha256(CAPTURE.read_bytes()).hexdigest(),
                 xy_mm={n:list(p.coords[0]) for n,p in points.items()},
@@ -240,5 +244,6 @@ if __name__ == '__main__':
     parser.add_argument('--back-switches', action='store_true')
     parser.add_argument('--thermal-first', action='store_true')
     parser.add_argument('--power-first', action='store_true')
+    parser.add_argument('--passive-only',action='store_true',help='Keep existing active-device sites fixed')
     args = parser.parse_args()
-    args.output.write_text(json.dumps(run(args.preserve_filters, args.back_switches, args.thermal_first, args.power_first), indent=2) + '\n')
+    args.output.write_text(json.dumps(run(args.preserve_filters, args.back_switches, args.thermal_first, args.power_first, args.passive_only), indent=2) + '\n')
