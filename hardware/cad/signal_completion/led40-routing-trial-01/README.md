@@ -1,0 +1,7 @@
+# LED_40 routing trial
+
+This KiCad project branches from signal layout 126. It joins LED_40 at D_U3002 pin 21 to the LED header, reroutes CONTROL_20 and moves the LINK_MCU_PERMIT pull-down D_R1003. KiCad reports eight opens among placed footprints, zero geometry violations and one schematic parity issue for the missing ES9292QPRO. An independent copper refill reproduces the saved board and all expected named pad groups. The schematic passes ERC. [Connectivity](connectivity.json) · [DRC](drc.json) · [ERC](erc.json)
+
+At 96 mA on each of the four LED headers, modeled board drop at D_J3002 increases from 5.23 to 7.23 mV on the 0.15 mm mesh and from 5.55 to 7.33 mV on the 0.20 mm mesh. The active layout remains revision 126 while the supply path is under review. The two LED_40 layer changes in the middle of the trace share the In1 ground reference. All edited traces have adjacent ground outside terminal antipads. The refill removes 0.00014 mm² of adjacent ground beneath an existing LED_41 conductor. [Header load model](supply-comparison.json) · [Ground coverage](reference-review.json)
+
+The moved pull-down clears the nearest modeled installed body by 0.80 mm. The copper-land and exported mask and paste measurements accompany the project. Fabrication and installed-hardware qualification are pending. [Mechanical fit](mechanical-fit.json) · [Courtyards](courtyard-proof.json) · [Lands](lands.json) · [Film openings](openings.json)
