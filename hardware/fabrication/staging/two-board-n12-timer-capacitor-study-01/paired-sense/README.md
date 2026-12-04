@@ -11,3 +11,5 @@ The patch targets the power board with SHA-256 `757939f0abecf35e58f661e1b41b04bb
 At 1 A, the 0.06 mm DC mesh gives a pin 14 pickup offset of 0.062 mV above its land and a pin 13 offset of 0.114 mV below its land. Together they add 0.176 mV to the measured differential, or 0.146% of the nominal 120 mV shunt drop. The model assumes 70 µm copper at 85 °C and unloaded pickups. Package, solder, resistor tolerance and switching transients require separate measurement. [Two-mesh DC comparison](differential.json)
 
 After whole-board refill, all six pickup sections have full-width ground coverage outside their own terminal clearances. KiCad reports 270 opens, 0 geometric findings and 0 schematic-parity differences on the revision 649 trial. [Refilled reference geometry](refilled-reference.json) · [Whole-board DRC](refilled-drc.json)
+
+The trial against revision 650 also examines the back-layer controller return around the new pin 14 via. [Full refill and return-width measurements](power-650-review/README.md)

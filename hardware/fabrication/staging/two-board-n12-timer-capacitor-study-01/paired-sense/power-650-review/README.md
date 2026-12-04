@@ -1,0 +1,9 @@
+# Paired shunt pickup trial on power revision 650
+
+The added LTC4261 pin 14 connection reduces the board from 270 to 269 opens. KiCad independently reproduces the saved zone fills and every physical land group. DRC reports zero geometry or schematic-parity violations. Each of six independent cuts separates the expected force, sense or reference contacts. [Connectivity](connectivity.json) · [Cut checks](cuts.json)
+
+The 0.06 mm mesh predicts 0.176 mV of differential copper error at 1 A. The nearest common ground contacts for the positive pickup's three layer transfers are within 3.45 mm. All nine edited trace sections retain full-width ground coverage outside their own terminal clearances. [DC model](differential.json) · [Ground coverage](reference.json) · [Ground contacts](return-vias.json)
+
+The transfer at (201.91, 175.86) mm clears a 0.7915 mm² opening in the back-layer controller return. Six pairs of contacts around N_C33, N_C34 and N_C53 lose their 2.00 mm copper paths. Before the edit those paths supported widths of 2.54–2.89 mm. The narrowest resulting path supports 1.45 mm. The active board remains on the published feedback-regulator routing while this return is revised. [Contact pairs](shunt-plane-widths.json) · [Measured widths](neck-widths.json) · [Zone changes](fill-effects.json)
+
+The copper edit records the six removed and 46 added KiCad objects against revision 650. Its pre-refill SHA-256 is `a143cb7341ada3e0a1f855bf74a4ec044f45331e1cb64dda83cbcd45e119a704`. The independently reproduced refilled board has SHA-256 `da6fb0b60c4f4490eacceae7a043ca659144c59f095df29f4558c2a6a2ba9d1f`. Restoring the authored objects reproduces revision 650's original physical partitions. [Authored copper](authored-copper.json) · [Routed sections](layout.json) · [Reversal](reversal.json)
