@@ -15,6 +15,8 @@ Moving N_C97 to the back near N_U57 reduced their input-pad separation from 13.2
 
 A second N_C97 trial on power revision 638 places the capacitor 2.62 mm from the switch input. The routed 5 V path drops from 21.10 mm to 7.00 mm. The return path measures 2.46 mm through the switch ground via. The minimum whole-board drill gap is 0.120 mm on front mask and paste and 0.105 mm on back mask and paste. The placement clears the nearest modeled body by 6.78 mm and the nearest courtyard by 1.92 mm. To reproduce the preflight board, apply the patch with `git apply` in a separate checkout containing the recorded parent board. Its copper fills come from revision 638. [Patch](clamp-capacitor-backside-638.patch) · [Measured geometry and board hashes](clamp-capacitor-backside-638.json)
 
+The N_C54 timer trial also clears both faces’ mask and paste openings. Its local source-plane review records the narrower copper paths around N_U23. [Timing capacitor trial](../two-board-n12-timer-capacitor-study-01/README.md)
+
 ## Drill file verification
 
 Each hit in the exported plated and nonplated Excellon files matches one native board hole by position, plating, tool diameter and via or component function. The largest coordinate difference on either axis is 0.0005 mm, consistent with three decimal places in the exported millimetre coordinates. The drill files describe nominal tool geometry. Finished-hole tolerances and registration still require fabricator confirmation.
