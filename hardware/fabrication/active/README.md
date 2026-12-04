@@ -1,13 +1,13 @@
 # Current hardware designs
 
-The digital 5 V source now reaches the shutdown input of the negative 12 V regulator. [Revision 647](../staging/two-board-negative-regulator-enable-647/README.md)
+The 5 V disconnect permission route now connects E_U12 pin 4 to E_U11 pin 8. [Revision 648](../staging/two-board-disconnect-permission-648/README.md)
 [TBP50](../staging/two-board-fabrication-status-50/status.json) remains an earlier recorded selection.
 Neither board is ready for fabrication.
 
 | Design | Editable project | Review |
 | --- | --- | --- |
 | Signal main | [KiCad project](../../cad/signal_completion/native-routes-130/signal_main.kicad_pro) | [5 opens and missing codec footprint](../../cad/signal_completion/native-routes-130/README.md) |
-| Power/protection | [KiCad project](../staging/two-board-negative-regulator-enable-647/power_protection.kicad_pro) | [273 opens and verified regulator enable](../staging/two-board-negative-regulator-enable-647/README.md) |
+| Power/protection | [KiCad project](../staging/two-board-disconnect-permission-648/power_protection.kicad_pro) | [272 opens and verified 5 V disconnect permission route](../staging/two-board-disconnect-permission-648/README.md) |
 
 Supporting inventories retain their own revision scope; the latest [control-return survey](../staging/two-board-control-return-survey-after-08/survey.json) covers TBP67. Earlier inventories cover [startup connectivity](../staging/two-board-startup-connectivity-survey-06/README.md),
 [local startup cells](../staging/two-board-startup-cell-survey-04/README.md) and
