@@ -1,0 +1,11 @@
+# LED channel 27 and serial-driver escape
+
+D_U3002 pin 8 reaches D_J3003 pin 16 through 64.89 mm of trace. Five conventional 0.60 mm through vias with 0.30 mm drills provide the driver escape and four layer changes. The minimum included corner angle on LED27 is 143.9 degrees. [Channel geometry](channel-route.json) · [Trace bends](channel-bends.json)
+
+Three connections remain between placed components on LED18, LED23 and SERIAL_0. KiCad reproduces the saved fills and expected pad groups. Cutting LED27 restores revision 131’s four open connections. All component placements match the mechanical capture. A_U201 still requires the ESS ES9292QPRO land pattern for its 41 assigned terminals on 30 nets. [DRC](drc.json) · [ERC](erc.json) · [Pad connectivity](native-review.json) · [Cut test](channel-cut.json) · [Placement](placement.json) · [Codec terminals](unplaced.json)
+
+Four bonded ground tracks restore the adjacent reference at three narrow clearances. All edited signal centerlines retain ground coverage outside their own plated terminals. The farthest edited layer change is 5.04 mm from a ground via bonded to both reference planes. LED45 retains ground coverage on all five routing layers. The full native DRC also checks header and input thermal connections. [Reference coverage](reference-review.json) · [Ground tracks](ground-rails.json) · [LED45 verification](retained-led45.json)
+
+Rounding the In3.Cu SERIAL_1 driver escape increases the smallest included angle at this corner from 67.1 to 155.8 degrees. Its adjacent reference remains continuous and its measured copper clearance is 0.20015 mm. Local bends on LED28, LED29 and MCU_PERMIT also received smoother transitions. [Serial escape](serial-escape.json) · [Nearby bends](other-bends.json)
+
+The two-mesh DC model applies 96 mA at each LED header and 90 mA at each driver supply. Peak modeled header and driver drops are 9.845 mV and 11.076 mV. Revision 131 measured 9.720 mV and 10.619 mV under the same loads. KiCad exported 1,636 drills. The 1,290 through vias clear mask and paste openings, and the 21 intentional ground-via land contacts match revision 131. [Supply comparison](supply-comparison.json) · [Mask and paste](openings.json) · [Land contacts](lands.json) · [Drill export](drill-export.json)
