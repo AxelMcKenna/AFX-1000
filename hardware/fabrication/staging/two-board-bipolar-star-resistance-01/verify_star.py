@@ -1,0 +1,197 @@
+"""Estimate bipolar rail star-path DC resistance from a filled KiCad board, in milli-ohms."""
+
+import argparse
+import hashlib
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+import pcbnew
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.sparse.linalg import spsolve
+from shapely import Point, Polygon, contains_xy, get_parts, union_all
+
+from hardware.fabrication.capture_partial_board import polygons
+
+
+LAYERS = ("F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "In5.Cu", "In6.Cu", "B.Cu")
+P19 = {
+    "input": ("PWR_P19_SRC", ("E_J1", "1"), ("E_Q1", "3")),
+    "common": ("/E_rail_disconnect/P19_COMMON", ("E_Q1", "1"), ("E_Q2", "1")),
+    "output": ("PWR_P19", ("E_Q2", "3"), ("E_J3", "1")),
+}
+N19 = {
+    "input": ("PWR_N19_POST_NF", ("E_J1", "3"), ("E_Q3", "3")),
+    "common": ("PWR_N19_BANK_COMMON", ("E_Q3", "1"), ("E_Q4", "1")),
+    "output": ("PWR_N19", ("E_Q4", "3"), ("E_J3", "3")),
+}
+RAILS = {"P19": P19, "N19": N19}
+MODEL = (
+    "Board-only DC sheet network across all eight layers. Plated lands locally "
+    "equipotential, 25 um plated barrels, 1.6 mm stack with equal interlayer spacing. "
+    "Each source or sink ties its own physical front solder lands together. "
+    "Omits package, solder, wire, contacts and thermal rise."
+)
+
+
+def polygon_field(native):
+    return union_all([
+        Polygon(part["outer"], part["holes"]).buffer(0)
+        for part in polygons(native)
+    ])
+
+
+def board_geometry(board, net, source, sink):
+    layers = {name: board.GetLayerID(name) for name in LAYERS}
+    metal = {name: [] for name in LAYERS}
+    barrels = {}
+    terminals = {source: [], sink: []}
+    pads = [pad for footprint in board.GetFootprints() for pad in footprint.Pads()]
+    for item in [*board.GetTracks(), *pads]:
+        if item.GetNetname() != net:
+            continue
+        surfaces = {}
+        for name, layer in layers.items():
+            if item.IsOnLayer(layer):
+                outline = pcbnew.SHAPE_POLY_SET()
+                item.TransformShapeToPolygon(outline, layer, 0, 1000, pcbnew.ERROR_OUTSIDE)
+                outline.Simplify()
+                surfaces[name] = polygon_field(outline)
+                metal[name].append(surfaces[name])
+        drill = 0
+        if item.GetClass() == "PCB_VIA":
+            drill = item.GetDrillValue()
+        elif item.GetClass() == "PAD":
+            hole = item.GetDrillSize()
+            if hole.x != hole.y:
+                raise ValueError("A slotted terminal needs a slot barrel model")
+            drill = hole.x
+            label = item.GetParentFootprint().GetReference(), item.GetNumber()
+            if label in terminals:
+                terminals[label].append(surfaces["F.Cu"])
+        if drill:
+            point = item.GetPosition()
+            barrels[item.m_Uuid.AsString()] = (
+                Point(point.x * 1e-6, point.y * 1e-6), drill * 1e-6, surfaces
+            )
+
+    for zone in board.Zones():
+        if zone.GetIsRuleArea() or zone.GetNetname() != net:
+            continue
+        for name, layer in layers.items():
+            if zone.IsOnLayer(layer):
+                metal[name].append(polygon_field(zone.GetFilledPolysList(layer)))
+
+    if not all(terminals.values()):
+        raise ValueError(f"Missing terminal on {net}")
+    merged = {name: union_all(parts) for name, parts in metal.items()}
+    # Disjoint components in the XY union of all layers cannot share current.
+    overlay = union_all(list(merged.values()))
+    region = next(part for part in get_parts(overlay) if part.intersects(terminals[source][0]))
+    if not all(region.intersects(land) for lands in terminals.values() for land in lands):
+        raise ValueError(f"Terminal paths are disconnected on {net}")
+    barrels = {uid: b for uid, b in barrels.items() if region.intersects(b[2]["F.Cu"])}
+    holes = union_all([center.buffer(diameter / 2, quad_segs=24)
+                       for center, diameter, _ in barrels.values()])
+    copper = {name: shape.intersection(region).difference(holes)
+              for name, shape in merged.items()}
+    return region.bounds, copper, barrels, terminals
+
+
+def measure_mesh(bounds, copper, barrels, terminals, source, sink, pitch):
+    left, top, right, bottom = bounds
+    xx, yy = np.meshgrid(np.arange(left + pitch / 2, right, pitch),
+                         np.arange(top + pitch / 2, bottom, pitch))
+    count = 0
+    edges = []
+    annuli = {}
+    electrodes = {}
+    for layer in LAYERS:
+        inside = contains_xy(copper[layer], xx, yy)
+        nodes = np.full(xx.shape, -1)
+        nodes[inside] = np.arange(count, count + inside.sum())
+        count += inside.sum()
+        for first, second in ((nodes[1:], nodes[:-1]), (nodes[:, 1:], nodes[:, :-1])):
+            both = (first >= 0) & (second >= 0)
+            edges.append((first[both], second[both]))
+        nodes, px, py = nodes[inside], xx[inside], yy[inside]
+        for uid, (_, _, lands) in barrels.items():
+            if layer in lands:
+                annuli[layer, uid] = nodes[contains_xy(lands[layer], px, py)]
+        if layer == "F.Cu":
+            for label, lands in terminals.items():
+                cells = [nodes[contains_xy(land, px, py)] for land in lands]
+                if any(len(cell) == 0 for cell in cells):
+                    raise ValueError(f"Mesh failed to sample a physical land of {label}")
+                electrodes[label] = np.concatenate(cells)
+
+    # Locally short each annulus. The upper and lower faces retain finite
+    # barrel resistance. Each package terminal is ideal across its own lands.
+    node_map = np.arange(count)
+    for cells in annuli.values():
+        if len(cells):
+            node_map[cells] = cells[0]
+    for cells in electrodes.values():
+        grouped = np.unique(node_map[cells])
+        node_map[np.isin(node_map, grouped)] = grouped[0]
+    start = node_map[electrodes[source][0]]
+    end = node_map[electrodes[sink][0]]
+    first = np.concatenate([node_map[a] for a, _ in edges])
+    second = np.concatenate([node_map[b] for _, b in edges])
+    sheet_edges = len(first)
+    vertical = []
+    for uid, (_, diameter, _) in barrels.items():
+        for upper, lower in zip(LAYERS, LAYERS[1:]):
+            a = annuli.get((upper, uid), [])
+            b = annuli.get((lower, uid), [])
+            if len(a) and len(b):
+                vertical.append((node_map[a[0]], node_map[b[0]], diameter))
+    first = np.r_[first, np.array([a for a, _, _ in vertical], dtype=int)]
+    second = np.r_[second, np.array([b for _, b, _ in vertical], dtype=int)]
+    rows = []
+    for copper_um, temperature in ((35, 20), (70, 85)):
+        # Resistivity in ohm mm² / m, with millimetre geometry yielding milli-ohms.
+        rho = .01724 * (1 + .00393 * (temperature - 20))
+        sheet = np.full(sheet_edges, copper_um / 1000 / rho)
+        vertical_g = [math.pi * diameter * .025 / ((1.6 / 7) * rho)
+                      for _, _, diameter in vertical]
+        conductance = np.r_[sheet, vertical_g]
+        matrix = coo_matrix((
+            np.r_[conductance, conductance, -conductance, -conductance],
+            (np.r_[first, second, first, second], np.r_[first, second, second, first]),
+        ), shape=(count, count)).tocsr()
+        _, groups = connected_components(matrix, directed=False)
+        if groups[start] != groups[end]:
+            raise ValueError(f"Terminal paths disconnected at {pitch} mm mesh")
+        use = np.flatnonzero((groups == groups[start]) & (np.arange(count) != end))
+        injected = np.searchsorted(use, start)
+        currents = np.zeros(len(use))
+        currents[injected] = 1
+        resistance = spsolve(matrix[use][:, use], currents)[injected]
+        rows.append(dict(mesh_mm=pitch, copper_um=copper_um, temperature_C=temperature,
+                         resistance_mohm=float(resistance)))
+    return rows
+
+
+def run(board_path, rail, leg):
+    board = pcbnew.LoadBoard(str(board_path))
+    net, source, sink = RAILS[rail][leg]
+    bounds, copper, barrels, terminals = board_geometry(board, net, source, sink)
+    rows = []
+    for pitch in (.12, .08, .05):
+        rows.extend(measure_mesh(bounds, copper, barrels, terminals, source, sink, pitch))
+    return dict(rail=rail, leg=leg, board_sha256=hashlib.sha256(board_path.read_bytes()).hexdigest(),
+                kicad=pcbnew.GetBuildVersion(), net=net, source=source, sink=sink,
+                model=MODEL, xy_bounds_mm=bounds, rows=rows)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("board", type=Path)
+    parser.add_argument("leg", choices=P19)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--rail", choices=RAILS, default="P19")
+    args = parser.parse_args()
+    args.output.write_text(json.dumps(run(args.board, args.rail, args.leg), indent=2) + "\n")

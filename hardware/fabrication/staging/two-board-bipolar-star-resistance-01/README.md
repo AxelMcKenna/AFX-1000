@@ -1,0 +1,23 @@
+# ±19 V disconnect copper resistance
+
+The routed input and common-source copper on the +19 V disconnect total **4.321 mΩ** before the output reaches its header. The −19 V common-source copper alone measures **0.271 mΩ** in the same model. Each bipolar rail has a 1 mΩ allocation for its complete copper path. Both rails still need layout changes to meet this allocation. [Revision 638 board](../two-board-n12-output-capacitor-638/power_protection.kicad_pcb) · [Original disconnect design](../../../electronics/rail_disconnect/README.md) · [Electrical budget, `normal_drop`](../../../electronics/rail_disconnect/generated/electrical-screens.json)
+
+| Rail and section | Physical endpoints | Modeled resistance at 70 µm, 85 °C and 0.05 mm mesh |
+| --- | --- | ---: |
+| +19 V input | E_J1 pin 1 to all five E_Q1 drain lands | [1.0874 mΩ](p19-input.json) |
+| +19 V common source | All three E_Q1 source lands to all three E_Q2 source lands | [3.2338 mΩ](p19-common.json) |
+| −19 V common source | All three E_Q3 source lands to all three E_Q4 source lands | [0.2715 mΩ](n19-common.json) |
+
+The design also allocates 6 mΩ per hot MOSFET and screens a steady 26 mA load on each rail. With that load, the two measured +19 V sections contribute 0.1124 mV of modeled drop before the output copper, package, contacts and harness. Revision 638 has an open +19 V output and open −19 V input and output. Each end-to-end supply and ground loop still needs verification.
+
+The solver reads copper geometry and fills from the native board, samples 0.12, 0.08 and 0.05 mm meshes, and reports the board hash and KiCad version. It treats each package terminal as equipotential across its own physical solder lands. The model assumes eight uniformly spaced copper layers over a 1.6 mm board, 25 µm hole-wall plating, and uniform copper temperature. The two modeled stack cases use 35 µm copper at 20 °C and 70 µm at 85 °C. Actual stackup, current sharing inside each package, transient behavior and temperature rise still require verification.
+
+Run from the repository root with the KiCad 10 Python bindings, NumPy, SciPy and Shapely. [Solver](verify_star.py)
+
+```sh
+audit=hardware/fabrication/staging/two-board-bipolar-star-resistance-01
+board=hardware/fabrication/staging/two-board-n12-output-capacitor-638/power_protection.kicad_pcb
+PYTHONPATH=. python "$audit/verify_star.py" "$board" input /tmp/p19-input.json
+PYTHONPATH=. python "$audit/verify_star.py" "$board" common /tmp/p19-common.json
+PYTHONPATH=. python "$audit/verify_star.py" "$board" common /tmp/n19-common.json --rail N19
+```
