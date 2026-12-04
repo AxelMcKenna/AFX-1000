@@ -28,8 +28,8 @@ class PhysicalPad(NamedTuple):
         return f"{self.reference}:{self.number}"
 
 
-def physical_partitions(board):
-    """Use stable physical keys when legacy pads receive new UUIDs on each load."""
+def identify_pad_partitions(board):
+    """Return opens, the runtime UUID map and the partition keyed by physical lands."""
     opens, groups = pad_groups(board)
     keys = {}
     for footprint in board.GetFootprints():
@@ -49,7 +49,13 @@ def physical_partitions(board):
             keys[uid] = key
     if len(set(keys.values())) != len(keys):
         raise ValueError("Ambiguous coincident physical lands share the same key")
-    return opens, {frozenset(keys[uid] for uid in group) for group in groups}
+    return opens, keys, {frozenset(keys[uid] for uid in group) for group in groups}
+
+
+def physical_partitions(board):
+    """Use stable physical keys when legacy pads receive new UUIDs on each load."""
+    opens, _, groups = identify_pad_partitions(board)
+    return opens, groups
 
 
 def verify(parent_path, board_path, joins, refill=True):

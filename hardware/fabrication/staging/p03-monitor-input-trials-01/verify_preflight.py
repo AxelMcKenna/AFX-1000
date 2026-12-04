@@ -7,31 +7,13 @@ from pathlib import Path
 
 import pcbnew
 
-from hardware.fabrication.verify_power_surface_refill import pad_groups
+from hardware.fabrication.verify_power_pad_joins import identify_pad_partitions
 
 
 def inspect(board_path, expected_hash):
     assert hashlib.sha256(board_path.read_bytes()).hexdigest() == expected_hash
     board = pcbnew.LoadBoard(str(board_path))
-    count, groups = pad_groups(board)
-    identities = {}
-    for footprint in board.GetFootprints():
-        for pad in footprint.Pads():
-            if not pad.GetNetCode() or not pad.GetNumber():
-                continue
-            position = pad.GetPosition()
-            size = pad.GetSize()
-            identity = (footprint.GetReference(), pad.GetNumber(), position.x,
-                        position.y, pad.GetLayerName(), pad.GetShape(), size.x,
-                        size.y, round(pad.GetOrientationDegrees(), 8))
-            uid = pad.m_Uuid.AsString()
-            if uid in identities:
-                raise ValueError(f"Duplicate runtime pad UUID {uid}")
-            identities[uid] = identity
-
-    if len(set(identities.values())) != len(identities):
-        raise ValueError("Physical pad identities are ambiguous")
-    partitions = {frozenset(identities[u] for u in group) for group in groups}
+    count, identities, partitions = identify_pad_partitions(board)
     assert set().union(*partitions) == set(identities.values())
     return count, identities, partitions
 
@@ -48,10 +30,10 @@ def verify(manifest, parent, trial):
     for connection in review["verified_new_connections"]:
         names = set(connection)
         touched = {group for group in expected
-                   if any(f"{pad[0]}:{pad[1]}" in names for pad in group)}
+                   if any(pad.terminal in names for pad in group)}
         assert len(touched) == 2
         merged = frozenset.union(*touched)
-        assert names <= {f"{pad[0]}:{pad[1]}" for pad in merged}
+        assert names <= {pad.terminal for pad in merged}
         expected.difference_update(touched)
         expected.add(merged)
     assert after == before - len(review["verified_new_connections"])
