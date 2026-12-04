@@ -9,6 +9,17 @@ This check measures the nominal edge of each through-via drill against the neare
 
 Both boards specify eight copper layers and 1.6 mm thickness. All via drills are 0.30 mm. The 0.60 and 0.65 mm lands provide 0.15 and 0.175 mm nominal annular rings. On the signal board, 21 vias meet thermal ground lands under D_U3001, D_U3002 and D_U3003. Their drills clear the separate paste deposits and mask openings. Supplier review still needs to establish finished-hole tolerance, registration and tenting capability for this stack. [Signal lands](signal-lands.json) · [Signal plotted openings](signal-openings.json) · [Power lands](power-lands.json) · [Power plotted openings](power-openings.json)
 
+## Drill file verification
+
+Each hit in the exported plated and nonplated Excellon files matches one native board hole by position, plating, tool diameter and via or component function. The largest coordinate difference on either axis is 0.0005 mm, consistent with three decimal places in the exported millimetre coordinates. The drill files describe nominal tool geometry. Finished-hole tolerances and registration still require fabricator confirmation.
+
+| Board revision | Plated vias | Plated component holes | Nonplated holes | Total drill hits |
+| --- | ---: | ---: | ---: | ---: |
+| Signal 126 | 1,265 | 334 | 12 | 1,611 |
+| Power 637 | 1,924 | 183 | 23 | 2,130 |
+
+The results record the SHA-256 of each tested board. [Signal drill export](signal-drill-export.json) · [Power drill export](power-drill-export.json)
+
 ## Reproduction
 
 Run from the repository root with the editable board path in `board`. Use an empty directory in `plots` for each board. The land check uses KiCad 10 Python bindings. The plot check uses Gerbonara 1.6.3 and Shapely 2. Files record the board SHA-256, nearest via and signed clearance for each film.
@@ -16,6 +27,7 @@ Run from the repository root with the editable board path in `board`. Use an emp
 ```sh
 review=hardware/fabrication/staging/two-board-via-assembly-review-01
 kicad-cli pcb export gerbers --layers F.Paste,B.Paste,F.Mask,B.Mask -o "$plots" "$board"
+python3 "$review/verify_drill_export.py" "$board" "$plots/drill-export.json"
 python3 "$review/measure_lands.py" "$board" "$plots/lands.json"
 PYTHONPATH=. python3 "$review/measure_openings.py" "$board" "$plots" "$plots/lands.json" "$plots/openings.json"
 ```
