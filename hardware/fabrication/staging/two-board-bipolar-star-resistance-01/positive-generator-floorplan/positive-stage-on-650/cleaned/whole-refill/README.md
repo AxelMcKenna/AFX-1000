@@ -7,3 +7,5 @@ All 13 isolation midlines clear the refilled copper. At the relocated Si8751 and
 On B.Cu the six negative-controller return widths retain their 2.5439–2.8887 mm range, matching revision 650 at each pair. Across 32 width, supply and layer combinations the connected contact pairs also match revision 650. [Controller paths](controller-return.json) · [Other power-plane pairs](supply-widths.json)
 
 The LT3080 feedback still spans the carrier on this board. The unchanged-schematic placement study evaluates both local positive regulators and their shared reference. [Feedback and return geometry](../../../local-servo-study/README.md)
+
+The +19 V switched path measures 0.489646 mΩ with nominal 70 µm copper and 25 µm via plating at 85 °C on the 0.030 mm mesh. The conditional mixed-copper and plating stress case measures 0.624637 mΩ. The respective 0.050 mm mesh results are 0.499521 and 0.637194 mΩ. These resistance estimates cover the three routed copper spans and their via transfers. The fabricator’s guaranteed copper, finished drill and plating envelope remains open. [Assumptions and mesh convergence](process-corners.json)
