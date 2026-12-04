@@ -1,0 +1,5 @@
+# Auxiliary supply sense routing
+
+The E28_AUX_SENSE signal reaches supervisor E_U19 pin 1 from the divider shared by E_R138 pin 2 and E_R139 pin 1. The 8.91 mm route uses two through vias. Moving F_C4 by 0.79 mm horizontally and 0.38 mm vertically preserves both bypass connections. Native reload of the integrated regulator board verifies 248 to 247 opens, accounting for both relocated capacitor lands and preserving every other pad group. [Parent project](../regulator/power_protection.kicad_pro) · [Routing and placement patch](aux-sense.patch) · [Connectivity and board hashes](preflight.json)
+
+The moved capacitor courtyard clears F_C22 by 1.68 mm and the board edge by 21.32 mm. The closest foreign copper to either moved pad is 0.303 mm away. The edited tracks and vias have 0.203 mm minimum spacing to foreign fixed copper and 0.109 mm minimum drill-to-pad opening clearance. Full combined refill and DRC remain pending. [Placement](placement.json) · [Copper and drill measurements](clearance.json)
