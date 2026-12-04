@@ -8,7 +8,7 @@ The routed input and common-source copper on the +19 V disconnect total **4.321 
 | +19 V common source | All three E_Q1 source lands to all three E_Q2 source lands | [3.2338 mΩ](p19-common.json) |
 | −19 V common source | All three E_Q3 source lands to all three E_Q4 source lands | [0.2715 mΩ](n19-common.json) |
 
-The front copper trial reduces the two +19 V sections to 2.576 mΩ. [Front copper trial](p19-spreading-trial/README.md)
+The corrected front copper trial reduces the two +19 V sections to 2.5145 mΩ and passes native geometry and schematic-parity DRC. [Front copper trial](p19-spreading-trial/corrected/README.md)
 
 The design also allocates 6 mΩ per hot MOSFET and screens a steady 26 mA load on each rail. With that load, the two measured +19 V sections contribute 0.1124 mV of modeled drop before the output copper, package, contacts and harness. Revision 638 has an open +19 V output and open −19 V input and output. Each end-to-end supply and ground loop still needs verification.
 

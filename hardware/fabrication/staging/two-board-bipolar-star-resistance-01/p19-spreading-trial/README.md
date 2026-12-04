@@ -1,5 +1,9 @@
 # +19 V front copper trial
 
+The corrected two-zone variant reduces the routed sections to 2.5145 mΩ and passes native geometry and schematic-parity DRC. [Corrected trial](corrected/README.md)
+
+## Earlier split-zone trial
+
 Nine front-layer pours widen the existing current paths from E_J1 to E_Q1 and between the E_Q1 and E_Q2 source banks. With the trial copper filled by KiCad, the two sections total **2.576 mΩ**, down from 4.321 mΩ on revision 638. The common-source section still exceeds the complete 1 mΩ copper allocation. The drain-to-header connection remains open. [Parent audit](../README.md) · [Trial board patch](p19-spreading.patch)
 
 | Section | Revision 638 | Trial |
