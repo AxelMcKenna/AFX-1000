@@ -31,6 +31,8 @@ The 63 µm and 20 µm cases perturb foil and plating independently using the ref
 
 On the drain-transfer routing, refining the pitch from 0.050 mm to 0.040 mm changes the reference result by 0.36% and the mixed-process result by 0.46%, relative to their respective 0.040 mm estimates. The corresponding auxiliary-branch changes are 0.06% and 0.32%. Refining the drain-transfer routing again from 0.040 mm to 0.030 mm changes its nominal result by 1.27% and its mixed-process result by 1.19%, relative to the 0.030 mm estimates. The mesh differences vary with resolution and do not establish an error bound. Supplier acceptance and actual dimensional variation are separate from mesh resolution.
 
+An independent 0.025 mm solve on the complete 533-zone refill gives **0.48785 mΩ** for the reference construction and **0.62314 mΩ** under mixed-process stress. The changes from 0.030 mm are 0.17% and 0.14% relative to the 0.025 mm estimates. At 0.025 mm, the reference regulator-to-drain, common-source and protected-output contributions are 0.23307, 0.07454 and 0.18024 mΩ. [Complete refill and fine-mesh material inputs](native-drain-transfers/whole-refill-process-corners.json)
+
 Run the following from the repository root with its KiCad Python environment. Pass the exact reconstructed board identified by the corresponding report hash.
 
 ```sh
