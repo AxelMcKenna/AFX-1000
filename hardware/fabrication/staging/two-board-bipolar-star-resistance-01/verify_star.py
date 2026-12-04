@@ -18,11 +18,13 @@ from hardware.fabrication.capture_partial_board import polygons
 
 LAYERS = ("F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "In5.Cu", "In6.Cu", "B.Cu")
 P19 = {
+    "capacitor": ("PWR_P19", ("E_C4", "1"), ("E_J3", "1")),
     "input": ("PWR_P19_SRC", ("E_J1", "1"), ("E_Q1", "3")),
     "common": ("/E_rail_disconnect/P19_COMMON", ("E_Q1", "1"), ("E_Q2", "1")),
     "output": ("PWR_P19", ("E_Q2", "3"), ("E_J3", "1")),
 }
 N19 = {
+    "capacitor": ("PWR_N19", ("E_C8", "2"), ("E_J3", "3")),
     "input": ("PWR_N19_POST_NF", ("E_J1", "3"), ("E_Q3", "3")),
     "common": ("PWR_N19_BANK_COMMON", ("E_Q3", "1"), ("E_Q4", "1")),
     "output": ("PWR_N19", ("E_Q4", "3"), ("E_J3", "3")),
