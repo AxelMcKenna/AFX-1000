@@ -9,3 +9,5 @@ The cleanup removed 131 pieces of dangling copper, shortened the 3.3 V, positive
 All 2,031 through vias use a 0.30 mm drill and clear the surface-mount lands by at least 0.10 mm from the drill edge. All 20 moved footprints match the transformed pads and captured body envelopes. The paired geometry comparison covers 1,101 power footprints and 477 signal footprints on signal revision 132. Supplier body heights remain provisional. [Drill-to-land geometry](lands.json) · [Moved footprints](moved-placement.json) · [Paired placement](paired-placement.json)
 
 This is a staged board. The full 540-zone refill, schematic-parity DRC and power-plane checks are pending on this revision.
+
+KiCad exported 2,237 drill hits. The smallest drill-edge gap to either plotted mask or paste is 0.120 mm on the front and 0.105 mm on the back. [Drill export](drill.json) · [Mask and paste](openings.json)
