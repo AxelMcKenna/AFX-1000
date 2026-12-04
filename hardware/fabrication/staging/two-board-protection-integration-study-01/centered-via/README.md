@@ -1,0 +1,3 @@
+# Digital supply via at the positive regulator stage
+
+KiCad flagged a zero-length 0.45 mm F.Cu track at (41.75, 146.75) mm where the E28_MASTER_ENABLE trace passes the digital supply. Removing that track preserves every physical land group in both integrated layouts tested. The filled combined board retains 258 opens, and the board with the additional ramp and clamp connections retains 256. The existing via annulus covers the full copper disk of the removed segment. The verification record identifies the removed object and each before-and-after board hash. Repeat DRC is pending on the corrected copper. [Native checks and exact edit](checks.json)
