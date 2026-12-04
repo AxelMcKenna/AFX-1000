@@ -20,16 +20,16 @@ The 63 µm and 20 µm cases perturb foil and plating independently using the ref
 
 ## Mesh refinement
 
-| Native copper route and construction | 0.075 mm | 0.050 mm | 0.040 mm |
-| --- | ---: | ---: | ---: |
-| Auxiliary branches, reference | 0.95136 mΩ | 0.92935 mΩ | 0.92880 mΩ |
-| Auxiliary branches, historical material maxima | 1.06896 mΩ | 1.04470 mΩ | 1.04312 mΩ |
-| Auxiliary branches, mixed-process stress | 1.19463 mΩ | 1.16799 mΩ | 1.16426 mΩ |
-| Drain transfers, reference | 0.50973 mΩ | 0.49666 mΩ | 0.49489 mΩ |
-| Drain transfers, historical material maxima | 0.57315 mΩ | 0.55881 mΩ | 0.55666 mΩ |
-| Drain transfers, mixed-process stress | 0.65012 mΩ | 0.63433 mΩ | 0.63144 mΩ |
+| Native copper route and construction | 0.075 mm | 0.050 mm | 0.040 mm | 0.030 mm |
+| --- | ---: | ---: | ---: | ---: |
+| Auxiliary branches, reference | 0.95136 mΩ | 0.92935 mΩ | 0.92880 mΩ | 0.92354 mΩ |
+| Auxiliary branches, historical material maxima | 1.06896 mΩ | 1.04470 mΩ | 1.04312 mΩ | 1.03767 mΩ |
+| Auxiliary branches, mixed-process stress | 1.19463 mΩ | 1.16799 mΩ | 1.16426 mΩ | 1.15895 mΩ |
+| Drain transfers, reference | 0.50973 mΩ | 0.49666 mΩ | 0.49489 mΩ | 0.48868 mΩ |
+| Drain transfers, historical material maxima | 0.57315 mΩ | 0.55881 mΩ | 0.55666 mΩ | — |
+| Drain transfers, mixed-process stress | 0.65012 mΩ | 0.63433 mΩ | 0.63144 mΩ | 0.62401 mΩ |
 
-On the drain-transfer routing, refining the pitch from 0.050 mm to 0.040 mm changes the reference result by 0.36% and the mixed-process result by 0.46%, relative to their respective 0.040 mm estimates. The corresponding auxiliary-branch changes are 0.06% and 0.32%. Successive mesh differences describe numerical sensitivity. Supplier acceptance and actual dimensional variation are separate from mesh resolution.
+On the drain-transfer routing, refining the pitch from 0.050 mm to 0.040 mm changes the reference result by 0.36% and the mixed-process result by 0.46%, relative to their respective 0.040 mm estimates. The corresponding auxiliary-branch changes are 0.06% and 0.32%. Refining the drain-transfer routing again from 0.040 mm to 0.030 mm changes its nominal result by 1.27% and its mixed-process result by 1.19%, relative to the 0.030 mm estimates. The mesh differences vary with resolution and do not establish an error bound. Supplier acceptance and actual dimensional variation are separate from mesh resolution.
 
 Run the following from the repository root with its KiCad Python environment. Pass the exact reconstructed board identified by the corresponding report hash.
 
