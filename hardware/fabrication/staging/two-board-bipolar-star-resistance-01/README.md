@@ -14,6 +14,8 @@ The design also allocates 6 mΩ per hot MOSFET and screens a steady 26 mA load o
 
 The first output searches placed a transfer at y=108.500 mm on the board cut, or 0.350 mm outside the cut. Both paths were rejected. A 0.60 mm via land needs its center at least 0.80 mm inside the outline to satisfy the 0.50 mm copper-to-edge clearance. [Output transfer edge checks](output-edge-review.json)
 
+A later trial places the transfer 4.25 mm inside the board edge and connects all five output drain lands with a modeled 10.7466 mΩ from drain to header. [Protected output feed trial](p19-output-feed-trial/README.md)
+
 The solver reads copper geometry and fills from the native board, samples 0.12, 0.08 and 0.05 mm meshes, and reports the board hash and KiCad version. It treats each package terminal as equipotential across its own physical solder lands. The model assumes eight uniformly spaced copper layers over a 1.6 mm board, 25 µm hole-wall plating, and uniform copper temperature. The two modeled stack cases use 35 µm copper at 20 °C and 70 µm at 85 °C. Actual stackup, current sharing inside each package, transient behavior and temperature rise still require verification.
 
 Run from the repository root with the KiCad 10 Python bindings, NumPy, SciPy and Shapely. [Solver](verify_star.py)
