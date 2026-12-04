@@ -30,7 +30,7 @@ The characterization ADC driver board does not complete the codec board.
 
 ## PCB fabrication and assembly
 
-The two-board via review measures nominal drill edges against the exported mask and paste openings. On power revision 655 the minimum nominal via-drill edge clearance is 0.120 mm to front mask and 0.105 mm to back mask. The front and back paste openings have the same respective minima. Supplier registration and via tenting remain to be confirmed. [Revision 655 plotted openings](staging/two-board-fan-watchdog-overvoltage-655/openings.json) · [Two-board measurements](staging/two-board-via-assembly-review-01/README.md)
+The two-board via review measures nominal drill edges against the exported mask and paste openings. On power revision 656 the minimum nominal via-drill edge clearance is 0.120 mm to front mask and 0.105 mm to back mask. The front and back paste openings have the same respective minima. Supplier registration and via tenting remain to be confirmed. [Revision 656 plotted openings](staging/two-board-rail-supervision-sense-656/openings.json) · [Two-board measurements](staging/two-board-via-assembly-review-01/README.md)
 
 The current consolidation target is two main PCBs. The [integrated signal
 checkpoint](staging/two-board-signal-routed-native-03/README.md) has a provisional
