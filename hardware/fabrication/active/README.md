@@ -1,13 +1,13 @@
 # Current hardware designs
 
-The LTC2910 now monitors the digital 5 V, analog 5 V and negative 19 V dividers. [Revision 641](../staging/two-board-ltc2910-monitors-641/README.md)
+The positive 12 V output capacitor connects to the protected output header through one plated via. [Revision 642](../staging/two-board-p12-output-capacitor-642/README.md)
 [TBP50](../staging/two-board-fabrication-status-50/status.json) remains an earlier recorded selection.
 Neither board is ready for fabrication.
 
 | Design | Editable project | Review |
 | --- | --- | --- |
 | Signal main | [KiCad project](../../cad/signal_completion/native-routes-128/signal_main.kicad_pro) | [7 opens and missing codec footprint](../../cad/signal_completion/native-routes-128/README.md) |
-| Power/protection | [KiCad project](../staging/two-board-ltc2910-monitors-641/power_protection.kicad_pro) | [279 opens and three verified rail-monitor inputs](../staging/two-board-ltc2910-monitors-641/README.md) |
+| Power/protection | [KiCad project](../staging/two-board-p12-output-capacitor-642/power_protection.kicad_pro) | [278 opens and verified positive 12 V capacitor feed](../staging/two-board-p12-output-capacitor-642/README.md) |
 
 Supporting inventories retain their own revision scope; the latest [control-return survey](../staging/two-board-control-return-survey-after-08/survey.json) covers TBP67. Earlier inventories cover [startup connectivity](../staging/two-board-startup-connectivity-survey-06/README.md),
 [local startup cells](../staging/two-board-startup-cell-survey-04/README.md) and
