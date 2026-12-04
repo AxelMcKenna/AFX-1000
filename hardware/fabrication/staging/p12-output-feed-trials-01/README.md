@@ -23,3 +23,14 @@ E_C12 has an 8.5 × 8.5 mm installed-body envelope. On revision 638 its center s
 Two pours on B.Cu and In3.Cu connect E_C12 pin 1 to E_J3 pin 4 through one 0.30 mm plated via. KiCad reports 282 opens, zero geometry violations and zero schematic-parity discrepancies. All physical land partitions match the single intended join. The four existing ground fills each lose a 0.791 mm² antipad at the transfer. Their region counts stay constant, no adjacent track loses reference metal, and all existing power-rail fills remain intact. [Trial board](one-transfer/power_protection.kicad_pcb) · [Layout](one-transfer/shape.json) · [DRC](one-transfer/drc.json) · [Physical connectivity](one-transfer/physical-pad-groups.json) · [Changed copper](one-transfer/fill-effects.json)
 
 The 0.05 mm mesh gives 25.04 mΩ between the capacitor and header at 70 µm copper and 85 °C. On B.Cu, the longest interval without ground on the immediately adjacent layer is 38.87 mm. A ground region bonded to both main references lies within two layers of the route except for intervals up to 1.07 mm. No other poured supply plane lies between this centerline and the deeper ground in the immediate-reference gaps. The ground pads at both ends overlap both main ground fills. The smallest drill-edge clearance to a plotted mask or paste opening is 0.105 mm. Transient qualification remains open. [Resistance](one-transfer/p12-terminal-resistance.json) · [Return coverage](one-transfer/return-path.json) · [Ground bonds and intervening planes](one-transfer/return-bonds.json) · [Mask and paste clearances](one-transfer/openings.json)
+
+## Widened single-transfer trial on revision 638
+
+Widening the same two capacitor pours lowers modeled branch resistance from 25.04 to 16.58 mΩ at 70 µm and 85 °C on the 0.05 mm mesh. The 0.08 mm mesh gives 16.58 mΩ. The board retains the transfer at (53.4, 131.2) mm. The physical land check finds 282 opens and exactly the intended capacitor-to-header join. The widening changes only the two positive 12 V zone definitions and their saved fills. The 1 mΩ allocation applies to the separate switch-to-star path. [Resistance](widened-one-transfer/p12-terminal-resistance.json) · [Physical connectivity and board hash](widened-one-transfer/physical-pad-groups.json) · [Earlier single-transfer drill export](one-transfer/drill-export.json)
+
+Run the following from this directory to reconstruct the wider trial board byte for byte.
+
+```sh
+patch --output=/tmp/power_protection.kicad_pcb one-transfer/power_protection.kicad_pcb widened-one-transfer/widen.patch
+sha256sum /tmp/power_protection.kicad_pcb
+```
