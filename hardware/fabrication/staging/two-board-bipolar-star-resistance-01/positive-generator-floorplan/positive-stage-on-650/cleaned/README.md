@@ -11,3 +11,5 @@ All 2,031 through vias use a 0.30 mm drill and clear the surface-mount lands by 
 This is a staged board. The full 540-zone refill, schematic-parity DRC and power-plane checks are pending on this revision.
 
 KiCad exported 2,237 drill hits. The smallest drill-edge gap to either plotted mask or paste is 0.120 mm on the front and 0.105 mm on the back. [Drill export](drill.json) · [Mask and paste](openings.json)
+
+The whole-board refill retained all seven connectivity gains, cleared the 13 isolation midlines and preserved the sampled power-plane paths. [Complete refill and return-width checks](whole-refill/README.md)
