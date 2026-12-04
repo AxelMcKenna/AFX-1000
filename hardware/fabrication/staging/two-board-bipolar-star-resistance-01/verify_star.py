@@ -29,7 +29,19 @@ N19 = {
     "common": ("PWR_N19_BANK_COMMON", ("E_Q3", "1"), ("E_Q4", "1")),
     "output": ("PWR_N19", ("E_Q4", "3"), ("E_J3", "3")),
 }
-RAILS = {"P19": P19, "N19": N19}
+P12 = {
+    "capacitor": ("PWR_P12", ("E_C12", "1"), ("E_J3", "4")),
+    "input": ("PWR_P12_SRC", ("E_J1", "4"), ("E_Q5", "3")),
+    "common": ("/E_rail_disconnect/P12_COMMON", ("E_Q5", "1"), ("E_Q6", "1")),
+    "output": ("PWR_P12", ("E_Q6", "3"), ("E_J3", "4")),
+}
+N12 = {
+    "capacitor": ("PWR_N12", ("E_C16", "2"), ("E_J3", "5")),
+    "input": ("PWR_N12_POST_NF", ("E_J1", "5"), ("E_Q7", "3")),
+    "common": ("PWR_N12_BANK_COMMON", ("E_Q7", "1"), ("E_Q8", "1")),
+    "output": ("PWR_N12", ("E_Q8", "3"), ("E_J3", "5")),
+}
+RAILS = {"P19": P19, "N19": N19, "P12": P12, "N12": N12}
 MODEL = (
     "Board-only DC sheet network across all eight layers. Plated lands locally "
     "equipotential, 25 um plated barrels, 1.6 mm stack with equal interlayer spacing. "
