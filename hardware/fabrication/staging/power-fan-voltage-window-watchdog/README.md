@@ -1,0 +1,5 @@
+# Fan health, overvoltage and watchdog routing
+
+The fan health signal connects F_U12 pin 4 to F_U13 pin 1. The negative 12 V overvoltage indication connects N_U15 pin 13 to N_U43 pin 10. Moving the negative 19 V watchdog capacitor N_C1 beside N_U3 also connects their timing pins. A native KiCad reload confirms that these three connections reduce the centered clamp LED layout from 262 opens to 259. Every other physical pad group is preserved, including the relocated capacitor’s ground connection. Combined copper refill, return-path measurements and design-rule checks are pending. [Connectivity and exact board hashes](preflight.json) · [Routing patch against the centered clamp LED layout](routing.patch)
+
+The individual edits are recorded with their placement and clearance checks. [Fan health](../fan-health-gate-on-653/README.md) · [Overvoltage indication](../negative-output-overvoltage-gate-on-653/README.md) · [Watchdog capacitor](../two-board-watchdog-timing-placement-study-01/README.md)
