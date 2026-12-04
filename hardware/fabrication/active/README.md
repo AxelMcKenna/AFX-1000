@@ -1,13 +1,13 @@
 # Current hardware designs
 
-The auxiliary disconnect timer now connects to its five timing capacitors. [Revision 651](../staging/two-board-disconnect-timer-input-651/README.md)
+The negative 19 V disconnect summing input and the negative startup translator pull-down are connected. [Revision 652](../staging/two-board-disconnect-translator-inputs-652/README.md)
 [TBP50](../staging/two-board-fabrication-status-50/status.json) remains an earlier recorded selection.
 Neither board is ready for fabrication.
 
 | Design | Editable project | Review |
 | --- | --- | --- |
 | Signal main | [KiCad project](../../cad/signal_completion/native-routes-133/signal_main.kicad_pro) | [2 opens and missing codec footprint](../../cad/signal_completion/native-routes-133/README.md) |
-| Power/protection | [KiCad project](../staging/two-board-disconnect-timer-input-651/power_protection.kicad_pro) | [269 opens and verified disconnect timer](../staging/two-board-disconnect-timer-input-651/README.md) |
+| Power/protection | [KiCad project](../staging/two-board-disconnect-translator-inputs-652/power_protection.kicad_pro) | [267 opens and verified disconnect and translator inputs](../staging/two-board-disconnect-translator-inputs-652/README.md) |
 
 Supporting inventories retain their own revision scope; the latest [control-return survey](../staging/two-board-control-return-survey-after-08/survey.json) covers TBP67. Earlier inventories cover [startup connectivity](../staging/two-board-startup-connectivity-survey-06/README.md),
 [local startup cells](../staging/two-board-startup-cell-survey-04/README.md) and
