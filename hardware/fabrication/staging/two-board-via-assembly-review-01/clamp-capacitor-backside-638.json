@@ -1,5 +1,5 @@
 {
-  "stage": "Placement and manufacturing preflight. Copper fills are inherited from power revision 638. Native refill and electrical signoff are separate steps.",
+  "stage": "Verified N_C97 placement on power revision 638. Apply the placement patch first, then the refill patch, to reconstruct the fully checked board.",
   "parent_board": "hardware/fabrication/staging/two-board-n12-output-capacitor-638/power_protection.kicad_pcb",
   "parent_sha256": "9b74bf7dab4a2018dc65de2865cb63d8fab09e6602178179d45c3ac4cd928c2b",
   "trial_sha256": "099fbfb00c0a1a925ab061ac1cbf8fac811cdf1d5efd6d9f6d3ab8b72f06cf7d",
@@ -183,5 +183,179 @@
       "other_pad_groups_preserved": true,
       "cut_opens": 284
     }
-  ]
+  ],
+  "native_refill": {
+    "fully_refilled_board_sha256": "9987763b827466bf4353adef13c9b4befeefd550b0d0ac7f563eda636896078e",
+    "refill_patch": "clamp-capacitor-backside-638-refill.patch",
+    "refill_patch_sha256": "17a9800442864ae8129b58af837e9f31f0dc3f83a699546f784859e15519709e",
+    "both_patches_replay_byte_identically": true,
+    "connectivity": {
+      "candidate_sha256": "9987763b827466bf4353adef13c9b4befeefd550b0d0ac7f563eda636896078e",
+      "parent_sha256": "9b74bf7dab4a2018dc65de2865cb63d8fab09e6602178179d45c3ac4cd928c2b",
+      "native_opens": 283,
+      "baseline_opens": 283,
+      "all_named_pad_partitions_preserved": true,
+      "saved_refill_reproduced": true
+    },
+    "physical_land_group_check": {
+      "parent_sha256": "9b74bf7dab4a2018dc65de2865cb63d8fab09e6602178179d45c3ac4cd928c2b",
+      "candidate_sha256": "9987763b827466bf4353adef13c9b4befeefd550b0d0ac7f563eda636896078e",
+      "parent_opens": 283,
+      "opens": 283,
+      "physical_lands": 3481,
+      "preserved_all_pad_partitions": true,
+      "land_identity": "Reference, pin, position and physical layers for all unmoved pads. The two unique N_C97 pins are matched by reference and pin individually across the placement and side change."
+    },
+    "fill_changes": [
+      {
+        "net": "PWR_AGND",
+        "layer": "In1.Cu",
+        "removed_mm2": 7.580249826794464e-08,
+        "added_mm2": 0.8725420800670078,
+        "parent_regions": 11,
+        "candidate_regions": 11,
+        "adjacent_trace_losses": []
+      },
+      {
+        "net": "PWR_AGND",
+        "layer": "In6.Cu",
+        "removed_mm2": 7.534099770520607e-08,
+        "added_mm2": 0.8725420820805067,
+        "parent_regions": 14,
+        "candidate_regions": 14,
+        "adjacent_trace_losses": []
+      }
+    ],
+    "geometry_violations": 0,
+    "schematic_parity_violations": 0,
+    "ignored_checks": 0,
+    "unconnected_items": 283,
+    "erc_warnings": [
+      [
+        "ground_pin_not_ground",
+        "warning",
+        "Pin GND1 not connected to ground net"
+      ],
+      [
+        "ground_pin_not_ground",
+        "warning",
+        "Pin GND1 not connected to ground net"
+      ]
+    ],
+    "independent_segment_cuts": [
+      {
+        "opened_segment": "8dace63d-3fb9-53ab-a0b8-3449e76b6fa5",
+        "net": "PWR_NF_RAW5",
+        "pad": "N_C97:1",
+        "previous_connected_pads": 3,
+        "opened_pad_isolated": true,
+        "other_pad_groups_preserved": true,
+        "cut_opens": 284
+      },
+      {
+        "opened_segment": "f5366348-3a57-5931-ab10-e22b2d36e2b1",
+        "net": "PWR_AGND",
+        "pad": "N_C97:2",
+        "previous_connected_pads": 675,
+        "opened_pad_isolated": true,
+        "other_pad_groups_preserved": true,
+        "cut_opens": 284
+      }
+    ],
+    "isolation_midline_intersections": 0,
+    "verified_excellon": {
+      "board": "power_protection.kicad_pcb",
+      "board_sha256": "9987763b827466bf4353adef13c9b4befeefd550b0d0ac7f563eda636896078e",
+      "kicad": "10.0.8-10.0.8~ubuntu24.04.1",
+      "total": 2133,
+      "maximum_axis_rounding_mm": 0.0005,
+      "tools": [
+        {
+          "plating": "NPTH",
+          "function": "ComponentDrill",
+          "tool_mm": 0.9,
+          "hits": 2
+        },
+        {
+          "plating": "NPTH",
+          "function": "ComponentDrill",
+          "tool_mm": 2.4,
+          "hits": 11
+        },
+        {
+          "plating": "NPTH",
+          "function": "ComponentDrill",
+          "tool_mm": 2.6,
+          "hits": 2
+        },
+        {
+          "plating": "NPTH",
+          "function": "ComponentDrill",
+          "tool_mm": 4.2,
+          "hits": 6
+        },
+        {
+          "plating": "NPTH",
+          "function": "ComponentDrill",
+          "tool_mm": 9.0,
+          "hits": 2
+        },
+        {
+          "plating": "PTH",
+          "function": "ComponentDrill",
+          "tool_mm": 0.75,
+          "hits": 44
+        },
+        {
+          "plating": "PTH",
+          "function": "ComponentDrill",
+          "tool_mm": 0.8,
+          "hits": 38
+        },
+        {
+          "plating": "PTH",
+          "function": "ComponentDrill",
+          "tool_mm": 0.95,
+          "hits": 12
+        },
+        {
+          "plating": "PTH",
+          "function": "ComponentDrill",
+          "tool_mm": 1.0,
+          "hits": 74
+        },
+        {
+          "plating": "PTH",
+          "function": "ComponentDrill",
+          "tool_mm": 1.2,
+          "hits": 6
+        },
+        {
+          "plating": "PTH",
+          "function": "ComponentDrill",
+          "tool_mm": 1.6,
+          "hits": 3
+        },
+        {
+          "plating": "PTH",
+          "function": "ComponentDrill",
+          "tool_mm": 2.2,
+          "hits": 6
+        },
+        {
+          "plating": "PTH",
+          "function": "ViaDrill",
+          "tool_mm": 0.3,
+          "hits": 1927
+        }
+      ]
+    },
+    "through_vias": 1927,
+    "plotted_drill_minima_mm": {
+      "F.Paste": 0.12,
+      "B.Paste": 0.105,
+      "F.Mask": 0.12,
+      "B.Mask": 0.105
+    }
+  }
 }
