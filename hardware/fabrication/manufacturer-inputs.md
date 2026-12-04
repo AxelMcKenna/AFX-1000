@@ -30,7 +30,7 @@ The characterization ADC driver board does not complete the codec board.
 
 ## PCB fabrication and assembly
 
-The two-board via review measures nominal drill edges against the exported mask and paste openings. The smallest power-board mask clearance is 0.1246 mm. Supplier registration and via tenting remain to be confirmed. [Two-board measurements](staging/two-board-via-assembly-review-01/README.md)
+The two-board via review measures nominal drill edges against the exported mask and paste openings. On power revision 638 the minimum nominal via-drill edge clearance is 0.120 mm to front mask and 0.105 mm to back mask. The front and back paste openings have the same respective minima. Supplier registration and via tenting remain to be confirmed. [Revision 638 plotted openings](staging/two-board-n12-output-capacitor-638/openings.json) · [Two-board measurements](staging/two-board-via-assembly-review-01/README.md)
 
 The current consolidation target is two main PCBs. The [integrated signal
 checkpoint](staging/two-board-signal-routed-native-03/README.md) has a provisional
