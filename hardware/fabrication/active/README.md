@@ -1,13 +1,13 @@
 # Current hardware designs
 
-The raw 5 V supply reaches both negative startup translators and sets the direction of N_U27. [Revision 653](../staging/two-board-negative-translator-supplies-653/README.md)
+The shared clamp LED supply reaches both negative startup channels. [Revision 654](../staging/two-board-clamp-led-supply-654/README.md)
 [TBP50](../staging/two-board-fabrication-status-50/status.json) remains an earlier recorded selection.
 Neither board is ready for fabrication.
 
 | Design | Editable project | Review |
 | --- | --- | --- |
 | Signal main | [KiCad project](../../cad/signal_completion/native-routes-135/signal_main.kicad_pro) | [0 opens and missing codec footprint](../../cad/signal_completion/native-routes-135/README.md) |
-| Power/protection | [KiCad project](../staging/two-board-negative-translator-supplies-653/power_protection.kicad_pro) | [264 opens and verified negative translator supplies](../staging/two-board-negative-translator-supplies-653/README.md) |
+| Power/protection | [KiCad project](../staging/two-board-clamp-led-supply-654/power_protection.kicad_pro) | [262 opens and verified clamp LED supply](../staging/two-board-clamp-led-supply-654/README.md) |
 
 Supporting inventories retain their own revision scope; the latest [control-return survey](../staging/two-board-control-return-survey-after-08/survey.json) covers TBP67. Earlier inventories cover [startup connectivity](../staging/two-board-startup-connectivity-survey-06/README.md),
 [local startup cells](../staging/two-board-startup-cell-survey-04/README.md) and
