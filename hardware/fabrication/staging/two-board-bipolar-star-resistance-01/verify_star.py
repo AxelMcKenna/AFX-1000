@@ -18,6 +18,8 @@ from hardware.fabrication.capture_partial_board import polygons
 
 LAYERS = ("F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "In5.Cu", "In6.Cu", "B.Cu")
 P19 = {
+    "regulator_header": ("PWR_P19_SRC", ("P_U7", "1+2+3+9"), ("P_J2", "1")),
+    "regulator_capacitor": ("PWR_P19_SRC", ("P_U7", "1+2+3+9"), ("P_C37", "1")),
     "capacitor": ("PWR_P19", ("E_C4", "1"), ("E_J3", "1")),
     "input": ("PWR_P19_SRC", ("E_J1", "1"), ("E_Q1", "3")),
     "common": ("/E_rail_disconnect/P19_COMMON", ("E_Q1", "1"), ("E_Q2", "1")),
@@ -45,7 +47,7 @@ RAILS = {"P19": P19, "N19": N19, "P12": P12, "N12": N12}
 MODEL = (
     "Board-only DC sheet network across all eight layers. Plated lands locally "
     "equipotential, 25 um plated barrels, 1.6 mm stack with equal interlayer spacing. "
-    "Each source or sink ties its own physical front solder lands together. "
+    "Each source or sink ties its own physical solder lands on the mounting face together. "
     "Omits package, solder, wire, contacts and thermal rise."
 )
 
@@ -62,6 +64,7 @@ def board_geometry(board, net, source, sink):
     metal = {name: [] for name in LAYERS}
     barrels = {}
     terminals = {source: [], sink: []}
+    remaining_pins = {label: set(label[1].split("+")) for label in terminals}
     pads = [pad for footprint in board.GetFootprints() for pad in footprint.Pads()]
     for item in [*board.GetTracks(), *pads]:
         if item.GetNetname() != net:
@@ -82,9 +85,12 @@ def board_geometry(board, net, source, sink):
             if hole.x != hole.y:
                 raise ValueError("A slotted terminal needs a slot barrel model")
             drill = hole.x
-            label = item.GetParentFootprint().GetReference(), item.GetNumber()
-            if label in terminals:
-                terminals[label].append(surfaces["F.Cu"])
+            footprint = item.GetParentFootprint()
+            for label, lands in terminals.items():
+                if footprint.GetReference() == label[0] and item.GetNumber() in label[1].split("+"):
+                    face = "B.Cu" if footprint.IsFlipped() else "F.Cu"
+                    lands.append((face, surfaces[face]))
+                    remaining_pins[label].discard(item.GetNumber())
         if drill:
             point = item.GetPosition()
             barrels[item.m_Uuid.AsString()] = (
@@ -98,13 +104,13 @@ def board_geometry(board, net, source, sink):
             if zone.IsOnLayer(layer):
                 metal[name].append(polygon_field(zone.GetFilledPolysList(layer)))
 
-    if not all(terminals.values()):
+    if any(remaining_pins.values()):
         raise ValueError(f"Missing terminal on {net}")
     merged = {name: union_all(parts) for name, parts in metal.items()}
     # Disjoint components in the XY union of all layers cannot share current.
     overlay = union_all(list(merged.values()))
-    region = next(part for part in get_parts(overlay) if part.intersects(terminals[source][0]))
-    if not all(region.intersects(land) for lands in terminals.values() for land in lands):
+    region = next(part for part in get_parts(overlay) if part.intersects(terminals[source][0][1]))
+    if not all(region.intersects(land) for lands in terminals.values() for _, land in lands):
         raise ValueError(f"Terminal paths are disconnected on {net}")
     barrels = {uid: b for uid, b in barrels.items() if region.intersects(b[2]["F.Cu"])}
     holes = union_all([center.buffer(diameter / 2, quad_segs=24)
@@ -134,11 +140,11 @@ def measure_mesh(bounds, copper, barrels, terminals, source, sink, pitch):
         for uid, (_, _, lands) in barrels.items():
             if layer in lands:
                 annuli[layer, uid] = nodes[contains_xy(lands[layer], px, py)]
-        if layer == "F.Cu":
-            for label, lands in terminals.items():
-                cells = [nodes[contains_xy(land, px, py)] for land in lands]
-                if any(len(cell) == 0 for cell in cells):
-                    raise ValueError(f"Mesh failed to sample a physical land of {label}")
+        for label, lands in terminals.items():
+            cells = [nodes[contains_xy(land, px, py)] for face, land in lands if face == layer]
+            if any(len(cell) == 0 for cell in cells):
+                raise ValueError(f"Mesh failed to sample a physical land of {label}")
+            if cells:
                 electrodes[label] = np.concatenate(cells)
 
     # Locally short each annulus. The upper and lower faces retain finite
@@ -208,4 +214,6 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--rail", choices=RAILS, default="P19")
     args = parser.parse_args()
+    if args.leg not in RAILS[args.rail]:
+        parser.error(f"{args.leg} is unavailable on {args.rail}")
     args.output.write_text(json.dumps(run(args.board, args.rail, args.leg), indent=2) + "\n")
