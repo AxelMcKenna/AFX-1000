@@ -1,6 +1,6 @@
 # ±19 V disconnect copper resistance
 
-The routed input and common-source copper on the +19 V disconnect total **4.321 mΩ** before the output reaches its header. The −19 V common-source copper alone measures **0.271 mΩ** in the same model. Each bipolar rail has a 1 mΩ allocation for its complete copper path. Both rails still need layout changes to meet this allocation. [Revision 638 board](../two-board-n12-output-capacitor-638/power_protection.kicad_pcb) · [Original disconnect design](../../../electronics/rail_disconnect/README.md) · [Electrical budget, `normal_drop`](../../../electronics/rail_disconnect/generated/electrical-screens.json)
+The routed input and common-source copper on the +19 V disconnect total **4.321 mΩ** before the output reaches its header. The −19 V common-source copper alone measures **0.271 mΩ** in the same model. Each bipolar rail has a 1 mΩ allocation for its complete copper path. The existing +19 V copper exceeds that allocation. The −19 V input and output together have about 0.729 mΩ of the allocation available. [Revision 638 board](../two-board-n12-output-capacitor-638/power_protection.kicad_pcb) · [Original disconnect design](../../../electronics/rail_disconnect/README.md) · [Electrical budget, `normal_drop`](../../../electronics/rail_disconnect/generated/electrical-screens.json)
 
 | Rail and section | Physical endpoints | Modeled resistance at 70 µm, 85 °C and 0.05 mm mesh |
 | --- | --- | ---: |
