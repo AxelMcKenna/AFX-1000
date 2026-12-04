@@ -1,13 +1,13 @@
 # Current hardware designs
 
-The negative 19 V disconnect summing input and the negative startup translator pull-down are connected. [Revision 652](../staging/two-board-disconnect-translator-inputs-652/README.md)
+The raw 5 V supply reaches both negative startup translators and sets the direction of N_U27. [Revision 653](../staging/two-board-negative-translator-supplies-653/README.md)
 [TBP50](../staging/two-board-fabrication-status-50/status.json) remains an earlier recorded selection.
 Neither board is ready for fabrication.
 
 | Design | Editable project | Review |
 | --- | --- | --- |
 | Signal main | [KiCad project](../../cad/signal_completion/native-routes-134/signal_main.kicad_pro) | [1 open and missing codec footprint](../../cad/signal_completion/native-routes-134/README.md) |
-| Power/protection | [KiCad project](../staging/two-board-disconnect-translator-inputs-652/power_protection.kicad_pro) | [267 opens and verified disconnect and translator inputs](../staging/two-board-disconnect-translator-inputs-652/README.md) |
+| Power/protection | [KiCad project](../staging/two-board-negative-translator-supplies-653/power_protection.kicad_pro) | [264 opens and verified negative translator supplies](../staging/two-board-negative-translator-supplies-653/README.md) |
 
 Supporting inventories retain their own revision scope; the latest [control-return survey](../staging/two-board-control-return-survey-after-08/survey.json) covers TBP67. Earlier inventories cover [startup connectivity](../staging/two-board-startup-connectivity-survey-06/README.md),
 [local startup cells](../staging/two-board-startup-cell-survey-04/README.md) and
