@@ -24,7 +24,7 @@ def line_admittance(length, velocity, impedance, width):
 
 def responses(
     length, velocity, impedance, width, drive_ohms, isolate_at_amplifier,
-    rfactor, cset, cfactor, sense_spur_m=None,
+    rfactor, cset, cfactor, sense_spur_m=None, feedback_top_ohms=660000, local_set_m=0.005,
 ):
     # O is the op-amp output pin, D1/D2 are the drive trace ends, S is the
     # regulator SET land, X is the remote divider input and F is the inverting input.
@@ -51,7 +51,7 @@ def responses(
     element(O, None, 1 / drive_ohms)
     current[:, O, 0] = 1 / drive_ohms
     # Include the actual fan-out on the resistor's short side as well.
-    first_span = 0.025 if isolate_at_amplifier else length - 0.005
+    first_span = 0.025 if isolate_at_amplifier else length - local_set_m
     line(O, D1, first_span)
     element(D1, D2, 1 / (6800 * rfactor))
     line(D2, SET, length - first_span)
@@ -61,7 +61,7 @@ def responses(
         # On the shared route the divider branches on the amplifier side of
         # the long SET conductor, downstream of the isolation resistor.
         line(D2, X, sense_spur_m)
-    element(X, F, 1 / 660000)
+    element(X, F, 1 / feedback_top_ohms)
     element(F, None, 1 / 100000)
     element(SET, None, S * cset)
     element(O, F, S * 47e-9 * cfactor)
