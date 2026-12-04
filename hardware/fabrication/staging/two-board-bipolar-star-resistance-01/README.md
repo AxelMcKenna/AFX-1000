@@ -22,6 +22,10 @@ The solver reads copper geometry and fills from the native board, samples 0.12, 
 
 Run from the repository root with the KiCad 10 Python bindings, NumPy, SciPy and Shapely. [Solver](verify_star.py)
 
+The aligned positive switch trial joins the full E_J1-to-E_J3 path. Its three board-copper legs total 3.3681 mΩ under the 70 µm, 85 °C condition, including a 0.0885 mΩ common-source bridge. The offset switch placement reached 4.738 mΩ on the common leg alone. [Complete positive feed](p19-aligned-source-trial/complete-feed/README.md) · [Offset placement](p19-compact-placement-trial/README.md)
+
+E_J1 and E_J3 mark the rail-disconnect circuit boundaries in the prototype. Final carrier verification must also trace the generator and load connections that extend beyond the modeled header lands. The design excludes external contact and harness resistance from its copper budget. [Rail-disconnect connection and voltage allocations](../../../electronics/rail_disconnect/README.md)
+
 ```sh
 audit=hardware/fabrication/staging/two-board-bipolar-star-resistance-01
 board=hardware/fabrication/staging/two-board-n12-output-capacitor-638/power_protection.kicad_pcb
