@@ -2,7 +2,7 @@
 
 ## Three monitor inputs
 
-The three-input trial connects P_U25 pins 1, 2 and 7 to the digital 5 V, analog 5 V and −19 V dividers. It reroutes two existing branches, the −12 V monitor and its negative bias network. KiCad reports 280 opens with the inherited fills, down from 283, with all three physical pad-group joins verified. The eight new drill holes clear the parent mask and paste by at least 0.23 mm. The route geometry preserves ground beneath retained neighboring traces in the projection screen. Independent native refill, DRC and post-refill manufacturing checks remain pending. [Three-input preflight](three-input-preflight.json) · [Three-input patch](three-monitor-inputs.patch)
+The three-input trial connects P_U25 pins 1, 2 and 7 to the digital 5 V, analog 5 V and −19 V dividers. It reroutes two existing branches, the −12 V monitor and its negative bias network. KiCad reports 280 opens with the inherited fills, down from 283, with all three physical pad-group joins verified. The eight new drill holes clear the parent mask and paste by at least 0.23 mm. The route geometry preserves ground beneath retained neighboring traces in the projection screen. The corrected-footprint board and its native refill are documented below. [Three-input preflight](three-input-preflight.json) · [Three-input patch](three-monitor-inputs.patch)
 
 ## LTC2910 footprint and trace entries
 
@@ -16,6 +16,16 @@ From a checkout containing the unchanged revision 638 board, apply the two patch
 git apply hardware/fabrication/staging/p03-monitor-input-trials-01/three-monitor-inputs.patch
 git apply hardware/fabrication/staging/p03-monitor-input-trials-01/adi-gn16-after-three-inputs.patch
 ```
+
+## Verified native refill
+
+Apply the following patch after the two patches above to reconstruct the saved board. The independent KiCad 10.0.8 refill reproduced all 461 zone layers and the 280 remaining opens. Native DRC reported zero design-rule violations and zero schematic parity findings. ERC retained the two parent warnings for the GND1 pins on N_U19 and N_U24. [Native review](native-review.json) · [Saved fill patch](native-refill.patch)
+
+```sh
+git apply hardware/fabrication/staging/p03-monitor-input-trials-01/native-refill.patch
+```
+
+All 13 new or reworked trace sections have adjacent ground coverage outside their own transition antipads. Ground remains beneath every retained neighboring trace. The new ground copper joins two previously separate In1 regions. The merged region has 703 plated ground contacts. The power planes retained their copper, and all 24 global width checks and 912 local checks preserved their connections. All 2,142 exported drill holes matched the board's plated and unplated hole data, and all 1,936 vias cleared the plotted mask and paste openings. [Zone, width and manufacturing measurements](native-review.json)
 
 ## Two monitor inputs
 
