@@ -17,7 +17,7 @@ PYTHONPATH=. python "$audit/verify_star.py" "$board" regulator_capacitor /tmp/re
 
 The centers of the LT3080 output lands and the E_J3 protected takeoff are 178.58 mm apart. A uniform straight plate spanning that distance would need 55.22 mm of total parallel width at 70 µm and 85 °C for 1 mΩ. This first-order estimate allows the entire budget for that plate and omits the package land constrictions and barrel transfers. P_J2 and E_J1 are 199.45 mm apart, and the protected monitor tap is 124.04 mm from E_J3.
 
-The placement screen keeps every header and mounting hole fixed, uses the captured enclosure and installed body envelopes, and tests four orientations for the aligned common-source FETs on a 1 mm grid. No empty position for both packages passed in the 40 × 40 mm windows around the generator, E_J1 or E_J3. Within each window the screen first minimizes the number of occupied component sites, then the distance to the terminal. The follow-up brings the LT3080 with the backside P_C35 input and P_C37 output capacitors to the FET input, keeping the relative placement and mounting faces of those three parts.
+The placement screen keeps every header and mounting hole fixed, uses the captured enclosure and installed body envelopes, and tests four orientations for the aligned common-source FETs on a 1 mm grid. No empty position for both packages passed in the 40 × 40 mm windows around the generator, E_J1 or E_J3. Within each window the screen first minimizes the number of occupied component sites, then the distance to the terminal. The follow-up brings the LT3080 with the backside P_C35 SET and P_C37 output capacitors to the FET input, keeping the relative placement and mounting faces of those three parts.
 
 | Group at the fixed E_J3 protected output | Local bodies occupying its space | Regulator output to first drain | Second drain to E_J3 | Regulation stage displacement |
 | --- | --- | ---: | ---: | ---: |
@@ -31,4 +31,18 @@ Moving the regulator also moves the boundary of the RAW_P22 feed and the P19_SET
 ```sh
 python "$audit/positive-generator-floorplan/screen_floorplan.py" /tmp/fixed-interfaces.json
 python "$audit/positive-generator-floorplan/screen_floorplan.py" /tmp/retained-filters.json --preserve-filters
+```
+
+## Protected takeoff and regulator support
+
+With all headers, mounts, inductors and four bipolar bulk capacitors fixed, the takeoff-first screen places E_Q1 at (51, 164) mm and E_Q2 at (52.27, 156.20) mm on the front. P_U7 is at (43, 169) mm. This moves the switch stage into the existing fan regulator, reservoir capacitors, rail bleed and fan relay area. It reserves three disjoint copper paths and keeps In1 and In6 for reference. The via model assumes 25 µm barrel plating and 1.6 mm board thickness. At 0.15 mm mesh, 70 µm copper and 85 °C, the modeled path values with the common-source corridor reserved are 0.233 mΩ from P_U7 to E_Q1, 0.084 mΩ across the common-source bridge and 0.319 mΩ from E_Q2 to E_J3. That 0.636 mΩ total assumes relocation of 44 existing copper objects and leaves the original regulator support placement’s ground land intruding into its thermal area. The estimates exclude component and mating-contact resistance. [Placement](port-first.json) · [Finite-barrel copper model](port-first-clear-bridge.json)
+
+A separate coordinated backside placement clears the full nominal 8 × 6 mm output-connected thermal reserve of foreign passive lands. It puts the P_C36 10 µF input reservoir 2.88 mm from P_U7 pin 5, the P_C37 22 µF output reservoir 1.03 mm from the exposed output pad, and P_C38 2.11 mm from the same pad. The SET capacitor P_C35 and series resistor P_R23 lie 3.05 and 2.85 mm from pin 4. These are land-center distances before routing. Ground-return paths, RAW_P22 delivery, separate Kelvin sense to P_R20, the retained amplifier compensation and the rerouting of displaced circuitry still require verification. The original fan supply cluster and relay had zero available front-side locations within ±12 mm of their starting positions while the fan supply kept its original relative placement. [Local support](port-first-support.json) · [Fan supply and relay clearance](port-first-neighbors.json)
+
+```sh
+floor="$audit/positive-generator-floorplan"
+PYTHONPATH=. python "$floor/screen_floorplan.py" "$floor/port-first.json" --preserve-filters --thermal-first --power-first
+PYTHONPATH=. python "$floor/screen_copper.py" /tmp/positive-bridge.json "$floor/port-first.json" --clear-bridge
+PYTHONPATH=. python "$floor/screen_support.py" "$floor/port-first.json" /tmp/positive-support.json
+PYTHONPATH=. python "$floor/screen_neighbors.py" "$floor/port-first.json" /tmp/positive-neighbors.json
 ```
