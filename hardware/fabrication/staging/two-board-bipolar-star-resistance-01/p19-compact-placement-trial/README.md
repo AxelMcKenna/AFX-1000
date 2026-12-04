@@ -1,0 +1,9 @@
+# Positive 19 V compact switch placement trial
+
+Power revision 638 places the common-source MOSFETs 11.72 mm apart at their nearest source lands. Moving E_Q1 to (29.50, 122.00) mm reduces that gap to 1.63 mm. This trial also relocates E_C1, E_C3 and E_R1 to make room for the switch. The E_C1 bypass lands move closer to the driver. Their summed distances to E_U1 supply and ground lands fall from 32.29 mm to 8.98 mm.
+
+The staging patch includes the four footprint moves, local track changes, eight new through vias and two front-layer pours. Only the two new zones received a native refill in this trial. The native pad checks cover all 52 moved copper, mask and paste land/layer combinations. Each original pad retained its net, and the largest symmetric area difference after the intended translation and rotation was below 0.000001 mm². The eight new drill edges have at least 0.375 mm clearance to the nearest component mask or paste shape on either face in the pad-geometry screen.
+
+The revision 638 parent has 283 native opens. This candidate has 284. The five E_Q1 drain lands still lack a connection to the E_J1 input group. The common-source leg measures 4.738 mΩ at 85 °C with 70 µm copper and a 0.05 mm mesh, up from 3.234 mΩ on the parent. Its two layer transfers and restricted face copper outweigh the smaller land-to-land gap. This placement fails the 1 mΩ allowance for the complete bipolar rail copper. It remains a rejected staging alternative.
+
+Apply `compact-placement.patch` from the repository root against power revision 638 to reproduce the KiCad source. The patch was applied and reversed to check both SHA-256 values. The common-leg JSON was generated from these exact board bytes using the shared star solver. No global refill, design-rule or manufacturing-film results are claimed for this rejected layout.
