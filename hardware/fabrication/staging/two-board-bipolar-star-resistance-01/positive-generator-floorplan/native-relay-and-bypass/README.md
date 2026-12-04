@@ -7,3 +7,5 @@ The +19 V production copper path measures **0.89991 mΩ** at 70 µm copper, 85 �
 The local tracks and vias have at least 0.2247 mm clearance to foreign fixed copper in the checked area. The 58.78 mm relay-input control path to F_J4 pin 1 includes 7.14 mm of centerline outside the adjacent reference pour. The other three relay paths have 0.53, 6.69 and 8.15 mm outside their reference pours. This trial retains these measured gaps for return-path review. Gate drive, regulated input feed and servo connections also remain open. [Relay paths and return coverage](relay-area-routes.json) · [Fan bypass paths](added-routes.json) · [Added ground returns](remaining-grounds.json)
 
 Apply this incremental patch after the native-local-returns patch. Forward and reverse replay matched both PCB hashes. [Previous trial](../native-local-returns/README.md) · [Board patch](relay-and-bypass.patch) · [Replay hashes](patch.json)
+
+A separate native refill of all 520 zones confirms 300 opens. All five measured leg results agree with the 14-zone preview at every tested mesh and copper/temperature case. [Whole-refill result](whole-refill.json)
