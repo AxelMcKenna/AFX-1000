@@ -1,13 +1,13 @@
 # Current hardware designs
 
-The negative regulator midpoint divider now connects P_R39 pin 2 to P_R40 pin 1. [Revision 649](../staging/two-board-negative-set-divider-649/README.md)
+The negative 12 V regulator now connects to its feedback divider and SET capacitor. [Revision 650](../staging/two-board-negative-regulator-set-650/README.md)
 [TBP50](../staging/two-board-fabrication-status-50/status.json) remains an earlier recorded selection.
 Neither board is ready for fabrication.
 
 | Design | Editable project | Review |
 | --- | --- | --- |
 | Signal main | [KiCad project](../../cad/signal_completion/native-routes-131/signal_main.kicad_pro) | [4 opens and missing codec footprint](../../cad/signal_completion/native-routes-131/README.md) |
-| Power/protection | [KiCad project](../staging/two-board-negative-set-divider-649/power_protection.kicad_pro) | [271 opens and verified negative regulator divider](../staging/two-board-negative-set-divider-649/README.md) |
+| Power/protection | [KiCad project](../staging/two-board-negative-regulator-set-650/power_protection.kicad_pro) | [270 opens and verified regulator feedback](../staging/two-board-negative-regulator-set-650/README.md) |
 
 Supporting inventories retain their own revision scope; the latest [control-return survey](../staging/two-board-control-return-survey-after-08/survey.json) covers TBP67. Earlier inventories cover [startup connectivity](../staging/two-board-startup-connectivity-survey-06/README.md),
 [local startup cells](../staging/two-board-startup-cell-survey-04/README.md) and
