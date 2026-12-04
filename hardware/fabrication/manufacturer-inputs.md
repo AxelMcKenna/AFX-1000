@@ -9,12 +9,9 @@ The selected codec's PCB remains incomplete. The available
 [ESS datasheet](https://www.esstech.com/wp-content/uploads/2026/08/ES9292_DS_v0.1.pdf)
 does not provide the revisioned package and recommended land-pattern inputs
 required by the project's [package review](../electronics/converter/package_review/README.md).
-The public [codec listing](https://www.esstech.com/products-overview/codecs/)
-was checked again on 2026-12-02. The ES9292PRO row identifies the package as 48QFN and links the same v0.1 datasheet. It provides no separate package or land-pattern drawing.
-A focused connected-Drive search for `ES9292` on 2026-11-04 returned no matching files.
-The November 19 search of ESS’s public media catalog returned the datasheet and a product photo. The revisioned package, land and stencil drawings remain outstanding.
+On 2026-12-04, the ESS codec listing still linked v0.1. The downloaded PDF matched the SHA-256 in the repository's package review. Page 183 identifies ES9292QPRO as a 7 × 7 mm, 48-pin QFN. Page 15 assigns the exposed pad (pin 49) to DGND and refers to dimensions, but the PDF contains no dimensioned package drawing. The ESS public media search returned two files, the same datasheet and a product photograph. [ESS codec listing](https://www.esstech.com/products-overview/codecs/) · [ESS public media catalog](https://www.esstech.com/wp-json/wp/v2/media?search=ES9292&per_page=100)
 
-Suggested request:
+A focused connected-Drive search for `ES9292` on 2026-11-04 returned no matching files. The manufacturer accepts part-specific documentation requests and publishes a directory of authorized representatives. The following request identifies what is needed to place the device. [ESS technical support form](https://www.esstech.com/support-request/) · [ESS authorized representatives](https://www.esstech.com/sales-offices/)
 
 > We are developing a standalone stereo audio processor using ES9292QPRO.
 > Please supply the current revisioned package outline and recommended PCB
