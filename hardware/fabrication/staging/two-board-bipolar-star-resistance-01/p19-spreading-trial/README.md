@@ -7,7 +7,7 @@ Nine front-layer pours widen the existing current paths from E_J1 to E_Q1 and be
 | E_J1 pin 1 to E_Q1 drain bank | 1.0874 mΩ | [0.2536 mΩ](input.json) |
 | E_Q1 source bank to E_Q2 source bank | 3.2338 mΩ | [2.3227 mΩ](common.json) |
 
-The resistance comparison uses 70 µm copper at 85 °C and 0.05 mm mesh. KiCad filled the 21 non-keepout front zones. The changed fill polygons all belong to the nine added zones. The parent pad, trace, via and zone definitions and their saved fills remain byte-identical. Full-board independent refill, DRC, schematic parity and manufacturing checks are in progress. [Parent, trial and patch hashes](patch.json)
+The resistance comparison uses 70 µm copper at 85 °C and 0.05 mm mesh. KiCad filled the 21 non-keepout front zones. The changed fill polygons all belong to the nine added zones. The parent pad, trace, via and zone definitions and their saved fills remain byte-identical. KiCad reports 283 opens, zero schematic-parity differences, seven intersecting zone-outline errors and two isolated copper fills. These nine geometry violations rule out this variant. All 1,928 existing through-via drills clear the plotted mask and paste. [DRC](drc.json) · [Plotted openings](openings.json). [Parent, trial and patch hashes](patch.json)
 
 Reconstruct the trial in a separate checkout with the revision 638 board, from the repository root. Applying this patch reproduced the candidate SHA-256. The parent audit documents how to rerun the resistance solver against the reconstructed board.
 
