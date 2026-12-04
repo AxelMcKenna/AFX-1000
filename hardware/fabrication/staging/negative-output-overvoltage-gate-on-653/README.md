@@ -1,0 +1,5 @@
+# Negative output overvoltage gate
+
+The negative 12 V overvoltage indication now reaches N_U43 pin 10 from the N_U15 pin 13 group. The new 4.43 mm branch uses 0.21 mm copper on F.Cu and In5.Cu and one conventional 0.60 mm via with a 0.30 mm drill. Local bends in N12_SOURCE_SAFE1 and ABS_AUX_SENSE preserve their endpoints and existing widths. The minimum bend across the edited copper is 166.9°. KiCad reloading the board confirms 264 to 263 opens and preserves every other physical pad group. [Exact edit, board hashes and connectivity](route.json) · [Parent board](../two-board-negative-translator-supplies-653/power_protection.kicad_pcb)
+
+The minimum measured spacing to foreign fixed copper is 0.208 mm. The drill edge clears its closest pad opening by 0.212 mm. A 0.555 mm radius clearance around the proposed via touches only the In1 and In6 ground pours on the parent board. Each remains connected in this geometric check. Final reference coverage, refill and whole-board design-rule checks remain pending. [Copper and assembly clearances](clearance.json) · [Plane check](plane-screen.json)
