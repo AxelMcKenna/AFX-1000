@@ -16,3 +16,9 @@ board=hardware/cad/signal_completion/native-routes-127/signal_main.kicad_pcb
 PYTHONPATH=. python "$trial/review.py" "$board" /tmp/afx-led17-review.json
 cmp "$trial/review.json" /tmp/afx-led17-review.json
 ```
+
+## Rejected control reroute
+
+A 16.529 mm backside route can join CONTROL_11 to its header-side trace while maintaining the LED_17 route. The resulting four-net proposal replaces 32 existing items and reroutes CONTROL_09 and CONTROL_10. The proposed nets clear each other. The proposed CONTROL_09 via at (198.5, 65.5) mm would overlap D_U3001's grounded exposed pad 33 on F.Cu by 0.28263 mm². This prevents using that ground via for a signal. The editable active board retains its original thermal connection. [Control routing coordinates](control-recovery-rejected.json) · [Measured conflict](control-conflict.json)
+
+Run the same board check with `review_control_recovery.py` and compare its output to `control-conflict.json` to reproduce the interference.
