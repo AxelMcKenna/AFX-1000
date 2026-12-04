@@ -1,13 +1,13 @@
 # Current hardware designs
 
-The positive 12 V output capacitor connects to the protected output header through one plated via. [Revision 642](../staging/two-board-p12-output-capacitor-642/README.md)
+The startup permission output at M_U12 pin 11 reaches the control connector M_J4 pin 2 and M_R114 pin 1. [Revision 643](../staging/two-board-pre-analog-permit-643/README.md)
 [TBP50](../staging/two-board-fabrication-status-50/status.json) remains an earlier recorded selection.
 Neither board is ready for fabrication.
 
 | Design | Editable project | Review |
 | --- | --- | --- |
 | Signal main | [KiCad project](../../cad/signal_completion/native-routes-128/signal_main.kicad_pro) | [7 opens and missing codec footprint](../../cad/signal_completion/native-routes-128/README.md) |
-| Power/protection | [KiCad project](../staging/two-board-p12-output-capacitor-642/power_protection.kicad_pro) | [278 opens and verified positive 12 V capacitor feed](../staging/two-board-p12-output-capacitor-642/README.md) |
+| Power/protection | [KiCad project](../staging/two-board-pre-analog-permit-643/power_protection.kicad_pro) | [277 opens and verified startup permission connectivity](../staging/two-board-pre-analog-permit-643/README.md) |
 
 Supporting inventories retain their own revision scope; the latest [control-return survey](../staging/two-board-control-return-survey-after-08/survey.json) covers TBP67. Earlier inventories cover [startup connectivity](../staging/two-board-startup-connectivity-survey-06/README.md),
 [local startup cells](../staging/two-board-startup-cell-survey-04/README.md) and

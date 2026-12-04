@@ -1,0 +1,11 @@
+# Pre-analog startup permission
+
+M_U12 pin 11 now reaches M_J4 pin 2 and M_R114 pin 1. The 20.75 mm PRE_ANALOG_OK connection runs on F.Cu and In5.Cu with one 0.30 mm plated transfer. Reshaping one WINDOWS_OK segment preserved its previous physical terminal group and 0.20 mm trace width. All three trace sections have adjacent ground outside the terminal clearances. The nearest plated ground contact bonded to both reference planes is 2.98 mm from the signal via. [Layout](layout.json) · [Reference planes](reference-review.json)
+
+The In5 clearance divides one ground region into two. The resulting areas have 58 and 2 plated contacts to both main ground planes. The nearest bonds are 1.77 mm and 0.80 mm from the new route. No adjacent trace spans both areas or loses previously underlying ground copper. [Ground region measurements](split-reference.json) · [Native verification script](verify_ground_return.py) · [Adjacent trace checks](fill-effects.json)
+
+The In3 negative-rail copper matches the corrected revision 642 parent across its full area. The copper also matches the entire zone on the separate negative-feed board. The original native refill correction was at least 160 mm from the permit via. The twelve negative-rail width comparisons preserved their prior terminal pairs. [Negative rail boundaries](rail-delta.json) · [Negative rail widths](n12-rail-widths.json)
+
+The independent KiCad refill reproduced the saved copper and all physical land groups. Reversing the changes restores 278 opens and the original non-fill board objects. KiCad reports 277 remaining connections, zero geometry violations, zero schematic-parity issues and two existing ERC warnings. All 24 sampled supply-plane widths retain their previous terminal pairs. [Connectivity](connectivity.json) · [Inverse layout](inverse-preflight.json) · [DRC](drc.json) · [Supply widths](all-supply-widths.json)
+
+The two board placements match the receiving-envelope capture. Manufacturing verification matched all 2,144 native holes to their exported drill hits. Installed timing and component qualification remain open. [Placement](placement.json) · [Drill export](drill-export.json) · [Previous power layout](../two-board-p12-output-capacitor-642/README.md)
