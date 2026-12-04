@@ -9,6 +9,10 @@ This check measures the nominal edge of each through-via drill against the neare
 
 Both boards specify eight copper layers and 1.6 mm thickness. All via drills are 0.30 mm. The 0.60 and 0.65 mm lands provide 0.15 and 0.175 mm nominal annular rings. On the signal board, 21 vias meet thermal ground lands under D_U3001, D_U3002 and D_U3003. Their drills clear the separate paste deposits and mask openings. Supplier review still needs to establish finished-hole tolerance, registration and tenting capability for this stack. [Signal lands](signal-lands.json) · [Signal plotted openings](signal-openings.json) · [Power lands](power-lands.json) · [Power plotted openings](power-openings.json)
 
+## Clamp input bypass placement trial
+
+Moving N_C97 to the back near N_U57 reduced their input-pad separation from 13.29 mm to 2.37 mm. Although the trial passed the native geometry and courtyard checks, three drills intersected its plotted backside paste and mask openings. One ground drill overlapped pad 2 by 0.081 mm. The active board keeps the previous placement. [Candidate pose and drill intersections](clamp-capacitor-placement-trial.json)
+
 ## Drill file verification
 
 Each hit in the exported plated and nonplated Excellon files matches one native board hole by position, plating, tool diameter and via or component function. The largest coordinate difference on either axis is 0.0005 mm, consistent with three decimal places in the exported millimetre coordinates. The drill files describe nominal tool geometry. Finished-hole tolerances and registration still require fabricator confirmation.
