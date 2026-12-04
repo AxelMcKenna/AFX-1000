@@ -1,0 +1,7 @@
+# Analog source supervisor divider
+
+E_R123, E_R124 and E_C53 sit together near E_U18 pin 5. The filter capacitor reaches the supervisor through 6.68 mm of back-side trace. The three sense branches use no vias. The closest courtyard gap is 0.180 mm. The physical pad positions and courtyards match the edited footprints.
+
+KiCad reopened the board with 244 open connections, down from 245. The supervisor input joined the intended three-pad filter group. Every other physical pad group was preserved after accounting for the three footprint moves. The divider input at E_R123 pin 1 still needs its 5 V feed. Full-board copper refill and DRC are pending on this revision.
+
+[Editable KiCad project](power_protection.kicad_pro) · [Native pad groups and board hashes](preflight.json) · [Mechanical measurements](mechanical-raw.json) · [Moved pads](lands-raw.json) · [Parent board](../README.md)
