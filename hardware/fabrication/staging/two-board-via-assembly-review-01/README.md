@@ -1,6 +1,6 @@
 # Via clearances to mask and paste openings
 
-This check measures the nominal edge of each through-via drill against the nearest opening in the four KiCad Gerber plots. Distances below are in mm. All 3,224 drills clear the plotted openings on both faces. [Signal board](../../../cad/signal_completion/native-routes-130/signal_main.kicad_pcb) · [Power board](../two-board-boost-rectifier-646/power_protection.kicad_pcb)
+This check measures the nominal edge of each through-via drill against the nearest opening in the four KiCad Gerber plots. Distances below are in mm. All 3,224 drills clear the plotted openings on both faces. [Signal board](../../../cad/signal_completion/native-routes-130/signal_main.kicad_pcb) · [Power board](../two-board-negative-regulator-enable-647/power_protection.kicad_pcb)
 
 | Board | Vias | Front mask | Back mask | Front paste | Back paste |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -24,7 +24,7 @@ Each hit in the exported plated and nonplated Excellon files matches one native 
 | Board revision | Plated vias | Plated component holes | Nonplated holes | Total drill hits |
 | --- | ---: | ---: | ---: | ---: |
 | Signal 130 | 1,280 | 334 | 12 | 1,626 |
-| Power 646 | 1,944 | 183 | 23 | 2,150 |
+| Power 647 | 1,944 | 183 | 23 | 2,150 |
 
 The results record the SHA-256 of each tested board. [Signal drill export](signal-drill-export.json) · [Power drill export](power-drill-export.json)
 

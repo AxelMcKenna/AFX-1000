@@ -1,13 +1,13 @@
 # Current hardware designs
 
-The positive boost rectifier now connects to the LT3471 switch pin and inductor. [Revision 646](../staging/two-board-boost-rectifier-646/README.md)
+The digital 5 V source now reaches the shutdown input of the negative 12 V regulator. [Revision 647](../staging/two-board-negative-regulator-enable-647/README.md)
 [TBP50](../staging/two-board-fabrication-status-50/status.json) remains an earlier recorded selection.
 Neither board is ready for fabrication.
 
 | Design | Editable project | Review |
 | --- | --- | --- |
 | Signal main | [KiCad project](../../cad/signal_completion/native-routes-130/signal_main.kicad_pro) | [5 opens and missing codec footprint](../../cad/signal_completion/native-routes-130/README.md) |
-| Power/protection | [KiCad project](../staging/two-board-boost-rectifier-646/power_protection.kicad_pro) | [274 opens and verified LT3471 boost rectifier](../staging/two-board-boost-rectifier-646/README.md) |
+| Power/protection | [KiCad project](../staging/two-board-negative-regulator-enable-647/power_protection.kicad_pro) | [273 opens and verified regulator enable](../staging/two-board-negative-regulator-enable-647/README.md) |
 
 Supporting inventories retain their own revision scope; the latest [control-return survey](../staging/two-board-control-return-survey-after-08/survey.json) covers TBP67. Earlier inventories cover [startup connectivity](../staging/two-board-startup-connectivity-survey-06/README.md),
 [local startup cells](../staging/two-board-startup-cell-survey-04/README.md) and

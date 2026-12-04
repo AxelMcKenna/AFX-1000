@@ -1,0 +1,9 @@
+# Negative 12 V regulator enable
+
+P_U11 pin 5, the LT3090 shutdown input, joins the existing digital 5 V source at its plated via. The new front trace runs 5.02 mm to the via at 288.5632, 133.4916 mm. Existing copper connects that via to P_C30 pin 1. The adjacent N12_START trace moves locally. The replacement length is 7.82 mm, up from 6.92 mm. Ground backs the full width of the replacement trace. The new 0.20 mm traces have a minimum bend angle of 132.6°. [Routing geometry](layout.json) · [Ground return](return-reference.json)
+
+KiCad verifies 273 open connections, zero geometry or schematic-parity violations and the two existing isolated-reference ERC warnings. Independent refill reproduces the saved copper and all physical land groups. Only the shutdown input joins the existing 5 V group. The front copper delta comprises nine new segments and one removed segment. All other authored geometry and saved fills match revision 646 byte for byte. [Connectivity](connectivity.json) · [Copper comparison](authored-delta.json) · [DRC](drc.json) · [ERC](erc.json)
+
+The neighboring SET input at P_U11 pin 4 still needs a breakout. Its available front copper area at both 0.20 mm and 0.24 mm trace widths matches revision 646. Reaching a conventional via requires a separate local change. [SET breakout comparison](neighbor-escape.json)
+
+The shutdown trace has 0.526 mm of centerline inside the existing via’s reference-plane clearance. Both traces preserve their adjacent return over the rest of their lengths. Mask and paste plots clear all through drills. All 2,150 holes match the KiCad drill export. The unchanged component placement matches the assembly capture. [Drill export](drill-export.json) · [Mask and paste](openings.json) · [Placement](placement.json) · [Previous power board](../two-board-boost-rectifier-646/README.md)
