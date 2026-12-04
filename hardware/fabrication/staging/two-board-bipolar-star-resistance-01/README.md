@@ -12,6 +12,8 @@ The front copper trial reduces the two +19 V sections to 2.576 mΩ. [Front coppe
 
 The design also allocates 6 mΩ per hot MOSFET and screens a steady 26 mA load on each rail. With that load, the two measured +19 V sections contribute 0.1124 mV of modeled drop before the output copper, package, contacts and harness. Revision 638 has an open +19 V output and open −19 V input and output. Each end-to-end supply and ground loop still needs verification.
 
+The first output searches placed a transfer at y=108.500 mm on the board cut, or 0.350 mm outside the cut. Both paths were rejected. A 0.60 mm via land needs its center at least 0.80 mm inside the outline to satisfy the 0.50 mm copper-to-edge clearance. [Output transfer edge checks](output-edge-review.json)
+
 The solver reads copper geometry and fills from the native board, samples 0.12, 0.08 and 0.05 mm meshes, and reports the board hash and KiCad version. It treats each package terminal as equipotential across its own physical solder lands. The model assumes eight uniformly spaced copper layers over a 1.6 mm board, 25 µm hole-wall plating, and uniform copper temperature. The two modeled stack cases use 35 µm copper at 20 °C and 70 µm at 85 °C. Actual stackup, current sharing inside each package, transient behavior and temperature rise still require verification.
 
 Run from the repository root with the KiCad 10 Python bindings, NumPy, SciPy and Shapely. [Solver](verify_star.py)
