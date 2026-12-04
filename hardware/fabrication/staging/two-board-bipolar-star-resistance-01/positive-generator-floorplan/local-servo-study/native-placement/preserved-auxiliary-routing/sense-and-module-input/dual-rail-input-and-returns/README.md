@@ -6,6 +6,6 @@ The 0.8 mm rectifier feed extends 208.03 mm from the regulator input group to th
 
 Ground traces join the original +19 V divider, +12 V divider and reference to connector E_J3 pin 2. Their routed lengths are 37.06, 43.12 and 41.14 mm respectively. Native connectivity confirms the three endpoints join the connector group. Dedicated Kelvin behavior requires a post-refill check that cutting the terminal leads disconnects each source from ground everywhere else.
 
-The +12 V lower divider still requires a feedback pickup. The op-amp bypass needs a placement and return correction. The alternative fan tachometer trace encountered a Kelvin-return via on In6 and was omitted. This layout remains a placement and routing study.
+The +12 V lower divider still requires a feedback pickup. The op-amp bypass needs a placement and return correction. The alternative fan tachometer transfer via intersected a Kelvin-return trace on In6 and was omitted. This layout remains a placement and routing study.
 
 Apply the binary patch after reconstructing the parent board at the release path embedded in the patch. The patch record gives the SHA-256 hashes for forward and reverse reconstruction.
