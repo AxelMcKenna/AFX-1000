@@ -85,10 +85,14 @@ def verify(parent_path, board_path, joins, refill=True):
         before = filled_polygons(board)
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
         after = filled_polygons(board)
-        if before.keys() != after.keys() or any(
-            not same_filled_area(shape, after[key]) for key, shape in before.items()
-        ):
-            raise ValueError("Independent refill differs from saved copper")
+        different = [
+            (zone, layer) for zone, layer in sorted(before.keys() | after.keys())
+            if (zone, layer) not in before or (zone, layer) not in after
+            or not same_filled_area(before[zone, layer], after[zone, layer])
+        ]
+        if different:
+            details = ", ".join(f"{zone} on {layer}" for zone, layer in different)
+            raise ValueError(f"Independent refill differs from saved copper in {details}")
         if physical_partitions(board) != saved:
             raise ValueError("Independent refill changed physical connectivity")
     return {
