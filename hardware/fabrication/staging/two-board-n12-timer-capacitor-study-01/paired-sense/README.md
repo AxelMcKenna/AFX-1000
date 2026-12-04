@@ -7,3 +7,5 @@ The saved layout reduces 271 opens to 270. Removing the pin 14 escape or any of 
 The projected loop area, using straight closures at the route ends, is 39.86 mm² for the three-via pickup and 104.57 mm² for the two-via candidate. These are geometric estimates. [Route comparison](coupled-comparison.json)
 
 The patch targets the power board with SHA-256 `757939f0abecf35e58f661e1b41b04bba5a66068e1e8cfe4de12d3c114c45feb` and reproduces the pre-refill study with SHA-256 `c7114a0dda791ef8150057bde55602fd2fb6617d0ecf4e615bddaebe3e40b35c`. The study awaits whole-board verification. [Board patch](paired.patch)
+
+At 1 A, the 0.06 mm DC mesh gives a pin 14 pickup offset of 0.062 mV above its land and a pin 13 offset of 0.114 mV below its land. Together they add 0.176 mV to the measured differential, or 0.146% of the nominal 120 mV shunt drop. The model assumes 70 µm copper at 85 °C and unloaded pickups. Package, solder, resistor tolerance and switching transients require separate measurement. [Two-mesh DC comparison](differential.json)
