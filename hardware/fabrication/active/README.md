@@ -6,7 +6,7 @@ Neither board is ready for fabrication.
 
 | Design | Editable project | Review |
 | --- | --- | --- |
-| Signal main | [KiCad project](../../cad/signal_completion/native-routes-133/signal_main.kicad_pro) | [2 opens and missing codec footprint](../../cad/signal_completion/native-routes-133/README.md) |
+| Signal main | [KiCad project](../../cad/signal_completion/native-routes-134/signal_main.kicad_pro) | [1 open and missing codec footprint](../../cad/signal_completion/native-routes-134/README.md) |
 | Power/protection | [KiCad project](../staging/two-board-disconnect-translator-inputs-652/power_protection.kicad_pro) | [267 opens and verified disconnect and translator inputs](../staging/two-board-disconnect-translator-inputs-652/README.md) |
 
 Supporting inventories retain their own revision scope; the latest [control-return survey](../staging/two-board-control-return-survey-after-08/survey.json) covers TBP67. Earlier inventories cover [startup connectivity](../staging/two-board-startup-connectivity-survey-06/README.md),
