@@ -7,3 +7,7 @@ Minimum measured changed-to-fixed copper clearance is 0.209 mm. Minimum drill-ed
 This engineering checkpoint has pending whole-board refill, strict design-rule and return-field verification.
 
 Across the three comparator sense nets, the nearest routed regulator switch node is 17.03 mm away in XY projection. The nearest measured monitor or fan clock is 13.14 mm away. The survey includes native pad, track and via copper on all layers and the full outlines of assigned zones. [Switch-node and clock separation](switch-separation.json)
+
+## Comparator return-field finding
+
+The −12 V overvoltage sense trace on In4 has 0.813 mm of centerline without adjacent ground. Its copper removes 2.874 mm of adjacent reference under the retained N12_ARM_CONDITIONED trace on In3. The adjacent fault-control trace also loses 0.000785 mm² of edge coverage. The region requires a routing or reference-plane correction before layout sign-off. KiCad measured the independent 205-open board. Its pin-10 sense, fault-control and three ground-zone objects are byte-identical to those on this cumulative board. The cumulative field check is still running. [Native field measurements](parallel-return-field-finding.json)
