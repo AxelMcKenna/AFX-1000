@@ -6,4 +6,4 @@ The 47 nF C0G capacitor sits on the back directly below P_U24. Its output and in
 
 The ten new trace sections have continuous adjacent AGND under their full widths outside their own via antipads. The local In6 ground fill covers 65.91 mm² and connects to a retained ground via that also contacts the In1 ground. The nearest unrelated copper is 0.216 mm away. The nearest new drill edge is 0.125 mm from a footprint opening. [Ground coverage](design-reference.json) · [Copper and drill clearances](clearance.json) · [Exact native change set](transfer.json)
 
-Plotted assembly-film, Excellon and full-board design-rule checks are in progress.
+The front mask and paste clear all drills by at least 0.11669 mm. On the back, the retained SW_REF_1V via at P_C11 pin 1 overlaps the mask and paste openings by 0.025 mm. This is the same boost-bypass interference found on the 206-open parent. No other via intersects a plotted opening. Full-board design-rule and Excellon checks are in progress. [Plotted mask and paste](openings.json) · [Ground at layer transitions](return-transitions.json)
