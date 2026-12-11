@@ -85,6 +85,45 @@ def verify(path, ledger):
                         "overlap_mm2": touching.area,
                         "outside_connector_land_mm2": touching.difference(landing.buffer(0.001)).area,
                     })
+    # A complete refill can retain a disconnected pour entirely inside a
+    # signal via. It contributes no new conductive path beyond the barrel.
+    # Check the whole touching polygon, every same-net fixed item on this
+    # layer, and every other same-net zone before classifying that contact.
+    isolated = []
+    by_uuid = {uid(item): item for item in branch}
+    zone_by_uuid = {uid(zone): zone for zone in board.Zones() if not zone.GetIsRuleArea()}
+    for row in contacts:
+        if row["other_kind"] != "zone" or row["branch_kind"] != "PCB_VIA":
+            continue
+        via = by_uuid[row["branch_uuid"]]
+        layer = board.GetLayerID(row["layer"])
+        metal = polygon(via, layer)
+        outer = pcbnew.SHAPE_POLY_SET()
+        via.TransformShapeToPolygon(outer, layer, 0, 500, pcbnew.ERROR_OUTSIDE)
+        silhouette = region(outer)
+        zone = zone_by_uuid[row["other_uuid"]]
+        filled = region(zone.GetFilledPolysList(layer))
+        pieces = getattr(filled, "geoms", [filled])
+        touching = [piece for piece in pieces if metal.intersects(piece)]
+        if not touching:
+            continue
+        island = union_all(touching)
+        extra = island.difference(silhouette).area
+        if extra > 1e-9:
+            continue
+        fixed = [uid(item) for item in old if item.IsOnLayer(layer)
+                 and polygon(item, layer).intersects(island)]
+        other_branches = [uid(item) for item in branch if uid(item) != uid(via)
+                          and item.IsOnLayer(layer) and polygon(item, layer).intersects(island)]
+        neighbors = [key for key, other in zone_by_uuid.items() if key != uid(zone)
+                     and other.GetNetname() == net and other.IsOnLayer(layer)
+                     and region(other.GetFilledPolysList(layer)).intersects(island)]
+        if not (fixed or neighbors or other_branches):
+            row["isolated_inside_via"] = True
+            isolated.append({"via": uid(via), "layer": row["layer"], "zone": uid(zone),
+                             "island_mm2": island.area, "outside_via_mm2": extra,
+                             "other_fixed_contacts": fixed, "other_branch_contacts": other_branches,
+                             "other_zone_contacts": neighbors})
     for item in branch:
         board.Remove(item)
     board.BuildConnectivity()
@@ -104,7 +143,7 @@ def verify(path, ledger):
     unexpected = [
         row for row in contacts
         if row["group"] != "monitor" and row["other_uuid"] != uid(tap)
-        and row["outside_connector_land_mm2"] > 1e-6
+        and not row.get("isolated_inside_via") and row["outside_connector_land_mm2"] > 1e-6
     ]
     direct = [row for row in contacts if row["other_uuid"] == uid(tap) and row["overlap_mm2"] > 0.001]
     return {
@@ -117,6 +156,7 @@ def verify(path, ledger):
         "opens_with_branch_removed": after,
         "contacts": contacts,
         "direct_connector_land_contacts": len(direct),
+        "isolated_pours_inside_vias": isolated,
         "unintended_contacts_outside_load_land": unexpected,
         "passed": bool(direct) and not unexpected,
     }
