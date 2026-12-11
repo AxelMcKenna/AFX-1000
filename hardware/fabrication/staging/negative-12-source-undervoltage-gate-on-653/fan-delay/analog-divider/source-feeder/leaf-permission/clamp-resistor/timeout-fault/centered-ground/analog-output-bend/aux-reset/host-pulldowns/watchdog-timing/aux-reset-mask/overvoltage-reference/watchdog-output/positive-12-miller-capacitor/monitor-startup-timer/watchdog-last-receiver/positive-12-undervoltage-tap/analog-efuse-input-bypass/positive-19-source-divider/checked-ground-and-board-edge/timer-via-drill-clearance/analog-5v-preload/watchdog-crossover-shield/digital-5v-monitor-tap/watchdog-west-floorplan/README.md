@@ -1,0 +1,11 @@
+# Negative 12 V watchdog floorplan
+
+N_U9, its timing capacitor N_C2 and its 100 nF bypass N_C60 now share the back face beside the watchdog logic. The complementary outputs of N_U7 and N_U8 reach N_U9 pins 6 and 5. KiCad reopened the board with 224 open connections, down from 226. Cutting either new output via raises the count to 225 while preserving the other join. Reinstalling the via restores all candidate physical groups. N_C61 continues to serve its original loads. [Editable project](power_protection.kicad_pro) · [Parent](../README.md) · [Physical groups](build-result.json) · [Independent cuts](cuts.json)
+
+The local timing trace is 2.10 mm on B.Cu and uses no vias. N_C60 and the controller ground pin route to the same existing ground via. Across all affected nets, the design shortens copper by 77.96 mm and removes one via overall. The watchdog output shortens from 252.43 to 165.52 mm. The armed line shortens from 205.05 to 37.26 mm. The enable line uses the former In3.Cu armed corridor and grows from 48.71 to 191.81 mm. Its retained front-layer segment runs alongside N19_OUTPUT_QUALIFIED for 21.67 mm with 0.241 mm minimum edge spacing. [Copper and via totals](lengths.json) · [Coupling measurements](parallelism.json)
+
+At one inherited source-rail clearance opening, 0.618 mm of the In3.Cu enable centreline passes outside the normal In4.Cu ground footprint. In1.Cu covers that projection. [Source-board ground reference](reference-raw.json)
+
+Across the three moved parts, the smallest same-side courtyard gap is 0.26 mm and modeled material separation is at least 0.25 mm. The minimum fixed-copper spacing on the edited geometry is 0.20603 mm. N_U9 and its nine attached trace ends moved 0.05 mm along X during final stencil and mask review. All 2,341 Excellon holes match the board. None of the 2,135 via drills intersect a surface-mount land, paste aperture or mask opening. The minimum exported drill-edge clearance to those openings is 0.105 mm. [Placement](placement.json) · [Final mask adjustment](mask-patch.json) · [Clearances](clearance.json) · [Drill export](drills.json) · [Via lands](lands.json) · [Mask and paste](openings.json)
+
+Whole-board refill, design-rule and schematic-parity verification are in progress.
