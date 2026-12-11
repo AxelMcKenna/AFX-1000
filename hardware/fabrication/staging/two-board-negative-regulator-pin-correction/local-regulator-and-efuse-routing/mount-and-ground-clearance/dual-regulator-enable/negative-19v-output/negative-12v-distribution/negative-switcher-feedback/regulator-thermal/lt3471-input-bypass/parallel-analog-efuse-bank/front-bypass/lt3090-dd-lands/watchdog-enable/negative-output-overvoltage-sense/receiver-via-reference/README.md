@@ -5,3 +5,7 @@ The comparator-end via moves 0.074 mm. Two traces follow the via to its new cent
 Local changed fixed copper clears foreign copper by at least 0.209 mm. The closest changed drill edge is 0.165 mm from a component mask or stencil opening. The global minimum hole-edge gap to mask or stencil openings measures 0.12000 mm on the front and 0.10500 mm on the back.  The new comparator route has complete adjacent ground outside its signal terminals. [Reference fields](selective-reference.json) · [Fixed copper](clearance.json) · [Plotted openings](openings.json) · [Excellon comparison](drill-export.json)
 
 [Negative 19 V undervoltage sense](undervoltage-sense/README.md) records the next verified comparator geometry.
+
+## Complete native refill
+
+KiCad reopened the fully refilled board with 207 remaining connections and the same physical pad groups. DRC records 0 geometry findings and zero schematic-parity mismatches. The parent comparison found no new geometry findings. The previously measured narrow reference edges remain documented in the field comparison. [Refill identity](refill.json) · [Refilled copper](native-refill.patch.gz) · [Full DRC](full-drc.json) · [Refilled references](full-reference.json)
