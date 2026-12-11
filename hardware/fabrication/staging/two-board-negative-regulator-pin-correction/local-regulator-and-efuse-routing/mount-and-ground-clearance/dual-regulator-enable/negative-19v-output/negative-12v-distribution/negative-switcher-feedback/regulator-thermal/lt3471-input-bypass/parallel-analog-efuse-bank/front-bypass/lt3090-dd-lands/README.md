@@ -6,4 +6,8 @@ KiCad preserves all physical pad groups through the package substitution, with 2
 
 E14 and P03 generate the same package pattern and report zero ERC violations. Their 417 and 692 numbered pad-net assignments respectively match their original netlists. The complete hierarchy retains its two watchdog ERC warnings. [Standalone source checks](canonical-checks.json) · [Assembly ERC](erc.json)
 
+The plotted mask and paste match the 0.250 × 0.700 mm peripheral lands on both regulators. The four exposed-pad stencil windows total 2.4761 mm² per package. None of the drills intersects any mask or paste opening. The closest drill-to-opening gap is 0.120 mm on the front and 0.105 mm on the back. Excellon output matches all 2,380 native drilled holes within 0.0005 mm coordinate rounding. Run `python3 check_dd_lands.py` in a KiCad Python environment to verify the mounted regulator lands against the source library and manufacturer drawing. [Plotted regulator apertures](plotted-package.json) · [Whole-board opening clearances](openings.json) · [Drill verification](drill.json) · [Native footprint checker](check_dd_lands.py)
+
+A local three-zone refill retains complete front and back annular contact for all six P_U11 thermal vias. The raw-input spreaders measure 18.30 mm² on the front and 22.67 mm² on the back. A 0.05 mm mesh gives 89.859 K/W from the exposed pad to the fixed-temperature P_C67 input land. Junction temperature and available power margin depend on the complete assembly and its heat rejection. [Conditional thermal calculation](local-thermal.json)
+
 Whole-board refill and strict design-rule verification are in progress.
