@@ -1,0 +1,9 @@
+# Startup timing via verification on the 227-connection layout
+
+Moving the 0.300 mm timing via drill to (162.945, 39.170) mm provides 0.201041 mm to the M_R112 pad 2 copper land and 0.201220 mm to each back-side mask and paste opening. The front openings clear the same drill by 0.770000 mm. The entire layout clears every plated via drill from its nearest mask and paste opening by at least 0.105 mm. All 2,340 exported drill hits match the native board. [Timing land](timing-land.json) · [Timing apertures](timing-films.json) · [All apertures](openings.json) · [Drill export](drill-export.json)
+
+The via copper clears the board edge by 0.530 mm. The nearest fixed foreign copper across the corrected geometry is 0.247863 mm away. A full 543-zone refill and reopen retains all physical pad groups at 227 missing connections. The 3.449 mm front and 1.115 mm back timing traces have adjacent ground coverage throughout their width outside the via clearance. A ground via 2.813 mm away contacts both return layers. The nearby retained traces lose no ground-reference coverage. [Copper and board edge](clearance.json) · [Full refill](refill.json) · [Return-plane comparison](filled-reference.json)
+
+This comparison isolates the timing-via change in the historical preload layout. KiCad DRC reports 1 clearance (error), 227 missing connections and zero schematic parity findings. The subsequent preload layout moves the preload supply trace away from its own ground pad. [Intermediate DRC](full-drc.json) · [Later editable preload layout](../../timer-via-drill-clearance/analog-5v-preload/README.md)
+
+To reconstruct the intermediate PCB, start from the editable parent. For each UUID in the exact copper delta, replace its complete `before_objects` entry with the matching `after_objects` entry. The native SHA-256 is `cf43a620d690a2cc1114fb5ab1651b7b69990f4022f7787aea767ce769720d32`. [Parent layout](../power_protection.kicad_pcb) · [Exact copper delta](delta.json)
