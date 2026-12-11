@@ -1,13 +1,13 @@
 # Current hardware designs
 
-The analog output status and auxiliary divider now connect to their supervisors. [Revision 656](../staging/two-board-rail-supervision-sense-656/README.md)
+The power board closes 22 more connections and preserves every previously connected pad group. [Revision 657](../staging/two-board-overvoltage-reference-657/README.md)
 [TBP50](../staging/two-board-fabrication-status-50/status.json) remains an earlier recorded selection.
 Neither board is ready for fabrication.
 
 | Design | Editable project | Review |
 | --- | --- | --- |
 | Signal main | [KiCad project](../../cad/signal_completion/native-routes-135/signal_main.kicad_pro) | [0 opens and missing codec footprint](../../cad/signal_completion/native-routes-135/README.md) |
-| Power/protection | [KiCad project](../staging/two-board-rail-supervision-sense-656/power_protection.kicad_pro) | [257 opens and verified rail supervision routes](../staging/two-board-rail-supervision-sense-656/README.md) |
+| Power/protection | [KiCad project](../staging/two-board-overvoltage-reference-657/power_protection.kicad_pro) | [235 opens and verified placement and routing](../staging/two-board-overvoltage-reference-657/README.md) |
 
 Supporting inventories retain their own revision scope; the latest [control-return survey](../staging/two-board-control-return-survey-after-08/survey.json) covers TBP67. Earlier inventories cover [startup connectivity](../staging/two-board-startup-connectivity-survey-06/README.md),
 [local startup cells](../staging/two-board-startup-cell-survey-04/README.md) and
