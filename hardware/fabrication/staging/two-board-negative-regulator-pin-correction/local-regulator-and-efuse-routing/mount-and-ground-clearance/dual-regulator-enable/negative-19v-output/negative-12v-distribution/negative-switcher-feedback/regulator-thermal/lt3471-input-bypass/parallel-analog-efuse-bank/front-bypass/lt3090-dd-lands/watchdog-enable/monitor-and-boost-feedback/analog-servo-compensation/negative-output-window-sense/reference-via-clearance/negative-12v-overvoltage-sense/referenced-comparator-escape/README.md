@@ -1,0 +1,7 @@
+# Negative-output comparator reference correction
+
+The −12 V overvoltage input leaves N_U15 on the front, uses a 4 mm backside escape backed by In6, then returns to the backside resistor through an In4 route with adjacent analog ground. The detour around the retained N12_ARM_CONDITIONED feedback path restores its lost reference. Grounded windows on In3 and In5 protect the inner conductor. The nearby fault-control signal retains its width. All of the measured conductor centerlines and widths outside their own terminal reliefs have adjacent ground. The measured guard copper connects to existing plated ground vias. [Editable project](power_protection.kicad_pro) · [Return-field measurement](selective-reference.json) · [Guard contacts](selective-ground-contacts.json)
+
+KiCad reports 202 open connections. Replacing the previous comparator geometry preserves every physical pad group. Removing and restoring the new receiver via also reproduces all groups on the 203-open predecessor and the 202-open replacement. Changed fixed copper clears foreign copper by at least 0.210 mm, and the nearest changed drill clears a component mask or paste opening by 0.400 mm. The global minimum on the four plotted films is 0.105 mm. [Group preservation](group-preservation.json) · [Cut and restore](native.json) · [Coordinate changes](incremental.json) · [Fixed clearance](clearance.json) · [Four films](openings.json) · [Excellon verification](drill-export.json)
+
+The complete-board refill and strict DRC reports will follow.

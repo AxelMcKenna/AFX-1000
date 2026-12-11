@@ -17,3 +17,5 @@ KiCad also measured the cumulative board directly. Refilling all 589 zones, savi
 ## Complete native refill
 
 KiCad reopened the fully refilled board with 202 remaining connections and the same physical pad groups. DRC records 0 geometry findings and zero schematic-parity mismatches. The parent comparison found no new geometry findings. The measured comparator and arm return-field interruptions remain recorded above. [Refill identity](refill.json) · [Refilled copper](native-refill.patch.gz) · [Full DRC](full-drc.json) · [Refilled references](full-reference.json)
+
+[Corrected comparator routing](referenced-comparator-escape/README.md) restores the adjacent reference on the sense and arm signals.
