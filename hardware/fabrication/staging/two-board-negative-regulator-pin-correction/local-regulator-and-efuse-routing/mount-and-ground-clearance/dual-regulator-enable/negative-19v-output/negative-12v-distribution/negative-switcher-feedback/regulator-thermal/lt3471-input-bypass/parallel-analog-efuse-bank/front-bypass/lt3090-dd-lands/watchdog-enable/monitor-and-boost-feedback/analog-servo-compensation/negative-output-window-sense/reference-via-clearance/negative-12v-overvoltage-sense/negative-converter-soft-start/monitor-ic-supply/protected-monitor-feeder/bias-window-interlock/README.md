@@ -7,3 +7,5 @@ The changed copper clears other fixed nets by at least 0.211 mm. All 2,407 drill
 The inherited protected monitor feeder removes adjacent ground beneath 21 existing trace sections. This layout requires the same feeder correction. [Parent return-path comparison](../refill-fields.json)
 
 The analog eFuse input feeder is connected in a subsequent 197-open working layout. [Input routing and validation](analog-efuse-input/README.md)
+
+KiCad refilled all 600 zones. Saving and reopening preserved the exact 198-open pad groups. Strict DRC reports 0 other rule findings, 0 schematic-parity findings and 0 ignored checks. Comparing the refilled candidate and parent over the bias interlock routing area gives 0.00000 mm uncovered centerline, 0.00000 mm² uncovered route width and 1 retained trace sections with a decrease in adjacent ground area. [Refill](native-refill.json) · [Ground comparison](refill-fields.json) · [Strict DRC](full-drc.json)
