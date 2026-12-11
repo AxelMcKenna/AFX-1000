@@ -1,0 +1,7 @@
+# Negative 12 V watchdog fault receiver
+
+The active-low watchdog output now connects N_U9 pin 7, its 10 kΩ pull-up N_R8, the Schmitt inverter N_U47 pin 13, and the Schmitt AND gate N_U40 pin 2. The added branch to N_U40 uses 139.83 mm of 0.20 mm copper and eight 0.60 mm through vias with 0.30 mm drills. The adjacent N19_BIAS_VALID front trace moves to let the signal leave the gate. KiCad reopened the board with 231 unconnected items, down from 232. Only the two intended physical groups merged. [Editable project](power_protection.kicad_pro) · [Parent](../README.md) · [Route and native groups](preflight.json)
+
+The minimum fixed-copper clearance across the changed items is 0.20685 mm. The smallest distance from an edited drill edge to a surface-mount pad opening is 0.385 mm. The longest same-layer parallel run within 0.50 mm of another trace is 4.63 mm alongside N12_BIAS_VALID, with 0.247 mm minimum edge spacing. [Measured clearances](clearance.json) · [Parallel lengths](parallelism.json)
+
+A bend near (218.29, 161.81) mm places the 1.73 mm In6.Cu reference interruption under continuous adjacent In4.Cu ground. A ground via bonded to In1.Cu, In4.Cu and In6.Cu sits 1.67 mm from the entry and 1.51 mm from the exit. All other edited track widths have their usual adjacent ground outside the plated transitions. These measurements precede the native refill. Full-board DRC and fabrication output verification are pending. [Ground reference](reference-raw.json) · [Adjacent-plane transition](adjacent-ground-raw.json)
