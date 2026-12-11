@@ -6,4 +6,10 @@ The 15 kΩ resistor E_R22 sits on the back at (106.5, 123.5) mm. Its 0.20 mm tra
 
 The nearest same-side courtyard is 0.36 mm away and the nearest captured body is 0.35 mm away. The measured minimum changed-copper clearance is 0.2137 mm. The closest new drill-to-pad-opening gap is 0.2905 mm. [Mechanical clearances](mechanical.json) · [Native copper and pad openings](clearance.json) · [Adjacent ground before refill](reference.json)
 
-The board above contains the authored copper. Full-zone refill, whole-board DRC, and fabrication export verification on this combined layout are pending.
+## Refilled copper and source tap
+
+A full refill of 540 zones retained the 233 open connections and both intended joins. Apply `native-refill.patch` to the authored board from the repository root to reproduce the saved refill. Forward and reverse replay reproduce the recorded file hashes. The drill export matched all 2,321 holes. The signal centerlines remain over adjacent ground outside the local via reliefs. [Refill](refill.json) · [Refilled physical pad groups](refilled-partitions.json) · [Reversible patch](native-refill.patch) · [Patch verification](patch.json) · [Drill export](drill.json) · [Via lands](lands.json) · [Plotted openings](openings.json) · [Ground return](refilled-reference.json)
+
+The +19 V regulator-to-drain and common-source copper matches the verified 237-open board on all eight layers. Recomputing the protected output leg gives 0.490 mΩ nominal and 0.625 mΩ mixed-process resistance for the complete path at 85 °C and 0.03 mm mesh. [Per-layer comparison](positive-copper.json) · [Recomputed output leg](positive-output-current.json)
+
+The independent 234-open E_R22 board had one whole-board DRC finding. The former source-tap via at (47.1375, 152.096) mm connects only to two tracks on In2.Cu. Removing the via retained all existing pad groups on the combined board, with 233 unconnected items. Apply `remove-obsolete-via.patch` directly to the authored board for this correction. Full refill and whole-board DRC of the correction are in progress. [Independent DRC](independent-234/drc.json) · [Two In2 connections](removal.json) · [Correction patch](remove-obsolete-via.patch) · [Patch verification](remove-patch.json)
