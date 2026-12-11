@@ -213,7 +213,10 @@ def contracts(parts, pins, mapping):
     for name in ["N19", "N12", "NBIAS_L", "NBIAS_R"]:
         caps.append((name + "_INV", name + "_FB", "100pF C0G 5%"))
     for i in range(1, 13):
-        caps.append(("V5_REG" if i <= 6 else "V3V3_IO", "AGND", "100nF 16V X7R"))
+        value = "100nF 50V X7R" if i == 4 else "100nF 16V X7R"
+        caps.append(("V5_REG" if i <= 6 else "V3V3_IO", "AGND", value))
+    assert parts["C40"].findtext("footprint") == "RMX_E13:C1005X7R1H104K050BB_0402"
+    assert parts["C40"].findtext("fields/field[@name='MPN']") == "C1005X7R1H104K050BB"
     caps += [
         ("REF_2V5", "AGND", "2.2uF 16V X7R"),
         ("V5_REG", "AGND", "10uF 16V X7R"),
@@ -516,13 +519,15 @@ def main():
         for ref, part in parts.items():
             identifier = part.findtext("footprint")
             library, name = identifier.split(":")
-            path = args.footprints / (library + ".pretty") / (name + ".kicad_mod")
+            footprint_root = ROOT if library == "RMX_E13" else args.footprints
+            path = footprint_root / (library + ".pretty") / (name + ".kicad_mod")
             text = path.read_text()
             assert set(pins[ref]) <= set(re.findall(r'\(pad\s+"([^"]+)"', text)), (ref, identifier)
             footprints[identifier] = sha(path)
         (OUT / "electrical-screens.json").write_text(json.dumps(screen, indent=2) + "\n")
         run("sch", "export", "svg", "--exclude-drawing-sheet", "-o", str(OUT) + os.sep, sheet)
         files = [p for p in ROOT.iterdir() if p.is_file() and p.suffix not in (".kicad_prl", ".prl", ".lck")]
+        files += sorted((ROOT / "RMX_E13.pretty").glob("*.kicad_mod"))
         files += [
             ROOT.parent / "dac_receiver/verify.py",
             ROOT.parent / "output_stage/verify.py",

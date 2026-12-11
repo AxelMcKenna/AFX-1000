@@ -137,17 +137,20 @@ def resistor(a, b, r, precision=True, note=""):
     return ref
 
 
-def capacitor(a, b, v, note=""):
+def capacitor(a, b, v, note="", *, footprint="Capacitor_SMD:C_0805_2012Metric", source="", mpn=""):
     global c_count
     c_count += 1
     ref = "C" + str(c_count)
     component(
         ref,
         v,
-        "Capacitor_SMD:C_0805_2012Metric",
+        footprint,
         [pin(1, "1", "passive", "L", a), pin(2, "2", "passive", "R", b)],
         note=note,
+        source=source,
     )
+    if mpn:
+        COMPONENTS[-1]["mpn"] = mpn
     return ref
 
 
@@ -353,7 +356,15 @@ resistor(
 
 for ref in range(1, 13):
     rail = "V3V3_IO" if ref >= 7 else "V5_REG"
-    capacitor(rail, "AGND", "100nF 16V X7R", "Local bypass for U" + str(ref))
+    if ref == 4:
+        capacitor(
+            rail, "AGND", "100nF 50V X7R", "Local bypass for U4, TDK C1005X7R1H104K050BB",
+            footprint="RMX_E13:C1005X7R1H104K050BB_0402",
+            source="https://product.tdk.com/system/files/dam/doc/product/capacitor/ceramic/mlcc/charasheet/c1005x7r1h104k050bb.pdf",
+            mpn="C1005X7R1H104K050BB",
+        )
+    else:
+        capacitor(rail, "AGND", "100nF 16V X7R", "Local bypass for U" + str(ref))
 capacitor(
     "REF_2V5",
     "AGND",

@@ -114,12 +114,15 @@ def schematic():
         out.append(
             f'(symbol (lib_id "RMX_E13:E13_{ref}") (at {x} {y} 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid {uid(ref)})'
         )
-        for key, value, py, hide in [
+        properties = [
             ("Reference", ref, y - halfheight - 3.81, False),
             ("Value", c["part"], y + halfheight + 3.81, False),
             ("Footprint", c["footprint"], y, True),
             ("Datasheet", c["source"], y, True),
-        ]:
+        ]
+        if "mpn" in c:
+            properties.append(("MPN", c["mpn"], y, True))
+        for key, value, py, hide in properties:
             out.append(
                 f"(property {q(key)} {q(value)} (at {x} {grid(py)} 0) (effects (font (size 1.27 1.27)) {'(hide yes)' if hide else ''}))"
             )
@@ -195,10 +198,13 @@ def main():
     (ROOT / "sym-lib-table").write_text(table)
     libraries = sorted({c["footprint"].split(":")[0] for c in COMPONENTS if c["footprint"]})
     fp_root = "$" + "{KICAD10_FOOTPRINT_DIR}"
-    entries = [
-        f'(lib (name "{name}") (type "KiCad") (uri "{fp_root}/{name}.pretty") (options "") (descr "Standard KiCad library; package candidate"))'
-        for name in libraries
-    ]
+    entries = []
+    for name in libraries:
+        root = "${KIPRJMOD}" if name == "RMX_E13" else fp_root
+        description = "Manufacturer land patterns" if name == "RMX_E13" else "Standard KiCad library; package candidate"
+        entries.append(
+            f'(lib (name "{name}") (type "KiCad") (uri "{root}/{name}.pretty") (options "") (descr "{description}"))'
+        )
     (ROOT / "fp-lib-table").write_text("(fp_lib_table (version 7)\n" + "\n".join(entries) + ")\n")
     (ROOT / "rail_monitor.kicad_pro").write_text(
         json.dumps({"meta": {"filename": "rail_monitor.kicad_pro", "version": 1}}, indent=2) + "\n"
