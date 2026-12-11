@@ -1,0 +1,9 @@
+# Positive 12 V Miller capacitor and negative 12 V watchdog output
+
+The [editable KiCad project](power_protection.kicad_pro) has 233 open connections. Compared with the 235-open overvoltage-reference board, KiCad found exactly two new connections between physical pad groups. E_R22 pad 2 now reaches E_C10 pad 1. The negative 12 V watchdog output connects N_U9 pad 7 to the group containing N_R8 pad 2 and N_U47 pad 13. All other previously connected pad groups survived, including the positive 19 V comparator reference and the E_R22 pad 1 source branch to E_J1 pad 4 and E_R65 pad 1. [Pad-by-pad comparison](partitions.json) · [Watchdog-parent comparison](watchdog-parent.json) · [Parent project](../README.md)
+
+The 15 kΩ resistor E_R22 sits on the back at (106.5, 123.5) mm. Its 0.20 mm trace to the 10 pF C0G capacitor is 8.94 mm long. The 0.25 mm input tap runs 95.50 mm to the existing source-branch via. This tap serves the resistor-capacitor network. Its layout preserves the separate incompletely routed load-current path. Each new connection uses two 0.60 mm through vias with 0.30 mm drills. The unchanged watchdog route and the E_R22 changes have zero conflicting objects and zero foreign copper pairs within 0.55 mm of one another. [Route geometry and hashes](transfer.json) · [Branch-to-branch copper check](cross-clearance.json)
+
+The nearest same-side courtyard is 0.36 mm away and the nearest captured body is 0.35 mm away. The measured minimum changed-copper clearance is 0.2137 mm. The closest new drill-to-pad-opening gap is 0.2905 mm. [Mechanical clearances](mechanical.json) · [Native copper and pad openings](clearance.json) · [Adjacent ground before refill](reference.json)
+
+The board above contains the authored copper. Full-zone refill, whole-board DRC, and fabrication export verification on this combined layout are pending.
