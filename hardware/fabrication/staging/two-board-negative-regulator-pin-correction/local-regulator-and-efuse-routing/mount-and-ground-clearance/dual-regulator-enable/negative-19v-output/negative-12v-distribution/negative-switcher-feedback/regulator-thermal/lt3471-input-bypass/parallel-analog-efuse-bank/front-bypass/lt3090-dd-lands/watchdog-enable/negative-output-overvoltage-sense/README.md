@@ -9,3 +9,7 @@ The In4 guard connects to two existing through ground vias, 1.245 mm and 2.100 m
 The minimum changed fixed-copper clearance is 0.2088 mm. The nearest new drill edge clears a pad or stencil opening by 0.165 mm. The full-board plotted minima are 0.120 mm on the front and 0.105 mm on the back. N_R48 clears the nearest captured body by 0.925 mm and the neighboring courtyard by 0.935 mm. [Copper clearance](clearance.json) · [Chassis fit](mechanical.json) · [Mask and paste](openings.json) · [Drill export](drill-export.json)
 
 [Receiver via and watchdog return](receiver-via-reference/README.md) records the next verified comparator geometry.
+
+## Complete native refill
+
+KiCad reopened the fully refilled board with 207 remaining connections and the same physical pad groups. DRC records 0 geometry findings and zero schematic-parity mismatches. The parent comparison found no new geometry findings. The previously measured narrow reference edges remain documented in the field comparison. [Refill identity](refill.json) · [Refilled copper](native-refill.patch.gz) · [Full DRC](full-drc.json) · [Refilled references](full-reference.json)
