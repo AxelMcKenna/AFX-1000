@@ -7,3 +7,5 @@ The LT3471 channel 2 feedback path is 8.95 mm long, with one 0.30 mm through dri
 KiCad retains 220 missing connections. Removing the feedback via reproduces the original 221-connection pad groups. Every exported via drill clears both mask and paste faces by at least 0.105 mm. The three moved vias have a minimum individual clearance of 0.203 mm to the plotted openings. All 2,353 Excellon hits match the native board. [Pad groups](native.json) · [Cut and reinsert](cut.json) · [All openings](openings.json) · [Moved via apertures](moved-via-openings.json) · [Drill export](drill-export.json)
 
 Native design-rule checking on a downstream replay found two intersecting same-priority In1 ground-zone pairs here. This intermediate layout is retained for reproducing the input-bus correction. Whole-board refill and copper review are pending. [Parent layout](../README.md) · [Independent 224-to-223 replay](independent-replay/README.md)
+
+[Feedback ground-zone correction](feedback-ground-zones/README.md) resolves the two intersecting In1 zone pairs and verifies the regulator return copper.
