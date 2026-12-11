@@ -366,7 +366,7 @@ for name, target, amp, pp, np, op, rf, rg, reg, vin, control, bleed in [
         component(
             reg,
             "LT3090IDD#PBF",
-            DFN,
+            "RMX_Power:DD-10_3x3mm_P0.5mm_EP1.65x2.38mm_05-08-1699-RevC",
             [
                 pin(1, "IN", "power_in", "L", vin),
                 pin(2, "IN", "power_in", "L", vin),

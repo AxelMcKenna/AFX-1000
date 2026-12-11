@@ -85,6 +85,8 @@ def components():
         "11": "GND_EP",
     }
     for c in parts:
+        if c["ref"] in {"U10", "U11"}:
+            c["footprint"] = c["footprint"].replace("RMX_Power:", "RMX_P03:")
         if c["ref"] in {"U1", "U13"}:
             for p in c["pins"]:
                 p["name"] = lt3471_names[p["number"]]
