@@ -1,0 +1,7 @@
+# Negative 12 V watchdog output
+
+N_U9 pin 7 now connects to the pull-up N_R8 and the receiver N_U47 pin 13. The open-drain signal uses 103.78 mm of 0.20 mm copper and seven 0.60 mm through vias with 0.30 mm drills. The route passes around the power copper on F.Cu, B.Cu and In5.Cu. Its longest parallel span within 0.50 mm of a power trace is 4.69 mm alongside PWR_N19_SOURCE, with 0.382 mm minimum edge spacing. N_U40 pin 2 remains a separate receiving group on the same net. [Route and connected groups](preflight.json) · [Nearby parallel traces](parallelism.json)
+
+A 3.88 mm front branch retains N12_WD_ARMED. On the back, N19_START_DELAY_N ties into its existing diagonal trunk. KiCad reopened this board with 234 missing connections, down from 235. All other physical pad groups matched the parent. Minimum measured clearance between edited copper and foreign conductors is 0.2071 mm. The seven new drill edges clear the pad mask and paste apertures by at least 0.5347 mm. [Copper clearance and apertures](clearance.json)
+
+Before refill, every edited track has continuous ground reference outside the plated connections. Each signal transfer is within 3.15 mm of a ground via bonded to both main reference planes. Full refill, fabrication film export and board DRC are pending. [Reference by track](reference-raw.json) · [Editable project](power_protection.kicad_pro) · [Parent project](../README.md)
