@@ -11,3 +11,5 @@ A three-zone refill of this exact checkpoint reproduces the full annular contact
 In Table 3 of the LT3090 datasheet, the smallest published DFN test case uses 100 mm² of front copper and 2,500 mm² on the back. The design BOM specifies at least 10 µF effective capacitance at P_C57. Component selection, bias derating and transient performance still require qualification. [LT3090 datasheet, pages 13–14 and 20](https://www.analog.com/media/en/technical-documentation/data-sheets/3090fa.pdf)
 
 The complete zone refill and strict whole-board DRC for this checkpoint are in progress.
+
+[LT3471 input-bypass electrical staging](lt3471-input-bypass/README.md) closes the next connection on 211. Its C71 placement overlaps the translated standalone thermal-interface envelope.
