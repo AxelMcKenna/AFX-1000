@@ -368,22 +368,24 @@ for name, target, amp, pp, np, op, rf, rg, reg, vin, control, bleed in [
             "LT3090IDD#PBF",
             DFN,
             [
-                pin(1, "OUT", "power_out", "R", name),
-                pin(2, "OUT", "passive", "R", name),
-                pin(3, "GND", "power_in", "L", "AGND"),
-                pin(4, "SET", "input", "L", sense),
-                pin(5, "SHDN", "input", "L", "5V_DIG"),
-                pin(6, "IMONN", "output", "R", None),
-                pin(7, "IMONP", "output", "R", None),
-                pin(8, "ILIM", "input", "L", vin),
-                pin(9, "IN", "power_in", "L", vin),
-                pin(10, "IN", "power_in", "L", vin),
+                pin(1, "IN", "power_in", "L", vin),
+                pin(2, "IN", "power_in", "L", vin),
+                pin(3, "ILIM", "input", "L", vin),
+                # The unused current-monitor ports terminate directly at the
+                # prescribed supply rails (LT3090 Rev A, page 10).
+                pin(4, "IMONP", "passive", "R", vin),
+                pin(5, "IMONN", "passive", "R", "AGND"),
+                pin(6, "SHDN", "input", "L", "5V_DIG"),
+                pin(7, "SET", "input", "L", sense),
+                pin(8, "GND", "power_in", "L", "AGND"),
+                pin(9, "OUT", "power_out", "R", name),
+                pin(10, "OUT", "passive", "R", name),
                 pin(11, "EP/IN", "power_in", "L", vin),
             ],
             100 + 300 * (int(reg[1:]) - 10),
             470,
             ADI + "3090fa.pdf",
-            "EP is negative IN, not ground. ILIM to IN selects internal current limit; faults/disconnects remain open.",
+            "LT3090 Rev A pp. 2, 10–11 (DD package). Tie EP, ILIM and unused IMONP to IN; tie unused IMONN to GND.",
         )
     capacitor(vin, "AGND", "10uF 50V X7R", True, "Effective>=5uF at worst bias/temperature")
     capacitor(name, "AGND", "22uF 50V X7R", True, "Effective>=10uF; actual ESR/transient stability pending")

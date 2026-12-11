@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <export version="E">
   <design>
-    <source>/Users/axelmckrnna/dev/rmx-publish/hardware/electronics/power_supply/power_supply.kicad_sch</source>
-    <date>2026-10-24T03:14:35</date>
-    <tool>Eeschema 10.0.7</tool>
+    <source>/tmp/afxrt/lt3090-canonical/hardware/electronics/power_supply/power_supply.kicad_sch</source>
+    <date>2026-12-12T01:26:35</date>
+    <tool>Eeschema 10.0.8-10.0.8~ubuntu24.04.1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
         <title>Standalone RMX - main rail generation</title>
@@ -3500,17 +3500,17 @@
       <units>
         <unit name="A">
           <pins>
-            <pin num="3"/>
-            <pin num="4"/>
-            <pin num="5"/>
-            <pin num="8"/>
-            <pin num="9"/>
-            <pin num="10"/>
-            <pin num="11"/>
             <pin num="1"/>
             <pin num="2"/>
+            <pin num="3"/>
             <pin num="6"/>
             <pin num="7"/>
+            <pin num="8"/>
+            <pin num="11"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="9"/>
+            <pin num="10"/>
           </pins>
         </unit>
       </units>
@@ -3532,17 +3532,17 @@
       <units>
         <unit name="A">
           <pins>
-            <pin num="3"/>
-            <pin num="4"/>
-            <pin num="5"/>
-            <pin num="8"/>
-            <pin num="9"/>
-            <pin num="10"/>
-            <pin num="11"/>
             <pin num="1"/>
             <pin num="2"/>
+            <pin num="3"/>
             <pin num="6"/>
             <pin num="7"/>
+            <pin num="8"/>
+            <pin num="11"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="9"/>
+            <pin num="10"/>
           </pins>
         </unit>
       </units>
@@ -5521,16 +5521,16 @@
         <field name="Description"/>
       </fields>
       <pins>
-        <pin num="1" name="OUT" type="power_out"/>
-        <pin num="2" name="OUT" type="passive"/>
-        <pin num="3" name="GND" type="power_in"/>
-        <pin num="4" name="SET" type="input"/>
-        <pin num="5" name="SHDN" type="input"/>
-        <pin num="6" name="IMONN" type="output"/>
-        <pin num="7" name="IMONP" type="output"/>
-        <pin num="8" name="ILIM" type="input"/>
-        <pin num="9" name="IN" type="power_in"/>
-        <pin num="10" name="IN" type="power_in"/>
+        <pin num="1" name="IN" type="power_in"/>
+        <pin num="2" name="IN" type="power_in"/>
+        <pin num="3" name="ILIM" type="input"/>
+        <pin num="4" name="IMONP" type="passive"/>
+        <pin num="5" name="IMONN" type="passive"/>
+        <pin num="6" name="SHDN" type="input"/>
+        <pin num="7" name="SET" type="input"/>
+        <pin num="8" name="GND" type="power_in"/>
+        <pin num="9" name="OUT" type="power_out"/>
+        <pin num="10" name="OUT" type="passive"/>
         <pin num="11" name="EP/IN" type="power_in"/>
       </pins>
     </libpart>
@@ -5543,16 +5543,16 @@
         <field name="Description"/>
       </fields>
       <pins>
-        <pin num="1" name="OUT" type="power_out"/>
-        <pin num="2" name="OUT" type="passive"/>
-        <pin num="3" name="GND" type="power_in"/>
-        <pin num="4" name="SET" type="input"/>
-        <pin num="5" name="SHDN" type="input"/>
-        <pin num="6" name="IMONN" type="output"/>
-        <pin num="7" name="IMONP" type="output"/>
-        <pin num="8" name="ILIM" type="input"/>
-        <pin num="9" name="IN" type="power_in"/>
-        <pin num="10" name="IN" type="power_in"/>
+        <pin num="1" name="IN" type="power_in"/>
+        <pin num="2" name="IN" type="power_in"/>
+        <pin num="3" name="ILIM" type="input"/>
+        <pin num="4" name="IMONP" type="passive"/>
+        <pin num="5" name="IMONN" type="passive"/>
+        <pin num="6" name="SHDN" type="input"/>
+        <pin num="7" name="SET" type="input"/>
+        <pin num="8" name="GND" type="power_in"/>
+        <pin num="9" name="OUT" type="power_out"/>
+        <pin num="10" name="OUT" type="passive"/>
         <pin num="11" name="EP/IN" type="power_in"/>
       </pins>
     </libpart>
@@ -5772,8 +5772,8 @@
       <node ref="R50" pin="1" pintype="passive"/>
       <node ref="R6" pin="1" pintype="passive"/>
       <node ref="R7" pin="1" pintype="passive"/>
-      <node ref="U10" pin="5" pinfunction="SHDN_5" pintype="input"/>
-      <node ref="U11" pin="5" pinfunction="SHDN_5" pintype="input"/>
+      <node ref="U10" pin="6" pinfunction="SHDN_6" pintype="input"/>
+      <node ref="U11" pin="6" pinfunction="SHDN_6" pintype="input"/>
       <node ref="U4" pin="1" pinfunction="EN_1" pintype="input"/>
       <node ref="U4" pin="2" pinfunction="VIN_2" pintype="power_in"/>
     </net>
@@ -5866,8 +5866,10 @@
       <node ref="R9" pin="2" pintype="passive"/>
       <node ref="U1" pin="11" pinfunction="EP/GND_11" pintype="power_in"/>
       <node ref="U1" pin="5" pinfunction="FB2N_5" pintype="input"/>
-      <node ref="U10" pin="3" pinfunction="GND_3" pintype="power_in"/>
-      <node ref="U11" pin="3" pinfunction="GND_3" pintype="power_in"/>
+      <node ref="U10" pin="5" pinfunction="IMONN_5" pintype="passive"/>
+      <node ref="U10" pin="8" pinfunction="GND_8" pintype="power_in"/>
+      <node ref="U11" pin="5" pinfunction="IMONN_5" pintype="passive"/>
+      <node ref="U11" pin="8" pinfunction="GND_8" pintype="power_in"/>
       <node ref="U12" pin="6" pinfunction="VOUT/CATHODE_6" pintype="passive"/>
       <node ref="U13" pin="11" pinfunction="EP/GND_11" pintype="power_in"/>
       <node ref="U13" pin="5" pinfunction="FB2N_5" pintype="input"/>
@@ -5971,15 +5973,15 @@
       <node ref="C55" pin="1" pintype="passive"/>
       <node ref="R39" pin="1" pintype="passive"/>
       <node ref="R42" pin="2" pintype="passive"/>
-      <node ref="U11" pin="4" pinfunction="SET_4" pintype="input"/>
+      <node ref="U11" pin="7" pinfunction="SET_7" pintype="input"/>
     </net>
     <net code="22" name="/N12_SRC" class="Default">
       <node ref="C57" pin="1" pintype="passive"/>
       <node ref="C58" pin="1" pintype="passive"/>
       <node ref="J2" pin="5" pinfunction="N12_5" pintype="passive"/>
       <node ref="R43" pin="1" pintype="passive"/>
-      <node ref="U11" pin="1" pinfunction="OUT_1" pintype="power_out"/>
-      <node ref="U11" pin="2" pinfunction="OUT_2" pintype="passive"/>
+      <node ref="U11" pin="10" pinfunction="OUT_10" pintype="passive"/>
+      <node ref="U11" pin="9" pinfunction="OUT_9" pintype="power_out"/>
     </net>
     <net code="23" name="/N19_DRIVE" class="Default">
       <node ref="C49" pin="1" pintype="passive"/>
@@ -6000,15 +6002,15 @@
       <node ref="C50" pin="1" pintype="passive"/>
       <node ref="R34" pin="1" pintype="passive"/>
       <node ref="R37" pin="2" pintype="passive"/>
-      <node ref="U10" pin="4" pinfunction="SET_4" pintype="input"/>
+      <node ref="U10" pin="7" pinfunction="SET_7" pintype="input"/>
     </net>
     <net code="27" name="/N19_SRC" class="Default">
       <node ref="C52" pin="1" pintype="passive"/>
       <node ref="C53" pin="1" pintype="passive"/>
       <node ref="J2" pin="3" pinfunction="N19_3" pintype="passive"/>
       <node ref="R38" pin="1" pintype="passive"/>
-      <node ref="U10" pin="1" pinfunction="OUT_1" pintype="power_out"/>
-      <node ref="U10" pin="2" pinfunction="OUT_2" pintype="passive"/>
+      <node ref="U10" pin="10" pinfunction="OUT_10" pintype="passive"/>
+      <node ref="U10" pin="9" pinfunction="OUT_9" pintype="power_out"/>
     </net>
     <net code="28" name="/NREF_2V5" class="Default">
       <node ref="R18" pin="1" pintype="passive"/>
@@ -6129,10 +6131,11 @@
       <node ref="J4" pin="5" pinfunction="RAW_N17_5" pintype="passive"/>
       <node ref="L8" pin="2" pinfunction="2_2" pintype="passive"/>
       <node ref="R48" pin="2" pintype="passive"/>
-      <node ref="U11" pin="10" pinfunction="IN_10" pintype="power_in"/>
+      <node ref="U11" pin="1" pinfunction="IN_1" pintype="power_in"/>
       <node ref="U11" pin="11" pinfunction="EP/IN_11" pintype="power_in"/>
-      <node ref="U11" pin="8" pinfunction="ILIM_8" pintype="input"/>
-      <node ref="U11" pin="9" pinfunction="IN_9" pintype="power_in"/>
+      <node ref="U11" pin="2" pinfunction="IN_2" pintype="power_in"/>
+      <node ref="U11" pin="3" pinfunction="ILIM_3" pintype="input"/>
+      <node ref="U11" pin="4" pinfunction="IMONP_4" pintype="passive"/>
     </net>
     <net code="49" name="/RAW_N22" class="Default">
       <node ref="C10" pin="1" pintype="passive"/>
@@ -6146,10 +6149,11 @@
       <node ref="L3" pin="2" pinfunction="2_2" pintype="passive"/>
       <node ref="R18" pin="2" pintype="passive"/>
       <node ref="R5" pin="2" pintype="passive"/>
-      <node ref="U10" pin="10" pinfunction="IN_10" pintype="power_in"/>
+      <node ref="U10" pin="1" pinfunction="IN_1" pintype="power_in"/>
       <node ref="U10" pin="11" pinfunction="EP/IN_11" pintype="power_in"/>
-      <node ref="U10" pin="8" pinfunction="ILIM_8" pintype="input"/>
-      <node ref="U10" pin="9" pinfunction="IN_9" pintype="power_in"/>
+      <node ref="U10" pin="2" pinfunction="IN_2" pintype="power_in"/>
+      <node ref="U10" pin="3" pinfunction="ILIM_3" pintype="input"/>
+      <node ref="U10" pin="4" pinfunction="IMONP_4" pintype="passive"/>
       <node ref="U6" pin="4" pinfunction="V-_4" pintype="power_in"/>
     </net>
     <net code="50" name="/RAW_N_FB" class="Default">
@@ -6321,31 +6325,19 @@
     <net code="76" name="unconnected-(U9-NC-Pad6)" class="Default">
       <node ref="U9" pin="6" pinfunction="NC_6" pintype="no_connect"/>
     </net>
-    <net code="77" name="unconnected-(U10-IMONN-Pad6)" class="Default">
-      <node ref="U10" pin="6" pinfunction="IMONN_6" pintype="output+no_connect"/>
-    </net>
-    <net code="78" name="unconnected-(U10-IMONP-Pad7)" class="Default">
-      <node ref="U10" pin="7" pinfunction="IMONP_7" pintype="output+no_connect"/>
-    </net>
-    <net code="79" name="unconnected-(U11-IMONN-Pad6)" class="Default">
-      <node ref="U11" pin="6" pinfunction="IMONN_6" pintype="output+no_connect"/>
-    </net>
-    <net code="80" name="unconnected-(U11-IMONP-Pad7)" class="Default">
-      <node ref="U11" pin="7" pinfunction="IMONP_7" pintype="output+no_connect"/>
-    </net>
-    <net code="81" name="unconnected-(U12-DNC-Pad1)" class="Default">
+    <net code="77" name="unconnected-(U12-DNC-Pad1)" class="Default">
       <node ref="U12" pin="1" pinfunction="DNC_1" pintype="no_connect"/>
     </net>
-    <net code="82" name="unconnected-(U12-DNC-Pad2)" class="Default">
+    <net code="78" name="unconnected-(U12-DNC-Pad2)" class="Default">
       <node ref="U12" pin="2" pinfunction="DNC_2" pintype="no_connect"/>
     </net>
-    <net code="83" name="unconnected-(U12-DNC-Pad3)" class="Default">
+    <net code="79" name="unconnected-(U12-DNC-Pad3)" class="Default">
       <node ref="U12" pin="3" pinfunction="DNC_3" pintype="no_connect"/>
     </net>
-    <net code="84" name="unconnected-(U12-DNC-Pad7)" class="Default">
+    <net code="80" name="unconnected-(U12-DNC-Pad7)" class="Default">
       <node ref="U12" pin="7" pinfunction="DNC_7" pintype="no_connect"/>
     </net>
-    <net code="85" name="unconnected-(U12-NC-Pad8)" class="Default">
+    <net code="81" name="unconnected-(U12-NC-Pad8)" class="Default">
       <node ref="U12" pin="8" pinfunction="NC_8" pintype="no_connect"/>
     </net>
   </nets>

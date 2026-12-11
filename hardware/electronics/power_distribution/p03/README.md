@@ -1,5 +1,7 @@
 # P03 complete replacement supply — engineering candidate
 
+The corrected U10 and U11 schematics use the LT3090 DD pin assignment. Earlier PCB layouts and their qualification records use the superseded pinout. [Negative-regulator correction and native checks](../../../fabrication/staging/lt3090-dd-pin-correction/README.md)
+
 P03 is a new complete supply for the standalone unit. It replaces the legacy
 E14 supply and the old E23 series guard; it is not a drop-in P02 implementation.
 

@@ -1,5 +1,7 @@
 # E14 rail generation and E24 PCB placement
 
+The corrected U10 and U11 schematics use the LT3090 DD pin assignment. Earlier PCB layouts and their qualification records use the superseded pinout. [Negative-regulator correction and native checks](../../fabrication/staging/lt3090-dd-pin-correction/README.md)
+
 E14 adds a native candidate power schematic for standalone operation. It converts
 an external protected 12 V input into regulated ±19 V, ±12 V, analog 5 V and
 digital 5 V. With the E17 source trim, 157 physical components pass native ERC and independent exported
