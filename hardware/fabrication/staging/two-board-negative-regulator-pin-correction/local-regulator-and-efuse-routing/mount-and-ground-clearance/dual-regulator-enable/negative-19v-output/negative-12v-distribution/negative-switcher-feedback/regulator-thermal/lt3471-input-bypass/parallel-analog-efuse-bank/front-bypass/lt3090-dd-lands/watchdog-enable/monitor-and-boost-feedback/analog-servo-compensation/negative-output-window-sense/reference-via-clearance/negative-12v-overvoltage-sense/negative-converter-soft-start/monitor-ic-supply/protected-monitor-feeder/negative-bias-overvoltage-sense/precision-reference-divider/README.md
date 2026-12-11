@@ -7,3 +7,5 @@ KiCad measures 197 open connections on this branch of the 198-open project. Cutt
 A regional KiCad refill backs the complete width of both branches outside their own terminating via clearances. Retained traces keep their previous backing, and the positive input rail stays connected on In2 and In3. The changed copper stays at least 181.21 mm from six converter switch nodes and 100.62 mm from the three measured digital clock nets. Whole-board refill and strict rule verification are pending.
 
 [Pad groups](native.json) · [Placement](mechanical.json) · [Copper clearance](clearance.json) · [Plotted openings](openings.json) · [Drill export](drill-export.json) · [Return fields](nbias-rapid-reference.json) · [Input rail](nbias-rapid-input-rail.json) · [Switch and clock distances](switch-separation.json) · [Reversible board edits](ledger.json)
+
+A full-size selective refill reproduces ground across every changed trace outside its terminating via clearances, preserves the previous backing of retained traces and leaves the positive input rail connected on In2 and In3. [Full-size reference](selective-reference.json) · [Input-plane continuity](selective-input-rail.json)
