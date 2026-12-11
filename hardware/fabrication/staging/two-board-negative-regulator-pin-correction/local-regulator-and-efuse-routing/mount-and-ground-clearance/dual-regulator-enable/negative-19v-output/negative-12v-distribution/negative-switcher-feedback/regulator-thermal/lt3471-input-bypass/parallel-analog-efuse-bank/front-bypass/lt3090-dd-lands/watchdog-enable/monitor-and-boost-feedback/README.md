@@ -1,0 +1,7 @@
+# Negative monitor and positive boost feedback
+
+KiCad finds 206 open connections on this editable power-board checkpoint. Starting from the 208-open watchdog layout, N_U15 pin 6 now joins N_R32 pin 2. P_U1 pin 1 on the LT3471 positive boost regulator then joins its divider and compensation group at P_R2 pin 2, P_R3 pin 1 and P_C12 pin 2. All other connected pad groups survived both changes. The monitor receipt uses the as-routed watchdog parent in commit a9287b03. [Editable project](power_protection.kicad_pro) · [Monitor connectivity](monitor-partitions.json) · [Boost connectivity](partitions.json)
+
+The boost feedback trace runs on the front, In5 and back using two 0.60 mm through vias with 0.30 mm drills. The route clears the projected switch nodes and inductor bodies. The reference bypass capacitor P_C11 moves 0.18 mm left and 0.20 mm down to make room for the pin escape. A short bend in the neighboring raw positive rail retains its 0.60 mm width. The closest fixed-copper clearance on the changed geometry is 0.208 mm. The nearest new drill edge is 0.116 mm from a footprint opening. P_C11 clears the nearest backside courtyard by 0.270 mm. [Route geometry](candidate.json) · [Clearances](clearance.json) · [Placement](mechanical.json)
+
+The ground additions on In1 and In6 are included in the editable board. Their refilled return coverage, final manufacturing films and full-board DRC are still under review. This checkpoint is for engineering review.
