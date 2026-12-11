@@ -5,3 +5,7 @@ The −19 V undervoltage sense resistor N_R28 connects to N_U15 pin 5. The sense
 Local changed fixed copper clears foreign copper by at least 0.207 mm. The closest changed drill edge is 0.361 mm from a component mask or stencil opening. The inherited P_C11 opening overlaps the existing SW_REF_1V drill by 0.025 mm on the back. The four global film measurements reproduce the parent values. This stage requires the separate reference-via correction.  The selective fill found no loss of reference coverage on the retained conductors in the measured window. Each new signal centerline and its complete width have a ground reference outside the signal-terminal antipads. [Reference fields](selective-reference.json) · [Fixed copper](clearance.json) · [Plotted openings](openings.json) · [Excellon comparison](drill-export.json)
 
 [Boost reference via clearance](reference-via-clearance/README.md) records the next checked engineering checkpoint.
+
+## Complete native refill
+
+KiCad reopened the fully refilled board with 203 remaining connections and the same physical pad groups. DRC records 0 geometry findings and zero schematic-parity mismatches. The parent comparison found no new geometry findings. [Refill identity](refill.json) · [Refilled copper](native-refill.patch.gz) · [Full DRC](full-drc.json) · [Refilled references](full-reference.json)
