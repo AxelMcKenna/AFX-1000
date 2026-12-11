@@ -4,4 +4,6 @@ The −12 V overvoltage input leaves N_U15 on the front, uses a 4 mm backside es
 
 KiCad reports 202 open connections. Replacing the previous comparator geometry preserves every physical pad group. Removing and restoring the new receiver via also reproduces all groups on the 203-open predecessor and the 202-open replacement. Changed fixed copper clears foreign copper by at least 0.210 mm, and the nearest changed drill clears a component mask or paste opening by 0.400 mm. The global minimum on the four plotted films is 0.105 mm. [Group preservation](group-preservation.json) · [Cut and restore](native.json) · [Coordinate changes](incremental.json) · [Fixed clearance](clearance.json) · [Four films](openings.json) · [Excellon verification](drill-export.json)
 
-The complete-board refill and strict DRC reports will follow.
+## Complete native refill
+
+KiCad reopened the fully refilled board with 202 remaining connections and the same physical pad groups. DRC records 0 geometry findings and zero schematic-parity mismatches. The parent comparison found no new geometry findings. [Refill identity](refill.json) · [Refilled copper](native-refill.patch.gz) · [Full DRC](full-drc.json) · [Refilled references](full-reference.json)
