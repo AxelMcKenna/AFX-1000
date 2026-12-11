@@ -10,4 +10,4 @@ The plotted mask and paste match the 0.250 × 0.700 mm peripheral lands on both 
 
 A local three-zone refill retains complete front and back annular contact for all six P_U11 thermal vias. The raw-input spreaders measure 18.30 mm² on the front and 22.67 mm² on the back. A 0.05 mm mesh gives 89.859 K/W from the exposed pad to the fixed-temperature P_C67 input land. Junction temperature and available power margin depend on the complete assembly and its heat rejection. [Conditional thermal calculation](local-thermal.json)
 
-Whole-board refill and strict design-rule verification are in progress.
+KiCad refilled all 581 zones and reopened the saved board with 209 connections still open. Strict design-rule verification reported zero violations, zero schematic parity findings and zero ignored checks. [Whole-board refill](full-refill.json) · [Strict design-rule report](full-drc.json)
