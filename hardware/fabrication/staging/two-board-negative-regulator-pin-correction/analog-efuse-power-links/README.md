@@ -1,0 +1,5 @@
+# Analog eFuse input and output links
+
+E_U13 and E_U14 share two 3.10 mm front-layer links. One joins their VIN lands and the other joins their VOUT lands. Each link uses a 0.58 mm center section and 0.40 mm traces at the 0.50 mm power lands. The input and output take equal-length routes. The intervening enable signal crosses on In5 with one additional via. Moving an existing ground via 0.402 mm clears the output link and retains its back-layer ground connection. [TI TPS25948 datasheet, YWP package and section 8.6](https://www.ti.com/lit/ds/symlink/tps25948.pdf)
+
+Native KiCad connectivity drops from 230 to 228 opens. Both intended joins were detected and every other physical pad group was preserved. The closest changed copper measures 0.210 mm from foreign copper. The board is an engineering checkpoint. The third parallel channel, rail distribution, current sharing under load, full-board refill and design-rule verification remain open. [Editable project](power_protection.kicad_pro) · [Native pad groups](partitions.json) · [Clearance measurements](clearance.json) · [Assembly openings](openings.json) · [Drill export](drill-export.json)
