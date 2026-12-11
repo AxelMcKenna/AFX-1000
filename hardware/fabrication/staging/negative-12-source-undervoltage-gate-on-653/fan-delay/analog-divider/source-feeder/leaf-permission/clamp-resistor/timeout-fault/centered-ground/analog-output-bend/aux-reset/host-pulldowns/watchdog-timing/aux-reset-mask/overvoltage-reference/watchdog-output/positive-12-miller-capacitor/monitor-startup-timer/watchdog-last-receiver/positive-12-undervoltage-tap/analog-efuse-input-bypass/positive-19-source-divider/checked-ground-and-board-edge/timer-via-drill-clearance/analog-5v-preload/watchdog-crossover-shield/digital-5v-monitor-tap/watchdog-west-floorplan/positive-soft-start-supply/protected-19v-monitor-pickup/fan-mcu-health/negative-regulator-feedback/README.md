@@ -9,3 +9,5 @@ A targeted native ground fill backs both signal layers and the 1 V reference acr
 Whole-board refill, its paired copper comparison and full DRC are pending for this stage. [Parent layout](../README.md) · [Independent 224-to-223 replay](independent-replay/README.md)
 
 The original feedback via narrows the In2 module input bus locally from 4.400 mm to 3.940 mm. The following editable stage restores the original bus polygon with three local via movements. [Measured bus section](input-bus.json) · [Input-bus clearance](input-bus-clearance/README.md)
+
+The complete native refill preserves 220 missing connections. DRC found the two feedback-region In1 zone intersections and the inherited N_C2/H_NEW8 courtyard overlap, with zero schematic-parity findings. [Native refill](refill.json) · [Complete DRC](full-drc.json) · [Filled reference and supply review](filled-reference.json)
