@@ -1,0 +1,5 @@
+# Independent regulator feedback closure
+
+The isolated watchdog layout reopens with 224 missing connections. Connecting LT3471 P_U1 pin 4 to the existing P_R4/P_R5/P_C14 junction closes exactly one connection, leaving 223. Removing the added via restores all parent physical pad groups. The original parent retains a 0.073 mm back-mask aperture clearance at a watchdog via. The combined 220-connection layout restores the board-wide mask and paste margin. [Native groups](native.json) · [Cut and reinsert](cut.json) · [Aperture screen](openings.json) · [Combined layout](../README.md)
+
+To reproduce the independent comparison, copy the 221-connection [parent PCB](../../power_protection.kicad_pcb) to an empty directory and apply the two patches there with `git apply`. Apply [independent-parent.patch](independent-parent.patch) first to obtain `2d5575a3162b60e3f6646f5eed3ac9b945c14df05ad53486ab015aeeb7766f5c`, then [feedback-layout.patch](feedback-layout.patch) to obtain `3663e0560fd4c10196585bd9273765a383f23492d42a927cb47dbaa5634f2905`. Both SHA-256 values were verified by reconstruction.
