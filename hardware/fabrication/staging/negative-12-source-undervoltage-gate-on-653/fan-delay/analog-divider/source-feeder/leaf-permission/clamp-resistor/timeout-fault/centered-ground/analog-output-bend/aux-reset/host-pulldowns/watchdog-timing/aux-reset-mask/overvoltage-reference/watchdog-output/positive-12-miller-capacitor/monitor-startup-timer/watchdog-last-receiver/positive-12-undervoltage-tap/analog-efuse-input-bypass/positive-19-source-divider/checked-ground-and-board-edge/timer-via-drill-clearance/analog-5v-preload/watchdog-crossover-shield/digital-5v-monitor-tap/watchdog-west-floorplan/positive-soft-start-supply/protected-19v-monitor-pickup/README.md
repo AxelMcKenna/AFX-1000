@@ -1,0 +1,9 @@
+# Protected 19 V load-connector monitor pickup
+
+The [editable KiCad project](power_protection.kicad_pro) senses the protected 19 V rail directly at E_J3 pin 1. The tap joins the M_J2 pin 1, M_R1 and M_R7 group, taking the [223-open soft-start board](../README.md) to 222 opens. The 0.25 mm monitor branch runs 100.57 mm through four 0.60 mm land, 0.30 mm drill vias. Six local pour keepouts isolate the branch from the protected load copper until it reaches the connector. [Route geometry](transfer.json) · [Physical groups](design-partitions.json)
+
+After targeted refill, measuring actual copper on all eight layers found one load-side contact, the E_J3 solder land. Removing each of the 19 added tracks or vias individually disconnected the monitoring group and restored the 223rd missing connection. Native minimum foreign-copper clearance is 0.254 mm, drill-to-aperture clearance is 0.418 mm and board-edge clearance is 0.662 mm. At E_J3, 0.411 mm of signal centerline traverses the plated connector’s ground clearance, including 0.002 mm beyond the nominal pad-outline envelope used in the check. [Exact pickup contacts](targeted-native-pickup.json) · [Reproducible verification](verify_pickup.py) · [Individual cuts](targeted-all-cuts.json) · [Fixed copper](design-clearance.json) · [Edges](native-outline-clearance.json) · [Return path](targeted-reference.json)
+
+Injecting 1 A at the E_Q2 protected drain and withdrawing it from E_J3 pin 1 produces zero modeled DC offset at all three unloaded monitor points relative to the E_J3 mounting-face contact. At 85 °C and 0.04 mm mesh the protected load leg measures 0.185 mΩ nominal and 0.218 mΩ in the mixed-process case. These board-copper estimates exclude package, contact and wiring losses. [Three mesh resolutions](targeted-load-sense-transfer.json)
+
+Whole-board refill, DRC and film verification are in progress on this exact source.
