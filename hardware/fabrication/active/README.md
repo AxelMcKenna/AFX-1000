@@ -4,6 +4,8 @@ The power board closes 22 more connections and preserves every previously connec
 [TBP50](../staging/two-board-fabrication-status-50/status.json) remains an earlier recorded selection.
 Neither board is ready for fabrication.
 
+**Power regulator pinout blocks fabrication.** On the selected layout, P_U10 ties pin 8 of the LT3090IDD to RAW_N22. Analog Devices assigns pin 8 to GND, pins 1 and 2 to IN, and pins 9 and 10 to OUT. The board also reverses those input and output connections. Correct the schematic and review the physical pad connections, including exposed pad 11 (IN), before powering or manufacturing this revision. [LT3090 datasheet, DD package pin configuration, page 2](https://www.analog.com/media/en/technical-documentation/data-sheets/3090fa.pdf)
+
 | Design | Editable project | Review |
 | --- | --- | --- |
 | Signal main | [KiCad project](../../cad/signal_completion/native-routes-135/signal_main.kicad_pro) | [0 opens and missing codec footprint](../../cad/signal_completion/native-routes-135/README.md) |
