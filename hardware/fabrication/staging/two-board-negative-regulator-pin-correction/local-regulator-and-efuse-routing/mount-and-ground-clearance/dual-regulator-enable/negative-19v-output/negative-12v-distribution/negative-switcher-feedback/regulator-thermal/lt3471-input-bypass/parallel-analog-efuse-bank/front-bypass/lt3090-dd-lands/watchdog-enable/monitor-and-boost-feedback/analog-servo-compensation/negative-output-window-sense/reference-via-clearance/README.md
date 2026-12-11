@@ -7,3 +7,7 @@ Minimum measured changed-to-fixed copper clearance is 0.216 mm. Minimum drill-ed
 This engineering checkpoint has pending whole-board refill, strict design-rule and return-field verification.
 
 [Negative 12 V overvoltage sense](negative-12v-overvoltage-sense/README.md) records the next checked engineering checkpoint.
+
+## Complete native refill
+
+KiCad reopened the fully refilled board with 203 remaining connections and the same physical pad groups. DRC records 0 geometry findings and zero schematic-parity mismatches. The parent comparison found no new geometry findings. [Refill identity](native-refill.json) · [Refilled copper](native-refill.patch.gz) · [Full DRC](full-drc.json) · [Refilled references](field.json)
