@@ -9,3 +9,7 @@ The native local fill backs each of the nine changed trace sections outside its 
 All through drills match the Excellon export. Plotted clearances from via holes to assembly openings are at least 0.120 mm on the front and 0.105 mm on the back. The independent 215-to-214 replay reproduces the same local placement and copper. Apply its patch to the independent low-range feedback board identified in the ledger. [Drill export](drill-export.json) · [Mask and paste](openings.json) · [Independent replay](independent-replay/layout.patch) · [Independent pad groups](independent-replay/native.json)
 
 [Front-side bypass](front-bypass/README.md) moves P_C71 out of the translated backside thermal interface and preserves all 211-stage pad groups.
+
+## Whole-board refill
+
+KiCad refilled 575 zones and reproduced all native pad groups after reopening the board. The full board retains 211 outstanding connections and has 0 geometry findings, matching the parent findings by type, severity and object. Schematic parity has zero findings. The full refill also retains local reference coverage outside the reviewed signal-via transitions. To recreate the verified copper, apply the compressed unified patch to the editable board. [Refill identity](refill.json) · [Refilled board patch](native-refill.patch.gz) · [Full DRC](full-drc.json) · [Refilled fields](full-reference.json)
