@@ -1,4 +1,10 @@
-# AFX-1000C   /   C09 classic panel
+# AFX-1000C   /   C10 removable controller
+
+**[C10 design and pricing](c10/README.md)** · [Assembly guide](c10/ASSEMBLY.md) · [Plug map](c10/underside.svg) · [Controller](c10/controller/panel.kicad_pro)
+
+C10 moves the controls onto one PCB and reduces the lid harness to four keyed plugs. Estimated one-unit cost is **NZ$637.62** including GST, delivery and a full spool. This assumes factory assembly of the panel surface-mount parts and owner assembly of the remaining electronics. Pricing, physical fit and audio performance still need confirmation.
+
+## C09 classic panel
 
 **[C09 render gallery](c09/GALLERY.md)** · [Playability and fit](c09/QUALITY.md) · [Interactive lighting](c09/viewer.html) · [Design and validation](c09/README.md) · [Order lots](c09/orders.csv)
 

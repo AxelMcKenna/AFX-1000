@@ -16,6 +16,8 @@ Use it with rekordbox through app capture or an audio interface. The effects and
 
 *Assembled CAD concept with proposed finishes and panel artwork.* [Exploded view](#assembled-and-exploded-views) · [Panel lighting](#panel-lighting) · [Codec close-ups](#ess-codec-routing-trial) · [PCB layouts](#current-hardware-two-main-pcbs)
 
+**[AFX-1000C · C10 removable controller](hardware/models/afx-1000c/c10/README.md)** · [Illustrated assembly guide](hardware/models/afx-1000c/c10/ASSEMBLY.md) · [Routed panel](hardware/models/afx-1000c/c10/controller/panel.kicad_pro) · [One-unit cost estimate](hardware/models/afx-1000c/c10/orders.csv)
+
 **[AFX-1000C · C09 render gallery](hardware/models/afx-1000c/c09/GALLERY.md)** · [Interactive lighting](hardware/models/afx-1000c/c09/viewer.html) · [DIY build estimate](hardware/models/afx-1000c/c09/README.md)
 
 ## What's in it
