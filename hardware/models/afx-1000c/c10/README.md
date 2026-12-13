@@ -1,6 +1,6 @@
 # AFX-1000C · C10 removable controller
 
-**[Assembly guide](ASSEMBLY.md)** · [KiCad panel](controller/panel.kicad_pro) · [Insert](../c08/audio/insert.kicad_pro) · [Four plugs](loom.csv) · [Order lots](orders.csv) · [Cost sensitivity](cost-check.json)
+**[Render gallery](GALLERY.md)** · [Assembly guide](ASSEMBLY.md) · [KiCad panel](controller/panel.kicad_pro) · [Insert](../c08/audio/insert.kicad_pro) · [Four plugs](loom.csv) · [Order lots](orders.csv) · [Cost sensitivity](cost-check.json)
 
 ![C10 layout with the continuous swing release](mechanical/assembly.svg)
 
