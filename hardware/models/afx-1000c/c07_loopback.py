@@ -14,13 +14,15 @@ from c07.firmware.calibrate import header
 BASE = Path(__file__).resolve().parent / "c07"
 
 
-def experiment(root, build):
-    levels = json.loads((BASE / "levels.json").read_text())
+def experiment(root, build, profile="c07"):
+    assert profile in ("c07", "c08")
+    levels = json.loads((BASE.parent / profile / "levels.json").read_text())
     args = [
         str(levels[mode][k]) for mode in ("master", "send") for k in ("nominal_v", "adc_gain", "output_gain")
     ]
     with tempfile.TemporaryDirectory() as temp:
-        d = Path(temp)
+        d = Path(temp) / "c07/firmware"
+        d.mkdir(parents=True)
         for name in ["Insert.h", "loopback.cpp"]:
             shutil.copy(BASE / "firmware" / name, d)
 
@@ -30,6 +32,7 @@ def experiment(root, build):
                     "g++",
                     "-std=c++20",
                     "-O3",
+                    *(["-DAFX_C07=1", "-DAFX_C08=1"] if profile == "c08" else []),
                     "-DRMX_EMBEDDED_COMPRESSED_KERNELS=1",
                     "-I",
                     root / "hardware/firmware/full_engine/include",
@@ -47,7 +50,8 @@ def experiment(root, build):
             text = subprocess.check_output([d / "loop", *args], text=True)
             return list(csv.DictReader(text.splitlines()))
 
-        trim = d / "Trim.h"
+        trim = Path(temp) / profile / "firmware/Trim.h"
+        trim.parent.mkdir(exist_ok=True, parents=True)
         trim.write_text("inline constexpr float c07Trim[2][2]={{1,1},{1,1}};\n")
         before = run()
         trim.write_text(header(before))
@@ -62,4 +66,4 @@ def experiment(root, build):
 
 
 if __name__ == "__main__":
-    experiment(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())
+    experiment(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), *sys.argv[3:])

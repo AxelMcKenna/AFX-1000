@@ -1,0 +1,31 @@
+C08 left output network, engineering screen only, no measured component models
+* Rail after D24. U29 modeled by rail-clamped gain 1e5, 0.3V swing allowance.
+* Zero signal. DAC assumed muted at ground through 100 ohms. K3 remains in master.
+.param connect=6 cout=47u
+Vrail rail 0 PWL(0 0 20m 23.5)
+R51 rail vmid 4700
+R52 vmid 0 4700
+C51 vmid 0 100u
+C52 vmid 0 100n
+R53 vmid sense 240k
+R54 sense 0 10k
+Rdac dac 0 100
+C413 amp dac 47u
+R415 amp fb 4.99k
+R416 line fb 36.5k
+C415 line fb 15p
+Bop line 0 v=min(max(0,v(rail)-0.3),max(0.3,1e5*(v(vmid)-v(fb))))
+R417 line isolated 100
+C414 isolated wet {cout}
+R418 wet 0 10k
+Vrelay ctrl 0 PWL(0 0 {connect} 0 {connect+1u} 5)
+S1 wet out ctrl 0 contact
+.model contact SW(ron=0.1 roff=1e10 vt=2.5 vh=0.1)
+Rload out 0 10k
+.options method=gear reltol=0.00001
+.tran 0.5m {connect+2.5}
+.meas tran pre find v(wet) at={connect-1m}
+.meas tran step_v find v(out) at={connect+10u}
+.meas tran after_100ms find v(out) at={connect+0.1}
+.meas tran after_1s find v(out) at={connect+1}
+.end

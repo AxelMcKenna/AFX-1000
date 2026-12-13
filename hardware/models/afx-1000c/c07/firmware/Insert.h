@@ -1,5 +1,9 @@
 #pragma once
+#ifdef AFX_C08
+#include "../../c08/firmware/Trim.h"
+#else
 #include "Trim.h"
+#endif
 #include <algorithm>
 #include <atomic>
 #include <bit>
@@ -20,7 +24,11 @@ class Insert {
 
   public:
     static constexpr float ceiling = .94f;
+#ifdef AFX_C08
+    static constexpr unsigned settleMs = 7500;
+#else
     static constexpr unsigned settleMs = 4500;
+#endif
     void range(bool sendReturn) noexcept { send.store(sendReturn, std::memory_order_relaxed); }
     bool nearLimit() const noexcept { return warning.load(std::memory_order_relaxed); }
 

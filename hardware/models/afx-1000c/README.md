@@ -1,4 +1,10 @@
-# AFX-1000C   /   C07 two-range insert
+# AFX-1000C   /   C08 home insert
+
+**[C08 design and verification](c08/README.md)** · [Audio board](c08/audio/insert.kicad_pcb) · [Two-layer control board](c08/tile/tile.kicad_pcb) · [Wiring](c08/loom.csv) · [Orders](c08/orders.csv)
+
+C08 estimates **NZ$785.54** for one complete DIY unit including GST and delivery, down NZ$105.29 from C07. NZ$556.10 is allowances. Both designs are routed. Hold fabrication for power protection, harness, mechanical and part review. Use the C08 bypass wiring and firmware together.
+
+## C07 two-range insert
 
 **[C07 engineering review](c07/README.md)** · [Audio PCB](c07/audio/insert.kicad_pcb) · [Repeated controller](c07/tile/tile.kicad_pcb) · [Panel wiring](c07/panel.csv) · [One-unit orders](c07/orders.csv)
 

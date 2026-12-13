@@ -7,7 +7,12 @@ namespace rmx::embedded {
 // may still be changing state or bouncing.
 class RearmDelay {
   public:
+#ifdef AFX_C08
+    // Let both manual-reset supervisors release before issuing the permit edge.
+    static constexpr uint32_t stableMs = 550;
+#else
     static constexpr uint32_t stableMs = 350;
+#endif
     bool update(bool eligible, uint32_t now) {
         if (!eligible) {
             waiting_ = false;
