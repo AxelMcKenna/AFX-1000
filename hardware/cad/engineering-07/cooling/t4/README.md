@@ -4,6 +4,15 @@
 
 [Review drawing](review.pdf) · [Kit STEP](cad/kit.step) · [Matching shell STL](cad/shell.stl) · [Installed geometry](cad/layout.json) · [Special via schedule](via-treatment.csv) · [Witness form](fit-template.csv)
 
+[![Underside of the aluminium heatsink with 49 interrupted fin rows and openings for mounting hardware](fins.jpg)](fins.jpg)
+
+| Exploded underside | Board-side contacts |
+| --- | --- |
+| [![Four feet and the heatsink lifted away from the inverted T4 enclosure](exploded.jpg)](exploded.jpg) | [![Ceramic posts for U20, U102 and U101 with the offset U102 base in the centre](contacts.jpg)](contacts.jpg) |
+| The four feet leave 8 mm below the fins when installed. | From left to right, U20, U102 and U101. Teal shows the insulating gel. |
+
+*P06-T4 CAD renders. Finishes are illustrative. The exploded view omits the internal electronics and clamp screws. Select any image for full resolution.*
+
 ## Analog 5 V feed
 
 The new PWR_V5_REG_SRC via at (229.660, 137.650) connects the front pour and In4/In5 at rear output capacitor P_C254 pad 1. This adds a third transfer near P_U22 while retaining the LT3045 OUTS pickup on that pad. The [native inspection](inspection.json) verifies placement, pad connectivity and every pre-existing track and via against T2. The 7.658 mm planar sense path retains at least 0.2109 mm clearance from the other feed copper before the pad. Both ground references along the checked CSET–COUT line remain continuous.
@@ -66,4 +75,14 @@ python "$t/screen.py"
 python "$t/refine.py"
 python "$t/test_t4.py"
 python "$t/review.py"
+~~~
+
+### Render the heatsink
+
+Use Blender 4.3 with Cycles and the T4 build directory from the previous step. The exploded view uses the studio enclosure meshes. Keep the installed coordinates and pass the directory that contains the mesh folder as the first argument.
+
+~~~sh
+for view in fins contacts exploded; do
+    "$BLENDER_PYTHON" "$t/render.py" -- "$(dirname "$MESH_DIRECTORY")" "$view" 1920 12 "$t/$view.jpg" "$work/cad"
+done
 ~~~

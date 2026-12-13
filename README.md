@@ -83,14 +83,22 @@ The **S07 signal board** carries the audio circuits, controls, LED drivers and a
 
 **Hold fabrication and power-up.** See the [S07 and P06 fabrication review](hardware/cad/engineering-07/qualification/README.md) for the proposed stackups, pad exceptions and thermal gaps. Confirm the ESS land pattern, stencil and exposed-pad via process before releasing S07. The P06 rear contacts need insulation and pressure checks. Both boards still need manufacturing, electrical, thermal and installed fit checks.
 
-The [P06-T2 cooling trial](hardware/cad/engineering-07/cooling/README.md) widens U20’s ground returns and adds a lighter finned base, ceramic posts and a removable air guide. The larger U20 contact requires two filled, capped and planarized ground vias. See the [thermal review and contact drawing](hardware/cad/engineering-07/cooling/review.pdf) before considering this variant.
+### Heatsink and thermal contacts
 
-The [P06-T3 thermal window study](hardware/cad/engineering-07/cooling/windows/README.md) compares masked and exposed ground at U20 and U101. Both variants require isolation and thermal tests.
+The [P06-T4 cooling assembly](hardware/cad/engineering-07/cooling/t4/README.md) uses a 294 × 172 mm aluminium heatsink with 49 rows of 18 mm fins. Ten ceramic posts carry heat from the power board to the plate. Wider bases under U102 and U11 lower their modeled contact temperatures by about 9 °C with full gel coverage. [Review the contact drawings and fabrication limits](hardware/cad/engineering-07/cooling/t4/review.pdf).
 
-The [P06-T4 power and cooling trial](hardware/cad/engineering-07/cooling/t4/README.md) adds a filled via at the analog output capacitor and widens the insulated bases under U102 and U11. The model predicts about 9 °C lower contact temperatures at both sites with full gel coverage. [Review the drawing and plating limits](hardware/cad/engineering-07/cooling/t4/review.pdf). Fabrication and power-up remain on hold.
+[![Underside of the aluminium heatsink with 49 interrupted fin rows and openings for mounting hardware](hardware/cad/engineering-07/cooling/t4/fins.jpg)](hardware/cad/engineering-07/cooling/t4/fins.jpg)
 
-[![Underside CAD study of the P06-T2 cooling assembly](hardware/cad/engineering-07/cooling/underside.jpg)](hardware/cad/engineering-07/cooling/README.md)
+| Exploded underside | Board-side contacts |
+| --- | --- |
+| [![Four feet and the heatsink lifted away from the inverted T4 enclosure](hardware/cad/engineering-07/cooling/t4/exploded.jpg)](hardware/cad/engineering-07/cooling/t4/exploded.jpg) | [![Ceramic posts for U20, U102 and U101 with the offset U102 base in the centre](hardware/cad/engineering-07/cooling/t4/contacts.jpg)](hardware/cad/engineering-07/cooling/t4/contacts.jpg) |
+| The four feet leave 8 mm below the fins when installed. | From left to right, U20, U102 and U101. Teal shows the insulating gel. |
 
+*P06-T4 CAD renders. Finishes are illustrative. The exploded view omits the internal electronics and clamp screws. Select any image for full resolution.*
+
+The T4 power board adds a filled, copper-capped via at the analog output capacitor. It retains the two masked U20 caps from [T2](hardware/cad/engineering-07/cooling/README.md) and the two ground openings from [T3](hardware/cad/engineering-07/cooling/windows/README.md). Use the [T4 via schedule](hardware/cad/engineering-07/cooling/t4/via-treatment.csv) with the matching shell and heatsink kit. Fabrication and power-up remain on hold.
+
+### Current PCB layouts
 
 | Candidate shown | Functions | Overall size | Checked routing status |
 | --- | --- | --- | --- |
@@ -100,8 +108,6 @@ The [P06-T4 power and cooling trial](hardware/cad/engineering-07/cooling/t4/READ
 The [S07 routing review](hardware/cad/engineering-07/README.md#routing-tradeoffs) found intervening ground fill at all 26 selected digital and analog copper overlaps. The bit clock still runs 165 mm through five vias. Verify timing and return paths on a prototype.
 
 The ten-layer power option closes all 193 original opens. Thirteen power-board keepouts protect the main washer areas. P_U22 now senses the output at P_C254 through a dedicated trace. Six original thermal windows still overlap 30 rear component courtyards. Two new center layers distribute the analog 5 V supply and feed the fan input. Verify the stackup, return paths, external links and loaded rail performance before use. [Power checks](hardware/cad/engineering-06/README.md) · [Supply construction](hardware/cad/engineering-06/qualification.md) · [Eight-layer alternative with 3 opens](hardware/cad/power_completion/native-routes-3/README.md)
-
-### Current PCB layouts
 
 [![Underside of S07 and the P06 contact trial with exposed pads and routing visible through the solder mask](docs/assets/hardware/afx1000-s07-p06-back.jpg)](docs/assets/hardware/afx1000-s07-p06-back.jpg)
 
