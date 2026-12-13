@@ -28,7 +28,7 @@ Review the [via treatment, stencil and inspection plan](../engineering-06/qualif
 
 ## S07 and P06
 
-The **PCBs** tab shows both sides of the [S07 and P06 candidates](../engineering-07/README.md), followed by details of the codec routing and rear thermal contact area. Click a view to zoom. The S07 project still carries the inherited “SIGNAL S06” front silkscreen. Its S07 trial warning is on the drawing layer.
+The **PCBs** tab shows both sides of the [S07 and P06 candidates](../engineering-07/README.md), followed by details of the codec routing and rear thermal contact area. Click a view to zoom. The S07 front silkscreen matches its revision. Its fabrication hold remains on the drawing layer.
 
 [![S07 and the P06 rear contact trial, front](../../../docs/assets/hardware/afx1000-s07-p06-front.jpg)](../../../docs/assets/hardware/afx1000-s07-p06-front.jpg)
 

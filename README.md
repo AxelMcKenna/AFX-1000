@@ -68,7 +68,7 @@ The long S07 signal board fits inside the C-shaped P06 power board. A 40-pin soc
 
 [![Front of the bare boards with the long S07 signal PCB inside the C-shaped P06 power PCB](docs/assets/hardware/afx1000-s07-p06-front.jpg)](docs/assets/hardware/afx1000-s07-p06-front.jpg)
 
-*Front of S07 and the P06 contact trial. The S07 layout still carries the earlier “SIGNAL S06” silkscreen.*
+*Front of S07 and the P06 contact trial. See the [S7R and T4 prototype review](hardware/cad/engineering-07/preflight/README.md) for proposed changes.*
 
 ### Current PCB layouts
 

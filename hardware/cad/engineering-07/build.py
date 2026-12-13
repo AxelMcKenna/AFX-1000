@@ -175,9 +175,13 @@ for key, row in json.loads((HERE / "routes.json").read_text()).items():
 # Stitch the reference planes at each end of the rerouted DAC data span.
 via(G, (164.45, 81.75), "dac_return_header")
 via(G, (88.35, 67.45), "dac_return_codec")
+labels = {trial.LABEL: trial.LABEL.replace("S06", "S07"),
+          "AFX-1000   SIGNAL   S06": "AFX-1000   SIGNAL   S07"}
 for note in b.GetDrawings():
-    if isinstance(note, k.PCB_TEXT) and note.GetText() == trial.LABEL:
-        note.SetText(trial.LABEL.replace("S06", "S07"))
+    if isinstance(note, k.PCB_TEXT) and note.GetText() in labels:
+        note.SetText(labels.pop(note.GetText()))
+if labels:
+    raise ValueError(f"Missing revision markings {labels}")
 trial.save(out, b)
 
 

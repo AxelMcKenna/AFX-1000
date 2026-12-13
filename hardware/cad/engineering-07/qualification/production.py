@@ -23,9 +23,11 @@ BOARDS = {
 }
 
 
-def run(role, source, work):
+def run(role, source, work, *, expected_sha256=None):
     digest = sha256(source.read_bytes()).hexdigest()
-    assert digest == json.loads((HERE.parent / "assembly.json").read_text())["boards"][role]
+    expected = expected_sha256 or json.loads((HERE.parent / "assembly.json").read_text())["boards"][role]
+    if digest != expected:
+        raise ValueError(f"Unexpected {role} board digest {digest}")
     shutil.copytree(source.parent, work)
     board = work / source.name
 

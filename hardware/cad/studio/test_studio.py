@@ -101,10 +101,17 @@ class Panel(unittest.TestCase):
                 build(tmp, tmp, out, PANEL)
 
     def test_documents(self):
-        docs = (ROOT / "README.md").read_text()
+        current = (ROOT / "README.md").read_text()
+        engineering = (HERE.parent / "engineering-07/README.md").read_text()
+        revisions = (ROOT / "hardware/REVISIONS.md").read_text()
         for view in NAMES:
-            if view != "panel":
-                self.assertIn(f"docs/assets/hardware/afx1000-{view}.jpg", docs)
+            path = f"docs/assets/hardware/afx1000-{view}.jpg"
+            if view.startswith("cad-"):
+                self.assertIn(path, revisions)
+            elif view in {"s07-detail", "codec-lands", "codec-back"}:
+                self.assertIn(path, engineering)
+            elif view != "panel":
+                self.assertIn(path, current)
             jpg = (IMAGES / f"afx1000-{view}.jpg").read_bytes()
             self.assertTrue(jpg.startswith(b"\xff\xd8") and jpg.endswith(b"\xff\xd9"))
             self.assertIn(b"Blender:", jpg[:1024])

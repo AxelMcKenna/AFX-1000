@@ -2,7 +2,7 @@
 
 **Engineering review only. Hold fabrication, assembly and power-up.** The codec footprint still uses the unconfirmed ES9291Q mechanical proxy. A_U201 is excluded from trial placement and BOM output, but plotting would include the trial copper. Keep this project separate from S06.
 
-[Fabrication review, stackups and thermal contacts](qualification/README.md) · [Prototype measurements](qualification/PROTOTYPE.md) · [Underbody cooling and STEP files](cooling/README.md)
+[S7R and T4 prototype review](preflight/README.md) · [Fabrication review, stackups and thermal contacts](qualification/README.md) · [Prototype measurements](qualification/PROTOTYPE.md) · [Underbody cooling and STEP files](cooling/README.md)
 
 [Signal project](signal/signal_main.kicad_pro) · [Power contact candidate](../p06_contact_trial/power/power_protection.kicad_pro) · [Assembly volumes](assembly.scad) · [Copper measurements](audit.json) · [Power models](feeds.json)
 

@@ -1,0 +1,62 @@
+name: PCB and cooling checks
+on:
+  workflow_dispatch:
+  push:
+    paths: &paths
+      - 'hardware/cad/**'
+      - 'hardware/qualification/boards/fan_health/firmware/**'
+      - 'hardware/electronics/**'
+      - 'docs/assets/hardware/**'
+      - 'README.md'
+      - 'hardware/REVISIONS.md'
+      - 'uv.lock'
+      - 'pyproject.toml'
+      - '.github/workflows/pcb.yml'
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /README.md
+            /hardware/REVISIONS.md
+            /.python-version
+            /pyproject.toml
+            /uv.lock
+            /docs/assets/hardware/
+            /hardware/cad/engineering-07/
+            /hardware/cad/studio/
+            /hardware/cad/engineering-06/bench.html
+            /hardware/cad/engineering-06/signal/
+            /hardware/cad/p06_contact_trial/power/
+            /hardware/cad/ess9292_routing/signal/
+            /hardware/cad/ess9292_trial/review.json
+            /hardware/cad/two_board_controls_04/**/wiring.csv
+            /hardware/cad/two_board_controls_04/display-wiring.csv
+            /hardware/cad/two_board_print_01/captured.scad
+            /hardware/electronics/led_driver/generated/channel-map.csv
+            /hardware/qualification/boards/fan_health/firmware/
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: '0.11.26'
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Check saved KiCad results, trial restoration, assembly and cooling
+        run: |
+          cd hardware/cad/engineering-07
+          for suite in test_s07.py qualification/test_qualification.py cooling/test_cooling.py \
+              cooling/windows/test_windows.py cooling/t4/test_t4.py preflight/test_preflight.py ../studio/test_studio.py
+          do
+            uv run --locked python "$suite"
+          done
+      - name: Exercise fan monitor and control curve
+        run: sh hardware/cad/engineering-07/cooling/control/test.sh
