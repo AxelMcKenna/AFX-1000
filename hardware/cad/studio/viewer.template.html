@@ -38,7 +38,10 @@ summary{cursor:pointer;font-weight:600}
 #channels button{padding:7px 0;font:14px monospace}
 footer{font-size:13px;color:#8da5b9;margin-top:24px}
 #photo{cursor:zoom-in;max-height:78vh;object-fit:contain;background:#111d28}
-#photo.large{max-height:none;width:max(100%,var(--native));cursor:zoom-out}
+#photo.large{max-height:none;cursor:zoom-out}
+#shot{position:relative}
+#shot:has(.large){width:max(100%,var(--native))}
+#shot.marked::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(19px,4.8%,65px);aspect-ratio:1;border:2px solid #ffb451;border-radius:50%;box-shadow:0 0 0 1px #1a170e99,inset 0 0 0 1px #1a170e99;pointer-events:none}
 #photo-frame{max-height:78vh;overflow:auto;border-radius:12px}
 [hidden]{display:none!important}
 @media(max-width:750px){main{padding:15px 3vw}nav{width:100%}nav button{flex-grow:1}button{font-size:13px;padding:7px 9px}.controls{grid-template-columns:repeat(2,1fr)}#channels{grid-template-columns:repeat(8,1fr)}h2{font-size:18px}.toolbar{gap:0}p,body{font-size:14px}}
@@ -74,8 +77,8 @@ footer{font-size:13px;color:#8da5b9;margin-top:24px}
 <div id="channels"></div></details>
 <p>Green emitters serve 25 buttons, two 20-step meters and four bank lights. The three yellow digits each have seven segments and a decimal point. TAP, NUDGE ± and BANK have no button LEDs. The X-Pad markings are printed.</p>
 </section>
-<section id="gallery" hidden><div class="toolbar"><h2 id="heading"></h2><div class="actions"><button id="photo-zoom" aria-pressed="false">Zoom</button><button id="prev">← Previous</button><button id="next">Next →</button></div></div>
-<div id="photo-frame" tabindex="0" aria-label="Image viewport"><img id="photo" alt=""></div><p id="caption"></p></section>
+<section id="gallery" hidden><div class="toolbar"><h2 id="heading"></h2><div class="actions"><button id="via-marker" aria-pressed="true" hidden>Mark via</button><button id="photo-zoom" aria-pressed="false">Zoom</button><button id="prev">← Previous</button><button id="next">Next →</button></div></div>
+<div id="photo-frame" tabindex="0" aria-label="Image viewport"><div id="shot"><img id="photo" alt=""></div></div><p id="caption"></p></section>
 <section id="codec" hidden>
 <div class="toolbar"><h2>S07 codec <small>A_U201</small></h2><div id="codec-modes" class="actions"></div></div>
 <div class="inspect">
@@ -93,20 +96,25 @@ footer{font-size:13px;color:#8da5b9;margin-top:24px}
 </div>
 <p id="codec-caption"></p>
 </section>
-<footer>Concept visualization · S07 + P06 contact trial · Colors, panel printing, connector details and component bodies are illustrative. Brightness, fit and cooling remain unverified. This offline preview does not operate hardware.</footer>
+<footer>Engineering trials · S7R + T4 assembly with S07 + P06 comparisons · Colors, panel printing, connector details and component bodies are illustrative. Brightness, fit and cooling remain unverified. This offline preview does not operate hardware.</footer>
 </main>
 <script>
 const data=/*CONFIG*/;
 const photos=[
  ['Lit panel','{{lights}}','Example at 128 BPM in low light. The green keys assume translucent caps.'],
- ['Assembled','{{complete}}','Current enclosure and controls with proposed legends and finishes.'],
- ['Exploded','{{exploded}}','From top to bottom — controls, faceplate, control guide and carriers, S07 and the P06 contact trial, and the base. Spacing is illustrative.'],
- ['Inside','{{installed}}','S07 and the P06 contact trial in the chassis. The ESS body is provisional. Component shapes are simplified and harnesses are omitted.'],
- ['Rear','{{ports}}','Illustrative connectors at the rear plate cutouts.'],
- ['S07 + P06 · Front','{{s07-p06-front}}','S07 sits inside the P06 contact trial. The S07 layout retains the earlier “SIGNAL S06” legend.','PCBs'],
- ['S07 + P06 · Back','{{s07-p06-back}}','Flipped left to right. The two boards lie flat here for comparison.','PCBs'],
- ['S07 · Codec routing','{{s07-detail}}','A_U201 and the new reference routes. Open Codec to inspect all 49 pads. ESS package confirmation is pending.','PCBs'],
- ['P06 · Rear contacts','{{p06-contact-detail}}','The revised pads for P_C101, P_C241 and P_R241 allow space for insulated thermal contacts. Pressure and heat transfer still need testing.','PCBs'],
+ ['Assembled','{{complete}}','T4 cooling assembly beneath the tray. Controls, legends and finishes are illustrative.'],
+ ['Exploded','{{exploded}}','From top to bottom — controls, faceplate, control guide and carriers, S7R and T4 boards, tray, then the heatsink and feet. Spacing is illustrative.'],
+ ['Inside','{{installed}}','S7R and T4 in the open chassis. The ESS body is provisional. Component shapes are simplified and harnesses are omitted.'],
+ ['Rear','{{ports}}','Rear panel above the T4 heatsink. Connector bodies are illustrative.'],
+ ['S7R + T4 · Front','{{s7r-t4-front}}','Signal and power trials in their installed XY positions. The ESS package dimensions are provisional.','PCBs'],
+ ['S7R + T4 · Back','{{s7r-t4-back}}','Rear copper and mask, flipped left to right. The three special T4 vias require fill and copper caps.','PCBs'],
+ ['S7R · Clock return','{{s7r-clock}}','The drill at the center is the new ground via, 1.51 mm from D_J1005 pin 2 on the audio bit clock.','PCBs',true],
+ ['S7R · Right DAC return','{{s7r-dac}}','The center drill joins three ground planes, 1.19 mm from the right DAC negative signal via.','PCBs',true],
+ ['T4 · Analog supply','{{t4-feed}}','Rear of P_C254. The center drill is shown open to locate it. Pad 1 needs a planar, solderable copper cap.','PCBs',true],
+ ['S07 + P06 · Front','{{s07-p06-front}}','S07 sits inside the P06 contact trial. The front legend identifies S07.','Baseline'],
+ ['S07 + P06 · Back','{{s07-p06-back}}','Flipped left to right. The two boards lie flat here for comparison.','Baseline'],
+ ['S07 · Codec routing','{{s07-detail}}','A_U201 and the new reference routes. Open Codec to inspect all 49 pads. ESS package confirmation is pending.','Baseline'],
+ ['P06 · Rear contacts','{{p06-contact-detail}}','The revised pads for P_C101, P_C241 and P_R241 allow space for insulated thermal contacts. Pressure and heat transfer still need testing.','Baseline'],
  ['Housing','{{cad-front}}','Earlier r6 shell and lid for unpowered fit trials.','Housing'],
  ['Rear plate','{{cad-rear}}','The r6 removable connector plate and access holes.','Housing'],
  ['Tray','{{cad-open}}','The one-piece r6 tray and support posts.','Housing'],
@@ -119,11 +127,21 @@ const statusHint='Select a light to see its channel and connector pin.';
 function button(parent,text,action){
  const b=document.createElement('button');b.textContent=text;b.onclick=action;parent.append(b);return b;
 }
+function markVia(){
+ const control=$('via-marker');
+ $('shot').classList.toggle('marked',!control.hidden&&control.getAttribute('aria-pressed')==='true');
+}
+$('via-marker').onclick=e=>{
+ const b=e.currentTarget;
+ b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+ markVia();
+};
 function show(i){
  index=i;
  $('lab').hidden=i!==-1;$('gallery').hidden=i<0;$('codec').hidden=i!==-2;
  if(i>=0){
-  const [name,img,caption]=photos[i];
+  const [name,img,caption,,via]=photos[i];
+  $('via-marker').hidden=!via;markVia();
   $('heading').textContent=name;$('photo').src=img;$('photo').alt=name;$('caption').textContent=caption;
   $('photo').classList.remove('large');
   $('photo-frame').scrollTo(0,0);
@@ -177,7 +195,7 @@ $('next').onclick=()=>show((index+1)%photos.length);
 function zoomPhoto(u,v){
  const photo=$('photo'),frame=$('photo-frame');
  if(!photo.naturalWidth)return;
- photo.style.setProperty('--native',photo.naturalWidth+'px');
+ $('shot').style.setProperty('--native',photo.naturalWidth+'px');
  const zoomed=photo.classList.toggle('large');
  $('photo-zoom').setAttribute('aria-pressed',zoomed);
  if(zoomed)frame.scrollTo(photo.width*u-frame.clientWidth/2,photo.height*v-frame.clientHeight/2);

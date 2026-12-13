@@ -26,13 +26,13 @@ Each driver has a 5.2 × 11 mm ground land under pad 33. The central 3.04 × 3.7
 
 Review the [via treatment, stencil and inspection plan](../engineering-06/qualification.md#four-led-driver-exposed-pads) with the assembler. Check solder transfer, voiding under pad 33 and temperature rise on a prototype. An all-on pattern in the viewer is a visual reference and establishes no safe hardware current or duty cycle.
 
-## S07 and P06
+## S7R and P06-T4
 
-The **PCBs** tab shows both sides of the [S07 and P06 candidates](../engineering-07/README.md), followed by details of the codec routing and rear thermal contact area. Click a view to zoom. The S07 front silkscreen matches its revision. Its fabrication hold remains on the drawing layer.
+The **PCBs** tab shows the [trial pair](../engineering-07/preflight/README.md) from both sides. The next three frames center on the new clock return, right DAC return and P_C254 supply via. Select **Mark via** to toggle the circle around the new drill. The close-ups show drilled boards before filling and capping. Use **Baseline** to compare [S07 and the earlier P06 contact trial](../engineering-07/README.md). Click a view to zoom.
 
-[![S07 and the P06 rear contact trial, front](../../../docs/assets/hardware/afx1000-s07-p06-front.jpg)](../../../docs/assets/hardware/afx1000-s07-p06-front.jpg)
+[![S7R and P06-T4 front copper and pads](../../../docs/assets/hardware/afx1000-s7r-t4-front.jpg)](../../../docs/assets/hardware/afx1000-s7r-t4-front.jpg)
 
-The board renderer extracts both outlines, 1,737 signal drills, 3,458 power drills and both outer layer plots from the KiCad files in the [assembly review](../engineering-07/assembly.json). The gallery builder checks the board hashes in the bare-board, installed, exploded and codec images.
+The renderer extracts the outlines, drills, mask, silkscreen and outer copper from the checked KiCad files. The trial pair has 1,739 signal and 3,459 power drills. The baselines have 1,737 and 3,458. The gallery checks the source hashes embedded in each board image. Chassis images also carry the identity of the T4 shell and cooling kit.
 
 ## Codec trial close-ups
 
@@ -54,17 +54,18 @@ Lengths sum trace centerlines and exclude travel through vias. For these three r
 
 ## Mechanical scope
 
-[![Exploded view of the five main groups](../../../docs/assets/hardware/afx1000-exploded.jpg)](../../../docs/assets/hardware/afx1000-exploded.jpg)
+[![Exploded view of the six main groups](../../../docs/assets/hardware/afx1000-exploded.jpg)](../../../docs/assets/hardware/afx1000-exploded.jpg)
 
 | Group, top to bottom | Geometry |
 | --- | --- |
 | Removable controls | Keycaps, knobs, selector tabs and lever handle |
 | Faceplate | Lid, light guides, display window, mounting hardware and proposed artwork |
 | Controls | Guide, carriers, switch mechanisms and selector supports |
-| Main PCBs | S07 at 6.75 mm and the P06 contact trial at 7.90 mm above the housing datum, before view separation |
+| Main PCBs | S7R at 6.75 mm and P06-T4 at 7.90 mm above the housing datum, before view separation |
 | Chassis | Cooling shell, rear panel, cooling frames, lever and sensor assembly |
+| Cooling kit | Aluminium plate and fins, ceramic posts, adhesive, interface material and feet |
 
-The renders use the [installed mechanical roles](../assembly_workflow/verification/main-fasteners-r2/registry.json), the [housing control coordinates](../two_board_print_01/captured.scad) and the [S07 and P06 candidates](../engineering-07/README.md). The exploded view moves the groups vertically for visibility. It does not establish a removal sequence. The closed views omit concealed carriers. The illuminated panel, control legends, fastener details, rear connectors, fans and screen wires include illustrative geometry. The open views simplify cooling hardware and omit screen wires. Front-side electronic bodies use the candidates’ courtyard bounds, pad positions and package categories. Heights and details are approximate. The open assembly views show the provisional ESS package and omit rear component bodies and loose wiring.
+The renders use the [installed mechanical roles](../assembly_workflow/verification/main-fasteners-r2/registry.json), the [housing control coordinates](../two_board_print_01/captured.scad) and the [S7R and T4 trials](../engineering-07/preflight/README.md). The exploded view moves the groups vertically for visibility. It does not establish a removal sequence. The closed views omit concealed carriers. The illuminated panel, control legends, fastener details, rear connectors, fans and screen wires include illustrative geometry. The open views omit screen wires, probe leads and the air guide. Front-side electronic bodies use the candidates’ courtyard bounds, pad positions and package categories. Heights and details are approximate. The open assembly views show the provisional ESS package and omit rear component bodies and loose wiring.
 
 The [r6 housing](../two_board_print_01/README.md) and [r5 lever](../two_board_print_03/README.md) stills preserve the earlier unpowered prototype designs. They are distinct from the current integrated concept. The rendering process uses temporary visual meshes, including a non-manifold warning on the combined button mechanism export in OpenSCAD 2021.01. Use the original sources for engineering. The archived housing clearance checks predate S06/P06. These illustrations give no new fit, fabrication, thermal or power-up approval.
 
@@ -90,12 +91,7 @@ render_board pairbackdetail07 1550 p06-contact-detail
 render_view() {
   "$BLENDER_PYTHON" "$studio/studio.py" -- "$work" "$1" "$2" "$3" "$assets/afx1000-$4.jpg"
 }
-render_view complete 2360 12 complete
-render_view exploded 1760 13 exploded
-render_view installed 2080 11 installed
-render_view lights 2140 10 lights
 render_view panel 1860 8 panel
-render_view ports 1800 9 ports
 render_view front 1900 12 cad-front
 render_view rear 1460 12 cad-rear
 render_view open 1460 12 cad-open
@@ -109,6 +105,38 @@ render_codec mounted 1900 12
 render_codec lands 1550 9
 render_codec back 1550 9
 cp "$work/codec-pins.json" "$studio/"
+~~~
+
+For the trial renders, restore both projects separately and build the [T4 cooling meshes](../engineering-07/cooling/t4/README.md) using the same installed origins. Run shoulders.py in the CAD environment. The restored projects go in a separate directory to keep the original board mesh files intact.
+
+~~~sh
+e=hardware/cad/engineering-07
+trial="$work/trial"
+mkdir "$trial"
+ln -s "$work/mesh" "$trial/mesh"
+python "$e/preflight/returns.py" --restore "$trial/S7R"
+python "$e/cooling/t4/project.py" --restore "$trial/T4"
+python "$e/cooling/t4/shoulders.py" "$work/mesh" "$trial/kit"
+python "$studio/boards.py" --trials "$trial"
+python "$studio/via_tiles.py" "$trial"
+for side in front back; do
+  view=pair
+  if [ "$side" = back ]; then view=pairback; fi
+  "$BLENDER_PYTHON" hardware/cad/pcb_review_06/render.py -- "$trial" "$view" 2600 28 "$assets/afx1000-s7r-t4-$side.jpg"
+done
+for site in s7r-clock s7r-dac t4-feed; do
+  side=front
+  if [ "$site" = t4-feed ]; then side=back; fi
+  "$BLENDER_PYTHON" "$studio/via_render.py" -- "$trial/$site" "$side" 1420 18 "$assets/afx1000-$site.jpg"
+done
+render_trial() {
+  "$BLENDER_PYTHON" "$studio/studio.py" -- "$trial" "$1" "$2" "$3" "$assets/afx1000-$1.jpg" --trials
+}
+render_trial complete 2048 10
+render_trial exploded 1512 12
+render_trial installed 1920 10
+render_trial ports 1830 9
+render_trial lights 1930 10
 python "$studio/viewer.py" "$work" "$assets" "$studio/viewer.html"
 python "$studio/driver_pads.py"
 python "$studio/test_studio.py"

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from driver_pads import drawing
 from lighting import check_wiring, example
-from viewer import HERE, NAMES, build
+from viewer import HERE, NAMES, TRIAL_VIEWS, build
 
 ROOT = HERE.parents[2]
 IMAGES = ROOT / "docs/assets/hardware"
@@ -97,18 +97,47 @@ class Panel(unittest.TestCase):
             # Reject the archived S06 image even if it has the candidate filename.
             old = IMAGES / "afx1000-s06-p06-front.jpg"
             (tmp / "afx1000-s07-p06-front.jpg").write_bytes(old.read_bytes())
+            # A baseline board must also fail if someone relabels it as the newer trial.
+            (tmp / "afx1000-s7r-t4-front.jpg").write_bytes(
+                (IMAGES / "afx1000-s07-p06-front.jpg").read_bytes()
+            )
+            with self.assertRaisesRegex(ValueError, "Re-render s7r-t4-front"):
+                build(tmp, tmp, out, PANEL)
+            for name in TRIAL_VIEWS:
+                path = f"afx1000-{name}.jpg"
+                (tmp / path).write_bytes((IMAGES / path).read_bytes())
             with self.assertRaisesRegex(ValueError, "Re-render s07-p06-front"):
                 build(tmp, tmp, out, PANEL)
+
+    def test_chassis_sources(self):
+        from revisions import board_hashes, cooling_hash
+        from viewer import CHASSIS
+
+        expected = {**board_hashes(True), "cooling": cooling_hash()}
+        for view in CHASSIS:
+            header = (IMAGES / f"afx1000-{view}.jpg").read_bytes()[:1024]
+            for role, digest in expected.items():
+                self.assertIn(f"{role}={digest}".encode(), header, view)
 
     def test_documents(self):
         current = (ROOT / "README.md").read_text()
         engineering = (HERE.parent / "engineering-07/README.md").read_text()
         revisions = (ROOT / "hardware/REVISIONS.md").read_text()
+        trials = (HERE.parent / "engineering-07/preflight/README.md").read_text()
         for view in NAMES:
             path = f"docs/assets/hardware/afx1000-{view}.jpg"
             if view.startswith("cad-"):
                 self.assertIn(path, revisions)
-            elif view in {"s07-detail", "codec-lands", "codec-back"}:
+            elif view in {"s7r-clock", "s7r-dac"}:
+                self.assertIn(path, trials)
+            elif view in {
+                "s07-p06-front",
+                "s07-p06-back",
+                "p06-contact-detail",
+                "s07-detail",
+                "codec-lands",
+                "codec-back",
+            }:
                 self.assertIn(path, engineering)
             elif view != "panel":
                 self.assertIn(path, current)

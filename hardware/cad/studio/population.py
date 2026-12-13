@@ -4,12 +4,12 @@ No body made here is a supplier model or suitable for clearance analysis.
 """
 
 import json
-from pathlib import Path
+
+from revisions import board_hashes
 
 
-def populated(solid, materials, folder):
-    source = Path(__file__).resolve().parents[1] / "engineering-07"
-    hashes = json.loads((source / "assembly.json").read_text())["boards"]
+def populated(solid, materials, folder, trials=False):
+    hashes = board_hashes(trials)
     metal, black, plastic, ceramic, pins, green, porcelain = materials
     for name, digest in hashes.items():
         board = json.loads((folder / f"{name}.json").read_text())

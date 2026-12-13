@@ -14,7 +14,7 @@ Use it with rekordbox through app capture or an audio interface. The effects and
 
 [![AFX-1000 assembled concept with the effect controls, meters and release lever](docs/assets/hardware/afx1000-complete.jpg)](docs/assets/hardware/afx1000-complete.jpg)
 
-*Assembled CAD concept with proposed finishes and panel artwork.* [Exploded view](#assembled-and-exploded-views) · [Panel lighting](#panel-lighting) · [PCB layouts](#current-hardware-two-main-pcbs) · [Heatsink](#heatsink-and-thermal-contacts) · [Run it](#run-it)
+*S7R and P06-T4 concept with the finned heatsink and feet installed.* [Exploded view](#assembled-and-exploded-views) · [Panel lighting](#panel-lighting) · [PCB layouts](#current-hardware-two-main-pcbs) · [Heatsink](#heatsink-and-thermal-contacts) · [Run it](#run-it)
 
 ## What's in it
 
@@ -40,15 +40,15 @@ Pitch travel has separate up/down ranges from 1 to 24 semitones. The extra range
 
 ## Assembled and exploded views
 
-The exploded view separates the control surface into three groups. From the top down, the knobs and keys sit above the faceplate, then the guide and control carriers. The long signal board nests inside the C-shaped power board. The tray carries the lever mechanism and cooling hardware.
+The six groups show the removable controls, faceplate, control carriers, two main boards, tray and cooling kit. The ceramic posts on the heatsink meet the underside of the power board through openings in the tray.
 
-[![Exploded CAD view with the controls, faceplate, guide, two main PCBs and base separated vertically](docs/assets/hardware/afx1000-exploded.jpg)](docs/assets/hardware/afx1000-exploded.jpg)
+[![Exploded CAD view with the controls, faceplate, guide, two main PCBs, tray and finned heatsink separated vertically](docs/assets/hardware/afx1000-exploded.jpg)](docs/assets/hardware/afx1000-exploded.jpg)
 
 | Inside the chassis | Rear connections |
 | --- | --- |
-| [![S07 and the P06 contact trial in the open tray, with simplified components and the lever on the right](docs/assets/hardware/afx1000-installed.jpg)](docs/assets/hardware/afx1000-installed.jpg) | [![Rear panel with illustrative audio, service and power connectors](docs/assets/hardware/afx1000-ports.jpg)](docs/assets/hardware/afx1000-ports.jpg) |
+| [![S7R and P06-T4 in the open tray, with simplified components and the lever on the right](docs/assets/hardware/afx1000-installed.jpg)](docs/assets/hardware/afx1000-installed.jpg) | [![Rear panel with illustrative audio, service and power connectors](docs/assets/hardware/afx1000-ports.jpg)](docs/assets/hardware/afx1000-ports.jpg) |
 
-These renders combine the [mechanical assembly](hardware/cad/assembly_workflow/README.md) with the [S07 signal board and P06 contact trial](hardware/cad/engineering-07/README.md). The open views show a provisional ESS package. Component bodies, connectors, markings and finishes are illustrative. Wiring is omitted. The exploded spacing is for visibility.
+These renders combine the [mechanical assembly](hardware/cad/assembly_workflow/README.md) with the [S7R signal and P06-T4 power trials](hardware/cad/engineering-07/preflight/README.md). The open views show a provisional ESS package. Component bodies, connectors, markings and finishes are illustrative. Wiring is omitted. The exploded spacing is for visibility.
 
 ### Panel lighting
 
@@ -62,28 +62,30 @@ The example uses green LEDs behind 25 translucent keys, two 20-step meters and f
 
 ## Current hardware: two main PCBs
 
-The long S07 signal board fits inside the C-shaped P06 power board. A 40-pin socket on S07 carries the Daisy Seed 3. Separate panel boards connect the controls and indicators.
+The long signal board fits inside the C-shaped power board. A 40-pin socket on the signal board carries the Daisy Seed 3. Separate panel boards connect the controls and indicators.
 
-**Hold fabrication and power-up.** The ES9292QPRO footprint uses provisional dimensions from the ES9291Q. Confirm the package, land pattern, stencil and exposed-pad via process with ESS and the board shop before releasing S07. Both boards still need [electrical, thermal and mechanical qualification](hardware/cad/engineering-07/qualification/README.md).
+**Hold fabrication and power-up.** The ES9292QPRO footprint uses provisional dimensions from the ES9291Q. Confirm the package, land pattern, stencil and exposed-pad via process with ESS and the board shop before releasing either signal layout. Both boards still need [electrical, thermal and mechanical qualification](hardware/cad/engineering-07/qualification/README.md).
 
-[![Front of the bare boards with the long S07 signal PCB inside the C-shaped P06 power PCB](docs/assets/hardware/afx1000-s07-p06-front.jpg)](docs/assets/hardware/afx1000-s07-p06-front.jpg)
+[![Front of the S7R and P06-T4 bare boards in their installed XY positions](docs/assets/hardware/afx1000-s7r-t4-front.jpg)](docs/assets/hardware/afx1000-s7r-t4-front.jpg)
 
-*Front of S07 and the P06 contact trial. See the [S7R and T4 prototype review](hardware/cad/engineering-07/preflight/README.md) for proposed changes.*
+*The [S7R and P06-T4 trials](hardware/cad/engineering-07/preflight/README.md) add two ground vias on the signal board and one supply via on the power board. The KiCad projects below are the baselines.*
 
 ### Current PCB layouts
 
-| KiCad project | Main functions | Size | Layers |
+| Baseline KiCad project | Main functions | Size | Layers |
 | --- | --- | --- | ---: |
 | [S07 signal](hardware/cad/engineering-07/signal/signal_main.kicad_pro) | Audio, codec, processor, controls and LED drivers | 268 × 63 mm | 8 |
 | [P06 contact trial](hardware/cad/p06_contact_trial/power/power_protection.kicad_pro) | 12 V input, rail protection, monitoring, startup and fan health | 320 × 181.1 mm | 10 |
 
 KiCad reports zero open connections on both layouts. Two warnings remain on the power board’s isolated ground references. The [S07 routing review](hardware/cad/engineering-07/README.md#routing-tradeoffs) covers clock timing and return paths. The [P06 contact study](hardware/cad/p06_contact_trial/README.md) identifies where the thermal contacts need electrical isolation.
 
-[![Underside of S07 and the P06 contact trial with exposed pads and routing visible through the solder mask](docs/assets/hardware/afx1000-s07-p06-back.jpg)](docs/assets/hardware/afx1000-s07-p06-back.jpg)
+[![Rear copper, solder mask and contact areas on the S7R and P06-T4 trials](docs/assets/hardware/afx1000-s7r-t4-back.jpg)](docs/assets/hardware/afx1000-s7r-t4-back.jpg)
 
-| S07 · Provisional ESS codec | P06 · Rear thermal contacts |
+| S07 · Provisional ESS codec | T4 · Supply via at P_C254 |
 | --- | --- |
-| [![CAD close-up of A_U201 on S07 with its pin 1 marker and 48 perimeter connections](docs/assets/hardware/afx1000-codec-mounted.jpg)](docs/assets/hardware/afx1000-codec-mounted.jpg) | [![P06 rear pads and traces near P_U101 and P_U22](docs/assets/hardware/afx1000-p06-contact-detail.jpg)](docs/assets/hardware/afx1000-p06-contact-detail.jpg) |
+| [![CAD close-up of A_U201 on S07 with its pin 1 marker and 48 perimeter connections](docs/assets/hardware/afx1000-codec-mounted.jpg)](docs/assets/hardware/afx1000-codec-mounted.jpg) | [![Rear of P_C254 showing the via near one end of pad 1 before filling and capping](docs/assets/hardware/afx1000-t4-feed.jpg)](docs/assets/hardware/afx1000-t4-feed.jpg) |
+
+*The T4 close-up shows the drill location before filling. The finished land requires a flat, solderable copper cap.*
 
 [Codec routing and capacitor placement](hardware/cad/engineering-07/README.md#ess-codec-routing-trial) · [Interactive pad map](hardware/cad/studio/viewer.html#codec) · [Board spacing](hardware/cad/engineering-06/pair.json)
 

@@ -1,8 +1,16 @@
 # AFX-1000 prototype review · S7R and P06-T4
 
-**Hold fabrication, purchasing, assembly and power-up.** S7R is an optional signal-board trial. S07 remains the gallery revision. T4 is a separate power-board trial with its own [via schedule](../cooling/t4/via-treatment.csv) and cooling kit. Neither trial has been validated on hardware.
+**Hold fabrication, purchasing, assembly and power-up.** S7R is an optional signal-board trial. The [gallery](../../studio/viewer.html#pcbs) shows both trials and preserves the S07 and P06 baselines for comparison. T4 is a separate power-board trial with its own [via schedule](../cooling/t4/via-treatment.csv) and cooling kit. Neither trial has been validated on hardware.
+
+[Trial pair, front](../../../../docs/assets/hardware/afx1000-s7r-t4-front.jpg) · [Back](../../../../docs/assets/hardware/afx1000-s7r-t4-back.jpg) · [Installed](../../../../docs/assets/hardware/afx1000-installed.jpg) · [Exploded assembly](../../../../docs/assets/hardware/afx1000-exploded.jpg)
 
 ## Signal returns
+
+| BCLK at D_J1005 | Right DAC negative output |
+| --- | --- |
+| [![Ground via above D_J1005 pin 2](../../../../docs/assets/hardware/afx1000-s7r-clock.jpg)](../../../../docs/assets/hardware/afx1000-s7r-clock.jpg) | [![Ground via next to the right DAC negative output transition](../../../../docs/assets/hardware/afx1000-s7r-dac.jpg)](../../../../docs/assets/hardware/afx1000-s7r-dac.jpg) |
+
+*Each image centers on the added ground via. Select a view to see the surrounding copper at full resolution.*
 
 Two 0.60 mm ground vias with 0.30 mm drills join LINK_AGND on In1, In4 and In6. Distances below run from each transition center to the nearest ground via center.
 
@@ -18,6 +26,8 @@ These distances describe layout geometry. BCLK still has five signal vias and 16
 Both signal projects retain the provisional ES9292QPRO package and nine exposed bores at A_U201. Confirm the ESS land pattern, stencil and exposed pad treatment before release. The S07 legend correction leaves its copper unchanged.
 
 ## Power fabrication review
+
+[Rear of P_C254, centered on the new supply via](../../../../docs/assets/hardware/afx1000-t4-feed.jpg). This view shows the drill location before the specified fill and cap.
 
 [Native and plotted results](t4.json) cover the restored T4, including the added via at P_C254. Saved and refilled DRC passed with zero opens and parity errors. All 3,459 drill hits matched, including 3,253 through vias.
 

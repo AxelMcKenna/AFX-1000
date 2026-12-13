@@ -9,11 +9,23 @@ from pathlib import Path
 import bpy
 import numpy as np
 from lighting import example
+from revisions import T4, board_hashes, cooling_hash
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pcb_review_06.render import aim, board, folder, light, material, res, scene, view
 
 parts = folder / "mesh"
+trials = "--trials" in sys.argv
+kit = folder / "kit"
+if trials:
+    for name, digest in board_hashes(True).items():
+        if json.loads((folder / f"{name}.json").read_text())["sha256"] != digest:
+            raise ValueError(f"Expected trial data for {name}")
+    for name in ("layout.json", "shell.stl"):
+        if (kit / name).read_bytes() != (T4 / name).read_bytes():
+            raise ValueError(f"Check T4 CAD export for {name}")
+    scene.render.stamp_note_text = f"cooling={cooling_hash()} "
+
 data = {}
 for row in (parts / "captured.scad").read_text().splitlines():
     if " = [" in row:
@@ -77,8 +89,8 @@ def bevel(o, w):
     return o
 
 
-def piece(name, mat, level=0, edge=0):
-    bpy.ops.wm.stl_import(filepath=str(parts / (name + ".stl")), use_facet_normal=False)
+def piece(name, mat, level=0, edge=0, root=parts):
+    bpy.ops.wm.stl_import(filepath=str(root / (name + ".stl")), use_facet_normal=False)
     o = bpy.context.object
     g = o.data
     xyz = np.empty(len(g.vertices) * 3, dtype=np.float32)
@@ -135,7 +147,10 @@ def piece(name, mat, level=0, edge=0):
 
 
 def photo():
-    bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, -0.012 if view != "lever" else 1.45))
+    floor = -0.012 if view != "lever" else 1.45
+    if trials:
+        floor = -19.36 if exploded else -2.96
+    bpy.ops.mesh.primitive_plane_add(size=900 if trials and exploded else 400, location=(0, 0, floor))
     bpy.context.object.data.materials.append(material("Studio slate", (0.022, 0.030, 0.043), 0.93))
     light((-16, -6, 29), 7200, 23, (1, 0.935, 0.83))
     light((18, 4, 21), 3150, 16, (0.80, 0.89, 1))
@@ -145,11 +160,11 @@ def photo():
     scene.cycles.use_denoising = True
     scene.cycles.denoiser = "OPENIMAGEDENOISE"
     scene.render.threads_mode = "FIXED"
-    scene.render.threads = 2
+    scene.render.threads = 4 if trials else 2
     bpy.ops.object.camera_add()
     cam = scene.camera = bpy.context.object
     cam.data.lens = 74
-    cam.data.clip_end = 300
+    cam.data.clip_end = 500 if trials and exploded else 300
     loc, target, ratio = {
         "lights": ((7, -35, 88), (-0.4, -0.4, 2.6), 0.632),
         "panel": ((0, 0, 86), (0, 0, 0), 192.4 / 370),
@@ -162,6 +177,17 @@ def photo():
         "ports": ((14, 83, 28), (-0.6, 0.35, 2.9), 0.46),
         "exploded": ((-23, -85, 75), (0, 0, 32), 1.39),
     }[view]
+    if trials:
+        if exploded:
+            loc, target, ratio = (-24, -92, 62), (0, 0, 23), 1.72
+            light((-21, -26, -16.8), 2400, 16, (0.90, 0.94, 1))
+            light((3, -20, -5), 4600, 18, (0.87, 0.94, 1))
+        elif view == "ports":
+            loc, target, ratio = (26, 82, 24), (-0.6, 0.35, 1.1), 0.49
+        elif view == "complete":
+            loc, target, ratio = (-24, -71, 51), (-0.45, -0.55, 1.0), 0.656
+        if view in ("complete", "ports", "installed"):
+            light((-8, 24 if view == "ports" else -24, 0.6), 1150, 15, (0.8, 0.9, 1))
     if view == "panel":
         cam.data.type = "ORTHO"
         cam.data.ortho_scale = 37
@@ -185,7 +211,7 @@ def photo():
         tree.links.new(glare.outputs["Image"], tree.nodes.new("CompositorNodeComposite").inputs["Image"])
     if exploded:
         cam.data.type = "ORTHO"
-        cam.data.ortho_scale = 77
+        cam.data.ortho_scale = 94 if trials else 77
         light((0, -23, 78), 16500, 28, (0.85, 0.90, 1))
         panel.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.18
         light((-21, -22, 56), 11200, 25, (1, 0.95, 0.88))
@@ -429,7 +455,22 @@ def sockets():
 
 
 def assembly():
-    piece("cooling_shell", shell, edge=0.12)
+    if trials:
+        piece("shell", shell, edge=0.12, root=kit)
+        piece("fasteners", steel, root=kit)
+        for name, mat, edge in [
+            ("sink", gun, 0.06),
+            ("feet", grip, 0.12),
+            ("foot_screws", steel, 0),
+            ("aln", ink, 0.025),
+            ("interface", mint, 0.01),
+            ("bond", keys, 0),
+        ]:
+            obj = piece(name, mat, edge=edge, root=kit)
+            if exploded:
+                obj.location.z -= 16.4
+    else:
+        piece("cooling_shell", shell, edge=0.12)
     piece("base_rear_panel", panel, edge=0.09)
     sockets()
     for name in ("signal", "power"):
@@ -445,7 +486,7 @@ def assembly():
         from population import populated
 
         ceramic = finish("Ceramic", (0.47, 0.26, 0.117), 0.51)
-        populated(solid, (steel, grip, keys, ceramic, gold, jade, ink), folder)
+        populated(solid, (steel, grip, keys, ceramic, gold, jade, ink), folder, trials)
     if view != "installed":
         for name, mat, level, width in [
             ("controls_lid", panel, 3, 0.025),

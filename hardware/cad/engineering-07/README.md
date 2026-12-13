@@ -8,6 +8,10 @@
 
 [See the P06-T4 analog feed and cooling trial](cooling/t4/README.md) for the additional capped via, revised ceramic bases and measured-fit worksheet. Keep its board, via schedule and mechanical files together.
 
+### Baseline board views
+
+[Front](../../../docs/assets/hardware/afx1000-s07-p06-front.jpg) · [Back](../../../docs/assets/hardware/afx1000-s07-p06-back.jpg) · [P06 thermal contacts](../../../docs/assets/hardware/afx1000-p06-contact-detail.jpg)
+
 ## ESS codec routing trial
 
 S07 combines the [ES9292QPRO pinout](https://www.esstech.com/wp-content/uploads/2026/08/ES9292_DS_v0.1.pdf#page=12) with provisional dimensions from the [ES9291Q drawing](https://www.esstech.com/wp-content/uploads/2026/10/ES9291_DS_v0.3.1.pdf#page=173). The [reopened layout](signal/reload.json) passed the connectivity, design-rule and schematic parity checks. ESS still needs to confirm the package, land pattern and stencil before fabrication.
