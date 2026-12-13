@@ -1,4 +1,10 @@
-# AFX-1000C   /   C06 power architecture
+# AFX-1000C   /   C07 two-range insert
+
+**[C07 engineering review](c07/README.md)** · [Audio PCB](c07/audio/insert.kicad_pcb) · [Repeated controller](c07/tile/tile.kicad_pcb) · [Panel wiring](c07/panel.csv) · [One-unit orders](c07/orders.csv)
+
+C07 estimates **NZ$890.83** delivered including GST, with NZ$650 in allowances. The original noise and master headroom targets are relaxed. Use the opt-in F06 `c07` profile only with this design. Both boards are routed. **Hold fabrication and power-up** pending the checks in the review. C06 and earlier designs remain separate.
+
+## C06 power architecture
 
 **[C06 engineering review](c06/README.md)** · [Power project](c06/afx1000c.kicad_pro) · [Routed PCB](c06/afx1000c.kicad_pcb) · [C05 signal](c05/signal/signal_main.kicad_pro) · [Budget](c06/cost-check.json)
 

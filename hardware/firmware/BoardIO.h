@@ -2,6 +2,9 @@
 #include "BoardProfile.h"
 #include "ControlExpanders.h"
 #include "WireFormat.h"
+#ifdef AFX_C07
+#include "../models/afx-1000c/c07/firmware/Strip.h"
+#endif
 #include "daisy_seed.h"
 #include <initializer_list>
 
@@ -55,6 +58,12 @@ class BoardIO {
                 [this](uint8_t a, uint8_t r, uint8_t* b, uint16_t n) { return read(a, r, b, n); },
                 externalConverter))
             return false;
+#ifdef AFX_C07
+        return afx::c07::prepareStrip(
+            [this](uint8_t a, uint8_t r, std::initializer_list<uint8_t> b) { return write(a, r, b); },
+            [this](uint8_t a, uint8_t r, uint8_t* b, uint16_t n) { return read(a, r, b, n); },
+            [](unsigned ms) { daisy::System::Delay(ms); });
+#else
         // Trill Craft protocol, based on Bela's published driver (see README).
         if (!trill({255}))
             return false;
@@ -66,6 +75,7 @@ class BoardIO {
             return false;
         System::Delay(150);
         return true;
+#endif
     }
     bool buttons(uint32_t& pressed) {
         return readControlButtons(
@@ -79,6 +89,10 @@ class BoardIO {
         return true;
     }
     bool touch(Touch& value) {
+#ifdef AFX_C07
+        uint8_t frame[38];
+        return read(0x5a, 0, frame, sizeof(frame)) && afx::c07::stripPosition(frame, value);
+#else
         uint8_t bytes[16];
         if (!read(0x30, 4, bytes, 16))
             return false;
@@ -87,6 +101,7 @@ class BoardIO {
             readings[i] = static_cast<uint16_t>((bytes[2 * i] << 8) | bytes[2 * i + 1]);
         value = touchPosition(readings);
         return true;
+#endif
     }
     bool feedback(const std::array<uint16_t, 96>& values) {
         auto frame = packLedFrame(values);

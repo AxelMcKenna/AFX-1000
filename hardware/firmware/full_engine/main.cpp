@@ -1,4 +1,8 @@
 #include "BoardIO.h"
+#ifdef AFX_C07
+#include "../../models/afx-1000c/c07/firmware/Insert.h"
+static_assert(!rmx::embedded::externalConverter);
+#endif
 #include "BootCard.h"
 #include "Calibration.h"
 #include "ConnectionMode.h"
@@ -22,6 +26,9 @@ void initializeAudioMemory();
 size_t audioMemoryUsed();
 namespace {
 daisy::DaisySeed hw;
+#ifdef AFX_C07
+afx::c07::Insert insert;
+#endif
 alignas(rmx::Engine) std::byte engineStorage[sizeof(rmx::Engine)];
 rmx::Engine* engine{};
 alignas(rmx::SampleBank) std::byte bankStorage[sizeof(rmx::SampleBank)];
@@ -66,8 +73,20 @@ void audio(daisy::AudioHandle::InputBuffer input, daisy::AudioHandle::OutputBuff
     // buffers in the callback. Stalled controls also revoke held DSP gestures.
     const auto reset = controlReset.begin(controlsFresh);
     const rmx::Event panic{rmx::EventType::Panic};
+#ifdef AFX_C07
+    if (!insert.inspect(input[0], input[1], frames)) {
+        audioFault();
+        std::fill_n(output[0], frames, 0.f);
+        std::fill_n(output[1], frames, 0.f);
+        return;
+    }
+#endif
     engine->process(input[0], input[1], output[0], output[1], static_cast<uint32_t>(frames), {},
                     reset.reset ? std::span<const rmx::Event>(&panic, 1) : std::span<const rmx::Event>{});
+#ifdef AFX_C07
+    if (!insert.finish(output[0], output[1], frames))
+        audioFault();
+#endif
     for (size_t i = 0; i < frames; ++i) {
         if (!std::isfinite(output[0][i]) || !std::isfinite(output[1][i])) {
             output[0][i] = output[1][i] = 0;
@@ -176,6 +195,10 @@ int main() {
         adc[i].InitSingle(daisy::DaisySeed::GetPin(15 + i));
     hw.adc.Init(adc, 10);
     hw.adc.Start();
+#ifdef AFX_C07
+    // Let both bias dividers settle with K1 dry before starting heartbeat.
+    daisy::System::Delay(afx::c07::Insert::settleMs);
+#endif
     daisy::System::Delay(20);
     std::array<float, 10> filtered{};
     for (size_t i = 0; i < 10; ++i) {
@@ -254,6 +277,9 @@ int main() {
 #endif
         }
         io.connectionGain(gain.driveSendReturn);
+#ifdef AFX_C07
+        insert.range(gain.driveSendReturn);
+#endif
 #if RMX_EXTERNAL_CONVERTER
         auto inputState = inputQualification.update(converter.ready() && gain.ready &&
                                                         !fault.load(std::memory_order_relaxed),
@@ -428,6 +454,11 @@ int main() {
         if (static_cast<uint32_t>(now - lastLed) >= 33) {
             lastLed = now;
             auto led = controls->feedback(now);
+#ifdef AFX_C07
+            // Flash HI, retaining tempo between flashes. Fault/calibration take priority.
+            if (insert.nearLimit() && !bypassRequested && (now / 250) % 2)
+                displayWord(led, {0x76, 0x06, 0});
+#endif
 #if RMX_EXTERNAL_CONVERTER
             if (!inputReady && !bypassRequested)
                 displayWord(led, {0x06, 0x54, 0});

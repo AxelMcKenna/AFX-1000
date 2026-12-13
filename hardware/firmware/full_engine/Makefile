@@ -1,12 +1,16 @@
 TARGET = rmx_full_engine
 PROFILE ?= onboard
-ifeq ($(PROFILE),external)
+ifeq ($(PROFILE),c07)
+TARGET = afx_1000c_c07
+override BUILD_DIR := $(if $(BUILD_DIR),$(BUILD_DIR),build-c07)
+C_DEFS += -DAFX_C07=1
+else ifeq ($(PROFILE),external)
 TARGET = rmx_full_engine_external
 override BUILD_DIR := $(if $(BUILD_DIR),$(BUILD_DIR),build-external)
 C_DEFS += -DRMX_EXTERNAL_CONVERTER=1
 CPP_SOURCES_EXTRA = ../ExternalAudio.cpp
 else ifneq ($(PROFILE),onboard)
-$(error PROFILE must be onboard or external)
+$(error PROFILE must be onboard, c07 or external)
 endif
 LIBDAISY_DIR ?= ../../../build-hardware/libDaisy
 SYSTEM_FILES_DIR = $(LIBDAISY_DIR)/core
