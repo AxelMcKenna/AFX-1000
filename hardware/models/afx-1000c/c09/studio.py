@@ -3,7 +3,7 @@
 import json
 import os
 import sys
-from math import cos, pi, radians, sin
+from math import atan2, cos, pi, radians, sin
 from pathlib import Path
 
 import bpy  # isort: split
@@ -229,7 +229,7 @@ box(109, 135, 40.74, 75.9, 16.9, 0.5, dark, 0.22)
 for i in range(8):
     x = 77.5 + 9 * i
     box(x, 135, 41.03, 8.35, 13, 0.14, key)
-    label(x, 135, 41.12, str(i + 1), 3.4, white)
+    label(x, 135, 41.12, pos["beats"][i], 3.0, white)
 for x, y in pos["screws"]:
     cyl(x, y, 41.54, 5.9, 1.1, key, 0.24)
     cyl(x, y, 42.1, 2.9, 0.1, dark, n=6)
@@ -240,19 +240,20 @@ for i, (x, y) in enumerate(pos["pots"]):
     box(x, y - (8.7 if big else 6.15), 55.97, 1.14, 11.36 if big else 6.38, 0.18, white, 0.06)
 for i, (x, y) in enumerate(pos["keys"]):
     solid("keycap", x, y, 39.5, key, bevel=0.2)
-    if i >= 19:
-        label(x, y, 44.1, f"{i - 18:02}", 3.5, white)
+    cyl(x, y, 45.24, 10, 0.09, white if i >= 13 else key)
+    if pos["cap_text"][i]:
+        label(x, y, 45.30, pos["cap_text"][i].replace("−", "-"), 3.6, dark if i >= 13 else white)
 for x, y, *rest in pos["slides"]:
     box(x, y, 40.8, rest[2], rest[3], 0.4, dark)
     box(x, y, 42.4, 2.4, 1.95, 3.3, key, 0.24)
     box(x, y, 44.07, 0.55, 1.7, 0.08, orange)
-solid("lever", 292, 78, 41.5, orange, bevel=0.28, angle=19.8)
+solid("lever", 292, 78, 41.5, orange, bevel=0.28, angle=pos["leverLimit"])
 for a in (-39, 39):
     cyl(292 + 25.5 * cos(radians(a)), 78 + 25.5 * sin(radians(a)), 44.6, 5.1, 6.8, black, 0.3)
-cyl(308, 53, 45, 3.95, 7.94, black, 0.25)
+
 group = "panel"
 for i, (x, y) in enumerate(pos["leds"]):
-    on = i in (1, 10, 14, 17, 20, 21, 65, 70) or 25 <= i < 40 or 45 <= i < 57
+    on = i in (1, 10, 14, 17, 20, 21, 65, 69, 70) or 25 <= i < 40 or 45 <= i < 57
     cyl(x, y, 39.5, 3.05, 6, led if on else unlit, 1.35)
 for (x, y), value in zip(pos["digits"], ["bc", "abged", "abcdefg"]):
     box(x, y, 36.5, 13.12, 19.44, 9.25, dark, 0.18)
@@ -321,10 +322,16 @@ def line3(name, coords, radius, m, loop=False):
 
 group = "caps"
 band = []
-for x, y, a in [(308, 53, 180), (292 + 16 * cos(radians(19.8)), 78 - 16 * sin(radians(19.8)), 0)]:
+ax, ay = pos["springAnchor"]
+limit = radians(pos["leverLimit"])
+mx, my = 292 + pos["springRadius"] * cos(limit), 78 - pos["springRadius"] * sin(limit)
+direction = atan2(my - ay, mx - ax)
+for x, y, a in [(ax, ay, direction + pi / 2), (mx, my, direction - pi / 2)]:
     for i in range(17):
-        t = radians(a + i * 180 / 16)
-        band.append((x + 2.25 * cos(t), y + 2.25 * sin(t), 47.35))
+        t = a + i * pi / 16
+        band.append((x + 2.35 * cos(t), y + 2.35 * sin(t), 47.05))
+group = "band"
+show["band"] = 0
 line3("Elastic", band, 0.45, rubber, True)
 group = "ports"
 
@@ -486,8 +493,8 @@ def internals():
     label(149, 106, 14.1, "24 V", 1.8, white)
     group = "panel"
     for x, y in pos["keys"]:
-        box(x, y, 37.65, 6, 6, 3, black, 0.1)
-        cyl(x, y, 39.22, 3.4, 1, key)
+        box(x, y, 36.9, 6, 6, 3.4, black, 0.1)
+        cyl(x, y, 39.05, 3.5, 0.9, key)
         for dx in (-3.25, 3.25):
             for dy in (-2.25, 2.25):
                 box(x + dx, y + dy, 34, 0.4, 0.5, 4.5, metal)
@@ -501,8 +508,8 @@ def internals():
         box(x, y, 37, w, h, 4, metal, 0.23)
     solid("keeper", 292, 78, 27.1, black)
     solid("bridge", 292, 78, 21.2, key)
-    box(292, 78, 24.5, 21, 21, 1.6, blue, 0.4)
-    box(292, 78, 25.92, 5, 4, 1.28, rubber, 0.13)
+    box(292, 78, 23.5, 21, 21, 1.6, blue, 0.4)
+    box(292, 78, 24.94, 5, 4, 1.28, rubber, 0.13)
     cyl(292, 78, 28.11, 6, 2, metal)
     mounted = {
         "floor": 0,

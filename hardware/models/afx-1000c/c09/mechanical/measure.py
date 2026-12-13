@@ -18,6 +18,7 @@ parts = {
     "lever": 1,
     "keeper": 1,
     "bridge": 1,
+    "fit": 1,  # Optional test piece included in the material allowance.
 }
 folder = Path(sys.argv[1])
 output = Path(__file__).with_name("print.csv")
@@ -49,6 +50,24 @@ with output.open("w") as out:
         dims = [round(max(xs) - min(xs), 2) for xs in zip(*v)]
         mass = abs(fsum(volumes)) * 1.24 / 1000 * n
         w.writerow([part, n, *dims, round(mass, 2)])
+        if part == "keycap":
+            # Recover the actual skirt height from the mesh, ignoring the guide.
+            skirt = min(z for x, y, z in v if x * x + y * y > 4 * 4)
+            # B3F-1000. Allow 0.20 mm switch variation, 0.45 mm stroke,
+            # 0.30 mm overlay and another 0.20 mm for print and seating.
+            margin = skirt + 4.3 - 3.4 - 2.4 - 0.20 - 0.45 - 0.30 - 0.20
+            assert margin >= 0.4, margin
+            print(f"Cap clearance with allowances {margin:.2f} mm")
+        if part == "bridge":
+            seat = min(z for x, y, z in v if 0 < z < 2.4)
+            # Magnet fixed flush to the 27.1 mm keeper face. Allow it to
+            # move down by the lever's entire 0.5 mm gap above the lid.
+            gap = 27.1 - (21.2 + seat + 1.6 + 1.28)
+            assert gap - 0.5 >= 0.9 and gap + 0.4 <= 2, gap
+            print(f"Nominal magnet gap {gap:.2f} mm")
+        if part == "fit":
+            assert dims[:2] == [88, 55]
+            print(f"Optional coupon {mass:.1f} g")
         total += mass
     print("Full solid PLA mass", round(total, 1), "g")
     assert total * 1.2 < 1000

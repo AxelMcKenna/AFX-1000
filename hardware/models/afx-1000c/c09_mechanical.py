@@ -6,6 +6,16 @@ import math
 
 from c09_controller import ROOT
 
+BEATS = ["1/16", "1/8", "1/4", "1/2", "3/4", "1", "2", "4"]
+CAP_TEXT = ["", "", "", "−", "+", "", "", "", "", "", "", "", "", "1", "2", "3", "4", "", ""] + [
+    f"{i:02}" for i in range(1, 11)
+]
+# The tangent on the taper between the two circles meets the stop before
+# the round tip. Both the fixed post and tip lie 25.5 mm from the pivot.
+ARM, HUB, TIP, POST, STOP = 25.5, 8, 6, 2.5, 39
+CONTACT = math.asin((HUB + POST) / ARM) - math.asin((HUB - TIP) / ARM)
+LIMIT = round(STOP - math.degrees(CONTACT), 4)
+ANCHOR, PEG = [304, 53], 13
 OUT = ROOT / "mechanical"
 W, H, SEAM = 334, 157, 186
 screws = [[x, y] for x in (6, 179, 193, 328) for y in (6, 151)]
@@ -115,6 +125,9 @@ def make():
     outdir = OUT
     coords = positions
     pts = dict(
+        leverLimit=LIMIT,
+        springAnchor=ANCHOR,
+        springRadius=PEG,
         pots=pots,
         keys=keys,
         slides=slides,
@@ -127,7 +140,9 @@ def make():
         "// Generated millimetres from upper left\n"
         + "".join(f"{k}={json.dumps(v)};\n" for k, v in pts.items())
     )
-    (outdir / "positions.json").write_text(json.dumps(pts, indent=2) + "\n")
+    (outdir / "positions.json").write_text(
+        json.dumps(dict(pts, beats=BEATS, cap_text=CAP_TEXT), indent=2) + "\n"
+    )
     matrix = json.loads((ROOT / "controller/layout.json").read_text())["placements"]
 
     def pin(j, p):

@@ -1,6 +1,7 @@
 #include "BoardIO.h"
 #ifdef AFX_C09
 #include "../../models/afx-1000c/c09/firmware/Tables.h"
+#include "../../models/afx-1000c/c09/firmware/Controls.h"
 #endif
 #ifdef AFX_C07
 #include "../../models/afx-1000c/c07/firmware/Insert.h"
@@ -28,6 +29,11 @@ static_assert(!rmx::embedded::externalConverter);
 void initializeAudioMemory();
 size_t audioMemoryUsed();
 namespace {
+#ifdef AFX_C09
+using Controls = afx::c09::Controls;
+#else
+using Controls = rmx::hardware::Controls;
+#endif
 daisy::DaisySeed hw;
 #ifdef AFX_C07
 afx::c07::Insert insert;
@@ -36,8 +42,8 @@ alignas(rmx::Engine) std::byte engineStorage[sizeof(rmx::Engine)];
 rmx::Engine* engine{};
 alignas(rmx::SampleBank) std::byte bankStorage[sizeof(rmx::SampleBank)];
 rmx::SampleBank* bank{};
-alignas(rmx::hardware::Controls) std::byte controlStorage[sizeof(rmx::hardware::Controls)];
-rmx::hardware::Controls* controls{};
+alignas(Controls) std::byte controlStorage[sizeof(Controls)];
+Controls* controls{};
 rmx::hardware::Debouncer debounce;
 rmx::embedded::BoardIO io;
 rmx::embedded::Calibration calibration(hw.qspi);
@@ -177,7 +183,7 @@ int main() {
 #else
         bank = new (bankStorage) rmx::SampleBank(rmx::makeFactoryBank(48000, false));
 #endif
-        controls = new (controlStorage) rmx::hardware::Controls(*engine);
+        controls = new (controlStorage) Controls(*engine);
         engine->setBank(bank);
         engine->prepare(48000, 128);
     } catch (const std::bad_alloc&) {
@@ -350,7 +356,7 @@ int main() {
         if (healthy && primePending && !controlReset.pending()) {
             debounce.begin(state.keys);
             controls->~Controls();
-            controls = new (controlStorage) rmx::hardware::Controls(*engine);
+            controls = new (controlStorage) Controls(*engine);
             controls->initializeButtons(0);
             for (size_t i = 0; i < 10; ++i) {
                 filtered[i] = hw.adc.GetFloat(i);

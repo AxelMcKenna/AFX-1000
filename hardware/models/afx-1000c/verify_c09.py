@@ -11,7 +11,27 @@ import verify_c07 as base
 from c08 import audio
 from c09_controller import ROOT, build
 from c09_costs import evaluate, lots
-from c09_mechanical import SEAM, H, W, boards, digits, keys, leds, positions, pots, screws, slides
+from c09_mechanical import (
+    ANCHOR,
+    ARM,
+    HUB,
+    LIMIT,
+    PEG,
+    POST,
+    SEAM,
+    STOP,
+    TIP,
+    H,
+    W,
+    boards,
+    digits,
+    keys,
+    leds,
+    positions,
+    pots,
+    screws,
+    slides,
+)
 
 
 def read(path):
@@ -126,10 +146,42 @@ def check(tmp):
                 for a, b, c, d in boxes
             ), (x, y)
             boxes.append((x, y, ww, hh))
-    travel = 2 * (39 - math.degrees(2 * math.asin(8.5 / 51)))
+    # Match the generated manufacturing coordinates, then sample the return
+    # loop as a capsule around the line joining the two posts. The outer edge
+    # is 1.90 mm (peg radius) + 0.90 mm (cord diameter) from the line.
+    geometry = json.loads((ROOT / "mechanical/positions.json").read_text())
+    assert (geometry["leverLimit"], geometry["springAnchor"], geometry["springRadius"]) == (
+        LIMIT,
+        ANCHOR,
+        PEG,
+    )
+    stops = [(ARM * math.cos(math.radians(s)), ARM * math.sin(math.radians(s))) for s in (-STOP, STOP)]
+    ax, ay = ANCHOR[0] - 292, ANCHOR[1] - 78
+    clearances, loops = [], []
+    for n in range(1001):
+        angle = math.radians(LIMIT * (n / 500 - 1))
+        x, y = PEG * math.cos(angle), PEG * math.sin(angle)
+        dx, dy = ax - x, ay - y
+        length = math.hypot(dx, dy)
+        loops.append(2 * (length + math.pi * 2.35))
+        assert x * dy - y * dx < 0  # restoring torque toward the upper stop
+        for sx, sy in stops:
+            t = min(1, max(0, ((sx - x) * dx + (sy - y) * dy) / length**2))
+            clearances.append(math.hypot(sx - x - t * dx, sy - y - t * dy) - POST - 2.8)
+    assert min(clearances) > 2
+    # Independent endpoint check. A tapered side is the common tangent of
+    # the hub and tip. Contact must lie on the side, not its extension.
+    u = (HUB - TIP) / ARM
+    v = math.sqrt(1 - u * u)
+    angle = math.radians(STOP - LIMIT)
+    sx, sy = ARM * math.cos(angle), ARM * math.sin(angle)
+    assert 0 < sx * v - sy * u < ARM * v and abs(sx * u + sy * v - HUB - POST) < 0.001
+    travel = 2 * LIMIT
     counts = round(4096 * travel / 360)
     assert 200 <= counts <= 700
-    print("Travel", round(travel, 2), "degrees, nominal AS5600 counts", counts)
+    print(
+        f"Lever {travel:.2f} degrees, {counts} counts. Loop {min(loops):.2f} to {max(loops):.2f} mm, stop gap {min(clearances):.2f} mm"
+    )
     assert boards["matrix"][0] + 100 < boards["insert"][0]
     print("C09 native ERC, DRC, parity, key chain, matrix, geometry and budget passed")
 

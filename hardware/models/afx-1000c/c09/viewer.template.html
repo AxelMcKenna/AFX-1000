@@ -9,7 +9,7 @@
 main{max-width:1420px;margin:auto;padding:2vw 3vw}header,.controls,footer,.tools{display:flex;flex-wrap:wrap;align-items:center;gap:1rem}
 header,footer{justify-content:space-between}h1{margin:0;font-size:clamp(20px,3vw,34px);letter-spacing:-.03em}small,.tag{color:#7adebf;font-weight:650;letter-spacing:.1em}
 p{font-size:.96rem;color:#bdcbd9;margin:.6em 0 1.2em}svg{display:block;width:100%;height:auto;min-width:700px}
-#panel{overflow-x:auto;box-shadow:0 14px 30px #0004;border-radius:1rem}svg text{pointer-events:none}g[role=button]{cursor:pointer}
+#panel{overflow-x:auto;box-shadow:0 14px 30px #0004;border-radius:1rem}svg text{pointer-events:none}#lever,#depthDial{touch-action:none;cursor:grab}#lever:active,#depthDial:active{cursor:grabbing}g[role=button]{cursor:pointer}
 g[role=button]:hover circle,g[role=button]:focus-visible circle{stroke:#63d9bc;stroke-width:.5}
 button,select{border:1px solid #44505e;background:#202d37;color:#fff;border-radius:.48rem;padding:.55rem .85rem;font:inherit;cursor:pointer}
 select{max-width:100%}button:hover,button:focus-visible{border-color:#7adebf}
@@ -20,12 +20,13 @@ output{font-variant-numeric:tabular-nums;min-width:2em;color:#ffb577}#readout{co
 </style></head>
 <body><main>
 <header><h1>AFX-1000C <small>· C09</small></h1><span class="tag">PANEL LIGHTING</span></header>
-<p>Try the round keys, move the release lever or inspect one light at a time. This preview has no audio. Scroll sideways on a small screen.</p>
+<p>Try the round keys, drag the depth dial or spring-return lever or inspect one light at a time. This preview has no audio. Scroll sideways on a small screen.</p>
 <div id="panel">@PANEL@</div>
 <div class="controls">
 <label>Input <input id="input" type="range" min="0" max="20" value="15"><output id="inputOut"></output></label>
 <label>Output <input id="output" type="range" min="0" max="20" value="12"><output id="outputOut"></output></label>
 <label>BPM <input id="bpm" type="range" min="70" max="200" value="128"><output id="bpmOut"></output></label>
+<label>Depth <input id="depth" type="range" min="0" max="100" value="50"><output id="depthOut"></output></label>
 <label>Release <input id="travel" type="range" min="0" max="100" value="0"><output id="travelOut"></output></label>
 </div>
 <footer><div class="tools"><select id="channel" aria-label="Light channel"><option value="-1">Performance view</option></select>
@@ -35,9 +36,10 @@ output{font-variant-numeric:tabular-nums;min-width:2em;color:#ffb577}#readout{co
 <script>
 const channels=@CHANNELS@;
 const el=id=>document.getElementById(id);
-const mode=el("channel"),lit=new Set([1,10,14,17,20,21,65,94]);
+const mode=el("channel"),lit=new Set([1,10,14,17,20,21,65]);
 const lampMap=[20,21,null,null,null,14,15,10,11,12,13,null,22,16,17,18,19,23,24,0,1,2,3,4,5,6,7,8,9];
 const numbers=["abcdef","bc","abdeg","abcdg","bcfg","acdfg","acdefg","abc","abcdefg","abcdfg"];
+const limit=@LIMIT@;
 const svg=document.querySelector("svg");
 el("tempo").replaceChildren();
 for(const c of channels){
@@ -52,18 +54,29 @@ for(const c of channels){
 }
 function paint(){
   const pick=+mode.value;
-  const bpm=el("bpm").value.padStart(3," ");
-  for(const id of ["input","output","bpm","travel"]) el(id+"Out").value=el(id).value+(id==="travel"?"%":"");
-  el("lever").setAttribute("transform","translate(292,78) rotate("+(-19.81+.3962*el("travel").value)+")");
+  const bpm=el("bpm").value.padStart(3,"0");
+  for(const id of ["input","output","bpm","travel","depth"]) el(id+"Out").value=el(id).value+(id==="travel"||id==="depth"?"%":"");
+  const angle=limit*(el("travel").value/50-1);
+  el("lever").setAttribute("transform","translate(292,78) rotate("+angle+")");
+  const radian=angle*Math.PI/180, band=el("band"), radius=+band.dataset.radius;
+  for(const [i,strand] of [...band.children].entries()){
+    strand.setAttribute("x2",292+radius*Math.cos(radian)+(i?2.35:-2.35));
+    strand.setAttribute("y2",78+radius*Math.sin(radian));
+  }
+  el("depthDial").setAttribute("transform","rotate("+((el("depth").value-50)*2.66)+" 244 78)");
+  const activeScene=[...lit].some(id=>id<10);
   channels.forEach((c,i)=>{
     let on=lit.has(i);
     if(i>=25 && i<65) on=(i-25)%20 < +el(i<45?"input":"output").value;
+    const depth=Math.min(1,Math.max(i===93?600/4095:0,3*el("depth").value/100-(i-93)));
+    if(i>=93) on=activeScene && depth>0;
     const seg=el("seg"+i);
     if(seg) on=(numbers[bpm[Math.floor((i-69)/8)]]||"").includes("abcdefg."[(i-69)%8]);
     if(pick>=0) on=pick===i;
     if(seg) seg.setAttribute("fill",on?"#ff7057":"#3c3031");
     else {
       const lamp=el("lamp"+i);
+      lamp.style.opacity=pick<0 && i>=93 && on ? .3 + .7*depth : 1;
       lamp.firstElementChild.setAttribute("fill",on?"#ffa252":"#543323");
       if(lamp.children[1]) lamp.children[1].style.display=on?"":"none";
     }
@@ -71,13 +84,46 @@ function paint(){
   const c=channels[pick];
   el("readout").textContent=c?c.source+"  ·  "+c.return_or_feed:"96 channels  /  6 rows × 16 sinks";
 }
-let lastTap=0;
+// Drag in panel coordinates, including when the page is scaled or scrolled.
+const lever=el("lever");
+function pull(event){
+  if(!lever.hasPointerCapture(event.pointerId)) return;
+  const p=new DOMPoint(event.clientX,event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const angle=Math.atan2(p.y-78,Math.max(.1,p.x-292))*180/Math.PI;
+  el("travel").value=50+50*angle/limit;
+  mode.value=-1;
+  paint();
+}
+lever.onpointerdown=e=>{if(e.isPrimary){lever.setPointerCapture(e.pointerId);pull(e)}};
+lever.onpointermove=pull;
+lever.onlostpointercapture=()=>{el("travel").value=0;paint()};
+const dial=el("depthDial");
+let dragY=0, startDepth=0, selected=1, lastTap=0;
+dial.onpointerdown=e=>{
+  if(!e.isPrimary) return;
+  dragY=e.clientY;
+  startDepth=+el("depth").value;
+  dial.setPointerCapture(e.pointerId);
+};
+dial.onpointermove=e=>{
+  if(!dial.hasPointerCapture(e.pointerId)) return;
+  el("depth").value=startDepth+(dragY-e.clientY)/1.5;
+  el("depth").dispatchEvent(new Event("input"));
+};
 function press(i){
   mode.value=-1;
   const id=lampMap[i];
+  if(i>=19) selected=id;
   if(i===11){
     const current=[65,66,67,68].find(j=>lit.has(j));
     lit.delete(current);lit.add(current===68?65:current+1);
+  } else if(i===12){
+    lit.add(22);
+  } else if(i>=13 && i<=16){
+    lit.delete(22);
+    lit.add(id);
+    clearTimeout(press[id]);
+    press[id]=setTimeout(()=>{lit.delete(id);paint()},100);
   } else if(i===2){
     const time=performance.now(),interval=time-lastTap;
     if(lastTap && interval>=300 && interval<=857) el("bpm").value=Math.round(60000/interval);
@@ -93,10 +139,10 @@ lampMap.forEach((_,i)=>{
  const g=el("key"+i);g.setAttribute("tabindex","0");g.setAttribute("role","button");
  g.onclick=()=>press(i);g.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();press(i)}};
 });
-for(const input of document.querySelectorAll("input"))input.oninput=()=>{mode.value=-1;paint()};
+for(const input of document.querySelectorAll("input"))input.oninput=()=>{if(input.id==="depth") lit.add(selected);mode.value=-1;paint()};
 mode.onchange=paint;
 el("next").onclick=()=>{mode.value=(+mode.value+1)%96;paint()};
-el("reset").onclick=()=>{mode.value=-1;lit.clear();[1,10,14,17,20,21,65,94].forEach(i=>lit.add(i));lastTap=0;
+el("reset").onclick=()=>{mode.value=-1;lit.clear();selected=1;[1,10,14,17,20,21,65].forEach(i=>lit.add(i));lastTap=0;
  document.querySelectorAll("input").forEach(i=>i.value=i.defaultValue);paint()};
 paint();
 </script>

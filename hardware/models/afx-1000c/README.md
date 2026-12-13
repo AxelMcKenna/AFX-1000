@@ -1,6 +1,6 @@
 # AFX-1000C   /   C09 classic panel
 
-**[C09 render gallery](c09/GALLERY.md)** · [Interactive lighting](c09/viewer.html) · [Design and validation](c09/README.md) · [Order lots](c09/orders.csv)
+**[C09 render gallery](c09/GALLERY.md)** · [Playability and fit](c09/QUALITY.md) · [Interactive lighting](c09/viewer.html) · [Design and validation](c09/README.md) · [Order lots](c09/orders.csv)
 
 C09 keeps the swing lever and classic 334 × 157 mm footprint. One matrix board replaces the four tiles. The cardless build generates its drum banks at startup. Estimated cost for one DIY unit is **NZ$631.29** with GST, delivery and a full spool, or **NZ$607.30** with supplied filament. Hold fabrication and power-up pending component, mechanical and electrical review.
 

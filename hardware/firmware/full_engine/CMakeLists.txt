@@ -50,3 +50,8 @@ add_executable(full_c09_banks ${RMX_ROOT}/hardware/models/afx-1000c/c09/firmware
 target_link_libraries(full_c09_banks PRIVATE rmx_full_core)
 target_compile_options(full_c09_banks PRIVATE -UNDEBUG)
 add_test(NAME full_c09_banks COMMAND full_c09_banks)
+
+add_executable(full_c09_controls ${RMX_ROOT}/hardware/models/afx-1000c/c09/firmware/controls_test.cpp tests/bootstrap.cpp)
+target_link_libraries(full_c09_controls PRIVATE rmx_full_core)
+target_compile_options(full_c09_controls PRIVATE -UNDEBUG)
+add_test(NAME full_c09_controls COMMAND full_c09_controls)

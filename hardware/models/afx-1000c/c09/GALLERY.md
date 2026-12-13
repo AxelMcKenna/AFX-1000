@@ -1,6 +1,6 @@
 # AFX-1000C · C09
 
-[Project](../../../../README.md) · [Engineering notes](README.md) · [Panel lighting viewer](viewer.html) · [Print list](mechanical/print.csv) · [One-unit costs](orders.csv)
+[Project](../../../../README.md) · [Playability and fit checks](QUALITY.md) · [Engineering notes](README.md) · [Panel lighting viewer](viewer.html) · [Print list](mechanical/print.csv) · [One-unit costs](orders.csv)
 
 [![Assembled C09 with three isolator knobs, two arcs of scene keys, the X-Pad and orange release lever](renders/complete.jpg)](renders/complete.jpg)
 
@@ -18,11 +18,11 @@ These are CAD renders. Select any image to see the full resolution. The printed 
 
 C09 uses 72 discrete amber indicators and three red digits. The four banks contain drums generated on startup. There is no card reader or removable WAV import.
 
-[Download the interactive viewer](viewer.html) and open the saved HTML file locally. Try the round keys, move the release slider, adjust the meters or select any of the 96 light channels to find its two connector pins. This is a lighting and motion preview. It has no audio engine.
+[Download the interactive viewer](viewer.html) and open the saved HTML file locally. Try the round keys, drag the depth knob and the spring-return lever, adjust the meters or select any of the 96 light channels to find its two connector pins. This is a lighting and motion preview. It has no audio engine.
 
 [![Straight-on panel artwork showing all controls and indicator positions](mechanical/assembly.svg)](mechanical/assembly.svg)
 
-[Full-size overlay](mechanical/legends.svg) · [Channel map](panel.csv) · [Wire lengths](cuts.csv)
+[Keycap decals](mechanical/caps.svg) · [Fit template](mechanical/fit.svg) · [Full-size overlay](mechanical/legends.svg) · [Channel map](panel.csv) · [Wire lengths](cuts.csv)
 
 ## Exploded assembly
 
