@@ -8,6 +8,8 @@
 
 These CAD views use illustrative panel graphics, component bodies and lighting. Download the interactive HTML file to inspect the 96 driver channels offline.
 
+**[AFX-1000C · C09 render gallery](models/afx-1000c/c09/GALLERY.md)** · [Interactive lighting](models/afx-1000c/c09/viewer.html) · [DIY build estimate](models/afx-1000c/c09/README.md)
+
 [![S06 and P06 bare boards, front CAD render](../docs/assets/hardware/afx1000-s06-p06-front.jpg)](../docs/assets/hardware/afx1000-s06-p06-front.jpg)
 
 [Front, back and close-up renders](../README.md#current-hardware-two-main-pcbs) · [Signal routing and rear contact checks](cad/pcb_review_06/README.md)

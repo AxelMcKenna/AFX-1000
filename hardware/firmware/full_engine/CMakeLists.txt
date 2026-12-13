@@ -44,3 +44,9 @@ add_test(NAME full_control_recovery COMMAND full_control_recovery)
 add_executable(full_allocator_storage tests/allocator_storage_tests.cpp)
 target_link_libraries(full_allocator_storage PRIVATE rmx_full_core)
 add_test(NAME full_allocator_storage COMMAND full_allocator_storage)
+
+# Cardless C09 fills the four banks before preparing the engine.
+add_executable(full_c09_banks ${RMX_ROOT}/hardware/models/afx-1000c/c09/firmware/banks.cpp tests/bootstrap.cpp)
+target_link_libraries(full_c09_banks PRIVATE rmx_full_core)
+target_compile_options(full_c09_banks PRIVATE -UNDEBUG)
+add_test(NAME full_c09_banks COMMAND full_c09_banks)

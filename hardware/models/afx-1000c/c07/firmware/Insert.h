@@ -1,5 +1,7 @@
 #pragma once
-#ifdef AFX_C08
+#ifdef AFX_C09
+#include "../../c09/firmware/Trim.h"
+#elif defined(AFX_C08)
 #include "../../c08/firmware/Trim.h"
 #else
 #include "Trim.h"

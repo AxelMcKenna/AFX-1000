@@ -1,4 +1,7 @@
 #include "BoardIO.h"
+#ifdef AFX_C09
+#include "../../models/afx-1000c/c09/firmware/Tables.h"
+#endif
 #ifdef AFX_C07
 #include "../../models/afx-1000c/c07/firmware/Insert.h"
 static_assert(!rmx::embedded::externalConverter);
@@ -46,7 +49,9 @@ std::atomic<bool> fault{}, requestProcessing{};
 rmx::embedded::PriorityControlReset controlReset;
 std::atomic<uint32_t> blocks{}, maxCallbackUs{}, deadlineMisses{}, lastHealthyControls{};
 std::atomic<uint32_t> audioHeapBytes{};
+#ifndef AFX_C09
 rmx::embedded::CardReport cardReport;
+#endif
 #if RMX_EXTERNAL_CONVERTER
 rmx::embedded::ExternalAudio externalAudio;
 rmx::embedded::ConverterSession<rmx::embedded::BoardIO> converter(io);
@@ -157,20 +162,31 @@ int main() {
     const bool initialized = io.initialize();
     if (!initialized)
         initializationFailed();
+#ifdef AFX_C09
+    if (!panel::restoreTables())
+        initializationFailed();
+#endif
     initializeAudioMemory();
     if (!rmx::sample_reader::initializeTable())
         initializationFailed();
     try {
         engine = new (engineStorage) rmx::Engine;
+#ifdef AFX_C09
+        // Populate all 16 user slots with generated drums on the cardless panel.
+        bank = new (bankStorage) rmx::SampleBank(rmx::makeFactoryBank(48000, true));
+#else
         bank = new (bankStorage) rmx::SampleBank(rmx::makeFactoryBank(48000, false));
+#endif
         controls = new (controlStorage) rmx::hardware::Controls(*engine);
         engine->setBank(bank);
         engine->prepare(48000, 128);
     } catch (const std::bad_alloc&) {
         initializationFailed();
     }
+#ifndef AFX_C09
     // Filesystem access ends before audio, heartbeat, converter startup or permit.
     cardReport = rmx::embedded::loadBootCard(*bank, engine->params);
+#endif
     engine->params.set(rmx::Param::WetOnly, 0.f);
     audioHeapBytes.store(static_cast<uint32_t>(audioMemoryUsed()), std::memory_order_relaxed);
 #if RMX_EXTERNAL_CONVERTER
@@ -451,6 +467,11 @@ int main() {
                                 std::memory_order_relaxed);
         if (!relay.allowPermit)
             io.relayPermit(false);
+#ifdef AFX_C09
+        // One row per foreground poll keeps the full LED upload out of the audio callback.
+        if (!io.serviceDisplay())
+            audioFault();
+#endif
         if (static_cast<uint32_t>(now - lastLed) >= 33) {
             lastLed = now;
             auto led = controls->feedback(now);

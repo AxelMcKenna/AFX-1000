@@ -1,6 +1,10 @@
 TARGET = rmx_full_engine
 PROFILE ?= onboard
-ifeq ($(PROFILE),c08)
+ifeq ($(PROFILE),c09)
+TARGET = afx_1000c_c09
+override BUILD_DIR := $(if $(BUILD_DIR),$(BUILD_DIR),build-c09)
+C_DEFS += -DAFX_C07=1 -DAFX_C08=1 -DAFX_C09=1
+else ifeq ($(PROFILE),c08)
 TARGET = afx_1000c_c08
 override BUILD_DIR := $(if $(BUILD_DIR),$(BUILD_DIR),build-c08)
 C_DEFS += -DAFX_C07=1 -DAFX_C08=1
@@ -14,7 +18,7 @@ override BUILD_DIR := $(if $(BUILD_DIR),$(BUILD_DIR),build-external)
 C_DEFS += -DRMX_EXTERNAL_CONVERTER=1
 CPP_SOURCES_EXTRA = ../ExternalAudio.cpp
 else ifneq ($(PROFILE),onboard)
-$(error PROFILE must be onboard, c07, c08 or external)
+$(error PROFILE must be onboard, c07, c08, c09 or external)
 endif
 LIBDAISY_DIR ?= ../../../build-hardware/libDaisy
 SYSTEM_FILES_DIR = $(LIBDAISY_DIR)/core
@@ -26,7 +30,20 @@ CPP_SOURCES = main.cpp Memory.cpp BootStorage.cpp KernelTransport.cpp ../BootCar
 C_DEFS += -DRMX_EMBEDDED_COMPRESSED_KERNELS=1
 C_INCLUDES = -Iinclude -I../../../include -I..
 C_SOURCES += $(LIBDAISY_DIR)/Middlewares/Third_Party/FatFs/src/option/ccsbcs.c
+ifeq ($(PROFILE),c09)
+C09_DIR := ../../models/afx-1000c/c09/firmware
+LDSCRIPT := $(BUILD_DIR)/c09.lds
+CPP_SOURCES += ../../../src/core/NoiseModulator.cpp
+endif
 include $(LIBDAISY_DIR)/core/Makefile
+ifeq ($(PROFILE),c09)
+$(LDSCRIPT): $(LIBDAISY_DIR)/core/STM32H750IB_sram.lds $(C09_DIR)/image.py | $(BUILD_DIR)
+	python3 $(C09_DIR)/image.py script $< $@
+$(BUILD_DIR)/$(TARGET).elf: $(LDSCRIPT)
+$(BUILD_DIR)/$(TARGET).bin: $(BUILD_DIR)/$(TARGET).elf $(C09_DIR)/image.py
+	python3 $(C09_DIR)/image.py pack $< $@
+$(BUILD_DIR)/NoiseModulator.o: CPPFLAGS += -ffp-contract=off
+endif
 CPPFLAGS += -fexceptions -frtti -funwind-tables
 $(BUILD_DIR)/startup_stm32h750xx.o: CFLAGS += -mgeneral-regs-only
 LDFLAGS += -T../StorageMemory.ld

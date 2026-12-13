@@ -1,4 +1,10 @@
-# AFX-1000C   /   C08 home insert
+# AFX-1000C   /   C09 classic panel
+
+**[C09 render gallery](c09/GALLERY.md)** · [Interactive lighting](c09/viewer.html) · [Design and validation](c09/README.md) · [Order lots](c09/orders.csv)
+
+C09 keeps the swing lever and classic 334 × 157 mm footprint. One matrix board replaces the four tiles. The cardless build generates its drum banks at startup. Estimated cost for one DIY unit is **NZ$631.29** with GST, delivery and a full spool, or **NZ$607.30** with supplied filament. Hold fabrication and power-up pending component, mechanical and electrical review.
+
+## C08 home insert
 
 **[C08 design and verification](c08/README.md)** · [Audio board](c08/audio/insert.kicad_pcb) · [Two-layer control board](c08/tile/tile.kicad_pcb) · [Wiring](c08/loom.csv) · [Orders](c08/orders.csv)
 

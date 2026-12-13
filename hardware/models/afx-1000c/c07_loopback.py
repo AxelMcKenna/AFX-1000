@@ -15,8 +15,9 @@ BASE = Path(__file__).resolve().parent / "c07"
 
 
 def experiment(root, build, profile="c07"):
-    assert profile in ("c07", "c08")
-    levels = json.loads((BASE.parent / profile / "levels.json").read_text())
+    assert profile in ("c07", "c08", "c09")
+    design = "c08" if profile == "c09" else profile
+    levels = json.loads((BASE.parent / design / "levels.json").read_text())
     args = [
         str(levels[mode][k]) for mode in ("master", "send") for k in ("nominal_v", "adc_gain", "output_gain")
     ]
@@ -32,7 +33,8 @@ def experiment(root, build, profile="c07"):
                     "g++",
                     "-std=c++20",
                     "-O3",
-                    *(["-DAFX_C07=1", "-DAFX_C08=1"] if profile == "c08" else []),
+                    *(["-DAFX_C07=1", "-DAFX_C08=1"] if design == "c08" else []),
+                    *(["-DAFX_C09=1"] if profile == "c09" else []),
                     "-DRMX_EMBEDDED_COMPRESSED_KERNELS=1",
                     "-I",
                     root / "hardware/firmware/full_engine/include",
