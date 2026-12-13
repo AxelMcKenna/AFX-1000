@@ -106,7 +106,7 @@ def design():
 def schematic(parts, out=OUT, revision="C02"):
     out.mkdir(exist_ok=True)
     flags = "DC_IN AGND VIN_IC 5V_DIG_SRC P03_PRE6V RAW_P22 RAW_N22 RAW_P17 RAW_N17 NREF_2V5 V5_REG V3V3_IO".split()
-    if revision == "C04":
+    if revision in ("C04", "C06"):
         flags.remove("NREF_2V5")
     generate(
         out,

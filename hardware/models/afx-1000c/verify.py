@@ -19,7 +19,7 @@ def ohms(value):
     return float(token if scale == 1 else token[:-1]) * scale
 
 
-def verify(xml, parts=None):
+def exported(xml, parts):
     root = ET.parse(xml)
     components = {c.get("ref"): c for c in root.findall("./components/comp")}
     nets = {
@@ -36,6 +36,11 @@ def verify(xml, parts=None):
                 assert not name or name.startswith("unconnected-"), (r, name)
             else:
                 assert name == pin["net"], (r, pin, name)
+    return components, nets
+
+
+def verify(xml, parts=None):
+    components, nets = exported(xml, parts)
     # Independently check the new regulator packages and raw divider ratios.
     assert not ({"R2", "R48"} & components.keys())
     for ref, expected in {
@@ -54,6 +59,10 @@ def verify(xml, parts=None):
                 assert actual == net, (ref, index, actual)
     for top, bottom, ratio in [("R1", "R3", 21), ("R47", "R46", 14)]:
         assert ohms(components[top].findtext("value")) == ratio * ohms(components[bottom].findtext("value"))
+    return check_monitor(components, nets)
+
+
+def check_monitor(components, nets):
     mp = json.loads((MONITOR / "monitor-map.json").read_text())
     vals, pins = {}, {}
     for c in json.loads((MONITOR / "components.json").read_text()):

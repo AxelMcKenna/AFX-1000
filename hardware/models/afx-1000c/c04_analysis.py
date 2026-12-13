@@ -18,8 +18,12 @@ def signs(n):
     return product((-1, 1), repeat=n)
 
 
-def check_sources(parts, pins):
+def check_sources(parts, pins, *, raw_check=None):
     def r(ref):
+        if ref.startswith("L"):
+            token = parts[ref].findtext("value").split()[0]
+            assert token.endswith("uH")
+            return float(token[:-2]) * 1e-6
         return models.value(parts, ref)
 
     assert pins["U21"]["6"] == "P03_REF5" and pins["U506"]["6"] == "MON_REF_2V5"
@@ -150,7 +154,7 @@ def check_sources(parts, pins):
         reference_load_budget_a=0.001,
         negative_monitor=neg,
         positive_monitor=rising,
-        raw=raw_screen(r, rows),
+        raw=(raw_check or raw_screen)(r, rows),
         physical_acceptance=False,
     )
 

@@ -41,7 +41,9 @@ def estimate(bom, fitted, *, signal=None):
 
     def passive(key, ref, value):
         if ref.startswith("R"):
-            if "0.01%" in value:
+            if value == "33R 1% 2W":
+                unit = "0.50"
+            elif "0.01%" in value:
                 unit = "0.65" if value.startswith("10k ") else "1.20"
             elif "0.05%" in value:
                 unit = "0.35"
@@ -77,7 +79,7 @@ def model(quotes):
     bom = list(csv.DictReader((OUT / "bom.csv").read_text().splitlines()))
     chips = Counter(c["Part_or_value"] for c in bom if c["Reference"].startswith("U"))
     prices = {r["device"]: r for r in csv.DictReader((HERE / "ic-prices.csv").read_text().splitlines())}
-    assert set(chips) == set(prices)
+    assert set(chips) <= set(prices)
     fitted = sum(n * D(prices[v]["usd_before_gst"]) for v, n in chips.items()) * RATE
     assert set(quotes) == set(caps)
     values = {k: D(v) for k, v in quotes.items() if v.strip()}

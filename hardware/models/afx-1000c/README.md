@@ -1,4 +1,10 @@
-# AFX-1000C   /   C05 signal redesign
+# AFX-1000C   /   C06 power architecture
+
+**[C06 engineering review](c06/README.md)** · [Power project](c06/afx1000c.kicad_pro) · [Routed PCB](c06/afx1000c.kicad_pcb) · [C05 signal](c05/signal/signal_main.kicad_pro) · [Budget](c06/cost-check.json)
+
+C06 uses one dual converter and keeps the six regulated outputs. The one-unit estimate is **NZ$1,571.70** including GST and a delivery allowance. **Hold fabrication and power-up.** The full-load startup estimate exceeds the inverter's minimum current limit. Load isolation, sequencing, ESS integration, sourcing and physical qualification remain open.
+
+## C05 signal redesign
 
 **[C05 engineering review](c05/README.md)** · [Signal project](c05/signal/signal_main.kicad_pro) · [PCB](c05/signal/signal_main.kicad_pcb) · [Panel wiring](c05/loom.csv) · [One-unit cost](c05/cost-check.json)
 

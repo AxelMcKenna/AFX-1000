@@ -65,7 +65,7 @@ def order(offer, needed):
 
 
 def manufacturer(code):
-    if code.startswith(("LT", "ADR")):
+    if code.startswith(("LT", "ADR", "ADP")):
         return "ADI"
     if code.startswith("MCP"):
         return "MICROCHIP"

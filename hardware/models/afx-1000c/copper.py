@@ -8,13 +8,13 @@ from pathlib import Path
 import pcbnew as k
 
 root = Path(__file__).parent
-if sys.argv[1:] == ["c04"]:
-    root = root / "c04"
+if sys.argv[1:] in (["c04"], ["c06"]):
+    root = root / sys.argv[1]
     source = root
 elif not sys.argv[1:]:
     source = root / "power"
 else:
-    raise SystemExit("usage: copper.py [c04]")
+    raise SystemExit("usage: copper.py [c04|c06]")
 board = k.LoadBoard(str(source / "afx1000c.kicad_pcb"))
 assert board.GetCopperLayerCount() == 4
 layers = ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"]
