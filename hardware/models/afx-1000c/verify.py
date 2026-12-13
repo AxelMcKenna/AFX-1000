@@ -1,0 +1,135 @@
+"""Check the actual KiCad export and replay monitor thresholds, including negative tests."""
+
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+from design import HERE, MONITOR, NAME, OUT, design, monitor_ref
+
+from hardware.electronics.rail_monitor.analyze import screen
+
+
+def ohms(value):
+    token = value.split()[0]
+    scale = {"k": 1e3, "M": 1e6}.get(token[-1], 1)
+    return float(token if scale == 1 else token[:-1]) * scale
+
+
+def verify(xml):
+    root = ET.parse(xml)
+    components = {c.get("ref"): c for c in root.findall("./components/comp")}
+    nets = {
+        (node.get("ref"), node.get("pin")): net.get("name").lstrip("/")
+        for net in root.findall("./nets/net")
+        for node in net.findall("node")
+    }
+    for part in design():
+        r = part["ref"]
+        assert components[r].findtext("value") == part["part"], r
+        for pin in part["pins"]:
+            name = nets.get((r, pin["number"]))
+            if pin["net"] is None:
+                assert not name or name.startswith("unconnected-"), (r, name)
+            else:
+                assert name == pin["net"], (r, pin, name)
+    mp = json.loads((MONITOR / "monitor-map.json").read_text())
+    vals, pins = {}, {}
+    for c in json.loads((MONITOR / "components.json").read_text()):
+        r = c["ref"]
+        vals[r] = components[monitor_ref(r)]
+        pins[r] = {
+            p["number"]: nets[(monitor_ref(r), p["number"])].removeprefix("MON_")
+            for p in c["pins"]
+            if p["net"]
+        }
+    results = screen(vals, pins, mp, ohms)
+    # Same threshold proof only applies at <=1000 ppm total element error.
+    assert 500 + 5 * 65 + 175 <= 1000
+    for ref in ("R1", "R110"):
+        field = vals[ref].find("value")
+        saved = field.text
+        field.text = "1M"
+        try:
+            screen(vals, pins, mp, ohms)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("Missed bad threshold resistor " + ref)
+        field.text = saved
+    return {k: results[k] for k in ("threshold_corners", "thresholds", "minimum_rail_referred_hysteresis_v")}
+
+
+def main():
+    if not __debug__:
+        raise RuntimeError("Assertions required")
+    from costs import caps, model
+    from model import assembly, control_contract
+
+    assembly()
+    control_contract()
+    quotes = {k: str(v) for k, v in caps.items()}
+    assert model(quotes)["fully_quoted_below_900"]
+    assert not model(dict(quotes, supply="190"))["fully_quoted_below_900"]
+    assert not model(dict(quotes, supply=""))["fully_quoted_below_900"]
+    with tempfile.TemporaryDirectory() as temp:
+        out = Path(temp)
+        sch = OUT / (NAME + ".kicad_sch")
+        subprocess.run(
+            ["kicad-cli", "sch", "export", "netlist", "--format", "kicadxml", "-o", out / "net.xml", sch],
+            check=True,
+        )
+        result = verify(out / "net.xml")
+        print("Monitor corners", result["threshold_corners"])
+        subprocess.run(
+            ["kicad-cli", "sch", "erc", "--exit-code-violations", "-o", out / "erc.txt", sch], check=True
+        )
+        for f in [HERE / "panels" / x for x in ("array-06.kicad_pcb", "array-16.kicad_pcb")]:
+            subprocess.run(
+                ["kicad-cli", "pcb", "drc", "--exit-code-violations", "-o", out / "drc.txt", f], check=True
+            )
+        subprocess.run(
+            [
+                "kicad-cli",
+                "pcb",
+                "drc",
+                "--schematic-parity",
+                "--format",
+                "json",
+                "-o",
+                out / "drc.json",
+                OUT / (NAME + ".kicad_pcb"),
+            ],
+            check=True,
+        )
+        d = json.loads((out / "drc.json").read_text())
+        assert not d["schematic_parity"]
+        assert len(d["unconnected_items"]) <= 147, "Routing regressed"
+        (HERE / "opens.json").write_text(
+            json.dumps(
+                [
+                    [(i["description"], i["pos"]["x"], i["pos"]["y"]) for i in x["items"]]
+                    for x in d["unconnected_items"]
+                ],
+                indent=1,
+            )
+            + "\n"
+        )
+        assert not [i for i in d["violations"] if i["severity"] == "error"]
+        from collections import Counter
+
+        result.update(
+            kicad=subprocess.check_output(["kicad-cli", "version"], text=True).strip(),
+            unconnected=len(d["unconnected_items"]),
+            warnings=Counter(i["type"] for i in d["violations"]),
+            fabrication_released=False,
+        )
+        (HERE / "verification.json").write_text(json.dumps(result, indent=2) + "\n")
+        print(
+            "Engineering snapshot. Fabrication blocked.", result["unconnected"], "opens", result["warnings"]
+        )
+
+
+if __name__ == "__main__":
+    main()
