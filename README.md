@@ -81,7 +81,14 @@ The **S07 signal board** carries the audio circuits, controls, LED drivers and a
 
 *Front of S07 and the P06 contact trial. The S07 KiCad layout still carries the inherited “SIGNAL S06” front silkscreen. These bare-board renders preserve that label. Colors and finishes are illustrative. Select any view for full resolution.*
 
-**Hold fabrication and power-up.** Confirm the ESS land pattern, stencil and exposed-pad via process before releasing S07. The P06 rear contacts need insulation and pressure checks. Both boards still need manufacturing, electrical, thermal and installed fit checks.
+**Hold fabrication and power-up.** See the [S07 and P06 fabrication review](hardware/cad/engineering-07/qualification/README.md) for the proposed stackups, pad exceptions and thermal gaps. Confirm the ESS land pattern, stencil and exposed-pad via process before releasing S07. The P06 rear contacts need insulation and pressure checks. Both boards still need manufacturing, electrical, thermal and installed fit checks.
+
+The [P06-T2 cooling trial](hardware/cad/engineering-07/cooling/README.md) widens U20’s ground returns and adds a lighter finned base, ceramic posts and a removable air guide. The larger U20 contact requires two filled, capped and planarized ground vias. See the [thermal review and contact drawing](hardware/cad/engineering-07/cooling/review.pdf) before considering this variant.
+
+The [P06-T3 thermal window study](hardware/cad/engineering-07/cooling/windows/README.md) compares masked and exposed ground at U20 and U101. Both variants require isolation and thermal tests.
+
+[![Underside CAD study of the P06-T2 cooling assembly](hardware/cad/engineering-07/cooling/underside.jpg)](hardware/cad/engineering-07/cooling/README.md)
+
 
 | Candidate shown | Functions | Overall size | Checked routing status |
 | --- | --- | --- | --- |
