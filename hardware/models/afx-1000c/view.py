@@ -13,7 +13,7 @@ def render():
     <rect width="1200" height="788" rx="15" fill="#0b1c29"/>
     <g font-family="DejaVu Sans, sans-serif" fill="#ecf8fb">
     <text x="55" y="61" font-size="34" font-weight="bold">AFX-1000C</text>
-    <text x="1140" y="56" text-anchor="end" fill="#ffbf71" font-size="18">C01   /   ENGINEERING STUDY   /   DO NOT BUILD</text>
+    <text x="1140" y="56" text-anchor="end" fill="#ffbf71" font-size="18">C02   /   ENGINEERING STUDY   /   DO NOT BUILD</text>
     <path d="M55 89H1140" stroke="#386271"/>
     <text x="55" y="127" font-size="21">S06   ·   Signal and controls</text>
     <text x="1140" y="127" text-anchor="end" font-size="18" fill="#98c7d0">268 × 63 mm   /   retained</text>
@@ -57,7 +57,7 @@ def render():
         s.append(
             f'<rect x="{x + 16 - w / 2}" y="{y + 33 - h / 2}" width="{w}" height="{h}" fill="{fill}"><title>{r}</title></rect>'
         )
-    s.append("""</g><text x="60" y="741" font-size="20">C01   ·   Power and monitoring   /   160 × 70 mm   /   4 layers</text>
+    s.append("""</g><text x="60" y="741" font-size="20">C02   ·   Power and monitoring   /   160 × 70 mm   /   4 layers</text>
     <text x="60" y="770" font-size="15" fill="#95b6be">Board outlines and placement markers from CAD. Both faces shown together. No wiring or enclosure fit implied.</text>
     </g></svg>""")
     (HERE / "overview.svg").write_text("\n".join(s) + "\n")

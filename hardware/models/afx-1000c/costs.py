@@ -1,14 +1,79 @@
-"""Reconcile purchase limits with the C01 IC schedule. Unpriced lots stay open."""
+"""Reconcile purchase limits with the C02 IC schedule. Unpriced lots stay open."""
 
 import csv
 import json
+import re
 from collections import Counter
 from decimal import Decimal as D
 
-from design import HERE, OUT
+from design import HERE, HW, OUT
 
 RATE = D("1.856944") * D("1.15")
 caps = {"seed": 75, "signal": 320, "supply": 170, "pcbs": 100, "panel": 100, "hardware": 55, "freight": 60}
+
+
+def estimate(bom, fitted):
+    # One DIY build, optimistic single-unit prices. USD before GST.
+    line = next(
+        l
+        for l in (HW / "cad/engineering-06/bench.html").read_text().splitlines()
+        if l.startswith("const boards=")
+    )
+    signal = json.loads(line[13:-1])["signal"]["parts"]
+    devices = Counter(c["value"] for r, c in signal.items() if "_U" in r)
+    assert devices.pop("DaisySeed3") == 1
+    prices = {
+        r["device"]: D(r["usd_before_gst"])
+        for r in csv.DictReader((HERE / "signal-prices.csv").read_text().splitlines())
+    }
+    assert set(devices) == set(prices)
+    result = {k: D(0) for k in caps}
+
+    def add(key, usd):
+        result[key] += D(str(usd)) * RATE
+
+    add("signal", sum(devices[k] * price for k, price in prices.items()))
+    add("seed", "34.99")  # https://daisy.audio/products/seed3
+    add("signal", 20)  # ESS allowance, missing approved package
+    add("signal", sum(3 for r in signal if "_K" in r))
+    add("signal", 6)  # clock, small semiconductors
+    result["supply"] += fitted
+    add("supply", 18)  # external adapter
+    add("supply", 6)  # small semiconductors
+    add("supply", D("1.4") * sum(c["Reference"].startswith("L") for c in bom))
+
+    def passive(key, ref, value):
+        if ref.startswith("R"):
+            if "0.01%" in value:
+                unit = "0.65" if value.startswith("10k ") else "1.20"
+            elif "0.05%" in value:
+                unit = "0.35"
+            elif re.search(r"0\.(1|02)%|TNPW|shunt|WSLT", value, re.I):
+                unit = "0.12"
+            else:
+                unit = "0.02"
+        elif ref.startswith("C"):
+            if re.search(r"electrolytic|film|PET|WIMA|tantalum", value, re.I):
+                unit = "0.50"
+            elif re.search(r"([1-9][0-9]nF|100nF) ?[0-9]+V C0G|22uF|47uF|10uF 50V", value, re.I):
+                unit = "0.27"
+            else:
+                unit = "0.03"
+        else:
+            return
+        add(key, unit)
+
+    for ref, c in signal.items():
+        passive("signal", ref.split("_")[-1], c["value"])
+    for c in bom:
+        passive("supply", c["Reference"], c["Part_or_value"])
+    # Prototype lots for S06, C02 and panel boards. Via treatment unquoted.
+    add("pcbs", 55 + 22 + 40)
+    # Switches, pots, panel electronics and printed housing with cooling.
+    add("panel", D(".18") * 29 + D("1.50") * 10 + 35 + 25)
+    add("hardware", 45 + 45)  # connectors and harnesses, assembly supplies
+    add("freight", 55 + 40)  # shipping, spares and order minimums
+    return result
 
 
 def model(quotes):
@@ -22,9 +87,8 @@ def model(quotes):
     if any(not x.is_finite() or x < 0 for x in values.values()):
         raise ValueError("Use non-negative landed NZD amounts")
     # A complete replacement quote for the power lot supersedes the IC screen.
-    used = {k: values.get(k, D(v)) for k, v in caps.items()}
-    if "supply" not in values:
-        used["supply"] = max(used["supply"], fitted)
+    baseline = estimate(bom, fitted)
+    used = {k: values.get(k, v) for k, v in baseline.items()}
     total = sum(used.values())
     return dict(
         currency="NZD",
@@ -32,7 +96,14 @@ def model(quotes):
         cap_sum=sum(caps.values()),
         power_ic_count=sum(chips.values()),
         power_ic_screen=round(float(fitted), 2),
-        partial_screen_plus_other_caps=round(float(total), 2),
+        scenario_nzd={k: float(v.quantize(D(".01"))) for k, v in used.items()},
+        scenario_total=round(float(total), 2),
+        gap_to_900=round(float(total - 900), 2),
+        missing_costs_if_unquoted=[
+            "downstream protection and startup circuit",
+            "extra cost of filled and capped vias, panel tooling and sensor board",
+            "test equipment, labour and redesign",
+        ],
         unquoted=sorted(set(caps) - set(values)),
         fully_quoted_below_900=len(values) == len(caps) and total < D(900),
     )

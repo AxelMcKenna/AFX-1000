@@ -1,6 +1,5 @@
-"""Four-layer placement and migration of compatible P03 copper. KiCad 9 format."""
+"""C02 placement and zones. Preserve routed tracks from the native board. KiCad 9 format."""
 
-import math
 import re
 import uuid
 from pathlib import Path
@@ -118,6 +117,8 @@ def build():
         (package / mod.name).write_text(sexpr(tree) + "\n")
     for f in children(board, "footprint"):
         r = first(f, "property")[2]
+        if r in ("R2", "R48"):
+            continue
         if r in ("C32", "C33"):
             name = by_ref[r]["footprint"]
             f[1] = name
@@ -130,10 +131,14 @@ def build():
                 for p in children(tree, "pad"):
                     strip(p, {"net"})
                 (package / (tree[1] + ".kicad_mod")).write_text(sexpr(tree) + "\n")
+        if r == "J101":
+            f = local_fp(by_ref[r], 107.7, 95.85)
+        if r == "U5":
+            f = local_fp(by_ref[r], 185, 133.6)
         if r in ("U10", "U11"):
             f = local_fp(by_ref[r], *map(float, first(f, "at")[1:3]), back=True)
         items.append(f)
-    items.extend(monitor_placement(parts[255:]))
+    items.extend(monitor_placement([c for c in parts if int(c["ref"][1:]) >= 500]))
     for f in items:
         strip(f, {"duplicate_pad_numbers_are_jumpers", "embedded_fonts"})
         ref = first(f, "property")[2]
@@ -152,20 +157,18 @@ def build():
             pin = pins[p[1]]
             n = "/" + pin["net"] if pin["net"] else f"unconnected-({ref}-{pin['name']}-Pad{p[1]})"
             p.append([a("net"), net(n), n])
-    for tag in ("segment", "via"):
-        for t in children(board, tag):
-            if tag == "segment" and first(t, "layer")[1] not in KEEP:
-                continue
-            # Legacy return crosses the corrected U11 shutdown pad.
-            if first(t, "uuid")[1] == "3146197f-80de-4dbc-b9e9-8e6fa7065592":
-                continue
-            points = [list(map(float, v[1:3])) for k in ("start", "end", "at") for v in children(t, k)]
-            if any(math.dist(pt, p) < 3.35 for pt in points for p in [(192.5, 128.5), (223, 127)]):
-                continue
-            strip(t, {"capping", "covering", "plugging", "filling"})
-            n = first(t, "net")
-            n[1] = net(n[1])
-            items.append(t)
+    # The native C02 board owns the final copper. Never reconstruct it from
+    # the six-layer P03 tracks. Rebind by net name, independent of numeric IDs.
+    routed = read_sexpr((OUT / (NAME + ".kicad_pcb")).read_text())
+    labels = {str(n[1]): n[2] for n in children(routed, "net")}
+    for t in routed:
+        if not isinstance(t, list) or t[0] not in ("segment", "arc", "via"):
+            continue
+        if t[0] != "via":
+            assert first(t, "layer")[1] in KEEP
+        n = first(t, "net")
+        n[1] = nets[labels[str(n[1])]]
+        items.append(t)
     for z in children(board, "zone"):
         if not children(z, "layer") or first(z, "layer")[1] not in ("F.Cu", "B.Cu") or children(z, "keepout"):
             continue
@@ -184,32 +187,16 @@ def build():
 (setup (pad_to_mask_clearance 0))
 (net 0 "")
 (gr_rect (start 100 75) (end 260 145) (stroke (width .05) (type default)) (fill no) (layer "Edge.Cuts"))
-(gr_text "AFX-1000C   C01   /   DO NOT POWER" (at 177 97) (layer "F.SilkS") (effects (font (size 1 1) (thickness .16))))"""
+(gr_text "AFX-1000C   C02   /   DO NOT POWER" (at 177 97) (layer "F.SilkS") (effects (font (size 1 1) (thickness .16))))"""
     lines = [header] + [f'(net {v} "{k}")' for k, v in nets.items()]
     lines.extend(map(sexpr, items))
     lines.append(
         f'(zone (uuid "{uid("plane")}") (net {nets["/AGND"]}) (net_name "/AGND") (layer "In1.Cu") (hatch edge .5) (connect_pads yes (clearance .16)) (min_thickness .16) (fill yes (thermal_gap .24) (thermal_bridge_width .35)) (polygon (pts (xy 100.6 75.6) (xy 259.4 75.6) (xy 259.4 144.4) (xy 100.6 144.4))))'
     )
-    # Preserved monitor copper in 100 um steps from the top-left corner.
-    for i, row in enumerate((OUT.parent / "monitor.routes").read_text().splitlines()):
-        label, kind, *coords = row.split()
-        n = nets[label]
-        assert kind in ("v", "s")
-
-        def pt(x, y):
-            return f"{100 + int(x) / 10:g} {75 + int(y) / 10:g}"
-
-        key = uid("sense:" + str(i))
-        if kind == "s":
-            x, y, u, v, layer = coords
-            face = ["F.Cu", "B.Cu", "In2.Cu"][int(layer)]
-            lines.append(
-                f'(segment (start {pt(x, y)}) (end {pt(u, v)}) (width 0.16) (layer "{face}") (net {n}) (uuid "{key}"))'
-            )
-        else:
-            lines.append(
-                f'(via (at {pt(*coords)}) (size 0.56) (drill 0.24) (layers "F.Cu" "B.Cu") (net {n}) (uuid "{key}"))'
-            )
+    for label, x, y, u, v in [("/DC_IN", 105, 94, 114, 111), ("/VIN_PROTECTED", 114.5, 99, 253, 144)]:
+        lines.append(
+            f'(zone (uuid "{uid(label)}") (net {nets[label]}) (net_name "{label}") (layer "In2.Cu") (hatch edge .5) (connect_pads yes (clearance .2)) (min_thickness .25) (fill yes (thermal_gap .24) (thermal_bridge_width .35)) (polygon (pts (xy {x} {y}) (xy {u} {y}) (xy {u} {v}) (xy {x} {v}))))'
+        )
     (OUT / (NAME + ".kicad_pcb")).write_text("\n".join(lines + [")"]) + "\n")
     (OUT / (NAME + ".kicad_dru")).write_text((SOURCE / "power_p03.kicad_dru").read_text())
 

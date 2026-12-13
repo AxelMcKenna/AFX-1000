@@ -1,8 +1,10 @@
-"""AFX-1000C C01. Run from this directory with repo root on PYTHONPATH."""
+"""AFX-1000C C02. Run from this directory with repo root on PYTHONPATH."""
 
 import csv
 import json
 from pathlib import Path
+
+from grades import grades
 
 from hardware.electronics.common.flat_schematic import generate
 
@@ -39,15 +41,58 @@ def design():
         if c["ref"] in {"R1", "R2", "R3", "R4", "R5", "R44", "R45", "R46", "R47", "R48"}:
             c["part"] = c["part"].split()[0] + " 0.05% 5ppm"
             c["note"] = "Raw converter divider. Require <=0.1% total per element. Recheck ripple and duty."
+    # The two raw dividers keep the original nominal 21:1 and 14:1 ratios.
+    parts = [c for c in parts if c["ref"] not in {"R2", "R48"}]
+    by_ref = {c["ref"]: c for c in parts}
+    for r, end in [("R1", "RAW_P_FB"), ("R47", "RAW_N17")]:
+        by_ref[r]["part"] = "210k 0.05% 5ppm"
+        by_ref[r]["pins"][1]["net"] = end
+    by_ref["R3"]["part"] = "10k 0.05% 5ppm"
+    inlet = by_ref["J101"]
+    inlet.update(
+        part="JST B2P-VH (VHR-2N/SVH-41T-P1.1 AWG16)",
+        footprint="Connector_JST:JST_VH_B2P-VH_1x02_P3.96mm_Vertical",
+        note="Vertical 12 V inlet by Q101. Check mating height, harness bend and lid clearance.",
+    )
+    # TI OPAx192 D packages, top view, section 5. U24 still starts from
+    # protected VIN before the buck and the delayed positive raw rail.
+    dual = by_ref["U5"]
+    dual.update(
+        part="OPA2192IDR",
+        footprint=by_ref["U6"]["footprint"],
+        source=by_ref["U6"]["source"],
+        note="Dedicated positive pair. No parked channels.",
+    )
+    original = {pin["number"]: pin for pin in dual["pins"]}
+    dual["pins"] = [
+        dict(original[old], number=str(num))
+        for num, old in enumerate(("1", "2", "3", "11", "5", "6", "7", "4"), 1)
+    ]
+    by_ref["U6"]["part"] = "OPA2192IDR"
+    single = by_ref["U24"]
+    single.update(part="OPA192IDR", source="https://www.ti.com/lit/ds/symlink/opa192.pdf")
+    original = {pin["number"]: pin for pin in single["pins"]}
+    single["pins"] = [
+        dict(original[old], number=new)
+        for old, new in (("1", "6"), ("2", "2"), ("3", "3"), ("4", "4"), ("8", "7"))
+    ]
+    for i in ("1", "5", "8"):
+        single["pins"].append(dict(number=i, name="NC", kind="passive", side="R", net=None))
     # All local monitor nets get their own namespace. In particular, the two
     # negative feedback loops in the source must never see the monitor op-amps.
+    table = grades(json.loads((MONITOR / "monitor-map.json").read_text()))
     for i, c in enumerate(json.loads((MONITOR / "components.json").read_text())):
+        grade = table.get(c["ref"], "0.05% 5ppm")
         c["ref"] = monitor_ref(c["ref"])
+        if c["ref"] == "U505":
+            c["part"] = "OPA4192IDR"
         c["x"] = round(76.2 + 152.4 * (i % 8), 4)
         c["y"] = round(3556 + 76.2 * (i // 8), 4)
         if "0.01% 5ppm" in c["part"]:
-            c["part"] = c["part"].replace("0.01% 5ppm", "0.05% 5ppm")
-            c["note"] = "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+            c["part"] = c["part"].replace("0.01% 5ppm", grade)
+            c["note"] = (
+                "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
+            )
         for pin in c["pins"]:
             if pin["net"] not in RETURN:
                 pin["net"] = "MON_" + pin["net"]
@@ -67,7 +112,7 @@ def schematic(parts):
         NAME,
         parts,
         [
-            (30, 30, "AFX-1000C / C01   12 V input, 6 source rails. DO NOT BUILD OR POWER."),
+            (30, 30, "AFX-1000C / C02   12 V input, 6 source rails. DO NOT BUILD OR POWER."),
             (
                 30,
                 3480,

@@ -1,4 +1,4 @@
-"""Bind C01 to exact S06 connector nets. Generate mechanical study and interface map."""
+"""Bind C02 to exact S06 connector nets. Generate mechanical study and interface map."""
 
 import csv
 import json
@@ -49,9 +49,9 @@ def assembly():
     assert len({r[4] for r in PORTS if r[6].startswith("guard")}) == 6
     with (HERE / "interfaces.csv").open("w") as f:
         csv.writer(f, lineterminator="\n").writerows(
-            [["C01", "pin", "S06", "pin", "C01_net", "S06_net", "path", "allocation_mA"], *PORTS]
+            [["C02", "pin", "S06", "pin", "C02_net", "S06_net", "path", "allocation_mA"], *PORTS]
         )
-    # Coordinate-only study. Keep all legacy signal XY positions, shift C01 by +16,+33.
+    # Coordinate-only study. Keep all legacy signal XY positions, shift C02 by +16,+33.
     assert min(108 - y for x, y in sig["profile_mm"]) >= 3
     (HERE / "boards.scad").write_text(
         """// Board envelopes only. No electrical or chassis fit approval.

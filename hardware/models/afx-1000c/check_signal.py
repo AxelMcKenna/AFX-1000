@@ -1,4 +1,4 @@
-"""Check the external C01 endpoints on another KiCad 10 signal board without editing it."""
+"""Check the external C02 endpoints on another KiCad 10 signal board without editing it."""
 
 import sys
 from hashlib import sha256

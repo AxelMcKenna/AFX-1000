@@ -489,7 +489,7 @@
   },
   {
     "ref": "R1",
-    "part": "300k 0.05% 5ppm",
+    "part": "210k 0.05% 5ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -504,7 +504,7 @@
         "name": "2",
         "kind": "passive",
         "side": "R",
-        "net": "RAW_P_RMID"
+        "net": "RAW_P_FB"
       }
     ],
     "x": 228.60000000000002,
@@ -513,33 +513,8 @@
     "note": "Raw converter divider. Require <=0.1% total per element. Recheck ripple and duty."
   },
   {
-    "ref": "R2",
-    "part": "15k 0.05% 5ppm",
-    "footprint": "Resistor_SMD:R_0805_2012Metric",
-    "pins": [
-      {
-        "number": "1",
-        "name": "1",
-        "kind": "passive",
-        "side": "L",
-        "net": "RAW_P_RMID"
-      },
-      {
-        "number": "2",
-        "name": "2",
-        "kind": "passive",
-        "side": "R",
-        "net": "RAW_P_FB"
-      }
-    ],
-    "x": 381.0,
-    "y": 292.1,
-    "source": "",
-    "note": "Raw converter divider. Require <=0.1% total per element. Recheck ripple and duty."
-  },
-  {
     "ref": "R3",
-    "part": "15k 0.05% 5ppm",
+    "part": "10k 0.05% 5ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -2369,29 +2344,15 @@
   },
   {
     "ref": "U5",
-    "part": "OPA4192ID",
-    "footprint": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+    "part": "OPA2192IDR",
+    "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
     "pins": [
       {
-        "number": "4",
-        "name": "V+",
-        "kind": "power_in",
+        "number": "1",
+        "name": "OUT",
+        "kind": "output",
         "side": "R",
-        "net": "RAW_P22"
-      },
-      {
-        "number": "11",
-        "name": "V-",
-        "kind": "power_in",
-        "side": "R",
-        "net": "AGND"
-      },
-      {
-        "number": "3",
-        "name": "+",
-        "kind": "input",
-        "side": "L",
-        "net": "PREF_FILTER"
+        "net": "P19_DRIVE"
       },
       {
         "number": "2",
@@ -2401,11 +2362,18 @@
         "net": "P19_FB"
       },
       {
-        "number": "1",
-        "name": "OUT",
-        "kind": "output",
+        "number": "3",
+        "name": "+",
+        "kind": "input",
+        "side": "L",
+        "net": "PREF_FILTER"
+      },
+      {
+        "number": "4",
+        "name": "V-",
+        "kind": "power_in",
         "side": "R",
-        "net": "P19_DRIVE"
+        "net": "AGND"
       },
       {
         "number": "5",
@@ -2429,56 +2397,21 @@
         "net": "P12_DRIVE"
       },
       {
-        "number": "10",
-        "name": "+",
-        "kind": "input",
-        "side": "L",
-        "net": "AGND"
-      },
-      {
-        "number": "9",
-        "name": "-",
-        "kind": "input",
-        "side": "L",
-        "net": "P03_SPARE_C"
-      },
-      {
         "number": "8",
-        "name": "OUT",
-        "kind": "output",
+        "name": "V+",
+        "kind": "power_in",
         "side": "R",
-        "net": "P03_SPARE_C"
-      },
-      {
-        "number": "12",
-        "name": "SPARE+",
-        "kind": "input",
-        "side": "L",
-        "net": "AGND"
-      },
-      {
-        "number": "13",
-        "name": "SPARE-",
-        "kind": "input",
-        "side": "L",
-        "net": "SPARE_OUT"
-      },
-      {
-        "number": "14",
-        "name": "SPARE_OUT",
-        "kind": "output",
-        "side": "R",
-        "net": "SPARE_OUT"
+        "net": "RAW_P22"
       }
     ],
     "x": 228.60000000000002,
     "y": 1104.9,
-    "source": "https://www.ti.com/lit/ds/symlink/opa4192.pdf",
-    "note": " P03: removed analog-LDO channel is parked as a ground follower."
+    "source": "https://www.ti.com/lit/ds/symlink/opa2192.pdf",
+    "note": "Dedicated positive pair. No parked channels."
   },
   {
     "ref": "U6",
-    "part": "OPA2192ID",
+    "part": "OPA2192IDR",
     "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
     "pins": [
       {
@@ -3011,7 +2944,7 @@
   },
   {
     "ref": "R47",
-    "part": "200k 0.05% 5ppm",
+    "part": "210k 0.05% 5ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -3026,35 +2959,10 @@
         "name": "2",
         "kind": "passive",
         "side": "R",
-        "net": "LO_N_RMID"
-      }
-    ],
-    "x": 381.0,
-    "y": 1308.1,
-    "source": "",
-    "note": "Raw converter divider. Require <=0.1% total per element. Recheck ripple and duty."
-  },
-  {
-    "ref": "R48",
-    "part": "10k 0.05% 5ppm",
-    "footprint": "Resistor_SMD:R_0805_2012Metric",
-    "pins": [
-      {
-        "number": "1",
-        "name": "1",
-        "kind": "passive",
-        "side": "L",
-        "net": "LO_N_RMID"
-      },
-      {
-        "number": "2",
-        "name": "2",
-        "kind": "passive",
-        "side": "R",
         "net": "RAW_N17"
       }
     ],
-    "x": 533.4000000000001,
+    "x": 381.0,
     "y": 1308.1,
     "source": "",
     "note": "Raw converter divider. Require <=0.1% total per element. Recheck ripple and duty."
@@ -3461,8 +3369,8 @@
   },
   {
     "ref": "J101",
-    "part": "JST B2PS-VH (VHR-2N/SVH-41T-P1.1 AWG16)",
-    "footprint": "Connector_JST:JST_VH_B2PS-VH_1x02_P3.96mm_Horizontal",
+    "part": "JST B2P-VH (VHR-2N/SVH-41T-P1.1 AWG16)",
+    "footprint": "Connector_JST:JST_VH_B2P-VH_1x02_P3.96mm_Vertical",
     "pins": [
       {
         "number": "1",
@@ -3482,7 +3390,7 @@
     "x": 685.8000000000001,
     "y": 1511.3,
     "source": "https://www.jst.com/wp-content/uploads/2025/06/eVH.pdf",
-    "note": "New wired inlet from rear passive jack assembly; >=4 A normal profile. VH10A catalog rating requiresAWG16;20mOhm environmental contact bound,notquietreturnstrap. Assembledside-entryheight10.5mm,depth20.5mm needsA12harnessaccess. No originalE23seriesguard."
+    "note": "Vertical 12 V inlet by Q101. Check mating height, harness bend and lid clearance."
   },
   {
     "ref": "D101",
@@ -6229,11 +6137,11 @@
   },
   {
     "ref": "U24",
-    "part": "OPA2192ID",
+    "part": "OPA192IDR",
     "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
     "pins": [
       {
-        "number": "1",
+        "number": "6",
         "name": "OUT_A",
         "net": "P03_ANA_DRIVE",
         "kind": "output",
@@ -6261,35 +6169,35 @@
         "side": "L"
       },
       {
-        "number": "5",
-        "name": "IN_B_P",
-        "net": "AGND",
-        "kind": "input",
-        "side": "L"
-      },
-      {
-        "number": "6",
-        "name": "IN_B_N",
-        "net": "P03_SPARE_24",
-        "kind": "input",
-        "side": "L"
-      },
-      {
         "number": "7",
-        "name": "OUT_B",
-        "net": "P03_SPARE_24",
-        "kind": "output",
-        "side": "R"
-      },
-      {
-        "number": "8",
         "name": "V_P",
         "net": "VIN_PROTECTED",
         "kind": "power_in",
         "side": "L"
+      },
+      {
+        "number": "1",
+        "name": "NC",
+        "kind": "passive",
+        "side": "R",
+        "net": null
+      },
+      {
+        "number": "5",
+        "name": "NC",
+        "kind": "passive",
+        "side": "R",
+        "net": null
+      },
+      {
+        "number": "8",
+        "name": "NC",
+        "kind": "passive",
+        "side": "R",
+        "net": null
       }
     ],
-    "source": "https://www.ti.com/lit/ds/symlink/opa2192.pdf",
+    "source": "https://www.ti.com/lit/ds/symlink/opa192.pdf",
     "note": "Powered directly from protected12V BEFORE buck enable; no dependence on delayed RAW_P22 for analog SET control.",
     "x": 685.8000000000001,
     "y": 2628.9
@@ -7651,7 +7559,7 @@
   },
   {
     "ref": "R501",
-    "part": "91k 0.05% 5ppm",
+    "part": "91k 0.1% 10ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -7672,11 +7580,11 @@
     "x": 76.2,
     "y": 3556.0,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R502",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 10ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -7697,11 +7605,11 @@
     "x": 228.6,
     "y": 3556.0,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R503",
-    "part": "3.57k 0.05% 5ppm",
+    "part": "3.57k 0.1% 10ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -7722,11 +7630,11 @@
     "x": 381.0,
     "y": 3556.0,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R504",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 10ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -7747,7 +7655,7 @@
     "x": 533.4,
     "y": 3556.0,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R505",
@@ -7851,7 +7759,7 @@
   },
   {
     "ref": "R507",
-    "part": "91k 0.05% 5ppm",
+    "part": "91k 0.1% 10ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -7872,11 +7780,11 @@
     "x": 76.2,
     "y": 3632.2,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R508",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 10ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -7897,11 +7805,11 @@
     "x": 228.6,
     "y": 3632.2,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R509",
-    "part": "3.01k 0.05% 5ppm",
+    "part": "3.01k 0.1% 10ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -7922,11 +7830,11 @@
     "x": 381.0,
     "y": 3632.2,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R510",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 10ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -7947,11 +7855,11 @@
     "x": 533.4,
     "y": 3632.2,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R511",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 1% 100ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -7972,7 +7880,7 @@
     "x": 685.8,
     "y": 3632.2,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R512",
@@ -8076,7 +7984,7 @@
   },
   {
     "ref": "R514",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 1% 100ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -8097,7 +8005,7 @@
     "x": 228.6,
     "y": 3708.4,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R515",
@@ -8122,7 +8030,7 @@
     "x": 381.0,
     "y": 3708.4,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R516",
@@ -8147,7 +8055,7 @@
     "x": 533.4,
     "y": 3708.4,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R517",
@@ -8251,7 +8159,7 @@
   },
   {
     "ref": "R519",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 1% 100ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -8272,7 +8180,7 @@
     "x": 76.2,
     "y": 3784.6,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R520",
@@ -8297,7 +8205,7 @@
     "x": 228.6,
     "y": 3784.6,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R521",
@@ -8322,11 +8230,11 @@
     "x": 381.0,
     "y": 3784.6,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R522",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 1% 100ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -8347,7 +8255,7 @@
     "x": 533.4,
     "y": 3784.6,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R523",
@@ -8472,7 +8380,7 @@
     "x": 76.2,
     "y": 3860.8,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R526",
@@ -8497,7 +8405,7 @@
     "x": 228.6,
     "y": 3860.8,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R527",
@@ -8522,7 +8430,7 @@
     "x": 381.0,
     "y": 3860.8,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R528",
@@ -8547,7 +8455,7 @@
     "x": 533.4,
     "y": 3860.8,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R529",
@@ -8672,7 +8580,7 @@
     "x": 76.2,
     "y": 3937.0,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R532",
@@ -8697,7 +8605,7 @@
     "x": 228.6,
     "y": 3937.0,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R533",
@@ -8722,7 +8630,7 @@
     "x": 381.0,
     "y": 3937.0,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R534",
@@ -8747,7 +8655,7 @@
     "x": 533.4,
     "y": 3937.0,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R535",
@@ -8772,11 +8680,11 @@
     "x": 685.8,
     "y": 3937.0,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R536",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 1% 100ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -8797,7 +8705,7 @@
     "x": 838.2,
     "y": 3937.0,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R537",
@@ -8901,7 +8809,7 @@
   },
   {
     "ref": "R539",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 1% 100ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -8922,7 +8830,7 @@
     "x": 381.0,
     "y": 4013.2,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R540",
@@ -8947,7 +8855,7 @@
     "x": 533.4,
     "y": 4013.2,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R541",
@@ -8972,7 +8880,7 @@
     "x": 685.8,
     "y": 4013.2,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R542",
@@ -9076,7 +8984,7 @@
   },
   {
     "ref": "R544",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 1% 100ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -9097,7 +9005,7 @@
     "x": 228.6,
     "y": 4089.4,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R545",
@@ -9122,7 +9030,7 @@
     "x": 381.0,
     "y": 4089.4,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R546",
@@ -9147,7 +9055,7 @@
     "x": 533.4,
     "y": 4089.4,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R547",
@@ -9172,11 +9080,11 @@
     "x": 685.8,
     "y": 4089.4,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R548",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 1% 100ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -9197,7 +9105,7 @@
     "x": 838.2,
     "y": 4089.4,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R549",
@@ -9301,7 +9209,7 @@
   },
   {
     "ref": "R551",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 1% 100ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -9322,11 +9230,11 @@
     "x": 381.0,
     "y": 4165.6,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R552",
-    "part": "8.2k 0.05% 5ppm",
+    "part": "8.2k 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -9347,11 +9255,11 @@
     "x": 533.4,
     "y": 4165.6,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R553",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -9372,7 +9280,7 @@
     "x": 685.8,
     "y": 4165.6,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R554",
@@ -9476,7 +9384,7 @@
   },
   {
     "ref": "R556",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 1% 100ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -9497,11 +9405,11 @@
     "x": 228.6,
     "y": 4241.8,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R557",
-    "part": "1.78k 0.05% 5ppm",
+    "part": "1.78k 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -9522,11 +9430,11 @@
     "x": 381.0,
     "y": 4241.8,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R558",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -9547,11 +9455,11 @@
     "x": 533.4,
     "y": 4241.8,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R559",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 1% 100ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -9572,7 +9480,7 @@
     "x": 685.8,
     "y": 4241.8,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R560",
@@ -9676,7 +9584,7 @@
   },
   {
     "ref": "R562",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 1% 100ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -9697,11 +9605,11 @@
     "x": 228.6,
     "y": 4318.0,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R563",
-    "part": "8.2k 0.05% 5ppm",
+    "part": "8.2k 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -9722,11 +9630,11 @@
     "x": 381.0,
     "y": 4318.0,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R564",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -9747,7 +9655,7 @@
     "x": 533.4,
     "y": 4318.0,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R565",
@@ -9851,7 +9759,7 @@
   },
   {
     "ref": "R567",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 1% 100ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -9872,11 +9780,11 @@
     "x": 76.2,
     "y": 4394.2,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R568",
-    "part": "1.78k 0.05% 5ppm",
+    "part": "1.78k 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -9897,11 +9805,11 @@
     "x": 228.6,
     "y": 4394.2,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R569",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -9922,11 +9830,11 @@
     "x": 381.0,
     "y": 4394.2,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R570",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 1% 100ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -9947,7 +9855,7 @@
     "x": 533.4,
     "y": 4394.2,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R571",
@@ -10051,7 +9959,7 @@
   },
   {
     "ref": "R573",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 25ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10072,11 +9980,11 @@
     "x": 76.2,
     "y": 4470.4,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R574",
-    "part": "499 0.05% 5ppm",
+    "part": "499 0.1% 25ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10097,11 +10005,11 @@
     "x": 228.6,
     "y": 4470.4,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R575",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 25ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10122,11 +10030,11 @@
     "x": 381.0,
     "y": 4470.4,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R576",
-    "part": "374 0.05% 5ppm",
+    "part": "374 0.1% 25ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10147,11 +10055,11 @@
     "x": 533.4,
     "y": 4470.4,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R577",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 25ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10172,7 +10080,7 @@
     "x": 685.8,
     "y": 4470.4,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R578",
@@ -10276,7 +10184,7 @@
   },
   {
     "ref": "R580",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 25ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10297,11 +10205,11 @@
     "x": 228.6,
     "y": 4546.6,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R581",
-    "part": "499 0.05% 5ppm",
+    "part": "499 0.1% 25ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10322,11 +10230,11 @@
     "x": 381.0,
     "y": 4546.6,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R582",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 25ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10347,11 +10255,11 @@
     "x": 533.4,
     "y": 4546.6,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R583",
-    "part": "127 0.05% 5ppm",
+    "part": "127 0.1% 25ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10372,11 +10280,11 @@
     "x": 685.8,
     "y": 4546.6,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R584",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 25ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10397,11 +10305,11 @@
     "x": 838.2,
     "y": 4546.6,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R585",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 1% 100ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10422,7 +10330,7 @@
     "x": 990.6,
     "y": 4546.6,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R586",
@@ -10526,7 +10434,7 @@
   },
   {
     "ref": "R588",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10547,11 +10455,11 @@
     "x": 533.4,
     "y": 4622.8,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R589",
-    "part": "499 0.05% 5ppm",
+    "part": "499 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10572,11 +10480,11 @@
     "x": 685.8,
     "y": 4622.8,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R590",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10597,11 +10505,11 @@
     "x": 838.2,
     "y": 4622.8,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R591",
-    "part": "768 0.05% 5ppm",
+    "part": "768 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10622,11 +10530,11 @@
     "x": 990.6,
     "y": 4622.8,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R592",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10647,7 +10555,7 @@
     "x": 1143.0,
     "y": 4622.8,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R593",
@@ -10751,7 +10659,7 @@
   },
   {
     "ref": "R595",
-    "part": "11.5k 0.05% 5ppm",
+    "part": "11.5k 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10772,11 +10680,11 @@
     "x": 685.8,
     "y": 4699.0,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R596",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10797,11 +10705,11 @@
     "x": 838.2,
     "y": 4699.0,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R597",
-    "part": "270 0.05% 5ppm",
+    "part": "270 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10822,11 +10730,11 @@
     "x": 990.6,
     "y": 4699.0,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R598",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10847,11 +10755,11 @@
     "x": 1143.0,
     "y": 4699.0,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R599",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 1% 100ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -10872,7 +10780,7 @@
     "x": 76.2,
     "y": 4775.2,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R600",
@@ -11433,7 +11341,7 @@
     "x": 228.6,
     "y": 4851.4,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R603",
@@ -11458,7 +11366,7 @@
     "x": 381.0,
     "y": 4851.4,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "C533",
@@ -11508,7 +11416,7 @@
     "x": 685.8,
     "y": 4851.4,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R605",
@@ -11533,7 +11441,7 @@
     "x": 838.2,
     "y": 4851.4,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "C534",
@@ -11562,7 +11470,7 @@
   },
   {
     "ref": "R606",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -11583,11 +11491,11 @@
     "x": 1143.0,
     "y": 4851.4,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R607",
-    "part": "80.6k 0.05% 5ppm",
+    "part": "80.6k 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -11608,7 +11516,7 @@
     "x": 76.2,
     "y": 4927.6,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "C535",
@@ -11637,7 +11545,7 @@
   },
   {
     "ref": "R608",
-    "part": "10k 0.05% 5ppm",
+    "part": "10k 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -11658,11 +11566,11 @@
     "x": 381.0,
     "y": 4927.6,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R609",
-    "part": "80.6k 0.05% 5ppm",
+    "part": "80.6k 0.1% 50ppm",
     "footprint": "Resistor_SMD:R_0805_2012Metric",
     "pins": [
       {
@@ -11683,7 +11591,7 @@
     "x": 533.4,
     "y": 4927.6,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "C536",
@@ -11712,7 +11620,7 @@
   },
   {
     "ref": "U505",
-    "part": "OPA4192ID",
+    "part": "OPA4192IDR",
     "footprint": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
     "pins": [
       {
@@ -11909,7 +11817,7 @@
     "x": 1143.0,
     "y": 4927.6,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R611",
@@ -11934,7 +11842,7 @@
     "x": 76.2,
     "y": 5003.8,
     "source": "",
-    "note": "C01 monitor. Require <=0.1% total including drift, aging and assembly."
+    "note": "C02 monitor. See grades.py for the total allocation including drift, aging and assembly."
   },
   {
     "ref": "R612",
