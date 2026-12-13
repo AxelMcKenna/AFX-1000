@@ -14,7 +14,7 @@ Use it with rekordbox through app capture or an audio interface. The effects and
 
 [![AFX-1000 assembled concept with the effect controls, meters and release lever](docs/assets/hardware/afx1000-complete.jpg)](docs/assets/hardware/afx1000-complete.jpg)
 
-*Assembled CAD concept with proposed finishes and panel artwork.* [Exploded view](#assembled-and-exploded-views) · [Panel lighting](#panel-lighting) · [Codec close-ups](#ess-codec-routing-trial) · [PCB layouts](#current-hardware-two-main-pcbs)
+*Assembled CAD concept with proposed finishes and panel artwork.* [Exploded view](#assembled-and-exploded-views) · [Panel lighting](#panel-lighting) · [PCB layouts](#current-hardware-two-main-pcbs) · [Heatsink](#heatsink-and-thermal-contacts) · [Run it](#run-it)
 
 ## What's in it
 
@@ -29,11 +29,14 @@ Loop tempo and pitch have separate playback controls. AUTO can follow detected b
 
 Overdub runs a four-beat pattern. Each bank holds 16 seconds of audio; slot 1 supports BPM-tagged loops. Sample editing includes trim, reverse, normalization and BPM/loop settings. Pad one-shots trigger immediately.
 
-### Latest sound pass
+<details>
+<summary>Drum voices, Noise and pitch controls</summary>
 
 Rebuilt kick, snare, clap and hat voices, with independent gain, decay and envelope choices. Noise now has a resonant filter sweep, shaped modulation and a damped echo return. Faster pitched playback uses a band-limited reader; a linked stereo peak limiter catches output overshoots.
 
 Pitch travel has separate up/down ranges from 1 to 24 semitones. The extra range is a project extension. These changes are implemented, but have not been matched against recordings of an RMX-1000. [DSP notes](docs/dsp-model.md) cover the details and limits.
+
+</details>
 
 ## Assembled and exploded views
 
@@ -57,31 +60,32 @@ Download the HTML file and open it locally. Toggle individual buttons, adjust th
 
 The example uses green LEDs behind 25 translucent keys, two 20-step meters and four bank indicators. TAP, NUDGE ± and BANK remain unlit. Three yellow digits display the tempo. All eight Scene FX emitters share one RGB setting. The X-Pad markings are printed. Brightness, diffusion and color balance still need prototype testing.
 
-## ESS codec routing trial
-
-**[S07 engineering candidate](hardware/cad/engineering-07/README.md)** · [Reference routing comparison](hardware/cad/engineering-07/references.svg) · [KiCad project](hardware/cad/engineering-07/signal/signal_main.kicad_pro)
-
-S07 moves nine codec capacitors. The ADC1 path to its 100 nF capacitor falls from 86.3 to 3.2 mm. The S07 renders show the 1 µF reference capacitors beside the codec on the front and the 100 nF parts on the back. ESS package confirmation and prototype measurements are still pending.
-
-[![CAD close-up of A_U201 on S07 with its pin 1 marker and 48 perimeter connections](docs/assets/hardware/afx1000-codec-mounted.jpg)](docs/assets/hardware/afx1000-codec-mounted.jpg)
-
-| Front · Exposed pad and nine thermal vias | Back · Reference capacitors and clock resistors |
-| --- | --- |
-| [![Bare codec footprint, signal traces and nine thermal via holes](docs/assets/hardware/afx1000-codec-lands.jpg)](docs/assets/hardware/afx1000-codec-lands.jpg) | [![Underside of the codec area showing the ground pour, vias and nearby components](docs/assets/hardware/afx1000-codec-back.jpg)](docs/assets/hardware/afx1000-codec-back.jpg) |
-
-The [reopened S07 layout](hardware/cad/engineering-07/signal/reload.json) has zero open connections, design-rule violations or schematic mismatches. The [offline gallery](hardware/cad/studio/viewer.html) lets you select any of the 49 pads in the **Codec** tab to see its pin function and net.
-
-**Hold fabrication.** These CAD renders use the trial board’s copper, holes, solder mask and silkscreen. Component bodies, markings and finishes are illustrative. The trial combines the [ES9292QPRO pinout](https://www.esstech.com/wp-content/uploads/2026/08/ES9292_DS_v0.1.pdf#page=12) with unconfirmed dimensions from the [ES9291Q drawing](https://www.esstech.com/wp-content/uploads/2026/10/ES9291_DS_v0.3.1.pdf#page=173). The archived S06 project retains the original codec reservation.
-
 ## Current hardware: two main PCBs
 
-The **S07 signal board** carries the audio circuits, controls, LED drivers and a 40-pin socket for the Daisy Seed 3. The C-shaped **P06 power and protection board** wraps around it. These two main boards replace the earlier eight-board layout. Panel boards and bought-in modules are additional.
+The long S07 signal board fits inside the C-shaped P06 power board. A 40-pin socket on S07 carries the Daisy Seed 3. Separate panel boards connect the controls and indicators.
+
+**Hold fabrication and power-up.** The ES9292QPRO footprint uses provisional dimensions from the ES9291Q. Confirm the package, land pattern, stencil and exposed-pad via process with ESS and the board shop before releasing S07. Both boards still need [electrical, thermal and mechanical qualification](hardware/cad/engineering-07/qualification/README.md).
 
 [![Front of the bare boards with the long S07 signal PCB inside the C-shaped P06 power PCB](docs/assets/hardware/afx1000-s07-p06-front.jpg)](docs/assets/hardware/afx1000-s07-p06-front.jpg)
 
-*Front of S07 and the P06 contact trial. The S07 KiCad layout still carries the inherited “SIGNAL S06” front silkscreen. These bare-board renders preserve that label. Colors and finishes are illustrative. Select any view for full resolution.*
+*Front of S07 and the P06 contact trial. The S07 layout still carries the earlier “SIGNAL S06” silkscreen.*
 
-**Hold fabrication and power-up.** See the [S07 and P06 fabrication review](hardware/cad/engineering-07/qualification/README.md) for the proposed stackups, pad exceptions and thermal gaps. Confirm the ESS land pattern, stencil and exposed-pad via process before releasing S07. The P06 rear contacts need insulation and pressure checks. Both boards still need manufacturing, electrical, thermal and installed fit checks.
+### Current PCB layouts
+
+| KiCad project | Main functions | Size | Layers |
+| --- | --- | --- | ---: |
+| [S07 signal](hardware/cad/engineering-07/signal/signal_main.kicad_pro) | Audio, codec, processor, controls and LED drivers | 268 × 63 mm | 8 |
+| [P06 contact trial](hardware/cad/p06_contact_trial/power/power_protection.kicad_pro) | 12 V input, rail protection, monitoring, startup and fan health | 320 × 181.1 mm | 10 |
+
+KiCad reports zero open connections on both layouts. Two warnings remain on the power board’s isolated ground references. The [S07 routing review](hardware/cad/engineering-07/README.md#routing-tradeoffs) covers clock timing and return paths. The [P06 contact study](hardware/cad/p06_contact_trial/README.md) identifies where the thermal contacts need electrical isolation.
+
+[![Underside of S07 and the P06 contact trial with exposed pads and routing visible through the solder mask](docs/assets/hardware/afx1000-s07-p06-back.jpg)](docs/assets/hardware/afx1000-s07-p06-back.jpg)
+
+| S07 · Provisional ESS codec | P06 · Rear thermal contacts |
+| --- | --- |
+| [![CAD close-up of A_U201 on S07 with its pin 1 marker and 48 perimeter connections](docs/assets/hardware/afx1000-codec-mounted.jpg)](docs/assets/hardware/afx1000-codec-mounted.jpg) | [![P06 rear pads and traces near P_U101 and P_U22](docs/assets/hardware/afx1000-p06-contact-detail.jpg)](docs/assets/hardware/afx1000-p06-contact-detail.jpg) |
+
+[Codec routing and capacitor placement](hardware/cad/engineering-07/README.md#ess-codec-routing-trial) · [Interactive pad map](hardware/cad/studio/viewer.html#codec) · [Board spacing](hardware/cad/engineering-06/pair.json)
 
 ### Heatsink and thermal contacts
 
@@ -96,83 +100,13 @@ The [P06-T4 cooling assembly](hardware/cad/engineering-07/cooling/t4/README.md) 
 
 *P06-T4 CAD renders. Finishes are illustrative. The exploded view omits the internal electronics and clamp screws. Select any image for full resolution.*
 
-The T4 power board adds a filled, copper-capped via at the analog output capacitor. It retains the two masked U20 caps from [T2](hardware/cad/engineering-07/cooling/README.md) and the two ground openings from [T3](hardware/cad/engineering-07/cooling/windows/README.md). Use the [T4 via schedule](hardware/cad/engineering-07/cooling/t4/via-treatment.csv) with the matching shell and heatsink kit. Fabrication and power-up remain on hold.
-
-### Current PCB layouts
-
-| Candidate shown | Functions | Overall size | Checked routing status |
-| --- | --- | --- | --- |
-| [S07 signal main](hardware/cad/engineering-07/signal/signal_main.kicad_pro) | Audio, converter interface, Daisy processor, controls and LED drivers | 268 × 63 mm | 8 layers, 0 opens, provisional ES9292QPRO footprint |
-| [P06 contact trial](hardware/cad/p06_contact_trial/power/power_protection.kicad_pro) | 12 V supply, inlet, rail protection, monitoring, negative-rail startup and fan health | 320 × 181.1 mm | 10 layers, 0 open connections, zero geometry/parity/ERC errors, two retained isolated-reference ERC warnings |
-
-The [S07 routing review](hardware/cad/engineering-07/README.md#routing-tradeoffs) found intervening ground fill at all 26 selected digital and analog copper overlaps. The bit clock still runs 165 mm through five vias. Verify timing and return paths on a prototype.
-
-The ten-layer power option closes all 193 original opens. Thirteen power-board keepouts protect the main washer areas. P_U22 now senses the output at P_C254 through a dedicated trace. Six original thermal windows still overlap 30 rear component courtyards. Two new center layers distribute the analog 5 V supply and feed the fan input. Verify the stackup, return paths, external links and loaded rail performance before use. [Power checks](hardware/cad/engineering-06/README.md) · [Supply construction](hardware/cad/engineering-06/qualification.md) · [Eight-layer alternative with 3 opens](hardware/cad/power_completion/native-routes-3/README.md)
-
-[![Underside of S07 and the P06 contact trial with exposed pads and routing visible through the solder mask](docs/assets/hardware/afx1000-s07-p06-back.jpg)](docs/assets/hardware/afx1000-s07-p06-back.jpg)
-
-*Back of both boards, flipped left to right. Their closest edges are [1.60 mm apart in the layout](hardware/cad/engineering-06/pair.json). Both boards are shown flat for comparison.*
-
-| S07 · Codec routing, front | P06 · Rear contact trial |
-| --- | --- |
-| [![S07 bare copper around A_U201 and the relocated reference capacitors](docs/assets/hardware/afx1000-s07-detail.jpg)](docs/assets/hardware/afx1000-s07-detail.jpg) | [![P06 rear pads and traces near P_U101 and P_U22](docs/assets/hardware/afx1000-p06-contact-detail.jpg)](docs/assets/hardware/afx1000-p06-contact-detail.jpg) |
-
-The [P06 contact trial](hardware/cad/p06_contact_trial/README.md) shown here moves P_C101, P_C241 and P_R241. At ±0.15 mm placement error, rectangular insulators now fit all ten modeled thermal windows, up from [eight on the original P06](hardware/cad/pcb_review_06/contacts.svg). Both new contacts sit off center. The P_U22 contact spans two traces with no rear ground fill beneath it. Check insulation, heat transfer and installed clearances before adoption.
-
-#### Earlier S06 and P06 designs
-
-[Signal S06 and power P06 review](hardware/cad/engineering-06/README.md) · [Copper and clock comparison](hardware/cad/engineering-06/review.html) · [Searchable component and pin map](hardware/cad/engineering-06/bench.html)
-
-[Etch review coordinates](hardware/cad/engineering-06/etch-review.csv) · [Clock routing](hardware/cad/engineering-06/signal/clock.svg) · [LT3045 sense, P01](hardware/cad/power_completion/kelvin-01/power.svg) · [Rear thermal contact options](hardware/cad/engineering-06/power/contact-options.svg) · [OpenSCAD fit study](hardware/cad/engineering-06/power/fit-review.scad) · [Portable checks for both review projects](hardware/cad/engineering-06/test_engineering.py)
-
-<details>
-<summary>Outer copper plots and earlier design checks</summary>
-
-These S06 and original P06 copper plots use the front viewpoint, including the back layers. Select a plot for its native SVG.
-
-**Signal main** · [Front copper](hardware/cad/engineering-06/signal/plots/signal_main-F_Cu.svg) · [Back copper](hardware/cad/engineering-06/signal/plots/signal_main-B_Cu.svg)
-
-[![Signal board, front copper](hardware/cad/engineering-06/signal/plots/signal_main-F_Cu.png)](hardware/cad/engineering-06/signal/plots/signal_main-F_Cu.svg)
-
-**Power and protection** · [Front copper](hardware/cad/engineering-06/power/plots/power_protection-F_Cu.svg) · [Back copper](hardware/cad/engineering-06/power/plots/power_protection-B_Cu.svg)
-
-[![Power and protection board, back copper](hardware/cad/engineering-06/power/plots/power_protection-B_Cu.png)](hardware/cad/engineering-06/power/plots/power_protection-B_Cu.svg)
-
-The earlier TBP73 AUX survey found 78 of 87 capacitor ground pins connected and 72 of 81 IC supply pins still awaiting regulator connections. Those counts describe TBP73. [TBP73 evidence](hardware/fabrication/staging/two-board-power-aux-local-distribution-native-03/final-review.json) · [AUX inventory](hardware/fabrication/staging/two-board-aux-distribution-survey-07/inventory.json)
-
-The earlier r125 housing has **86 modeled roles and 169 scoped clearance checks**. Those results predate the current PCB layouts. It includes the detailed touch module, revised touch fasteners, full nominal main-board screw/washer/nut stacks, removable lever handle and nine receiving panel-input routes. The D101 receiving envelope clears A_C105 by 0.37 mm in the updated model. Assembly process tolerances remain unqualified. See the [current mechanical evidence](hardware/cad/assembly_workflow/pcb_updates/r125/README.md). The main-mount copper audit found two SDA tracks and an LED via beneath the nominal D_H4 bearing area; the selected r107 repair clears it and adds native keepouts. See the [repair evidence and preview](hardware/cad/assembly_workflow/pcb_updates/r107/README.md). Full physical fit, printed tolerances, mounting retention and service access remain unqualified; see the [assembly workflow](hardware/cad/assembly_workflow/README.md).
-
-</details>
+The T4 trial adds a filled via at the analog output capacitor. Use the [three-via treatment schedule](hardware/cad/engineering-07/cooling/t4/via-treatment.csv) with the [matching kit and shell](hardware/cad/engineering-07/cooling/t4/README.md).
 
 ### Housing and fabrication status
 
-The [housing comparison](hardware/cad/engineering-06/power/mechanical-freshness.json) shows that placements have changed since the r125 capture. Update the model and repeat the 169 assembly checks before relying on the earlier clearances.
+The [assembly checks](hardware/cad/two_board_integrated_07/README.md) cover the control carriers, sensor, lever and cooling hardware. The [assembly workflow](hardware/cad/assembly_workflow/README.md) tracks the board placements used for clearance checks. Wiring, actual part fit, loaded power rails and cooling still need prototype verification.
 
-The [combined assembly checks](hardware/cad/two_board_integrated_07/README.md) now include control carriers, populated sensor, revised lever and cooling. The corrected sensor ribbon and connector receiving envelopes now pass their combined checks. Use the [unified assembly workflow](hardware/cad/assembly_workflow/README.md) for the selected scene, KiCad freshness and incremental clearances. Complete wiring, actual-part receiving and fabrication qualification remain open.
-
-For the earlier sealed unpowered prototype, start with the [print-first kit](hardware/cad/two_board_print_02/TBH01-r6-print-first-kit.zip) and [print order](hardware/cad/two_board_print_02/README.md): test the four core coupons, then print the tray before the lid. The minimum case uses three one-piece parts or twelve split pieces.
-
-The sealed [TBH01 r6 housing package](hardware/cad/two_board_print_01/README.md) is available for an **unpowered fit prototype**, with 67 checked STL designs, actual PCB supports, a removable lid and bolted split parts. [Download the print package](hardware/cad/two_board_print_01/TBH01-r6-print-package.zip). This sealed r6 archive is a historical fit-prototype snapshot; it does not include the latest selected touch mounts or removable lever. The largest split part is **175 × 192.4 × 43.6 mm**, before brim. Printer compatibility and print duration require the actual printer and material.
-
-**Sealed r6 housing CAD renders** show the earlier unpowered fit prototype from the delivered STL files. Controls and fasteners are omitted.
-
-[![Assembled r6 housing with control-panel apertures, viewed from the front](docs/assets/hardware/afx1000-cad-front.jpg)](docs/assets/hardware/afx1000-cad-front.jpg)
-
-| Rear connector panel | Open shell and PCB supports |
-| --- | --- |
-| [![Rear view of the r6 housing and removable connector panel](docs/assets/hardware/afx1000-cad-rear.jpg)](docs/assets/hardware/afx1000-cad-rear.jpg) | [![Open r6 housing showing the internal mounting posts](docs/assets/hardware/afx1000-cad-open.jpg)](docs/assets/hardware/afx1000-cad-open.jpg) |
-
-[Housing and two-board placement overview](hardware/cad/two_board_print_01/preview-r6.png)
-
-For the lever, use the [TBH03-r5 retention add-on](hardware/cad/two_board_print_03/TBH03-lever-retention-r5.zip) and its [assembly instructions](hardware/cad/two_board_print_03/README.md). Its replacement bracket and removable bearing cap replace the original r6 lever bracket and provide a checked rigid assembly path. Fourteen delivered STLs, fifteen clearance/assembly checks and four retention/stop checks pass independent review. The housing and lever arm remain unchanged.
-
-[![R5 lever CAD assembly with replacement bracket, removable bearing cap and thrust shims](docs/assets/hardware/afx1000-cad-lever.jpg)](docs/assets/hardware/afx1000-cad-lever.jpg)
-
-The newer selector/display/LED/sensor carriers and lever spring/magnet assemblies have modeled verification. Complete harness integration, actual-part receiving and operating cooling remain unfinished. The CAD supports use the TBP61 placement snapshot; TBP62–66 preserve those board outlines, mounts and component positions. The eight-layer signal layout and ten-layer power option use provisional manufacturing stacks.
-
-Remaining work includes full routing and current returns, approved ESS package/land/stencil inputs, loaded power and startup checks, AUX distribution, installed thermal and assembly qualification, exact BOM and reviewed manufacturing outputs. The [latest power-board review](hardware/fabrication/staging/two-board-overvoltage-reference-657/README.md) records the current checks; the [fabrication inventory](hardware/fabrication/README.md) retains detailed engineering history.
-
-The [standalone firmware candidate](hardware/firmware/full_engine/README.md) builds the shared DSP engine with 152 parameters, bounded SDRAM storage and control-fault recovery. Full-unit hardware operation remains to be qualified.
+[Hardware guide](hardware/README.md) · [Standalone firmware](hardware/firmware/full_engine/README.md) · [Earlier boards and enclosures](hardware/REVISIONS.md) · [Fabrication inventory](hardware/fabrication/README.md)
 
 ## Run it
 
@@ -294,11 +228,10 @@ Choose a new output directory each time. These clips use the current engine; the
 
 The engine uses stereo floating-point audio and preallocated processing buffers. The core audio callback does no allocation, locking, file I/O or UI work. Signal checks cover 44.1, 48, 88.2 and 96 kHz. Results belong to the revisions and configurations documented in [validation](docs/validation.md); they do not establish MCU deadlines or hardware-equivalent specifications. See [specifications](docs/specifications.md) for the remaining measurements.
 
-### Earlier hardware variants
-
-The [B1 5 V budget prototype](hardware/budget/README.md) and [A0.2 higher-headroom carrier](hardware/electrical/README.md) are separate, earlier designs. Their board layouts, enclosure files, cost estimates and draft fabrication outputs apply only to those variants. The current two-main-board design is described above; earlier development checkpoints remain in the [fabrication inventory](hardware/fabrication/README.md).
-
 **No hardware has been ordered or assembled.** Audio performance, relay fault timing, power/thermal behavior, card I/O and physical fit remain unmeasured. Draft fabrication files are not a production release. Start with the [hardware guide](hardware/README.md) and [clone roadmap](docs/clone-roadmap.md).
+
+<details>
+<summary>Hardware checks and card export</summary>
 
 ```sh
 ./build/rmx_memory_budget
@@ -307,6 +240,8 @@ uv run --locked python tools/generate_hardware.py --check
 ```
 
 The exporter writes the project's card layout. `--settings-only` exports User settings without needing audio files; `--samples-only` exports samples. Original RSD/SD interoperability, USB MIDI, live card insertion and complete lighting feedback remain unfinished. See the hardware guide for supported formats and calibration instructions.
+
+</details>
 
 ## Reference
 

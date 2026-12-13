@@ -4,7 +4,7 @@
 
 [![Assembled AFX-1000 CAD concept](../docs/assets/hardware/afx1000-complete.jpg)](../docs/assets/hardware/afx1000-complete.jpg)
 
-[Exploded and internal views](../README.md#assembled-and-exploded-views) · [Illuminated panel](../README.md#panel-lighting) · [Interactive LED test and gallery](cad/studio/viewer.html) · [Codec close-ups](../README.md#ess-codec-routing-trial)
+[Exploded and internal views](../README.md#assembled-and-exploded-views) · [Illuminated panel](../README.md#panel-lighting) · [Interactive LED test and gallery](cad/studio/viewer.html) · [Codec close-ups](cad/engineering-07/README.md#ess-codec-routing-trial)
 
 These CAD views use illustrative panel graphics, component bodies and lighting. Download the interactive HTML file to inspect the 96 driver channels offline.
 
@@ -12,15 +12,7 @@ These CAD views use illustrative panel graphics, component bodies and lighting. 
 
 [Front, back and close-up renders](../README.md#current-hardware-two-main-pcbs) · [Signal routing](cad/engineering-07/README.md) · [Rear contact checks](cad/p06_contact_trial/README.md)
 
-### ESS codec routing trial
-
-[![Provisional ES9292QPRO package on S07](../docs/assets/hardware/afx1000-codec-mounted.jpg)](../README.md#ess-codec-routing-trial)
-
-| Front lands | Rear copper |
-| --- | --- |
-| [![Trial pad 49 and nine thermal vias](../docs/assets/hardware/afx1000-codec-lands.jpg)](../docs/assets/hardware/afx1000-codec-lands.jpg) | [![S07 reference capacitors on the back](../docs/assets/hardware/afx1000-codec-back.jpg)](../docs/assets/hardware/afx1000-codec-back.jpg) |
-
-The trial passed KiCad design-rule and schematic checks. The gallery’s **Codec** tab shows the 49 pin assignments. The package dimensions still need ESS confirmation. The renders show S07 with a provisional package. The archived S06 project retains its codec reservation.
+[T4 heatsink and thermal contacts](cad/engineering-07/cooling/t4/README.md) · [Earlier boards and enclosures](REVISIONS.md)
 
 ## Board projects
 

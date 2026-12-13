@@ -6,6 +6,14 @@
 
 [Signal project](signal/signal_main.kicad_pro) · [Power contact candidate](../p06_contact_trial/power/power_protection.kicad_pro) · [Assembly volumes](assembly.scad) · [Copper measurements](audit.json) · [Power models](feeds.json)
 
+[See the P06-T4 analog feed and cooling trial](cooling/t4/README.md) for the additional capped via, revised ceramic bases and measured-fit worksheet. Keep its board, via schedule and mechanical files together.
+
+## ESS codec routing trial
+
+S07 combines the [ES9292QPRO pinout](https://www.esstech.com/wp-content/uploads/2026/08/ES9292_DS_v0.1.pdf#page=12) with provisional dimensions from the [ES9291Q drawing](https://www.esstech.com/wp-content/uploads/2026/10/ES9291_DS_v0.3.1.pdf#page=173). The [reopened layout](signal/reload.json) passed the connectivity, design-rule and schematic parity checks. ESS still needs to confirm the package, land pattern and stencil before fabrication.
+
+[Inspect the bare S07 routing around A_U201](../../../docs/assets/hardware/afx1000-s07-detail.jpg)
+
 [![S07 with a provisional A_U201 body and the front reference capacitors](../../../docs/assets/hardware/afx1000-codec-mounted.jpg)](../../../docs/assets/hardware/afx1000-codec-mounted.jpg)
 
 | Front lands and exposed pad | Rear reference capacitors |
@@ -15,8 +23,6 @@
 *CAD renders from the saved S07 layout. Component bodies and finishes are illustrative.* [Inspect all 49 pads offline](../studio/viewer.html#codec) · [Full board views](../../../README.md#current-hardware-two-main-pcbs)
 
 ![Planar routes from the codec to the six reference capacitors, with separate scale bars](references.svg)
-
-[See the P06-T4 analog feed and cooling trial](cooling/t4/README.md) for the additional capped via, revised ceramic bases and measured-fit worksheet. Keep its board, via schedule and mechanical files together.
 
 ## What changed
 
