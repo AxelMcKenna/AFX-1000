@@ -6,7 +6,8 @@ import re
 from collections import Counter
 from decimal import Decimal as D
 
-from design import HERE, HW, OUT
+from design import HERE, OUT
+from procurement import groups_for_quote, pricing, signal_parts, write
 
 RATE = D("1.856944") * D("1.15")
 caps = {"seed": 75, "signal": 320, "supply": 170, "pcbs": 100, "panel": 100, "hardware": 55, "freight": 60}
@@ -14,12 +15,7 @@ caps = {"seed": 75, "signal": 320, "supply": 170, "pcbs": 100, "panel": 100, "ha
 
 def estimate(bom, fitted):
     # One DIY build, optimistic single-unit prices. USD before GST.
-    line = next(
-        l
-        for l in (HW / "cad/engineering-06/bench.html").read_text().splitlines()
-        if l.startswith("const boards=")
-    )
-    signal = json.loads(line[13:-1])["signal"]["parts"]
+    signal = signal_parts()
     devices = Counter(c["value"] for r, c in signal.items() if "_U" in r)
     assert devices.pop("DaisySeed3") == 1
     prices = {
@@ -88,14 +84,23 @@ def model(quotes):
         raise ValueError("Use non-negative landed NZD amounts")
     # A complete replacement quote for the power lot supersedes the IC screen.
     baseline = estimate(bom, fitted)
-    used = {k: values.get(k, v) for k, v in baseline.items()}
+    changes, _ = pricing(bom, values)
+    used = {k: values.get(k, v + changes[k] * RATE) for k, v in baseline.items()}
+    delta, rows = pricing(bom)
+    scenario = {k: v + delta[k] * RATE for k, v in baseline.items()}
     total = sum(used.values())
     return dict(
         currency="NZD",
         gst_included=True,
         cap_sum=sum(caps.values()),
         power_ic_count=sum(chips.values()),
-        power_ic_screen=round(float(fitted), 2),
+        c02_total=round(float(sum(baseline.values())), 2),
+        c03_sourcing_savings=round(float(-sum(delta.values()) * RATE), 2),
+        catalog_lines=sum(bool(row["sku"]) for row in rows),
+        c03_without_pcbs_hardware_freight=round(
+            float(sum(scenario[k] for k in ("signal", "supply", "seed", "panel"))), 2
+        ),
+        c02_power_ic_screen=round(float(fitted), 2),
         scenario_nzd={k: float(v.quantize(D(".01"))) for k, v in used.items()},
         scenario_total=round(float(total), 2),
         gap_to_900=round(float(total - 900), 2),
@@ -113,6 +118,11 @@ if __name__ == "__main__":
     with (HERE / "quotes.csv").open() as f:
         rows = list(csv.DictReader(f))
     assert len(rows) == len(caps)
+    from procurement import read
+
+    bom = read("power/bom.csv")
+    write("purchase.csv", pricing(bom)[1])
+    write("kitting.csv", groups_for_quote(bom))
     result = model({r["category"]: r["landed_nzd"] for r in rows})
     (HERE / "cost-check.json").write_text(json.dumps(result, indent=2) + "\n")
     print(result)

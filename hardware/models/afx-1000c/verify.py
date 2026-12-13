@@ -88,9 +88,11 @@ def verify(xml):
 def main():
     if not __debug__:
         raise RuntimeError("Assertions required")
+    from check_lot import check
     from costs import caps, model
     from model import assembly, control_contract
 
+    lot = check()
     assembly()
     control_contract()
     quotes = {k: str(v) for k, v in caps.items()}
@@ -109,7 +111,10 @@ def main():
         subprocess.run(
             ["kicad-cli", "sch", "erc", "--exit-code-violations", "-o", out / "erc.txt", sch], check=True
         )
-        for f in [HERE / "panels" / x for x in ("array-06.kicad_pcb", "array-16.kicad_pcb")]:
+        for f in [
+            HERE / "panels" / x
+            for x in ("array-06.kicad_pcb", "array-16.kicad_pcb", "lot-06.kicad_pcb", "lot-16.kicad_pcb")
+        ]:
             subprocess.run(
                 ["kicad-cli", "pcb", "drc", "--exit-code-violations", "-o", out / "drc.txt", f], check=True
             )
@@ -153,6 +158,7 @@ def main():
             schematic_parity_count=len(d["schematic_parity"]),
             drc_errors=sum(i["severity"] == "error" for i in d["violations"]),
             fabrication_released=False,
+            c03=lot,
         )
         (HERE / "verification.json").write_text(json.dumps(result, indent=2) + "\n")
         print(

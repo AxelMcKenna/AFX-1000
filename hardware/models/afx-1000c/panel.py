@@ -33,7 +33,8 @@ def slot(name, i):
     }[name]
 
 
-def build():
+def build(lot=None):
+    prefix = "lot-" if lot else "array-"
     PANELS.mkdir(exist_ok=True)
     arrays = {}
     boxes = defaultdict(list)
@@ -65,8 +66,11 @@ def build():
             if first(line, "layer")[1] == "Edge.Cuts"
         ]
         xs, ys = zip(*pts)
-        x, y = slot(name, seen[name])
+        index = seen[name]
         seen[name] += 1
+        if lot and not lot.take(inst, index):
+            continue
+        x, y = (lot.slot if lot else slot)(name, index)
         w, h = max(xs) - min(xs), max(ys) - min(ys)
         boxes[thickness].append((x, y, x + w, y + h))
         dx, dy = 100 + x - min(xs), 50 + y - min(ys)
@@ -78,7 +82,12 @@ def build():
             if int(net[1]):
                 nets[net[1]] = [len(children(out, "net")), inst["instance"] + "_" + net[2]]
                 out.append([a("net"), *nets[net[1]]])
+        if lot:
+            lot.outline(out, board, name, dx, dy)
         for obj in board[1:]:
+            if lot and obj[0] == "gr_line":
+                assert first(obj, "layer")[1] == "Edge.Cuts"
+                continue
             if obj[0] in ("version", "generator", "general", "paper", "layers", "setup", "net"):
                 continue
             assert obj[0] in ("gr_line", "gr_circle", "via", "footprint", "segment")
@@ -94,6 +103,8 @@ def build():
                     if int(net[1]):
                         net[1:] = nets[net[1]][: len(net) - 1]
             out.append(obj)
+    if lot:
+        lot.finish(arrays)
     for th, b in arrays.items():
         for x, y, w, h in boxes[th]:
             assert 0 <= x < w <= 100 and 0 <= y < h <= 100
@@ -102,10 +113,10 @@ def build():
         refs = [first(f, "property")[2] for f in children(b, "footprint")]
         assert len(refs) == len(set(refs))
         print(th, len(boxes[th]), len(refs), "footprints")
-        stem = "array-" + str(round(10 * th)).zfill(2)
+        stem = prefix + str(round(10 * th)).zfill(2)
         (PANELS / (stem + ".kicad_pcb")).write_text("(kicad_pcb\n" + "\n".join(map(sexpr, b[1:])) + "\n)\n")
         (PANELS / (stem + ".kicad_pro")).write_text("{}\n")
-    assert sorted(map(len, boxes.values())) == [9, 25]
+    assert sorted(map(len, boxes.values())) == ([6, 8] if lot else [9, 25])
     lib = ["(fp_lib_table (version 7)"]
     for n, folder in zip(["04", "07", "05", "06"], SOURCES):
         path = folder.relative_to(HW)
@@ -113,7 +124,7 @@ def build():
             f'(lib (name "TBH{n}") (type "KiCad") (uri "${{KIPRJMOD}}/../../../{path}/TBH{n}.pretty") (options "") (descr "Panel layouts"))'
         )
     (PANELS / "fp-lib-table").write_text("\n".join(lib + [")"]) + "\n")
-    with (PANELS / "placement.csv").open("w") as f:
+    with (PANELS / (prefix + "placement.csv" if lot else "placement.csv")).open("w") as f:
         csv.writer(f, lineterminator="\n").writerows(
             [("instance", "thickness_mm", "design", "dx_mm", "dy_mm", "width_mm", "height_mm"), *entries]
         )

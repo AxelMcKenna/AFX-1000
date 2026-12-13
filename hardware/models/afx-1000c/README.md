@@ -1,12 +1,20 @@
-# AFX-1000C   /   C02 design study
+# AFX-1000C   /   C03 sourcing study · C02 electronics
 
-**Hold fabrication and power-up.** C02 is a separate cost-reduction experiment for the standalone AFX-1000. The original [S06/P06 pair](../../cad/engineering-06/README.md), active profile, firmware and enclosure remain unchanged. Neither the price ceiling nor audio equivalence has been demonstrated.
+**Hold fabrication and power-up.** AFX-1000C is a separate cost-reduction experiment for the standalone AFX-1000. The original [S06/P06 pair](../../cad/engineering-06/README.md), active profile, firmware and enclosure remain unchanged. Neither the price ceiling nor audio equivalence has been demonstrated.
 
 ![C02 board placement and reserved protection bay](overview.svg)
 
 [Power project](power/afx1000c.kicad_pro) · [Schematic](power/afx1000c.kicad_sch) · [Board](power/afx1000c.kicad_pcb) · [BOM](power/bom.csv) · [S06 interface schedule](interfaces.csv) · [Open connections](opens.json)
 
-## What changed
+## C03 manufacturing and sourcing
+
+[One-unit buying plan](SOURCING.md) · [Price comparison](purchase.csv) · [Kitting index](kitting.csv) · [Panel assembly map](panels/lot-pick.csv) · [LED connections](panels/lot-channels.csv)
+
+C03 changes procurement and control-carrier panelisation. The C02 supply, audio PCB, firmware and product features remain unchanged. The two new panels use a five-copy minimum to supply the 34 installed carriers. They include trim tabs and need shop approval. Keep the original arrays below as the C02 reference.
+
+![Carrier layouts for a five-copy minimum](panels/lot.svg)
+
+## C02 electronics
 
 - The **160 × 70 mm, four-layer** [power board](power/afx1000c.kicad_pcb) combines [P03](../../electronics/power_distribution/p03/README.md) and [E13](../../electronics/rail_monitor/README.md). The [C01 checkpoint](https://github.com/AxelMcKenna/AFX-1000/tree/7925cd4/hardware/models/afx-1000c) had 147 opens. C02 has zero. This covers the source and monitoring circuit only. The connector schedule, downstream protection and S06 remain separate work.
 - **433 populated positions** plus bare J103. U5 uses the OPA2192 dual for the positive regulators. U24 uses a single OPA192 for analogue 5 V. These remove three unused channels. The [TI D-package pinouts](https://www.ti.com/lit/ds/symlink/opa192.pdf) differ. Check the new layouts and verify start-up and loop stability. U24 still runs from protected VIN ahead of buck enable. Neither regulator relies on a spare channel in another stage.
@@ -30,26 +38,26 @@ Use the original [S06](../../cad/engineering-06/signal/signal_main.kicad_pro), e
 
 ## One-unit cost decision
 
-**NZ$1,829.99 including GST** is an optimistic DIY scenario on 13 December 2026. The strict NZ$900 target is unmet. None of the seven lots has a delivered quote. The model excludes the missing guard and sequencer, incremental via fill and capping, panel tooling, the separate sensor board, test equipment, labour and redesign. The ESS allowance is US$20 with no confirmed supply. The price can rise materially.
+**NZ$1,692.89 including GST and estimated delivery** is an optimistic DIY scenario on 13 December 2026. The strict NZ$900 target is unmet. None of the seven lots has a delivered quote. The model excludes the missing guard and sequencer, incremental via fill and capping, panel tooling, the separate sensor board, test equipment, labour and redesign. The ESS allowance is US$20 with no confirmed supply. The price can rise materially.
 
 | Lot | NZD incl. GST |
 | --- | ---: |
 | Full-memory Seed3 | 74.72 |
-| S06 components and ESS allowance | 435.54 |
-| C02 supply and external adapter | 503.50 |
+| S06 components and ESS allowance | 347.91 |
+| C02 supply and external adapter | 458.75 |
 | Prototype PCB lots | 249.85 |
-| Controls, lighting, enclosure and cooling | 171.31 |
+| Controls, lighting, enclosure and cooling | 166.59 |
 | Connectors, wiring and assembly supplies | 192.19 |
 | Freight, minimum buys and spares | 202.87 |
-| **Scenario total before missing costs** | **1,829.99** |
+| **Scenario total before missing costs** | **1,692.89** |
 
-C02 reduces the same-basis power estimate from NZ$548.86 to NZ$503.50. Power ICs alone move from NZ$273.53 to NZ$260.10. The other six lots total **NZ$1,326.49**, already NZ$426.49 over the entire budget. At the present supply estimate they must fall below NZ$396.50 combined, before the excluded costs. The next useful cost test is a delivered board and component quote covering the via process, control hardware, S06 and ESS. Volume amortisation and owned parts require separate scenarios.
+Compared with C02 at NZ$1,829.99, the 19 catalog lines reduce the estimate by **NZ$137.10**. The remaining gap is **NZ$792.89** before the costs above. Even deleting the entire PCB, hardware and freight allowances leaves NZ$1,047.97. Keeping the panel fabrication budget unchanged avoids guessing what a shop will charge for mixed designs. Totals are rounded after summing.
 
-[Power IC inputs](ic-prices.csv) and [S06 IC inputs](signal-prices.csv) use TI quantity 1–99 tiers, assumed Analog Devices family price multipliers and allowances. Confirm that tape versions are available in singles. The [calculation](costs.py) counts the two component schedules and prices remaining parts and services with explicit allowances. It converts at NZ$1.856944/USD with 15% GST. Enter complete, non-overlapping delivered quotes in [quotes.csv](quotes.csv). [Cost check](cost-check.json) replaces only the quoted lots and requires every lot before accepting a total below NZ$900. The historical NZ$880 allocation is a target only.
+[Power IC inputs](ic-prices.csv) and [S06 IC inputs](signal-prices.csv) use TI quantity 1–99 tiers, assumed Analog Devices family price multipliers and allowances. Confirm that tape versions are available in singles. [Procurement](procurement.py) applies the [catalog snapshot](catalog.csv) with order multiples and stock checks to this baseline. The [calculation](costs.py) counts the two component schedules and prices remaining parts and services with explicit allowances. It converts at NZ$1.856944/USD with 15% GST. Enter complete, non-overlapping delivered quotes in [quotes.csv](quotes.csv). [Cost check](cost-check.json) replaces only the quoted lots and requires every lot before accepting a total below NZ$900. The historical NZ$880 allocation is a target only.
 
 ## Routing and verification
 
-The [review record](verification.json) binds the board and schematic by SHA-256. KiCad 9.0.2 reports **zero opens, zero DRC errors, no dangling tracks or vias, clean ERC and zero schematic parity issues**. Both panel arrays pass DRC. All 199 residual warnings concern differences between embedded footprints and installed libraries. Review pad, paste, mask and courtyard geometry before accepting library updates. The original C01 library identifiers and UUID namespace are retained to preserve CAD references.
+The [review record](verification.json) binds the board and schematic by SHA-256. KiCad 9.0.2 reports **zero opens, zero DRC errors, no dangling tracks or vias, clean ERC and zero schematic parity issues**. Both original arrays and both C03 panels pass DRC. All 199 residual warnings concern differences between embedded footprints and installed libraries. Review pad, paste, mask and courtyard geometry before accepting library updates. The original C01 library identifiers and UUID namespace are retained to preserve CAD references.
 
 The [trace inventory](copper.csv) counts 1,517 through vias. [Via inspection](via-in-pad.csv) finds 491 distinct via centres inside same-net SMD pads, with 515 pad hits including opposite faces. Explicitly quote filled and capped vias or redesign those transitions. This centre test can miss partial pad overlap. Check drill registration, plating and annular rings separately. Trace totals omit zones and cannot establish current capacity. Review thin branches on VIN_PROTECTED, DC_IN and 5V_DIG_SRC, ground-plane interruptions, converter hot loops, feedback pickup, return currents and rail drops with actual copper thickness. The 73,728 monitor cases are static corner calculations. There are no manufacturing outputs.
 
@@ -62,12 +70,13 @@ python3 costs.py
 python3 verify.py
 ```
 
-To regenerate C02 in a clean checkout use the following sequence. It replaces only the generated files in this model directory. The board generator expects Debian's /usr/share/kicad/footprints. The second command uses the interpreter providing KiCad's pcbnew bindings.
+To regenerate C02 and C03 in a clean checkout with Shapely 2.2.0 installed for lot.py use the following sequence. It replaces only the generated files in this model directory. The board generator expects Debian's /usr/share/kicad/footprints. The second command uses the interpreter providing KiCad's pcbnew bindings.
 
 ```sh
 python3 board.py
 /usr/bin/python3 refill.py
 python3 panel.py
+python3 lot.py
 python3 model.py
 python3 view.py
 /usr/bin/python3 copper.py
