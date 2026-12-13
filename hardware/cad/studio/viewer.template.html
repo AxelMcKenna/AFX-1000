@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFX–1000 · Panel lighting and CAD</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c131b;color:#f4f6f7;font:15px/1.45 system-ui,sans-serif;color-scheme:dark}
+main{max-width:1250px;margin:auto;padding:24px 4vw 48px}
+header,nav,.row,.actions,.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:18px}
+h1{font-size:22px;letter-spacing:.04em;margin:0}
+h1 span{color:#fca44a;font-size:17px;vertical-align:2px;margin-right:12px}
+nav{gap:5px}
+button,select{background:#1d2a37;border:1px solid #324457;border-radius:7px;padding:8px 14px;color:#d7e4ee;font:inherit;font-size:14px;cursor:pointer}
+button:hover{border-color:#b6ccda}
+button[aria-pressed=true]{color:#071411;background:#6fe6c9;border-color:#6fe6c9}
+figure{margin:0;position:relative}
+img{display:block;width:100%;border-radius:12px}
+figure svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg [role=button]{cursor:pointer;outline:none}
+#channels button:focus-visible{outline:2px solid #ffbb67}
+.viewport{overflow:auto;border-radius:12px}
+.viewport.zoom figure{width:max(160%,870px)}
+svg rect[role=button]:hover,svg polygon[role=button]:hover,svg [role=button]:focus-visible{stroke:white;stroke-width:.55}
+p{margin:10px 0;color:#a2b7c8}
+h2{font-weight:550;font-size:20px;margin:10px 0}
+.toolbar{justify-content:space-between;margin:10px 0 14px}
+small,output{color:#8cebd5;font-variant-numeric:tabular-nums}
+.controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;padding:16px 0 20px}
+label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px;font-size:14px;color:#d3dee7}
+input,select{grid-column:1/-1;min-width:0;width:100%;margin:0;accent-color:#69e5c6}
+input[type=color]{height:30px;cursor:pointer;background:none;border:1px solid #354957;border-radius:5px}
+#lookup{min-height:25px;color:#d2dfeb;font:14px/1.5 ui-monospace,monospace}
+details{border-top:1px solid #2b3847;padding:16px 0}
+summary{cursor:pointer;font-weight:600}
+#channels{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin-top:16px}
+#channels button{padding:7px 0;font:14px monospace}
+footer{font-size:13px;color:#8da5b9;margin-top:24px}
+#photo{cursor:zoom-in;max-height:78vh;object-fit:contain;background:#111d28}
+#photo.large{max-height:none;cursor:zoom-out}
+[hidden]{display:none!important}
+@media(max-width:750px){main{padding:15px 3vw}nav{overflow:auto;flex-wrap:nowrap;width:100%}nav button{flex-shrink:0}button{font-size:13px;padding:7px 9px}.controls{grid-template-columns:repeat(2,1fr)}#channels{grid-template-columns:repeat(8,1fr)}h2{font-size:18px}.toolbar{gap:0}p,body{font-size:14px}}
+#codec .inspect{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+#codec figure{background:#091017}
+#codec polygon{fill:transparent}
+#codec polygon:hover,#codec polygon:focus-visible,#codec polygon[aria-pressed=true]{fill:#58e5c66e;stroke:#97ffeb;stroke-width:2.5}
+#codec .warning{color:#ffc57f}
+#codec .net{font:15px/1.6 monospace;overflow-wrap:anywhere;color:#a1ecdf}
+#codec h3{margin:3px 0 0;font-size:18px}
+#pin-list{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+#pin-list button{padding:8px 0;font:14px monospace}
+#codec aside>p{font-size:14px}
+@media(max-width:860px){#codec .inspect{grid-template-columns:1fr;gap:10px}}
+</style>
+<main>
+<header><h1><span>▮▎▌▎</span>AFX–1000</h1><nav aria-label="Views"></nav></header>
+<section id="lab">
+<div class="toolbar"><h2>Panel lighting <small id="total"></small></h2>
+<div class="actions"><button id="zoom" aria-pressed="false">Zoom</button><button id="example">Example</button><button id="test">All on</button><button id="off">All off</button></div></div>
+<div class="viewport"><figure><img alt="Overhead CAD render of the AFX-1000 panel" src="{{panel}}"><svg viewBox="-16 0 370 192.4" aria-label="Interactive front panel"></svg></figure></div>
+<p>Toggle a key or indicator on the panel. Select the ring to change the shared color of all eight RGB emitters.</p>
+<div class="controls">
+<label>Input meter<output></output><input type="range" min="0" max="20" id="in"></label>
+<label>Output meter<output></output><input type="range" min="0" max="20" id="out"></label>
+<label>Tempo<output></output><input type="range" min="40" max="240" id="tempo"></label>
+<label>Bank<select id="bank"><option value="-2" disabled>Multiple</option><option value="-1">Off</option><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select></label>
+<label>Scene FX ring<input type="color" id="color" value="#0390ff"></label>
+</div>
+<div id="lookup" aria-live="polite">Select a light to see its channel and connector pin.</div>
+<details><summary>Test individual outputs</summary>
+<p>Each number is a driver channel. These controls can show combinations outside normal operation.</p>
+<div id="channels"></div></details>
+<p>Green emitters serve 25 buttons, two 20-step meters and four bank lights. The three yellow digits each have seven segments and a decimal point. TAP, NUDGE ± and BANK have no button LEDs. The X-Pad markings are printed.</p>
+</section>
+<section id="gallery" hidden><div class="toolbar"><h2 id="heading"></h2><div class="actions"><button id="prev">← Previous</button><button id="next">Next →</button></div></div>
+<img id="photo" alt=""><p id="caption"></p></section>
+<section id="codec" hidden>
+<div class="toolbar"><h2>Codec trial <small>A_U201</small></h2><div id="codec-modes" class="actions"></div></div>
+<div class="inspect">
+<figure>
+<img id="codec-img" alt="Codec on the trial signal board">
+<svg id="pad-map" viewBox="0 0 1000 720" aria-label="A_U201 pad locations"></svg>
+</figure>
+<aside>
+<h3>ES9292QPRO</h3>
+<p class="warning">Experimental layout. Package dimensions assumed from ES9291Q. Hold fabrication.</p>
+<div id="pin-info" aria-live="polite"></div>
+<p>Choose a number to locate its pad on the front copper.</p>
+<div id="pin-list"></div>
+</aside>
+</div>
+<p id="codec-caption"></p>
+</section>
+<footer>Concept visualization · S06 + P06 · Colors, panel printing, connector details and component bodies are illustrative. Brightness, fit and cooling remain unverified. This offline preview does not operate hardware.</footer>
+</main>
+<script>
+const data=/*CONFIG*/;
+const photos=[
+ ['Lit panel','{{lights}}','Example at 128 BPM in low light. The green keys assume translucent caps.'],
+ ['Assembled','{{complete}}','Current enclosure and controls with proposed legends and finishes.'],
+ ['Exploded','{{exploded}}','From top to bottom — controls, faceplate, control guide and carriers, S06 and P06, and the base. Spacing is illustrative.'],
+ ['Inside','{{installed}}','The boards share a layout datum. Component bodies are simplified. Harnesses and the missing ESS footprint are omitted.'],
+ ['Rear','{{ports}}','Illustrative connectors at the rear plate cutouts.'],
+ ['Housing','{{cad-front}}','Earlier r6 shell and lid for unpowered fit trials.'],
+ ['Rear plate','{{cad-rear}}','The r6 removable connector plate and access holes.'],
+ ['Tray','{{cad-open}}','The one-piece r6 tray and support posts.'],
+ ['Lever','{{cad-lever}}','The r5 lever mechanism with pivot guard and thrust shims.']
+];
+const $=id=>document.getElementById(id), svg=document.querySelector('svg'), nav=document.querySelector('nav');
+let index=-1, levels={};
+const refs=new Map(), nodes=[], buttons=[];
+const statusHint='Select a light to see its channel and connector pin.';
+function button(parent,text,action){
+ const b=document.createElement('button');b.textContent=text;b.onclick=action;parent.append(b);return b;
+}
+function show(i){
+ index=i;
+ $('lab').hidden=i!==-1;$('gallery').hidden=i<0;$('codec').hidden=i!==-2;
+ if(i>=0){
+  const [name,img,caption]=photos[i];
+  $('heading').textContent=name;$('photo').src=img;$('photo').alt=name;$('caption').textContent=caption;
+  $('photo').classList.remove('large');
+ }
+ [...nav.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===(i===-2?7:i<5?i+1:6)));
+}
+['LEDs','Lit panel','Assembled','Exploded','Inside','Rear','Housing'].forEach((s,i)=>button(nav,s,()=>show(i-1)));
+button(nav,"Codec",()=>show(-2));
+const macro=[
+ ['Mounted','{{codec-mounted}}','Illustrative package and solder joints on the trial PCB. The dot and triangle identify pin 1.'],
+ ['Pads','{{codec-lands}}','Select a gold pad to inspect its S06 schematic assignment. Pad 49 has nine proposed thermal vias.'],
+ ['Underside','{{codec-back}}','Rear view, flipped left to right. The row of three resistors sits near the clock and data pins.']
+];
+const modes=[],padNodes=[],padKeys=[];
+function codecMode(i){
+ const [name,image,hint]=macro[i];
+ $('codec-img').src=image;$('codec-img').alt='A_U201 trial · '+name;
+ $('pad-map').style.display=i===1?'block':'none';
+ $('codec-caption').textContent=hint;
+ modes.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+}
+macro.forEach(([name],i)=>modes.push(button($('codec-modes'),name,()=>codecMode(i))));
+function locate(n){
+ const [label,net]=data.pins.nets[n];
+ $('pin-info').replaceChildren();
+ for(const line of ['Pin '+n+'  /  '+label.replace(/_\d+$/,''),net||'No connect']){
+  const div=document.createElement('div');div.className='net';div.textContent=line;$('pin-info').append(div);
+ }
+ for(const group of [padNodes,padKeys])group.forEach((b,i)=>b.setAttribute('aria-pressed',i===n-1));
+ codecMode(1);
+}
+for(let n=1;n<=49;n++){
+ const desc='Pin '+n+' · '+data.pins.nets[n][0];
+ const b=button($('pin-list'),n,()=>locate(n));
+ b.setAttribute('aria-label',desc);b.title=desc;padKeys.push(b);
+ const pad=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+ pad.setAttribute('points',data.pins.polygons[n].join(' '));
+ pad.setAttribute('role','button');pad.setAttribute('aria-label',desc);pad.setAttribute('tabindex','0');
+ pad.onclick=()=>locate(n);
+ pad.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();locate(n)}};
+ $('pad-map').append(pad);padNodes.push(pad);
+}
+locate(1);
+$('prev').onclick=()=>show((index+photos.length-1)%photos.length);
+$('next').onclick=()=>show((index+1)%photos.length);
+$('photo').onclick=()=>$('photo').classList.toggle('large');
+function explain(k){
+ const r=refs.get(k);
+ $('lookup').textContent='CH '+r.Logical_channel.padStart(2,'0')+' · '+k+' · '+r.IC+' OUT'+r.OUT+' · '+r.Header+' pin '+r.Pin;
+}
+function toggle(k){levels[k]=levels[k]?0:1;explain(k);paint()}
+data.channels.forEach(r=>{
+ const k=r.Function; refs.set(k,r);
+ const b=button($('channels'),r.Logical_channel.padStart(2,'0'),()=>toggle(k));
+ b.title=k;b.setAttribute('aria-label',r.Logical_channel+' '+k);b.onfocus=b.onmouseenter=()=>explain(k);buttons.push(b);
+});
+function light(k,attrs,type='rect',alpha=1){
+ const node=document.createElementNS('http://www.w3.org/2000/svg',type);
+ for(const [name,value] of Object.entries(attrs)) node.setAttribute(name,value);
+ if(k==='ring'){
+   node.setAttribute('role','button');node.setAttribute('tabindex','0');node.setAttribute('aria-label','Change ring color');
+   node.style.pointerEvents='stroke';
+   node.onclick=()=>$('color').click();
+   node.onfocus=node.onmouseenter=()=>$('lookup').textContent='Shared RGB ring · '+['ring_r','ring_g','ring_b'].map(id=>{const r=refs.get(id);return 'CH '+r.Logical_channel+' · '+r.Header+' pin '+r.Pin}).join('  /  ');
+   node.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();node.onclick()}};
+ }else{
+   node.setAttribute('role','button');node.setAttribute('tabindex','0');node.setAttribute('aria-label',k);
+   node.onclick=()=>toggle(k);node.onfocus=node.onmouseenter=()=>explain(k);
+   node.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();toggle(k)}};
+ }
+ svg.append(node);nodes.push({node,k,alpha});
+}
+function box(k,x,y,w,h,a=0,alpha=1){
+ light(k,{x:x-w/2,y:y-h/2,width:w,height:h,rx:Math.min(w,h)*.12,transform:'rotate('+a+' '+x+' '+y+')'},'rect',alpha);
+}
+for(const [k,kind,w,h,span,x,y,a] of data.keys){
+ if(kind==='sector'){
+  let coords=[];
+  for(const r of [w,h]){
+   for(let i=-12;i<=12;i++){
+    const t=(a+(r===w?i:-i)*span/24)*Math.PI/180;
+    coords.push((244+r*Math.cos(t))+','+(78+r*Math.sin(t)));
+   }
+  }
+  light(k,{points:coords.join(' ')},'polygon',.59);
+ }else box(k,x,y,w,h,a,.59);
+}
+for(let i=0;i<20;i++)for(const [y,name] of [[21.25,'input'],[35.25,'output']])box('meter_'+name+'_'+i,43.9+i*3,y,1.55,2.2);
+for(let i=0;i<4;i++)light('bank_'+i,{cx:82+19*i,cy:103,r:1.04},'circle');
+for(let i=0;i<3;i++){
+ const x=152+i*8, name='digit_'+i+'_';
+ for(const [key,dx,dy] of [['a',0,-5],['b',2.7,-2.5],['c',2.7,2.5],['d',0,5],['e',-2.7,2.5],['f',-2.7,-2.5],['g',0,0]])
+  box(name+key,x+dx,31+dy,dx ? .93 : 4.5, dx ? 4 : .93);
+ light(name+'dp',{cx:x+3.48,cy:36,r:.36},'circle');
+}
+light('ring',{cx:244,cy:78,r:24,'stroke-width':3.7,fill:'none'},'circle');
+function paint(){
+ const color='#'+[levels.ring_r,levels.ring_g,levels.ring_b].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');
+ $('color').value=color;
+ for(const {node,k,alpha} of nodes){
+  const ring=k==='ring', on=ring?color!=='#000000':!!levels[k];
+  node.setAttribute(ring?'stroke':'fill',on?(ring?color:k.startsWith('digit')?'#ffda59':'#60fb75'):'transparent');
+  node.style.opacity=alpha;node.style.filter=on?'drop-shadow(0 0 1.35px '+(ring?color:k.startsWith('digit')?'#ffd238':'#41ef62')+')':'';
+  if(!ring)node.setAttribute('aria-pressed',on);
+ }
+ const active=Object.keys(levels).filter(k=>levels[k]);
+ $('total').textContent=active.length+' / 96';
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',!!levels[data.channels[i].Function]));
+ for(const [id,m] of [['in','input'],['out','output']]){
+  const count=active.filter(k=>k.startsWith('meter_'+m)).length;
+  $(id).value=count;$(id).previousElementSibling.textContent=count+' / 20';
+ }
+ const banks=active.filter(k=>k.startsWith('bank_'));
+ $('bank').value=banks.length>1?-2:banks.length?banks[0].slice(-1):-1;
+ const readout=[0,1,2].map(i=>data.segments.indexOf([...'abcdefg'].filter(s=>levels['digit_'+i+'_'+s]).join('')));
+ const bpm=Number(readout.join(''));
+ const valid=!readout.includes(-1)&&bpm>=40&&bpm<=240&&!active.some(k=>k.endsWith('_dp'));
+ if(valid)$('tempo').value=bpm;
+ $('tempo').previousElementSibling.textContent=valid?bpm+' BPM':'Manual';
+}
+for(const [id,m] of [['in','input'],['out','output']])$(id).oninput=()=>{
+ for(let i=0;i<20;i++) levels['meter_'+m+'_'+i]=+ (i<Number($(id).value));paint();
+};
+$('bank').onchange=()=>{for(let i=0;i<4;i++)levels['bank_'+i]=+(i===Number($('bank').value));paint()};
+$('tempo').oninput=()=>{
+ [...$('tempo').value.padStart(3,'0')].forEach((v,i)=>{
+  for(const s of [...'abcdefg','dp'])levels['digit_'+i+'_'+s]=+data.segments[+v].includes(s);
+ });paint();
+};
+$('color').oninput=()=>{const hex=$('color').value;[...'rgb'].forEach((s,i)=>levels['ring_'+s]=parseInt(hex.slice(1+2*i,3+2*i),16)/255);paint()};
+function preset(value){
+ levels={...data.example};
+ if(value!==null)for(const k in levels)levels[k]=value;
+ $('lookup').textContent=statusHint;
+ paint();
+}
+$('example').onclick=()=>preset(null);$('test').onclick=()=>preset(1);$('off').onclick=()=>preset(0);
+$('zoom').onclick=()=>{
+ const frame=document.querySelector('.viewport');
+ const zoom=frame.classList.toggle('zoom');
+ $('zoom').setAttribute('aria-pressed',zoom);
+ if(zoom)frame.scrollLeft=(frame.scrollWidth-frame.clientWidth)/2;
+};
+show(location.hash==='#codec'?-2:-1);preset(null);
+</script></html>

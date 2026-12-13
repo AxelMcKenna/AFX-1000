@@ -132,27 +132,28 @@ def light(loc, power, size, rgb):
     aim(a, (0, 0, 0))
 
 
-if "pair" in view:
-    board("power")
-board("signal")
-bpy.ops.mesh.primitive_plane_add(size=220, location=(0, 0, -0.245))
-bpy.context.object.data.materials.append(material("Studio slate", (0.022, 0.030, 0.043), 0.93))
-light((-16, -6, 29), 7200, 23, (1, 0.935, 0.83))
-light((18, 4, 21), 3150, 16, (0.80, 0.89, 1))
-light((-7, 30, 12), 3700, 21, (0.92, 0.97, 1))
-bpy.ops.object.camera_add()
-cam = scene.camera = bpy.context.object
-cam.data.lens = 69
-cam.data.clip_end = 260
-if "pair" in view:
-    cam.location = (-4.15, -40, 63)
-    aim(cam, (0, -1.55, 0))
-else:
-    cam.location = (5, -33, 52)
-    aim(cam, (-0.4, 1.58, 0))
-if "detail" in view:
-    scene.render.resolution_y = round(res * 0.63)
-    target = Vector((5.0, 2.15, 0) if view == "detail" else (-6.6, -5.1, 0))
-    cam.location = target + Vector((4.4, -11, 14) if view == "detail" else (-3.1, -7.0, 10.8))
-    aim(cam, target)
-bpy.ops.render.render(write_still=True)
+if __name__ == "__main__":
+    if "pair" in view:
+        board("power")
+    board("signal")
+    bpy.ops.mesh.primitive_plane_add(size=220, location=(0, 0, -0.245))
+    bpy.context.object.data.materials.append(material("Studio slate", (0.022, 0.030, 0.043), 0.93))
+    light((-16, -6, 29), 7200, 23, (1, 0.935, 0.83))
+    light((18, 4, 21), 3150, 16, (0.80, 0.89, 1))
+    light((-7, 30, 12), 3700, 21, (0.92, 0.97, 1))
+    bpy.ops.object.camera_add()
+    cam = scene.camera = bpy.context.object
+    cam.data.lens = 69
+    cam.data.clip_end = 260
+    if "pair" in view:
+        cam.location = (-4.15, -40, 63)
+        aim(cam, (0, -1.55, 0))
+    else:
+        cam.location = (5, -33, 52)
+        aim(cam, (-0.4, 1.58, 0))
+    if "detail" in view:
+        scene.render.resolution_y = round(res * 0.63)
+        target = Vector((5.0, 2.15, 0) if view == "detail" else (-6.6, -5.1, 0))
+        cam.location = target + Vector((4.4, -11, 14) if view == "detail" else (-3.1, -7.0, 10.8))
+        aim(cam, target)
+    bpy.ops.render.render(write_still=True)

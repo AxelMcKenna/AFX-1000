@@ -42,15 +42,20 @@ ANALOG = (
 
 
 def screen():
-    sys.path.insert(0, str(HERE.parent / "power_completion"))
-    from check_feed_corridors import pad_shape, xy
-    from check_supply_planes import fill
-
     path = SOURCE / "signal/signal_main.kicad_pcb"
     digest = sha256(path.read_bytes()).hexdigest()
     assert json.loads((SOURCE / "pair.json").read_text())["signal"]["sha256"] == digest
     board = pcb.LoadBoard(str(path))
     assert not board.FindFootprintByReference("A_U201")
+    return projected_crossings(board, digest)
+
+
+def projected_crossings(board, digest):
+    """Use the same net classes and coverage test on a separately loaded layout."""
+    sys.path.insert(0, str(HERE.parent / "power_completion"))
+    from check_feed_corridors import pad_shape, xy
+    from check_supply_planes import fill
+
     layers = list(board.GetEnabledLayers().CuStack())
     geometry = defaultdict(list)
 

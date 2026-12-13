@@ -59,6 +59,10 @@ The example uses green LEDs behind 25 translucent keys, two 20-step meters and f
 
 ## ESS codec routing trial
 
+**[S07 engineering candidate](hardware/cad/engineering-07/README.md)** · [Reference routing comparison](hardware/cad/engineering-07/references.svg) · [KiCad project](hardware/cad/engineering-07/signal/signal_main.kicad_pro)
+
+S07 moves nine codec capacitors. The ADC1 path to its 100 nF capacitor falls from 86.3 to 3.2 mm. The images below show the earlier S06 trial. ESS package confirmation and prototype measurements are still pending.
+
 [![CAD close-up of A_U201 on the experimental signal board with its pin 1 marker and 48 perimeter connections](docs/assets/hardware/afx1000-codec-mounted.jpg)](docs/assets/hardware/afx1000-codec-mounted.jpg)
 
 | Front · Exposed pad and nine thermal vias | Back · Ground copper and clock resistors |

@@ -74,6 +74,13 @@ def mesh(name, out):
     profile = sh.Polygon(data["profile_mm"])
     pcbfile = checked(SOURCE / name / data["file"])
     board = pcb.LoadBoard(str(pcbfile))
+    drills = drill_shapes(board)
+    report = json.loads(checked(SOURCE / name / "drill-export.json").read_text())
+    assert len(drills) == report["total"] and data["sha256"] == report["board_sha256"]
+    save_mesh(name, out, board, profile, drills)
+
+
+def drill_shapes(board):
     drills = []
     for t in board.GetTracks():
         if isinstance(t, pcb.PCB_VIA):
@@ -86,8 +93,10 @@ def mesh(name, out):
                     seg.GetWidth() / 2e6, quad_segs=12
                 )
             )
-    report = json.loads(checked(SOURCE / name / "drill-export.json").read_text())
-    assert len(drills) == report["total"] and data["sha256"] == report["board_sha256"]
+    return drills
+
+
+def save_mesh(name, out, board, profile, drills):
     surface = profile.difference(sh.union_all(drills))
     assert surface.geom_type == "Polygon" and surface.is_valid
     # Tile the triangulation to keep dense via fields inexpensive.
