@@ -1,13 +1,21 @@
 """Collect process and routing data from the saved board using KiCad 9 pcbnew."""
 
 import csv
+import sys
 from collections import defaultdict
 from pathlib import Path
 
 import pcbnew as k
 
 root = Path(__file__).parent
-board = k.LoadBoard(str(root / "power" / "afx1000c.kicad_pcb"))
+if sys.argv[1:] == ["c04"]:
+    root = root / "c04"
+    source = root
+elif not sys.argv[1:]:
+    source = root / "power"
+else:
+    raise SystemExit("usage: copper.py [c04]")
+board = k.LoadBoard(str(source / "afx1000c.kicad_pcb"))
 assert board.GetCopperLayerCount() == 4
 layers = ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"]
 length = defaultdict(lambda: defaultdict(float))

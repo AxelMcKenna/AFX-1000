@@ -103,16 +103,18 @@ def design():
     return parts
 
 
-def schematic(parts):
-    OUT.mkdir(exist_ok=True)
+def schematic(parts, out=OUT, revision="C02"):
+    out.mkdir(exist_ok=True)
     flags = "DC_IN AGND VIN_IC 5V_DIG_SRC P03_PRE6V RAW_P22 RAW_N22 RAW_P17 RAW_N17 NREF_2V5 V5_REG V3V3_IO".split()
+    if revision == "C04":
+        flags.remove("NREF_2V5")
     generate(
-        OUT,
+        out,
         "C01",
         NAME,
         parts,
         [
-            (30, 30, "AFX-1000C / C02   12 V input, 6 source rails. DO NOT BUILD OR POWER."),
+            (30, 30, f"AFX-1000C / {revision}   12 V input, 6 source rails. DO NOT BUILD OR POWER."),
             (
                 30,
                 3480,
@@ -128,11 +130,11 @@ def schematic(parts):
         flags=[(n, round(38.1 + i * 76.2, 4), 3429) for i, n in enumerate(flags)],
     )
     # The shared generator writes CRLF. Keep diffs clean and mark the probe as bare copper.
-    f = OUT / "bom.csv"
+    f = out / "bom.csv"
     rows = list(csv.reader(f.read_text().splitlines()))
     with f.open("w") as stream:
         csv.writer(stream, lineterminator="\n").writerows(r for r in rows if r[0] != "J103")
-    for file in [OUT / (NAME + ".kicad_sch"), OUT / "RMX_C01.kicad_sym"]:
+    for file in [out / (NAME + ".kicad_sch"), out / "RMX_C01.kicad_sym"]:
         lines = file.read_text().splitlines()
         for i, line in enumerate(lines):
             if 'C01_J103"' in line:
@@ -141,7 +143,7 @@ def schematic(parts):
             "\n".join(lines).replace("Standalone RMX - afx1000c", "AFX-1000C / power and rail qualification")
             + "\n"
         )
-    f = OUT / "fp-lib-table"
+    f = out / "fp-lib-table"
     f.write_text(
         f.read_text()
         .replace(
@@ -152,7 +154,7 @@ def schematic(parts):
     )
     settings = json.loads((SOURCE / "power_p03.kicad_pro").read_text())
     settings["meta"]["filename"] = NAME + ".kicad_pro"
-    (OUT / (NAME + ".kicad_pro")).write_text(json.dumps(settings, indent=2) + "\n")
+    (out / (NAME + ".kicad_pro")).write_text(json.dumps(settings, indent=2) + "\n")
 
 
 if __name__ == "__main__":

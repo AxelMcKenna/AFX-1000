@@ -19,7 +19,7 @@ def ohms(value):
     return float(token if scale == 1 else token[:-1]) * scale
 
 
-def verify(xml):
+def verify(xml, parts=None):
     root = ET.parse(xml)
     components = {c.get("ref"): c for c in root.findall("./components/comp")}
     nets = {
@@ -27,7 +27,7 @@ def verify(xml):
         for net in root.findall("./nets/net")
         for node in net.findall("node")
     }
-    for part in design():
+    for part in design() if parts is None else parts:
         r = part["ref"]
         assert components[r].findtext("value") == part["part"], r
         for pin in part["pins"]:

@@ -1,4 +1,10 @@
-# AFX-1000C   /   C03 sourcing study · C02 electronics
+# AFX-1000C   /   C04 power redesign
+
+**[C04 engineering review](c04/README.md)** · [KiCad project](c04/afx1000c.kicad_pro) · [Schematic](c04/afx1000c.kicad_sch) · [Routed PCB](c04/afx1000c.kicad_pcb) · [Parts](c04/bom.csv) · [One-unit estimate](c04/cost-check.json)
+
+The C04 prototype shares one source reference across five analogue regulators and preserves independent load monitoring. Its estimated one-unit cost of **NZ$1,613.59** includes GST and a delivery allowance. It remains over budget and has no fabrication or power-up approval. Use the separate C04 folder and checks for the new design. The C03 and C02 files below remain available for comparison.
+
+## C03 sourcing study and C02 electronics
 
 **Hold fabrication and power-up.** AFX-1000C is a separate cost-reduction experiment for the standalone AFX-1000. The original [S06/P06 pair](../../cad/engineering-06/README.md), active profile, firmware and enclosure remain unchanged. Neither the price ceiling nor audio equivalence has been demonstrated.
 
