@@ -1,4 +1,10 @@
-# AFX-1000C   /   C04 power redesign
+# AFX-1000C   /   C05 signal redesign
+
+**[C05 engineering review](c05/README.md)** · [Signal project](c05/signal/signal_main.kicad_pro) · [PCB](c05/signal/signal_main.kicad_pcb) · [Panel wiring](c05/loom.csv) · [One-unit cost](c05/cost-check.json)
+
+Pair C05 with the C04 supply and C03 panel plan. The one-unit estimate is **NZ$1,603.77** including GST and a delivery allowance. The NZ$900 ceiling and audio equivalence remain unproven. **Hold fabrication and power-up.** The ESS footprint is missing and the power protection design is incomplete.
+
+## C04 power redesign
 
 **[C04 engineering review](c04/README.md)** · [KiCad project](c04/afx1000c.kicad_pro) · [Schematic](c04/afx1000c.kicad_sch) · [Routed PCB](c04/afx1000c.kicad_pcb) · [Parts](c04/bom.csv) · [One-unit estimate](c04/cost-check.json)
 

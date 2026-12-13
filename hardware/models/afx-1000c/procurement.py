@@ -145,10 +145,11 @@ def pricing(bom, quoted=()):
     return changes, rows
 
 
-def groups_for_quote(bom):
+def groups_for_quote(bom, *, signal=None, board_path=None, omit=()):
     """Build a kitting index. Preserve every value string, footprint and board reference."""
-    signal = signal_parts()
-    board = (HW / "cad/engineering-06/signal/signal_main.kicad_pcb").read_text()
+    if signal is None:
+        signal = signal_parts()
+    board = (board_path or HW / "cad/engineering-06/signal/signal_main.kicad_pcb").read_text()
     seen = set()
     lines = defaultdict(list)
 
@@ -163,8 +164,9 @@ def groups_for_quote(bom):
     for block in board.split("\n\t(footprint ")[1:]:
         fp = read_sexpr("(footprint " + block.split("\n\t)")[0] + ")")
         ref = first(fp, "property")[2]
-        add("signal", ref, signal[ref]["value"], fp[1])
-    assert len(seen) == len(signal) == 477
+        if ref not in omit:
+            add("signal", ref, signal[ref]["value"], fp[1])
+    assert len(seen) + len(omit) == len(signal) == 477
     for c in bom:
         add("supply", c["Reference"], c["Part_or_value"], c["Footprint"])
     for c in controls():

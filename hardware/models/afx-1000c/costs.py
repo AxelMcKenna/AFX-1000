@@ -13,9 +13,10 @@ RATE = D("1.856944") * D("1.15")
 caps = {"seed": 75, "signal": 320, "supply": 170, "pcbs": 100, "panel": 100, "hardware": 55, "freight": 60}
 
 
-def estimate(bom, fitted):
+def estimate(bom, fitted, *, signal=None):
     # One DIY build, optimistic single-unit prices. USD before GST.
-    signal = signal_parts()
+    if signal is None:
+        signal = signal_parts()
     devices = Counter(c["value"] for r, c in signal.items() if "_U" in r)
     assert devices.pop("DaisySeed3") == 1
     prices = {
