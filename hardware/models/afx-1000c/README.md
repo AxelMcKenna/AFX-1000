@@ -57,3 +57,7 @@ python3 verify.py
 ```
 
 The stored monitor routes use named nets and 0.1 mm grid coordinates from the board's top left. The build preserves signal and panel source designs. Review any native CAD edits before regeneration. A passing verification run permits the recorded incomplete state and checks for regressions. It does not authorize manufacture.
+
+### S07 compatibility
+
+The separate [S07 signal candidate](https://github.com/AxelMcKenna/AFX-1000/blob/945bdbadfb531a2a693dad35aec5ff1f4ab8878e/hardware/cad/engineering-07/signal/signal_main.kicad_pcb) appeared after the branch was cut. All 24 logical rows in the interface schedule matched S07 pad numbers and net names at board SHA-256 `8d5c45c3db50caec8fbd651ca33815ef04d24d0e1a2cdc4a2e930905bd199124`. Repeat with `python3 check_signal.py /path/to/signal_main.kicad_pcb` using the same environment as above. This test covers the named electrical endpoints only. It leaves the S06 baseline in place and makes no claim about harness reach, board fit or converter performance.
