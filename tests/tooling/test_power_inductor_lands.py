@@ -23,6 +23,13 @@ class PowerInductorLandTests(unittest.TestCase):
             with patch.object(check_placement, "ROOT", root), self.assertRaises(AssertionError):
                 check_placement.audit_inductors()
 
+    def test_old_regulator_footprints_still_block_placement_acceptance(self):
+        root = check_placement.ROOT
+        _, pins = netlist(root / "generated/placement-netlist.xml")
+        with self.assertRaisesRegex(AssertionError, "component identity mismatch") as failure:
+            check_placement.mechanical(root / "power_supply.kicad_pcb", pins)
+        self.assertEqual(set(failure.exception.args[0][1]), {"U10", "U11"})
+
     def test_through_hole_header_cannot_occupy_thermal_region(self):
         root = check_placement.ROOT
         _, pins = netlist(root / "generated/placement-netlist.xml")

@@ -1,6 +1,8 @@
 # Signal PCB completion
 
-The current signal layout has **14 open connections** across thirteen LED channels and SERIAL_0. KiCad reports zero geometry and schematic ERC violations. A_U201 still needs the ES9292QPRO footprint. [KiCad project](native-routes-121/signal_main.kicad_pro) · [Routing and ground-return checks](native-routes-121/README.md)
+[Signal S06 and power P06 review](../engineering-06/README.md) · [Copper and clock comparison](../engineering-06/review.html) · [Searchable component and pin map](../engineering-06/bench.html)
+
+The current signal layout has **zero open connections among placed parts**. Ground on In1, In4 and B.Cu covers the nominal codec body at the center of its reservation. A_U201 still needs the ES9292QPRO footprint and routing. [KiCad project](../engineering-06/signal/signal_main.kicad_pro) · [Routing and ground checks](codec-support-01/README.md)
 
 ## Assembly workflow checkpoint 02
 
@@ -70,11 +72,10 @@ checkpoints. No host CAD runtime is used.
 
 ## Remaining completion work
 
-The [current signal-board DRC report](native-routes-108/drc.json) lists 21 open connections across 21 nets. Continue from this layout,
-prioritizing bounded LED escapes, ADC reference/bias/monitor paths, remaining
-bypass/output paths and the two-board digital/audio interfaces. Any new via
-requires explicit return-path proof and a retained-reference audit after native
-refill; the surface-only acceptance shortcut cannot approve a via candidate.
+The [current signal-board DRC report](../engineering-06/signal/drc.json) shows no
+open connections among placed parts. The missing codec accounts for the one
+schematic parity warning. Future via changes require explicit return-path
+verification and a retained-reference audit after native refill.
 
 A_U201 is still unplaced. The [official ESS v0.1 datasheet](https://www.esstech.com/wp-content/uploads/2026/08/ES9292_DS_v0.1.pdf)
 confirms pin identities but lacks the required revisioned package/land/stencil

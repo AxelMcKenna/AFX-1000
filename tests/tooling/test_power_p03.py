@@ -331,6 +331,26 @@ class ReplacementPower(unittest.TestCase):
         )
         self.assertIsNone(r["complete_full_temperature_maximum_f"])
 
+    def test_lt3090_dd_ground_and_current_limit_cannot_be_swapped(self):
+        from hardware.electronics.power_distribution.p03.dc_ports import check_regulator_pads, port_contract
+
+        ledger = port_contract(self.parts, self.pins)
+        ground = {row["ref"]: row["pin"] for row in ledger["local_static_current_electrodes"]}
+        for ref in ("U10", "U11"):
+            self.assertEqual(ground[ref], "8")
+            pins = copy.deepcopy(self.pins)
+            pins[ref]["3"], pins[ref]["8"] = pins[ref]["8"], pins[ref]["3"]
+            with self.assertRaises(AssertionError):
+                port_contract(self.parts, pins)
+            board = ["kicad_pcb"] + [
+                ["footprint", ["property", "Reference", ic]]
+                + [["pad", pin, ["net", "/" + net]] for pin, net in self.pins[ic].items()]
+                for ic in ("U10", "U11")
+            ]
+            check_regulator_pads(board, self.pins)
+            with self.assertRaisesRegex(ValueError, ref):
+                check_regulator_pads(board, pins)
+
     def test_cuk_ground_cathodes_cannot_be_replaced_by_an_ideal_ep_return(self):
         from hardware.electronics.power_distribution.p03.dc_ports import port_contract
 

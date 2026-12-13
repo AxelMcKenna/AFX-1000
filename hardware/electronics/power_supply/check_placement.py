@@ -42,6 +42,7 @@ def mechanical(pcb, expected):
     parts = {c["ref"]: c for c in json.loads((ROOT / "components.json").read_text())}
     actual, mounts, bodies, ep, side_counts = {}, {}, [], {}, dict(F=0, B=0)
     positions = {}
+    identities = {}
     for fp in children(tree, "footprint"):
         props = {p[1]: p[2] for p in children(fp, "property")}
         ref = props["Reference"]
@@ -53,7 +54,8 @@ def mechanical(pcb, expected):
             x, y = transform(fp, first(pads[0], "at")[1:3])
             mounts[ref] = [round(x - 100, 6), round(y - 100, 6)]
             continue
-        assert ref not in actual and fp[1] == parts[ref]["footprint"] and props["Value"] == parts[ref]["part"]
+        assert ref not in actual, (ref, "duplicate reference")
+        identities[ref] = (fp[1], props["Value"])
         actual[ref] = {}
         for pad in pads:
             number = str(pad[1])
@@ -120,6 +122,14 @@ def mechanical(pcb, expected):
                 or min(py + ph, bounds[3]) - max(py, bounds[1]) <= 0
             ), (ref, "bottom thermal region occupied", body["reference"])
         thermal[ref] = bounds
+    # Report physical conflicts even when a historical layout also has a stale
+    # footprint. Still reject every identity mismatch before returning evidence.
+    mismatches = {
+        ref: (identity, (parts[ref]["footprint"], parts[ref]["part"]))
+        for ref, identity in identities.items()
+        if identity != (parts[ref]["footprint"], parts[ref]["part"])
+    }
+    assert not mismatches, ("component identity mismatch", mismatches)
     return dict(
         revision="E24",
         pcb_sha256=sha(pcb),

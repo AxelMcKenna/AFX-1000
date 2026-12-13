@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFX-1000 · Layout comparison</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff3f6;color:#17314a;font:16px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:24px}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(22px,4vw,32px);letter-spacing:-.03em}
+h2{font-size:20px}
+small,.row span{color:#526578;font-size:14px}
+header small{font-weight:750;letter-spacing:.09em;color:#06645e}
+nav,.row,figcaption{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+nav{margin:19px 0 14px}
+select,button{cursor:pointer;border:1px solid #c3ced7;border-radius:7px;padding:9px 14px;font:inherit;color:inherit;background:#fff}
+select{flex:1;min-width:0}button{background:#153751;color:#fff;border-color:transparent}
+button:hover{background:#17565d}
+section{margin:0 0 12px;padding:18px;background:white;border:1px solid #d9e1e7;border-radius:12px;break-inside:avoid}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:13px 0}
+figure{background:#132a3b;border-radius:9px;overflow:hidden}
+figcaption{padding:8px 13px;color:white;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+figure+figure strong{color:#7fe9d5}
+svg{display:block;width:100%;background:#0b1d2c}
+footer{font-size:14px;color:#405a70}
+@media(max-width:600px){main,section{padding:12px}.pair{gap:6px}figcaption{gap:0;padding:6px;font-size:13px}nav{gap:5px}button{padding:9px}h2{font-size:17px}}
+@media print{nav{display:none}section[hidden]{display:block}svg,figure{print-color-adjust:exact}}
+</style>
+<main>
+<header><small>AFX-1000 &nbsp; / &nbsp; ENGINEERING REVIEW</small><h1>Mount clearances and ground returns</h1></header>
+<nav><button id="prev" aria-label="Previous location">←</button><select aria-label="Location" id="loc"><!--LIST--></select><button id="next" aria-label="Next location">→</button></nav>
+<div aria-live="polite"><!--VIEWS--></div>
+<footer>Front traces, via annuli and simplified drilled ground pads. Other pads, fills, inner traces and hardware are omitted. Dimensions come from the stored geometry checks. Hover over copper for net names. Fabrication remains on hold.</footer>
+</main>
+<script>
+const el=document.querySelector('#loc'),views=[...document.querySelectorAll('section')]
+function show(i){el.selectedIndex=(i+views.length)%views.length;views.forEach((v,j)=>v.hidden=j!==el.selectedIndex)}
+el.onchange=()=>show(el.selectedIndex)
+document.querySelector('#prev').onclick=()=>show(el.selectedIndex-1)
+document.querySelector('#next').onclick=()=>show(el.selectedIndex+1)
+show(0)
+</script>
+</html>

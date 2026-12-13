@@ -1,0 +1,173 @@
+<!doctype html><html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFX-1000 · S06 and P06 review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f5;color:#183044;font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1060px;margin:auto;padding:25px}
+header,.row,nav,.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1,h2,p,figure{margin:0}
+h1{letter-spacing:-.04em;font-size:clamp(23px,4vw,33px)}
+h2{font-size:20px;overflow-wrap:anywhere}
+small,footer{font-size:14px;color:#4b6474}
+b.tag{font-size:13px;color:#076b62;letter-spacing:.1em}
+button,select{font:inherit;background:white;color:#183044;cursor:pointer;border:1px solid #b9cbd4;border-radius:7px;padding:9px 12px}
+button:hover,select:hover{border-color:#137971}
+button[aria-pressed=true]{color:white;background:#152f44;border-color:#152f44}
+section{background:white;border:1px solid #cfdee5;border-radius:12px;padding:18px;margin:18px 0}
+.bar{margin:0 0 16px}
+#route{flex:1;min-width:0;max-width:100%}
+#stats,.cards{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin:12px 0}
+.cards{grid-template-columns:repeat(4,1fr)}
+.card{background:#f1f5f7;padding:10px 14px;border-radius:6px}
+.card b{font-size:20px;display:block}
+.card span{font-size:14px}
+figure{background:#10283c;border-radius:9px;margin:14px 0;padding:6px}
+svg{display:block;width:100%;overflow:visible}
+label{font-size:13px;font-weight:600;display:grid;gap:5px}
+.controls{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}
+p{font-size:15px;color:#395265}
+#status{font-size:14px;color:#476171}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.key b:before{content:'';display:inline-block;width:12px;height:12px;margin-right:7px;border-radius:2px;background:var(--ink)}
+@media(max-width:730px){main,section{padding:12px}.controls{grid-template-columns:repeat(3,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.card{padding:8px}.card b{font-size:16px}small{font-size:12px}button,select{padding:8px;font-size:14px}#stats{gap:4px}nav,.bar{gap:5px}#group{width:100%}}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#pair[hidden]{display:none}
+#pair svg{width:100%;display:block}
+@media(max-width:730px){#group,#mode{width:calc(50% - 3px)}#route{flex-basis:66%}#pair{gap:4px}#stats .card b{font-size:14px}}
+</style>
+<main>
+<header><div><b class="tag">AFX-1000 &nbsp; / &nbsp; S06 + P06</b><h1>Engineering review</h1></div>
+<nav><button id="layout" aria-pressed="true">Copper review</button><button id="clock" aria-pressed="false">Clock response</button></nav></header>
+<section id="traces">
+<div class="bar"><select id="mode" aria-label="Display"><option value="sites">Local copper</option><option value="open">Etch review</option><option value="ops">Trace edits</option></select><select id="group" aria-label="Board"><option value="signal">Signal S06</option><option value="power">Power P06</option></select>
+<button id="prev" aria-label="Previous">←</button><select id="route" aria-label="Trace operation"></select><button id="next" aria-label="Next">→</button></div>
+<div class="row"><h2 id="title"></h2><div class="key"><b style="--ink:#d87436">Previous</b><b style="--ink:#07968b">Revised</b></div></div>
+<div id="stats"></div>
+<div id="pair"><figure><svg id="old" viewBox="0 0 450 450" aria-label="Previous copper"></svg></figure><figure><svg id="current" viewBox="0 0 450 450" aria-label="Revised copper"></svg></figure></div>
+<figure id="overlay"><svg id="path" role="img" aria-label="Overlaid trace paths" viewBox="0 0 940 322"></svg></figure>
+<div class="row"><span id="status"></span><small>Board coordinates in mm · Front view</small></div>
+<p id="explain">Each view shows one routing operation in sequence. Adjacent edits may share a segment. Unrelated copper is hidden. Trace lengths sum the individual segments, including overlaps.</p>
+</section>
+<section hidden id="loads">
+<div class="row"><h2>Audio bit clock at D_U1001.35</h2><small>165.345 mm · Five vias · Two inline headers</small></div>
+<div id="controls" class="controls"></div>
+<figure><svg id="chart" role="img" aria-label="Normalized receiver voltage over time" viewBox="0 0 940 360"></svg></figure>
+<div class="cards" id="readings"></div>
+<p>Ideal lossless line with capacitive loads. The source step is normalized to 100%. Settling means remaining within ±10% through the end of the 40 ns window. The shaded band and 50% crossings are for comparing scenarios. Electrical limits require device data. A_R214 remains 33 Ω. Confirm with actual driver, package, header and stack data before changing it.</p>
+</section>
+<footer>Engineering study only. Hold fabrication and power-up. The ESS footprint, receiver waveforms and assembled hardware still need verification.</footer>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id),fmt=x=>x.toFixed(3)
+function view(clock){
+ el('loads').hidden=!clock;el('traces').hidden=clock
+ el('layout').setAttribute('aria-pressed',String(!clock));el('clock').setAttribute('aria-pressed',String(clock))
+}
+el('layout').onclick=()=>view(false);el('clock').onclick=()=>view(true)
+const svg=(id,body)=>el(id).innerHTML=body
+const line=(x,y,a,b,c)=>'<path d="M'+x+' '+y+'L'+a+' '+b+'" stroke="'+c+'"/>'
+const txt=(x,y,s,c='#b4cad9',anchor='start')=>'<text x="'+x+'" y="'+y+'" font-size="18" fill="'+c+'" text-anchor="'+anchor+'">'+s+'</text>'
+let rows
+function list(){
+ const remaining=el('mode').value==='open'
+ const work=data.sites.filter(r=>r.board===el('group').value&&r.after.pockets.length)
+ const tight=r=>Math.min(...r.after.pockets.map(p=>p.degrees))
+ el('mode').options[1].textContent='Etch review ('+work.length+')'
+ el('mode').options[1].disabled=!work.length
+ if(remaining&&!work.length)el('mode').value='sites'
+ rows=remaining&&work.length?work.sort((a,b)=>tight(a)-tight(b)):data[el('mode').value].filter(r=>r.board===el('group').value)
+ const route=el('route');route.replaceChildren(...rows.map((r,i)=>new Option(r.index+'  ·  '+r.net.split('/').pop()+'  /  '+r.layer,i)))
+ route.selectedIndex=remaining?0:rows.findIndex(r=>r.net.endsWith(rows[0].board==='signal'?'A__V5_REG':'N19_OV_OK'))
+ draw()
+}
+const opsNote=el('explain').textContent
+function renderLocal(id,r,phase,color){
+ const [x,y]=r.xy_mm,X=u=>225+100*(u-x),Y=v=>225+100*(v-y)
+ let s=''
+ for(let i=25;i<450;i+=50)s+=line(i,0,i,450,'#203c51')+line(0,i,450,i,'#203c51')
+ for(let key of ['other','own']){
+  for(let shape of r[phase][key]){
+   const d=shape.map(ring=>'M'+ring.map(([a,b])=>X(a).toFixed(2)+','+Y(b).toFixed(2)).join(' ')+'Z').join('')
+   s+='<path fill-rule="evenodd" fill="'+(key==='own'?color:'#49657b')+'" d="'+d+'"/>'
+  }
+ }
+ s+='<circle cx="225" cy="225" r="80" fill="none" stroke="white" stroke-dasharray="5 5" opacity=".8"/><circle cx="225" cy="225" r="4" stroke="#112c42" fill="white"/>'
+ for(let row of r[phase].pockets){
+  const [a,b]=row.xy_mm
+  s+='<circle cx="'+X(a)+'" cy="'+Y(b)+'" r="7" fill="none" stroke="#112c42" stroke-width="5"/><circle cx="'+X(a)+'" cy="'+Y(b)+'" r="7" fill="none" stroke="#ffed72" stroke-width="3"/>'
+ }
+ const name=(r.board==='signal'?'S0':'P0')+(phase==='before'?'5':'6')
+ svg(id,s+'<rect width="76" height="34" rx="5" x="10" y="10" fill="#112c42"/>'+txt(48,34,name,color,'middle'))
+}
+function draw(){
+ const local=el('mode').value!=='ops'
+ el('pair').hidden=!local;el('overlay').hidden=local
+ el('explain').textContent=local?'Both views show the same 4.5 mm square. The highlighted net includes filled zones. Blue-grey shows nearby copper. The dashed circle is centered on the old joint. Yellow rings mark gaps with an included angle under 90° within 0.8 mm of that joint. Check the native design for fabrication review.':opsNote
+ if(local){
+  const r=rows[el('route').selectedIndex]
+  el('title').textContent=r.net
+  el('stats').innerHTML=[['Old joint',r.degrees.toFixed(1)+'°'],['Gaps before',r.before.pockets.length],['Gaps after',r.after.pockets.length]].map(([s,t])=>'<div class="card"><small>'+s+'</small><b>'+t+'</b></div>').join('')
+  renderLocal('old',r,'before','#f4a267');renderLocal('current',r,'after','#48d8c4')
+  el('status').textContent='Center '+r.xy_mm.map(fmt).join(', ')+' mm  ·  Grid 0.5 mm'
+  if(r.after.pockets.length){
+   const tight=r.after.pockets.reduce((a,b)=>a.degrees<b.degrees?a:b)
+   el('status').textContent+='  ·  Tightest gap '+tight.degrees.toFixed(1)+'° at '+tight.xy_mm.map(fmt).join(', ')
+  }
+  return
+ }
+
+ const r=rows[el('route').selectedIndex],pts=r.before.concat(r.after).flatMap(edge=>[edge.a,edge.b]),angles=a=>a.length?Math.min(...a).toFixed(1)+'°':'Straight'
+ el('title').textContent=r.net
+ el('stats').innerHTML=[['Length before',fmt(r.before_mm)+' mm'],['Length after',fmt(r.after_mm)+' mm'],['Tightest turn',angles(r.old_angles)+' → '+(r.after.length?(r.junction==='M_R79'?'T branch':angles(r.new_angles)):'Removed')]].map(([s,t])=>'<div class="card"><small>'+s+'</small><b>'+t+'</b></div>').join('')
+ let xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2
+ let scale=Math.min(820/(Math.max(...xs)-Math.min(...xs)+r.width_mm),232/(Math.max(...ys)-Math.min(...ys)+r.width_mm))
+ const X=x=>470+(x-cx)*scale,Y=y=>152+(y-cy)*scale
+ let grid=10**Math.floor(Math.log10(130/scale))
+ if(grid*scale<40)grid*=3
+ let s=''
+ for(let x=cx;x<cx+463/scale;x+=grid)for(let sign of [-1,1])s+=line(X(cx+sign*(x-cx)),0,X(cx+sign*(x-cx)),320,'#203c51')
+ for(let y=cy;y<cy+150/scale;y+=grid)for(let sign of [-1,1])s+=line(0,Y(cy+sign*(y-cy)),940,Y(cy+sign*(y-cy)),'#203c51')
+ for(let [edges,c] of [[r.before,'#f4a267'],[r.after,'#48d8c4']]){
+  let body=''
+  for(let edge of edges){
+   const [[a,b],[u,v]]=[edge.a,edge.b]
+   body+='<path d="M'+X(a)+' '+Y(b)+'L'+X(u)+' '+Y(v)+'" stroke-width="'+(edge.w*scale)+'"/>'
+  }
+  s+='<g stroke="'+c+'" opacity=".84" stroke-linecap="round">'+body+'</g>'
+ }
+ svg('path',s+line(19,296,19+scale*grid,296,'white')+txt(28+scale*grid,302,Number(grid.toPrecision(3))+' mm')+txt(920,302,r.after.length?'Width '+r.width_mm+' mm':'Spur removed','#cfe5ed','end'))
+ el('status').textContent=r.layer+'  ·  '+r.before.length+' → '+r.after.length+' segments'
+}
+el('mode').onchange=list
+el('prev').onclick=()=>{el('route').selectedIndex=(el('route').selectedIndex+rows.length-1)%rows.length;draw()}
+el('next').onclick=()=>{el('route').selectedIndex=(el('route').selectedIndex+1)%rows.length;draw()}
+el('group').onchange=list;el('route').onchange=draw;list()
+const controls=[['z_ohm','Line Ω',70],['ps_per_mm','Delay ps/mm',7],['driver_ohm','Driver Ω',10],['each_header_pF','Header pF',1],['receiver_pF','Input pF',5],['source_rise_ns','Rise ns',.5]]
+for(let [id,label,v] of controls){
+ let l=document.createElement('label'),select=document.createElement('select')
+ select.id=id;l.textContent=label;l.append(select);el('controls').append(l)
+ for(let x of new Set(data.wave.map(row=>row[id])))select.add(new Option(x,x,false,x===v))
+ select.onchange=plot
+}
+function plot(){
+ let cases=data.wave.filter(r=>controls.every(([id])=>r[id]===+el(id).value))
+ const X=t=>100+43*t,Y=v=>305-184*v
+ let s='<rect x="57" y="'+Y(1.1)+'" width="860" height="36.8" fill="#254b54"/>'
+ for(let i=0;i<=14;i+=2)s+=line(57,Y(i/10),917,Y(i/10),'#345267')+txt(50,Y(i/10)+6,i*10+'%','#cfe5ed','end')
+ for(let t=0;t<=18;t+=2)s+=line(X(t),34,X(t),314,'#345267')+txt(X(t),336,t,'#cfe5ed','middle')
+ s+=txt(917,336,'ns','#cfe5ed','end')+txt(57,21,'Receiver voltage relative to source step')
+ el('readings').replaceChildren()
+ for(let [i,r] of cases.entries()){
+ let c=['#ffa976','#53e3d4','#bda8ff','#fae483'][i]
+ s+='<polyline points="'+r.samples.map((v,k)=>X(k/16-1)+','+Y(v/10000)).join(' ')+'" stroke="'+c+'" fill="none" stroke-width="'+(i===1?4:2.5)+'"/>'
+ let div=document.createElement('div');div.className='card';div.style.borderTop='5px solid '+c
+ div.innerHTML='<b>'+r.series_ohm+' Ω'+(i===1?' · design':'')+'</b><span>Peak '+(r.peak_fraction*100).toFixed(1)+'%<br>Settles '+r.settle10_ns.toFixed(2)+' ns<br>50% crossings '+r.half_level_crossings+'</span>'
+ el('readings').append(div)
+ }
+ svg('chart',s)
+}
+plot()
+</script>
+</html>

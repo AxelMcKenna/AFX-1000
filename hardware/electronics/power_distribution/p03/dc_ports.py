@@ -5,10 +5,12 @@ not a certified current bound or a complete board/cable electrical solution.
 AC switching charge paths remain a separate EM/measurement requirement.
 """
 
+import argparse
 import hashlib
 import json
 
 from ...common.netlists import netlist
+from ...common.sexpr import children, first, read_sexpr
 from .spec import REPO, ROOT
 
 
@@ -28,13 +30,15 @@ def port_contract(parts, pins):
         ("D4", "1"),
         ("U5", "11"),
         ("U6", "8"),
-        ("U10", "3"),
-        ("U11", "3"),
+        ("U10", "8"),
+        ("U11", "8"),
         ("J101", "2"),
         ("J20", "1"),
         ("J21", "1"),
     ]:
         assert pins[ref][pin] == "AGND", (ref, pin, "actual native return does not match DC model")
+    for ref, raw in (("U10", "RAW_N22"), ("U11", "RAW_N17")):
+        assert pins[ref]["3"] == raw, (ref, "LT3090 DD ILIM must follow IN")
     assert pins["D2"]["2"] == "CUK_NODE" and pins["D4"]["2"] == "LO_CUK_NODE"
     return dict(
         convention="Positive signed current enters native AGND copper; external input return J101.2 removes total supply current",
@@ -102,13 +106,13 @@ def port_contract(parts, pins):
             ),
             dict(
                 ref="U10",
-                pin="3",
+                pin="8",
                 signed_current_a=-0.0225,
                 scope="Conservative LT3090 ground-current allocation, not a guaranteed interpolation at actual load",
             ),
             dict(
                 ref="U11",
-                pin="3",
+                pin="8",
                 signed_current_a=-0.0225,
                 scope="Conservative LT3090 ground-current allocation, not a guaranteed interpolation at actual load",
             ),
@@ -127,16 +131,43 @@ def port_contract(parts, pins):
     )
 
 
-def generate():
-    parts, pins = netlist(ROOT / "generated/netlist.xml")
+def check_regulator_pads(board, pins):
+    """Guard against binding corrected returns to the superseded standalone layout."""
+    actual = {"U10": {}, "U11": {}}
+    for fp in children(board, "footprint"):
+        ref = next((p[2] for p in children(fp, "property") if p[1] == "Reference"), None)
+        if ref in actual:
+            for pad in children(fp, "pad"):
+                if pad[1]:
+                    net = first(pad, "net")[-1].removeprefix("/")
+                    if actual[ref].setdefault(pad[1], net) != net:
+                        raise ValueError(f"Inconsistent nets on {ref}.{pad[1]}")
+    for ref, nets in actual.items():
+        if nets != pins[ref]:
+            raise ValueError(f"{ref} LT3090 PCB differs from the schematic. "
+                             "Use --schematic-only for an unbound current ledger.")
+
+
+def generate(*, schematic_only=False):
+    sources = [ROOT / "generated/netlist.xml", ROOT / "dc_ports.py"]
+    parts, pins = netlist(sources[0])
     result = port_contract(parts, pins)
+    if schematic_only:
+        result["scope"] = "P03 schematic only. No PCB or ground matrix binding."
+        output = ROOT / "generated/dc-current-ports-schematic.json"
+    else:
+        pcb = ROOT / "power_p03.kicad_pcb"
+        check_regulator_pads(read_sexpr(pcb.read_text()), pins)
+        sources.append(pcb)
+        output = ROOT / "generated/dc-current-ports.json"
     result["source_sha256"] = {
-        str(p.relative_to(REPO)): hashlib.sha256(p.read_bytes()).hexdigest()
-        for p in [ROOT / "power_p03.kicad_pcb", ROOT / "generated/netlist.xml", ROOT / "dc_ports.py"]
+        str(p.relative_to(REPO)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources
     }
-    (ROOT / "generated/dc-current-ports.json").write_text(json.dumps(result, indent=2) + "\n")
+    output.write_text(json.dumps(result, indent=2) + "\n")
     return result
 
 
 if __name__ == "__main__":
-    generate()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--schematic-only", action="store_true")
+    generate(schematic_only=parser.parse_args().schematic_only)

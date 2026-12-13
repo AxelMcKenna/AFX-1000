@@ -33,47 +33,61 @@ Pitch travel has separate up/down ranges from 1 to 24 semitones. The extra range
 
 ## Current hardware: two main PCBs
 
-The current standalone design consolidates the earlier eight main boards into **two main custom PCBs**:
+The **S06 signal board** carries the audio circuits, controls, LED drivers and a 40-pin socket for the Daisy Seed 3. The C-shaped **P06 power and protection board** wraps around it. These two main boards replace the earlier eight-board layout. Panel boards and bought-in modules are additional.
 
-- **Signal main:** audio, converter interface, the retained **Daisy Seed 3** module, controls and LED drivers.
-- **Power/protection:** supply conversion, inlet and rail protection, monitoring, negative-rail startup and fan health, on a C-shaped board that wraps around the signal-board allocation.
+[![Front of the bare boards with the long S06 signal PCB inside the C-shaped P06 power PCB](docs/assets/hardware/afx1000-s06-p06-front.jpg)](docs/assets/hardware/afx1000-s06-p06-front.jpg)
 
-Panel boards and bought-in modules are additional; “two boards” describes the main PCB assembly, not every board in the unit.
+*Front of S06 and P06. These board views are CAD renders of the unpopulated KiCad layouts. Colors and finishes are illustrative. Select any view for full resolution.*
 
-**Daisy Seed 3 is retained.** It mounts on the signal PCB in a 40-pin socket. The redesign combines the surrounding audio/control and power/protection circuits into the two main boards.
-
-**The current design is in development and is not ready for fabrication.** The integrated schematics and partial routing are available in KiCad; routing, the ESS codec footprint, manufacturing choices and complete installed housing fit remain unfinished.
+**Hold fabrication and power-up.** S06 still needs the approved ESS ES9292QPRO land and stencil dimensions, footprint and final routing. P06 has a fully connected ten-layer option. Both boards still need manufacturing, electrical, thermal and installed fit checks.
 
 | Current board | Functions | Overall size | Checked routing status |
 | --- | --- | --- | --- |
-| [Signal main](hardware/cad/signal_completion/native-routes-135/signal_main.kicad_pro) | Audio, converter interface, Daisy processor, controls and LED drivers | 268 × 63 mm | 0 open connections, zero geometry/ERC errors, missing ESS codec footprint |
-| [Power/protection](hardware/fabrication/staging/two-board-overvoltage-reference-657/power_protection.kicad_pro) | 12 V supply, inlet, rail protection, monitoring, negative-rail startup and fan health | 320 × 181.1 mm | 235 open connections, zero geometry/parity/ERC errors, two retained isolated-reference ERC warnings |
+| [Signal main](hardware/cad/engineering-06/signal/signal_main.kicad_pro) | Audio, converter interface, Daisy processor, controls and LED drivers | 268 × 63 mm | 0 opens among placed parts, zero geometry/ERC errors, missing ESS codec footprint |
+| [Power/protection](hardware/cad/engineering-06/power/power_protection.kicad_pro) | 12 V supply, inlet, rail protection, monitoring, negative-rail startup and fan health | 320 × 181.1 mm | 10 layers, 0 open connections, zero geometry/parity/ERC errors, two retained isolated-reference ERC warnings |
 
-The signal board has 466 placed electrical footprints. A_U201 still needs the ESS codec land pattern. The A_D601 and A_D603 flyback diodes connect to their respective relay coil drivers. The 5 V via at A_D101 clears the diode solder land by 0.18 mm. [Signal routing and reference checks](hardware/cad/signal_completion/native-routes-135/README.md)
+The signal board has 466 placed electrical footprints. Ground on In1, In4 and B.Cu covers the nominal codec body at the center of the reservation. Three source resistors and four bypass capacitors now sit beside the reservation. The longer serial nets require timing review. A_U201 still requires approved package data, placement and routing. [Signal routing and reference checks](hardware/cad/signal_completion/codec-support-01/README.md)
 
-The power board has 1,086 electrical components. The 2.5 V auxiliary regulator output reaches all 230 assigned pads. KiCad checks pass for geometry and schematic parity. The paired placements match the assembly capture. Full housing fit and loaded rail performance remain open. [Power routing and reference checks](hardware/fabrication/staging/two-board-overvoltage-reference-657/README.md) · [Paired placement comparison](hardware/fabrication/staging/two-board-overvoltage-reference-657/placement.json)
-
-The earlier TBP73 AUX survey found 78 of 87 capacitor ground pins connected and 72 of 81 IC supply pins still awaiting regulator connections. Those counts describe TBP73. [TBP73 evidence](hardware/fabrication/staging/two-board-power-aux-local-distribution-native-03/final-review.json) · [AUX inventory](hardware/fabrication/staging/two-board-aux-distribution-survey-07/inventory.json)
-
-The selected housing assembly has **86 modeled roles and 169 passing scoped clearance checks under the current workflow runtime**. It includes the detailed touch module, revised touch fasteners, full nominal main-board screw/washer/nut stacks, removable lever handle and nine receiving panel-input routes. The D101 receiving envelope clears A_C105 by 0.37 mm in the updated model. Assembly process tolerances remain unqualified. See the [current mechanical evidence](hardware/cad/assembly_workflow/pcb_updates/r125/README.md). The main-mount copper audit found two SDA tracks and an LED via beneath the nominal D_H4 bearing area; the selected r107 repair clears it and adds native keepouts. See the [repair evidence and preview](hardware/cad/assembly_workflow/pcb_updates/r107/README.md). Full physical fit, printed tolerances, mounting retention and service access remain unqualified; see the [assembly workflow](hardware/cad/assembly_workflow/README.md).
+The ten-layer power option closes all 193 original opens. Thirteen power-board keepouts protect the main washer areas. P_U22 now senses the output at P_C254 through a dedicated trace. Six original thermal windows still overlap 30 rear component courtyards. Two new center layers distribute the analog 5 V supply and feed the fan input. Verify the stackup, return paths, external links and loaded rail performance before use. [Power checks](hardware/cad/engineering-06/README.md) · [Supply construction](hardware/cad/engineering-06/qualification.md) · [Eight-layer alternative with 3 opens](hardware/cad/power_completion/native-routes-3/README.md)
 
 ### Current PCB layouts
 
-These are native KiCad exports with incomplete routing and return paths. The signal image is the earlier signal03 baseline; the current signal routing project is linked above. The power preview shows the earlier TBP71 bottom copper; the linked inner layers contain the updated ground references. Click either image for its native SVG; other layers are linked below.
+[![Underside of S06 and P06 with exposed pads and routing visible through the solder mask](docs/assets/hardware/afx1000-s06-p06-back.jpg)](docs/assets/hardware/afx1000-s06-p06-back.jpg)
 
-**Signal main — Daisy Seed 3 and audio/control circuitry**
+*Back of both boards, flipped left to right. Their closest edges are [1.60 mm apart in the layout](hardware/cad/engineering-06/pair.json). Both boards are shown flat for comparison.*
 
-[![Earlier signal03 baseline: actual front copper](hardware/fabrication/staging/two-board-signal-routed-native-03/plots/front.png)](hardware/fabrication/staging/two-board-signal-routed-native-03/plots/front.svg)
+| S06 · Processor area, front | P06 · Power circuitry, back |
+| --- | --- |
+| [![S06 header rows, silkscreen and signal fan-out](docs/assets/hardware/afx1000-s06-detail.jpg)](docs/assets/hardware/afx1000-s06-detail.jpg) | [![P06 rear pads, traces and vias near the P_U22 area](docs/assets/hardware/afx1000-p06-detail.jpg)](docs/assets/hardware/afx1000-p06-detail.jpg) |
 
-[Bottom copper](hardware/fabrication/staging/two-board-signal-routed-native-03/plots/back.png) · [All layers and signal-board evidence](hardware/fabrication/staging/two-board-signal-routed-native-03/README.md)
+The [signal and fit review](hardware/cad/pcb_review_06/README.md) found ground copper between all 22 overlapping digital and analog net/layer pairs checked on S06. On P06, eight of ten rear thermal contact areas accommodate a rectangular insulator in a trial with ±0.15 mm placement error. **P_U101 and P_U22** have too little clearance in that trial. See the [contact drawings](hardware/cad/pcb_review_06/contacts.svg).
 
-**Power/protection — C-shaped board, TBP71 control routing and ground returns**
+[Signal S06 and power P06 review](hardware/cad/engineering-06/README.md) · [Copper and clock comparison](hardware/cad/engineering-06/review.html) · [Searchable component and pin map](hardware/cad/engineering-06/bench.html)
 
-[![Earlier power protection PCB: TBP71 verified checkpoint](hardware/fabrication/staging/two-board-power-aux-cap-ground-native-01/plots/back.png)](hardware/fabrication/staging/two-board-power-aux-cap-ground-native-01/plots/back.svg)
+[Etch review coordinates](hardware/cad/engineering-06/etch-review.csv) · [Clock routing](hardware/cad/engineering-06/signal/clock.svg) · [LT3045 sense, P01](hardware/cad/power_completion/kelvin-01/power.svg) · [Rear thermal contact options](hardware/cad/engineering-06/power/contact-options.svg) · [OpenSCAD fit study](hardware/cad/engineering-06/power/fit-review.scad) · [Portable checks for both review projects](hardware/cad/engineering-06/test_engineering.py)
 
-[Front copper](hardware/fabrication/staging/two-board-power-aux-cap-ground-native-01/plots/front.png) · [Bottom copper](hardware/fabrication/staging/two-board-power-aux-cap-ground-native-01/plots/back.png) · [All layers and power-board evidence](hardware/fabrication/staging/two-board-power-aux-cap-ground-native-01/README.md)
+<details>
+<summary>Outer copper plots and earlier design checks</summary>
+
+Both copper plots use the front viewpoint, including the back layers. Select a plot for its native SVG.
+
+**Signal main** · [Front copper](hardware/cad/engineering-06/signal/plots/signal_main-F_Cu.svg) · [Back copper](hardware/cad/engineering-06/signal/plots/signal_main-B_Cu.svg)
+
+[![Signal board, front copper](hardware/cad/engineering-06/signal/plots/signal_main-F_Cu.png)](hardware/cad/engineering-06/signal/plots/signal_main-F_Cu.svg)
+
+**Power and protection** · [Front copper](hardware/cad/engineering-06/power/plots/power_protection-F_Cu.svg) · [Back copper](hardware/cad/engineering-06/power/plots/power_protection-B_Cu.svg)
+
+[![Power and protection board, back copper](hardware/cad/engineering-06/power/plots/power_protection-B_Cu.png)](hardware/cad/engineering-06/power/plots/power_protection-B_Cu.svg)
+
+The earlier TBP73 AUX survey found 78 of 87 capacitor ground pins connected and 72 of 81 IC supply pins still awaiting regulator connections. Those counts describe TBP73. [TBP73 evidence](hardware/fabrication/staging/two-board-power-aux-local-distribution-native-03/final-review.json) · [AUX inventory](hardware/fabrication/staging/two-board-aux-distribution-survey-07/inventory.json)
+
+The earlier r125 housing has **86 modeled roles and 169 scoped clearance checks**. Those results predate the current PCB layouts. It includes the detailed touch module, revised touch fasteners, full nominal main-board screw/washer/nut stacks, removable lever handle and nine receiving panel-input routes. The D101 receiving envelope clears A_C105 by 0.37 mm in the updated model. Assembly process tolerances remain unqualified. See the [current mechanical evidence](hardware/cad/assembly_workflow/pcb_updates/r125/README.md). The main-mount copper audit found two SDA tracks and an LED via beneath the nominal D_H4 bearing area; the selected r107 repair clears it and adds native keepouts. See the [repair evidence and preview](hardware/cad/assembly_workflow/pcb_updates/r107/README.md). Full physical fit, printed tolerances, mounting retention and service access remain unqualified; see the [assembly workflow](hardware/cad/assembly_workflow/README.md).
+
+</details>
 
 ### Housing and fabrication status
+
+The [housing comparison](hardware/cad/engineering-06/power/mechanical-freshness.json) shows that placements have changed since the r125 capture. Update the model and repeat the 169 assembly checks before relying on the earlier clearances.
 
 The [combined assembly checks](hardware/cad/two_board_integrated_07/README.md) now include control carriers, populated sensor, revised lever and cooling. The corrected sensor ribbon and connector receiving envelopes now pass their combined checks. Use the [unified assembly workflow](hardware/cad/assembly_workflow/README.md) for the selected scene, KiCad freshness and incremental clearances. Complete wiring, actual-part receiving and fabrication qualification remain open.
 
@@ -95,7 +109,7 @@ For the lever, use the [TBH03-r5 retention add-on](hardware/cad/two_board_print_
 
 [![Current lever CAD assembly with replacement bracket, removable bearing cap and thrust shims](docs/assets/hardware/tbh03-r5-lever.png)](docs/assets/hardware/tbh03-r5-lever.png)
 
-The newer selector/display/LED/sensor carriers and lever spring/magnet assemblies have modeled verification. Complete harness integration, actual-part receiving and operating cooling remain unfinished. The CAD supports use the TBP61 placement snapshot; TBP62–66 preserve those board outlines, mounts and component positions. Both boards use a provisional eight-layer template; the manufacturing stack is not accepted.
+The newer selector/display/LED/sensor carriers and lever spring/magnet assemblies have modeled verification. Complete harness integration, actual-part receiving and operating cooling remain unfinished. The CAD supports use the TBP61 placement snapshot; TBP62–66 preserve those board outlines, mounts and component positions. The eight-layer signal layout and ten-layer power option use provisional manufacturing stacks.
 
 Remaining work includes full routing and current returns, approved ESS package/land/stencil inputs, loaded power and startup checks, AUX distribution, installed thermal and assembly qualification, exact BOM and reviewed manufacturing outputs. The [latest power-board review](hardware/fabrication/staging/two-board-overvoltage-reference-657/README.md) records the current checks; the [fabrication inventory](hardware/fabrication/README.md) retains detailed engineering history.
 

@@ -2,6 +2,10 @@
 
 The corrected U10 and U11 schematics use the LT3090 DD pin assignment. Earlier PCB layouts and their qualification records use the superseded pinout. [Negative-regulator correction and native checks](../../../fabrication/staging/lt3090-dd-pin-correction/README.md)
 
+The [schematic DC current ledger](generated/dc-current-ports-schematic.json) uses pin 8 for both LT3090 ground returns. Pin 3 is ILIM and ties to the raw input. Run `python -m hardware.electronics.power_distribution.p03.dc_ports --schematic-only` at the repository root to regenerate it. The standalone board still has the earlier pad assignments. Board-bound generation rejects that mismatch and leaves the historical dc-current-ports.json untouched. Use the [combined board review](../../../cad/power_completion/kelvin-01/README.md) for the current pad assignments.
+
+**Combined-board return paths** — The [TBP18 worklog](../../../fabrication/WORKLOG.md#u20-local-placementrouting-and-internal-port-retirement--tbp18) records removal of P_J20, P_J21 and P_J106 to place U20. The J20 and J21 return-bar entries below describe standalone P03. The ten-layer fan sheet identifies P_J23 as the source and PCB ground as the return. Qualify the replacement paths through PCB ground and revise harness, bar and support drawings before using the combined design. Neither test header is an operating source.
+
 P03 is a new complete supply for the standalone unit. It replaces the legacy
 E14 supply and the old E23 series guard; it is not a drop-in P02 implementation.
 

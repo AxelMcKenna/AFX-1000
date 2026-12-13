@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AFX-1000 · Board locator</title>
+<style>
+*{box-sizing:border-box}body{background:#101c28;color:#ecf3fa;margin:0;font:15px/1.45 system-ui,sans-serif}
+header,main,footer{max-width:1500px;margin:auto;padding:20px 3%}header,nav,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:22px;letter-spacing:-.6px}h2{font-size:20px;margin:6px 0}
+strong{color:#74e7ce}small,footer{color:#aebfd0}small{font-size:13px}.warn{color:#fbc585}
+button,input,select{background:#1c3044;border:1px solid #466179;color:inherit;border-radius:6px;padding:9px;font:inherit}
+button{cursor:pointer}input{width:100%;margin:14px 0 8px}select{max-width:100%}
+button:hover,button.active,button:focus-visible{color:#0b2031;background:#74e7ce}main{padding-top:0}
+.grid{display:grid;grid-template-columns: minmax(0,1fr) 338px;gap:18px}section,aside{border:1px solid #30485b;border-radius:12px;padding:16px;min-width:0;background:#142535}
+svg{display:block;width:100%;background:#0b1723;border-radius:6px;touch-action:manipulation;margin:12px 0}
+#main{height:clamp(260px,42vw,600px)}#detail{height:228px}.part{cursor:pointer}.part:hover{stroke:white;stroke-width:.35}
+#list{width:100%}td,th{text-align:left;vertical-align:top;border-bottom:1px solid #345066;padding:5px 3px}
+td:last-child{overflow-wrap:anywhere}table{width:100%;font-size:13px;border-collapse:collapse}
+td button{font-size:13px;text-align:left;overflow-wrap:anywhere;max-width:222px;padding:3px 5px}
+#pins{max-height:345px;overflow:auto}#desc,code{overflow-wrap:anywhere}footer{font-size:13px;padding-top:0}
+@media(max-width:850px){.grid{grid-template-columns:1fr}#main{height:310px}}
+</style>
+<header><h1><strong>AFX-1000</strong> &nbsp; Board locator</h1><nav><button id="signal">Signal S02</button><button id="power">Power P02</button></nav><span class="warn">Engineering review only · Hold fabrication</span></header>
+<main><div class="grid"><section>
+<div class="tools"><button id="front">Front</button><button id="rear">Rear · mirrored</button><button id="zoom">Zoom to part</button><button id="all">Whole board</button></div>
+<svg id="main" role="img" aria-label="Component locations"></svg>
+<div id="status"></div><p><strong>Teal</strong> highlights the selected part. Gold marks service points and connectors. Orange marks other parts on the selected net. Blue dots show new ground vias.</p>
+<small>Choose a part or search by reference, value or net. Select a pin in the table to find connections across both sides of this PCB. Switch views to inspect the opposite face. Net names are local to each board.</small>
+<p class="warn" id="note"></p>
+</section><aside>
+<label for="query">Find a component or net</label><input id="query" type="search" placeholder="Try A_J607 or LINK_BCLK">
+<select id="list" aria-label="Matching components"></select>
+<h2 id="ref"></h2><div id="desc"></div><svg id="detail" role="img" aria-label="Pad positions"></svg>
+<div id="loc"></div><p id="mark"></p>
+<div id="pins"></div>
+</aside></div></main>
+<footer>Dimensions in mm. Coordinates use KiCad’s front-view datum on both sides. Boxes approximate courtyards. The detail shows pad positions and pin numbers with simplified land shapes. Use native PCB files for dimensions, polarity, routing and assembly. The locator excludes missing A_U201.<p>PCB SHA-256 &nbsp;<code id="sha"></code></p></footer>
+<script>
+const boards=/*BOARDS*/;
+const el=id=>document.getElementById(id), ns='http://www.w3.org/2000/svg';
+let mode,board,side,chosen,net,zoom;
+function add(root,tag,attrs,text){
+ const g=document.createElementNS(ns,tag);
+ for(const key in attrs)g.setAttribute(key,attrs[key]);
+ if(text!==undefined)g.textContent=text;
+ root.append(g);return g
+}
+function X(x){return side==='F'?x:-x}
+function view(node,box,pad){
+ const [x,y,r,b]=box;
+ node.setAttribute('viewBox',[Math.min(X(x),X(r))-pad,y-pad,r-x+2*pad,b-y+2*pad].join(' '));
+}
+function rect(root,b,attrs){
+ const [u,v,r,w]=b;
+ return add(root,'rect',{x:Math.min(X(u),X(r)),y:v,width:r-u,height:w-v,rx:.18,...attrs});
+}
+function update(){
+ const q=el('query').value.trim().toLowerCase();
+ const matches=Object.keys(board.parts).filter(r=>{
+  const p=board.parts[r];
+  return [r,p.value,...p.pins.map(a=>a[1])].some(v=>v.toLowerCase().includes(q))
+ });
+ matches.sort((a,b)=>Number(b.toLowerCase()===q)-Number(a.toLowerCase()===q)||Number(!!board.parts[b].silk)-Number(!!board.parts[a].silk)||a.localeCompare(b,'en',{numeric:true}));
+ const list=el('list');list.replaceChildren();
+ for(const r of matches)list.add(new Option(r+'   ·   '+board.parts[r].value,r));
+ if(matches.includes(chosen))list.value=chosen;
+ if(!matches.length)list.add(new Option('No matching parts',''));
+ return matches
+}
+function choose(r){
+ if(!board.parts[r])return;
+ chosen=r;side=board.parts[r].side;net='';
+ if(!Array.from(el('list').options).some(o=>o.value===r)){el('query').value='';update()}
+ el('list').value=r;draw()
+}
+function start(k){
+ mode=k;board=boards[k];zoom=false;
+ el('query').value='';el('query').placeholder=k==='signal'?'A_J607 or LINK_BCLK':'P_U22 or PWR_AGND';
+ el('sha').textContent=board.sha;el('note').textContent=k==='signal'?'A_U201 is absent. The dashed square marks the codec reservation.':'N_U19 and N_U24 use negative-rail references on pin 4. Check the schematic before probing.';
+ update();choose(k==='signal'?'A_J607':'P_U22')
+}
+function draw(){
+ const main=el('main'),d=el('detail'),part=board.parts[chosen],outline=board.outline;
+ main.replaceChildren();d.replaceChildren();
+ for(const key of ['signal','power','front','rear','zoom'])el(key).classList.toggle('active',key===mode||key===(side==='F'?'front':'rear')||key==='zoom'&&zoom);
+ const xs=outline.map(q=>q[0]),ys=outline.map(q=>q[1]);
+ view(main,zoom?part.case:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)],zoom?10:3);
+ add(main,'polygon',{points:outline.map(([x,y])=>X(x)+','+y).join(' '),fill:'#123c40',stroke:'#81babb','stroke-width':.3});
+ if(mode==='signal')rect(main,[84,64,100,80],{fill:'none',stroke:'#efad64','stroke-width':.4,'stroke-dasharray':'1 1'});
+ let seen=0,total=0;
+ for(const [ref,p] of Object.entries(board.parts)){
+  const match=net&&p.pins.some(a=>a[1]===net);
+  if(match)total++;
+  if(p.side!==side)continue;
+  if(match)seen++;
+  const color=chosen===ref?'#61f4d2':match?'#ff8850':p.silk?'#dfb768':'#5d8891';
+  const g=rect(main,p.case,{class:'part',fill:color,stroke:'#0b2630','stroke-width':.13,opacity:!net||match||chosen===ref?1:.38});
+  add(g,'title',{},ref+' · '+p.value);g.onclick=()=>choose(ref);
+ }
+ for(const [x,y] of board.stitches)add(main,'circle',{cx:X(x),cy:y,r:.42,fill:'#63bfff',stroke:'#eef','stroke-width':.11});
+ rect(main,part.case,{fill:'none',stroke:'#95ffe4','stroke-width':zoom?.18:.55,'stroke-dasharray':part.side===side?'none':'1 .6','pointer-events':'none'});
+ el('status').textContent=net?net+' · '+seen+' of '+total+' connected components on this face':chosen+' · '+(side===part.side?'selected':'opposite face, shown dashed');
+ el('ref').textContent=chosen+' · '+(part.side==='F'?'Front':'Rear');el('desc').textContent=part.value;
+ view(d,part.case,1);
+ rect(d,part.case,{fill:'#143d47',stroke:'#4d8088','stroke-width':.06});
+ const table=document.createElement('table');table.innerHTML='<thead><tr><th>Pin</th><th>PCB net</th></tr></thead>';
+ for(const [pin,n,x,y,w,h,hole] of part.pins){
+  const c=net&&n===net?'#ff8954':pin==='1'?'#64e6cd':'#d7b677';
+  rect(d,[x-w/2,y-h/2,x+w/2,y+h/2],{fill:c,stroke:'#122', 'stroke-width':.025});
+  if(hole)add(d,'circle',{cx:X(x),cy:y,r:hole/2,fill:'#9eb1b4'});
+  if(!pin)continue;
+  add(d,'text',{x:X(x),y:y+.02,'dominant-baseline':'central','text-anchor':'middle','font-size':Math.min(.82,.78*h,1.25*w/pin.length),'font-weight':700,fill:'#0b1923'},pin);
+  const row=table.insertRow();row.insertCell().textContent=pin;
+  const button=document.createElement('button');button.textContent=n||'Unassigned';button.disabled=!n;
+  button.className=net&&net===n?'active':'';button.onclick=()=>{net=net===n?'':n;zoom=false;draw()};
+  row.insertCell().append(button);
+ }
+ el('pins').replaceChildren(table);
+ el('loc').textContent='Origin   X '+part.origin[0].toFixed(2)+'    Y '+part.origin[1].toFixed(2)+' mm';
+ el('mark').textContent=part.silk?'Legend · '+part.silk.text+' · '+(part.silk.side==='F'?'front':'rear'):'See the fabrication drawing for the reference.';
+}
+for(const k of ['signal','power'])el(k).onclick=()=>start(k);
+el('query').oninput=()=>{const a=update();if(a.length===1||a[0]?.toLowerCase()===el('query').value.toLowerCase())choose(a[0]);else el('list').selectedIndex=-1};
+el('query').onkeydown=e=>{if(e.key==='Enter')choose(update()[0])};
+el('list').onchange=()=>choose(el('list').value);
+el('front').onclick=()=>{side='F';draw()};el('rear').onclick=()=>{side='B';draw()};
+el('zoom').onclick=()=>{zoom=!zoom;draw()};el('all').onclick=()=>{zoom=false;net='';draw()};
+start('signal');
+</script></html>
