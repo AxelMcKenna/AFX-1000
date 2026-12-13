@@ -12,6 +12,10 @@
 
 Use it with rekordbox through app capture or an audio interface. The effects and factory drums are original implementations. Matching the reference unit's sound, timing and full feature set is still work in progress.
 
+[![AFX-1000 assembled concept with the effect controls, meters and release lever](docs/assets/hardware/afx1000-complete.jpg)](docs/assets/hardware/afx1000-complete.jpg)
+
+*Assembled CAD concept with proposed finishes and panel artwork.* [Exploded view](#assembled-and-exploded-views) · [Panel lighting](#panel-lighting) · [Codec close-ups](#ess-codec-routing-trial) · [PCB layouts](#current-hardware-two-main-pcbs)
+
 ## What's in it
 
 - **Scene FX:** BPF Echo, Echo, Noise, Spiral Up, Reverb Up, HPF Echo, LPF Echo, Crush Echo, Spiral Down and Reverb Down.
@@ -30,6 +34,40 @@ Overdub runs a four-beat pattern. Each bank holds 16 seconds of audio; slot 1 su
 Rebuilt kick, snare, clap and hat voices, with independent gain, decay and envelope choices. Noise now has a resonant filter sweep, shaped modulation and a damped echo return. Faster pitched playback uses a band-limited reader; a linked stereo peak limiter catches output overshoots.
 
 Pitch travel has separate up/down ranges from 1 to 24 semitones. The extra range is a project extension. These changes are implemented, but have not been matched against recordings of an RMX-1000. [DSP notes](docs/dsp-model.md) cover the details and limits.
+
+## Assembled and exploded views
+
+The exploded view separates the control surface into three groups. From the top down, the knobs and keys sit above the faceplate, then the guide and control carriers. The long signal board nests inside the C-shaped power board. The tray carries the lever mechanism and cooling hardware.
+
+[![Exploded CAD view with the controls, faceplate, guide, two main PCBs and base separated vertically](docs/assets/hardware/afx1000-exploded.jpg)](docs/assets/hardware/afx1000-exploded.jpg)
+
+| Inside the chassis | Rear connections |
+| --- | --- |
+| [![S06 and P06 in the open tray, with simplified components and the lever on the right](docs/assets/hardware/afx1000-installed.jpg)](docs/assets/hardware/afx1000-installed.jpg) | [![Rear panel with illustrative audio, service and power connectors](docs/assets/hardware/afx1000-ports.jpg)](docs/assets/hardware/afx1000-ports.jpg) |
+
+These renders combine the [mechanical assembly](hardware/cad/assembly_workflow/README.md) with the S06 and P06 boards. Component bodies, connectors, markings and finishes are illustrative. Wiring and the pending ESS footprint are omitted. The exploded spacing is for visibility.
+
+### Panel lighting
+
+[![Low-light concept with green button indicators and meters, a blue Scene FX ring and the yellow BPM display reading 128](docs/assets/hardware/afx1000-lights.jpg)](docs/assets/hardware/afx1000-lights.jpg)
+
+[Interactive panel and CAD gallery](hardware/cad/studio/viewer.html) · [LED channel map](hardware/electronics/led_driver/generated/channel-map.csv) · [Panel wiring](hardware/cad/two_board_controls_04/panel_electrical/README.md) · [LED driver thermal pads](hardware/cad/studio/driver-pads.svg)
+
+Download the HTML file and open it locally. Toggle individual buttons, adjust the two meters, select a bank, set the tempo or change the ring color. The channel test shows the S06 driver output and header pin for each of the 96 channels.
+
+The example uses green LEDs behind 25 translucent keys, two 20-step meters and four bank indicators. TAP, NUDGE ± and BANK remain unlit. Three yellow digits display the tempo. All eight Scene FX emitters share one RGB setting. The X-Pad markings are printed. Brightness, diffusion and color balance still need prototype testing.
+
+## ESS codec routing trial
+
+[![CAD close-up of A_U201 on the experimental signal board with its pin 1 marker and 48 perimeter connections](docs/assets/hardware/afx1000-codec-mounted.jpg)](docs/assets/hardware/afx1000-codec-mounted.jpg)
+
+| Front · Exposed pad and nine thermal vias | Back · Ground copper and clock resistors |
+| --- | --- |
+| [![Bare codec footprint, signal traces and nine thermal via holes](docs/assets/hardware/afx1000-codec-lands.jpg)](docs/assets/hardware/afx1000-codec-lands.jpg) | [![Underside of the codec area showing the ground pour, vias and nearby components](docs/assets/hardware/afx1000-codec-back.jpg)](docs/assets/hardware/afx1000-codec-back.jpg) |
+
+The experimental layout adds A_U201 to a copy of S06. KiCad found zero open connections, design-rule violations or schematic mismatches after refilling and reopening the board. The [offline gallery](hardware/cad/studio/viewer.html) lets you select any of the 49 pads in the **Codec** tab to see its pin function and net.
+
+**Hold fabrication.** These CAD renders use the trial board’s copper, holes, solder mask and silkscreen. Component bodies, markings and finishes are illustrative. The trial combines the [ES9292QPRO pinout](https://www.esstech.com/wp-content/uploads/2026/08/ES9292_DS_v0.1.pdf#page=12) with unconfirmed dimensions from the [ES9291Q drawing](https://www.esstech.com/wp-content/uploads/2026/10/ES9291_DS_v0.3.1.pdf#page=173). The S06 project below retains the original codec reservation.
 
 ## Current hardware: two main PCBs
 
@@ -61,6 +99,8 @@ The ten-layer power option closes all 193 original opens. Thirteen power-board k
 | [![S06 header rows, silkscreen and signal fan-out](docs/assets/hardware/afx1000-s06-detail.jpg)](docs/assets/hardware/afx1000-s06-detail.jpg) | [![P06 rear pads, traces and vias near the P_U22 area](docs/assets/hardware/afx1000-p06-detail.jpg)](docs/assets/hardware/afx1000-p06-detail.jpg) |
 
 The [signal and fit review](hardware/cad/pcb_review_06/README.md) found ground copper between all 22 overlapping digital and analog net/layer pairs checked on S06. On P06, eight of ten rear thermal contact areas accommodate a rectangular insulator in a trial with ±0.15 mm placement error. **P_U101 and P_U22** have too little clearance in that trial. See the [contact drawings](hardware/cad/pcb_review_06/contacts.svg).
+
+A separate P06 contact trial moves two rear capacitors and a resistor. Rectangles fit all ten sites under the same placement assumption. Both new contacts sit off center, and the P_U22 contact spans two traces with no rear ground fill beneath it. Check insulation, heat transfer and installed clearances before adoption. The power board shown above is the original P06.
 
 [Signal S06 and power P06 review](hardware/cad/engineering-06/README.md) · [Copper and clock comparison](hardware/cad/engineering-06/review.html) · [Searchable component and pin map](hardware/cad/engineering-06/bench.html)
 
@@ -95,19 +135,19 @@ For the earlier sealed unpowered prototype, start with the [print-first kit](har
 
 The sealed [TBH01 r6 housing package](hardware/cad/two_board_print_01/README.md) is available for an **unpowered fit prototype**, with 67 checked STL designs, actual PCB supports, a removable lid and bolted split parts. [Download the print package](hardware/cad/two_board_print_01/TBH01-r6-print-package.zip). This sealed r6 archive is a historical fit-prototype snapshot; it does not include the latest selected touch mounts or removable lever. The largest split part is **175 × 192.4 × 43.6 mm**, before brim. Printer compatibility and print duration require the actual printer and material.
 
-**Sealed r6 housing CAD renders** — generated from the delivered r6 STL geometry. Controls and fasteners are omitted; these views show the unpowered fit prototype.
+**Sealed r6 housing CAD renders** show the earlier unpowered fit prototype from the delivered STL files. Controls and fasteners are omitted.
 
-[![Assembled r6 housing with control-panel apertures, viewed from the front](docs/assets/hardware/tbh01-r6-front.png)](docs/assets/hardware/tbh01-r6-front.png)
+[![Assembled r6 housing with control-panel apertures, viewed from the front](docs/assets/hardware/afx1000-cad-front.jpg)](docs/assets/hardware/afx1000-cad-front.jpg)
 
 | Rear connector panel | Open shell and PCB supports |
 | --- | --- |
-| [![Rear view of the r6 housing and removable connector panel](docs/assets/hardware/tbh01-r6-rear.png)](docs/assets/hardware/tbh01-r6-rear.png) | [![Open r6 housing showing the internal mounting posts](docs/assets/hardware/tbh01-r6-open.png)](docs/assets/hardware/tbh01-r6-open.png) |
+| [![Rear view of the r6 housing and removable connector panel](docs/assets/hardware/afx1000-cad-rear.jpg)](docs/assets/hardware/afx1000-cad-rear.jpg) | [![Open r6 housing showing the internal mounting posts](docs/assets/hardware/afx1000-cad-open.jpg)](docs/assets/hardware/afx1000-cad-open.jpg) |
 
 [Housing and two-board placement overview](hardware/cad/two_board_print_01/preview-r6.png)
 
 For the lever, use the [TBH03-r5 retention add-on](hardware/cad/two_board_print_03/TBH03-lever-retention-r5.zip) and its [assembly instructions](hardware/cad/two_board_print_03/README.md). Its replacement bracket and removable bearing cap replace the original r6 lever bracket and provide a checked rigid assembly path. Fourteen delivered STLs, fifteen clearance/assembly checks and four retention/stop checks pass independent review. The housing and lever arm remain unchanged.
 
-[![Current lever CAD assembly with replacement bracket, removable bearing cap and thrust shims](docs/assets/hardware/tbh03-r5-lever.png)](docs/assets/hardware/tbh03-r5-lever.png)
+[![R5 lever CAD assembly with replacement bracket, removable bearing cap and thrust shims](docs/assets/hardware/afx1000-cad-lever.jpg)](docs/assets/hardware/afx1000-cad-lever.jpg)
 
 The newer selector/display/LED/sensor carriers and lever spring/magnet assemblies have modeled verification. Complete harness integration, actual-part receiving and operating cooling remain unfinished. The CAD supports use the TBP61 placement snapshot; TBP62–66 preserve those board outlines, mounts and component positions. The eight-layer signal layout and ten-layer power option use provisional manufacturing stacks.
 

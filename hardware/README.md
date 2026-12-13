@@ -2,9 +2,27 @@
 
 [Signal S06 and power P06 review](cad/engineering-06/README.md) · [Copper and clock comparison](cad/engineering-06/review.html) · [Searchable component and pin map](cad/engineering-06/bench.html)
 
+[![Assembled AFX-1000 CAD concept](../docs/assets/hardware/afx1000-complete.jpg)](../docs/assets/hardware/afx1000-complete.jpg)
+
+[Exploded and internal views](../README.md#assembled-and-exploded-views) · [Illuminated panel](../README.md#panel-lighting) · [Interactive LED test and gallery](cad/studio/viewer.html) · [Codec close-ups](../README.md#ess-codec-routing-trial)
+
+These CAD views use illustrative panel graphics, component bodies and lighting. Download the interactive HTML file to inspect the 96 driver channels offline.
+
 [![S06 and P06 bare boards, front CAD render](../docs/assets/hardware/afx1000-s06-p06-front.jpg)](../docs/assets/hardware/afx1000-s06-p06-front.jpg)
 
 [Front, back and close-up renders](../README.md#current-hardware-two-main-pcbs) · [Signal routing and rear contact checks](cad/pcb_review_06/README.md)
+
+### ESS codec routing trial
+
+[![ES9292QPRO trial on a copy of the signal board](../docs/assets/hardware/afx1000-codec-mounted.jpg)](../README.md#ess-codec-routing-trial)
+
+| Front lands | Rear copper |
+| --- | --- |
+| [![Trial pad 49 and nine thermal vias](../docs/assets/hardware/afx1000-codec-lands.jpg)](../docs/assets/hardware/afx1000-codec-lands.jpg) | [![Trial board underside](../docs/assets/hardware/afx1000-codec-back.jpg)](../docs/assets/hardware/afx1000-codec-back.jpg) |
+
+The trial passed KiCad design-rule and schematic checks. The gallery’s **Codec** tab shows the 49 pin assignments. The package dimensions still need ESS confirmation. These CAD views show a separate layout study. The S06 project retains its codec reservation.
+
+## Board projects
 
 Browse the [current designs](fabrication/active/README.md),
 [retained experiments](fabrication/experiments/README.md), or
