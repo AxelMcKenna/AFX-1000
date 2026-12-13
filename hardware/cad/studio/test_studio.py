@@ -64,14 +64,16 @@ class Panel(unittest.TestCase):
     def test_codec(self):
         from hashlib import sha256
 
-        path = HERE.parent / "ess9292_routing/signal/signal_main.kicad_pcb"
+        path = HERE.parent / "engineering-07/signal/signal_main.kicad_pcb"
         digest = sha256(path.read_bytes()).hexdigest()
         info = json.loads((HERE / "codec-review.json").read_text())
         self.assertEqual(info["signal_sha256"], digest)
         self.assertEqual(len(info["ground_vias_under_body"]), 9)
         self.assertEqual(info["other_vias_under_body"], 0)
         rows = [r for r in info["nearby"] if "full_ground_layers" in r]
-        self.assertEqual(len(rows), 29)
+        self.assertEqual(len(rows), 26)
+        audit = json.loads((HERE.parent / "engineering-07/audit.json").read_text())
+        self.assertEqual(info, audit["planes"])
         self.assertTrue(all(r["full_ground_layers"] for r in rows))
         projections = json.loads((HERE / "codec-pins.json").read_text())
         self.assertEqual(projections["sha256"], digest)
@@ -91,6 +93,12 @@ class Panel(unittest.TestCase):
             build(tmp, IMAGES, out, PANEL)
             self.assertEqual(out.read_bytes(), (HERE / "viewer.html").read_bytes())
             self.assertEqual(out.read_text().count("data:image/jpeg;base64,"), len(NAMES))
+
+            # Reject the archived S06 image even if it has the candidate filename.
+            old = IMAGES / "afx1000-s06-p06-front.jpg"
+            (tmp / "afx1000-s07-p06-front.jpg").write_bytes(old.read_bytes())
+            with self.assertRaisesRegex(ValueError, "Re-render s07-p06-front"):
+                build(tmp, tmp, out, PANEL)
 
     def test_documents(self):
         docs = (ROOT / "README.md").read_text()

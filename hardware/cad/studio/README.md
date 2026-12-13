@@ -18,7 +18,7 @@ The example shows 128 BPM, input and output levels of 16 and 12 steps, and bank 
 
 The colors represent the selected emitter families. The render approximates light passing through translucent parts. The viewer overlays indicators on an unlit orthographic render. Its channel test can show arbitrary combinations independent of firmware. The printed X-Pad scale has no lighting channel. Check diffusion, contrast, LED current sharing, heat and brightness on hardware.
 
-## LED driver assembly
+## LED driver assembly on the S06 baseline
 
 [![Front view of the four TLC5947 footprints with 21 drill positions, exposed copper and paste apertures](driver-pads.svg)](driver-pads.svg)
 
@@ -26,15 +26,23 @@ Each driver has a 5.2 × 11 mm ground land under pad 33. The central 3.04 × 3.7
 
 Review the [via treatment, stencil and inspection plan](../engineering-06/qualification.md#four-led-driver-exposed-pads) with the assembler. Check solder transfer, voiding under pad 33 and temperature rise on a prototype. An all-on pattern in the viewer is a visual reference and establishes no safe hardware current or duty cycle.
 
+## S07 and P06
+
+The **PCBs** tab shows both sides of the [S07 and P06 candidates](../engineering-07/README.md), followed by details of the codec routing and rear thermal contact area. Click a view to zoom. The S07 project still carries the inherited “SIGNAL S06” front silkscreen. Its S07 trial warning is on the drawing layer.
+
+[![S07 and the P06 rear contact trial, front](../../../docs/assets/hardware/afx1000-s07-p06-front.jpg)](../../../docs/assets/hardware/afx1000-s07-p06-front.jpg)
+
+The board renderer extracts both outlines, 1,737 signal drills, 3,458 power drills and both outer layer plots from the KiCad files in the [assembly review](../engineering-07/assembly.json). The gallery builder checks the board hashes in the bare-board, installed, exploded and codec images.
+
 ## Codec trial close-ups
 
-The **Codec** tab places all 49 selectable pads over the bare copper using the camera projection from Blender. Select a pad to see the corresponding S06 function and net. The [trial project](../ess9292_routing/README.md) is a separate layout. The main assembly and installed views still show the original pair.
+The **Codec** tab places all 49 selectable pads over the bare copper using the camera projection from Blender. Select a pad to see its schematic function and net. The S07 check compares all 49 assignments against the [original pin mapping](../ess9292_trial/review.json).
 
-The three close-ups use A_U201 and a 44 mm square of its actual trial board, including the outer copper, mask, silkscreen and drilled geometry. The viewer checks each JPEG against the board hash stored by Blender. The molded body, laser marking, pin 1 dot, solder, open bores and nearby passive bodies are illustrative. The [mechanical proxy](../ess9292_trial/README.md) and via treatment remain unqualified.
+The three close-ups use A_U201 and a 44 mm square of S07, including the outer copper, mask, silkscreen and drilled geometry. The molded body, laser marking, pin 1 dot, solder, open bores and nearby passive bodies are illustrative. The [mechanical proxy](../ess9292_trial/README.md) and via treatment remain unqualified.
 
 [![Codec trial with illustrative component bodies](../../../docs/assets/hardware/afx1000-codec-mounted.jpg)](../../../docs/assets/hardware/afx1000-codec-mounted.jpg)
 
-[The independent screen](codec-review.json) found intervening saved ground fill at all 29 overlapping digital and analog net/layer pairs in the selected net set. This uses the same projection as the [S06 comparison](../pcb_review_06/README.md). The screen includes 10 digital paths. It does not establish crosstalk or return impedance.
+[The independent screen](codec-review.json) found intervening saved ground fill at all 26 overlapping digital and analog net/layer pairs in the selected net set. This uses the same projection as the [S06 comparison](../pcb_review_06/README.md). The screen includes 10 digital paths. It does not establish crosstalk or return impedance.
 
 | From the codec to the resistor | Planar length, mm | Length outside projected reference fill, mm | Signal via to nearest ground via, mm |
 | --- | ---: | ---: | ---: |
@@ -53,10 +61,10 @@ Lengths sum trace centerlines and exclude travel through vias. For these three r
 | Removable controls | Keycaps, knobs, selector tabs and lever handle |
 | Faceplate | Lid, light guides, display window, mounting hardware and proposed artwork |
 | Controls | Guide, carriers, switch mechanisms and selector supports |
-| Main PCBs | S06 at 6.75 mm and P06 at 7.90 mm above the housing datum, before view separation |
+| Main PCBs | S07 at 6.75 mm and the P06 contact trial at 7.90 mm above the housing datum, before view separation |
 | Chassis | Cooling shell, rear panel, cooling frames, lever and sensor assembly |
 
-The renders use the [installed mechanical roles](../assembly_workflow/verification/main-fasteners-r2/registry.json), the [housing control coordinates](../two_board_print_01/captured.scad) and the [S06/P06 boards](../engineering-06/README.md). The exploded view moves the groups vertically for visibility. It does not establish a removal sequence. The closed views omit concealed carriers. The illuminated panel, control legends, fastener details, rear connectors, fans and screen wires include illustrative geometry. The open views simplify cooling hardware and omit screen wires. Front-side electronic bodies use the S06/P06 locator's courtyard bounds, pin positions and package categories. Heights and details are approximate. Rear component bodies, loose wiring and the unresolved ESS footprint are omitted.
+The renders use the [installed mechanical roles](../assembly_workflow/verification/main-fasteners-r2/registry.json), the [housing control coordinates](../two_board_print_01/captured.scad) and the [S07 and P06 candidates](../engineering-07/README.md). The exploded view moves the groups vertically for visibility. It does not establish a removal sequence. The closed views omit concealed carriers. The illuminated panel, control legends, fastener details, rear connectors, fans and screen wires include illustrative geometry. The open views simplify cooling hardware and omit screen wires. Front-side electronic bodies use the candidates’ courtyard bounds, pad positions and package categories. Heights and details are approximate. The open assembly views show the provisional ESS package and omit rear component bodies and loose wiring.
 
 The [r6 housing](../two_board_print_01/README.md) and [r5 lever](../two_board_print_03/README.md) stills preserve the earlier unpowered prototype designs. They are distinct from the current integrated concept. The rendering process uses temporary visual meshes, including a non-manifold warning on the combined button mechanism export in OpenSCAD 2021.01. Use the original sources for engineering. The archived housing clearance checks predate S06/P06. These illustrations give no new fit, fabrication, thermal or power-up approval.
 
@@ -71,11 +79,14 @@ studio=hardware/cad/studio
 work=$(mktemp -d)
 assets=docs/assets/hardware
 python "$studio/export.py" "$work/mesh"
-for board in signal power; do
-  for mode in mesh F; do
-    python hardware/cad/pcb_review_06/prepare.py "$board" "$work" "$mode"
-  done
-done
+python "$studio/boards.py" "$work"
+render_board() {
+  "$BLENDER_PYTHON" hardware/cad/pcb_review_06/render.py -- "$work" "$1" "$2" 32 "$assets/afx1000-$3.jpg"
+}
+render_board pair 2400 s07-p06-front
+render_board pairback 2400 s07-p06-back
+render_board s07detail 1550 s07-detail
+render_board pairbackdetail07 1550 p06-contact-detail
 render_view() {
   "$BLENDER_PYTHON" "$studio/studio.py" -- "$work" "$1" "$2" "$3" "$assets/afx1000-$4.jpg"
 }

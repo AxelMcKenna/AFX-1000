@@ -1,6 +1,6 @@
 # AFX-1000 standalone hardware
 
-[Signal S06 and power P06 review](cad/engineering-06/README.md) · [Copper and clock comparison](cad/engineering-06/review.html) · [Searchable component and pin map](cad/engineering-06/bench.html)
+[S07 and P06 candidates](cad/engineering-07/README.md) · [Earlier S06 and P06 review](cad/engineering-06/README.md) · [Copper and clock comparison](cad/engineering-06/review.html) · [Searchable component and pin map](cad/engineering-06/bench.html)
 
 [![Assembled AFX-1000 CAD concept](../docs/assets/hardware/afx1000-complete.jpg)](../docs/assets/hardware/afx1000-complete.jpg)
 
@@ -8,19 +8,19 @@
 
 These CAD views use illustrative panel graphics, component bodies and lighting. Download the interactive HTML file to inspect the 96 driver channels offline.
 
-[![S06 and P06 bare boards, front CAD render](../docs/assets/hardware/afx1000-s06-p06-front.jpg)](../docs/assets/hardware/afx1000-s06-p06-front.jpg)
+[![S07 and the P06 contact trial, front CAD render](../docs/assets/hardware/afx1000-s07-p06-front.jpg)](../docs/assets/hardware/afx1000-s07-p06-front.jpg)
 
-[Front, back and close-up renders](../README.md#current-hardware-two-main-pcbs) · [Signal routing and rear contact checks](cad/pcb_review_06/README.md)
+[Front, back and close-up renders](../README.md#current-hardware-two-main-pcbs) · [Signal routing](cad/engineering-07/README.md) · [Rear contact checks](cad/p06_contact_trial/README.md)
 
 ### ESS codec routing trial
 
-[![ES9292QPRO trial on a copy of the signal board](../docs/assets/hardware/afx1000-codec-mounted.jpg)](../README.md#ess-codec-routing-trial)
+[![Provisional ES9292QPRO package on S07](../docs/assets/hardware/afx1000-codec-mounted.jpg)](../README.md#ess-codec-routing-trial)
 
 | Front lands | Rear copper |
 | --- | --- |
-| [![Trial pad 49 and nine thermal vias](../docs/assets/hardware/afx1000-codec-lands.jpg)](../docs/assets/hardware/afx1000-codec-lands.jpg) | [![Trial board underside](../docs/assets/hardware/afx1000-codec-back.jpg)](../docs/assets/hardware/afx1000-codec-back.jpg) |
+| [![Trial pad 49 and nine thermal vias](../docs/assets/hardware/afx1000-codec-lands.jpg)](../docs/assets/hardware/afx1000-codec-lands.jpg) | [![S07 reference capacitors on the back](../docs/assets/hardware/afx1000-codec-back.jpg)](../docs/assets/hardware/afx1000-codec-back.jpg) |
 
-The trial passed KiCad design-rule and schematic checks. The gallery’s **Codec** tab shows the 49 pin assignments. The package dimensions still need ESS confirmation. These CAD views show a separate layout study. The S06 project retains its codec reservation.
+The trial passed KiCad design-rule and schematic checks. The gallery’s **Codec** tab shows the 49 pin assignments. The package dimensions still need ESS confirmation. The renders show S07 with a provisional package. The archived S06 project retains its codec reservation.
 
 ## Board projects
 
@@ -32,12 +32,12 @@ The current design uses **two main custom PCBs with a retained Daisy Seed 3 modu
 
 **The design is not ready for fabrication.** See the [current project index](fabrication/active/README.md) for the latest routing and verification results.
 
-| Main PCB | Functions | Overall size | Current project |
+| Main PCB | Functions | Overall size | Candidate shown |
 | --- | --- | --- | --- |
-| Signal main | Audio, converter interface, Daisy Seed 3 in a 40-pin socket, controls and LED drivers | 268 × 63 mm | [KiCad project](cad/engineering-06/signal/signal_main.kicad_pro) · [Review](cad/engineering-06/README.md) |
-| Power/protection | Supply conversion, inlet and rail protection, monitoring, negative-rail startup and fan health | 320 × 181.1 mm, C-shaped | [KiCad project](cad/engineering-06/power/power_protection.kicad_pro) · [Review](cad/engineering-06/README.md) |
+| Signal main | Audio, converter interface, Daisy Seed 3 in a 40-pin socket, controls and LED drivers | 268 × 63 mm | [KiCad project](cad/engineering-07/signal/signal_main.kicad_pro) · [S07 review](cad/engineering-07/README.md) |
+| Power/protection | Supply conversion, inlet and rail protection, monitoring, negative-rail startup and fan health | 320 × 181.1 mm, C-shaped | [KiCad project](cad/p06_contact_trial/power/power_protection.kicad_pro) · [P06 contact trial](cad/p06_contact_trial/README.md) |
 
-KiCad reports **zero open connections** on the ten-layer power option and **zero among placed parts** on the eight-layer signal board. The signal board still needs the ES9292QPRO footprint and routing. Both projects require electrical, manufacturing and mechanical review.
+KiCad reports **zero open connections** on the ten-layer P06 contact trial and eight-layer S07 signal board. The routed ES9292QPRO footprint uses unconfirmed dimensions. Both projects require electrical, manufacturing and mechanical review.
 
 Start with the [print-first kit](cad/two_board_print_02/TBH01-r6-print-first-kit.zip) and [print order](cad/two_board_print_02/README.md): test the four core coupons, then print the tray before the lid. The minimum case uses three one-piece parts or twelve split pieces.
 

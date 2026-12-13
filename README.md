@@ -43,9 +43,9 @@ The exploded view separates the control surface into three groups. From the top 
 
 | Inside the chassis | Rear connections |
 | --- | --- |
-| [![S06 and P06 in the open tray, with simplified components and the lever on the right](docs/assets/hardware/afx1000-installed.jpg)](docs/assets/hardware/afx1000-installed.jpg) | [![Rear panel with illustrative audio, service and power connectors](docs/assets/hardware/afx1000-ports.jpg)](docs/assets/hardware/afx1000-ports.jpg) |
+| [![S07 and the P06 contact trial in the open tray, with simplified components and the lever on the right](docs/assets/hardware/afx1000-installed.jpg)](docs/assets/hardware/afx1000-installed.jpg) | [![Rear panel with illustrative audio, service and power connectors](docs/assets/hardware/afx1000-ports.jpg)](docs/assets/hardware/afx1000-ports.jpg) |
 
-These renders combine the [mechanical assembly](hardware/cad/assembly_workflow/README.md) with the S06 and P06 boards. Component bodies, connectors, markings and finishes are illustrative. Wiring and the pending ESS footprint are omitted. The exploded spacing is for visibility.
+These renders combine the [mechanical assembly](hardware/cad/assembly_workflow/README.md) with the [S07 signal board and P06 contact trial](hardware/cad/engineering-07/README.md). The open views show a provisional ESS package. Component bodies, connectors, markings and finishes are illustrative. Wiring is omitted. The exploded spacing is for visibility.
 
 ### Panel lighting
 
@@ -53,7 +53,7 @@ These renders combine the [mechanical assembly](hardware/cad/assembly_workflow/R
 
 [Interactive panel and CAD gallery](hardware/cad/studio/viewer.html) · [LED channel map](hardware/electronics/led_driver/generated/channel-map.csv) · [Panel wiring](hardware/cad/two_board_controls_04/panel_electrical/README.md) · [LED driver thermal pads](hardware/cad/studio/driver-pads.svg)
 
-Download the HTML file and open it locally. Toggle individual buttons, adjust the two meters, select a bank, set the tempo or change the ring color. The channel test shows the S06 driver output and header pin for each of the 96 channels.
+Download the HTML file and open it locally. Toggle individual buttons, adjust the two meters, select a bank, set the tempo or change the ring color. The channel test shows the driver output and header pin for each of the 96 channels.
 
 The example uses green LEDs behind 25 translucent keys, two 20-step meters and four bank indicators. TAP, NUDGE ± and BANK remain unlit. Three yellow digits display the tempo. All eight Scene FX emitters share one RGB setting. The X-Pad markings are printed. Brightness, diffusion and color balance still need prototype testing.
 
@@ -61,50 +61,50 @@ The example uses green LEDs behind 25 translucent keys, two 20-step meters and f
 
 **[S07 engineering candidate](hardware/cad/engineering-07/README.md)** · [Reference routing comparison](hardware/cad/engineering-07/references.svg) · [KiCad project](hardware/cad/engineering-07/signal/signal_main.kicad_pro)
 
-S07 moves nine codec capacitors. The ADC1 path to its 100 nF capacitor falls from 86.3 to 3.2 mm. The images below show the earlier S06 trial. ESS package confirmation and prototype measurements are still pending.
+S07 moves nine codec capacitors. The ADC1 path to its 100 nF capacitor falls from 86.3 to 3.2 mm. The S07 renders show the 1 µF reference capacitors beside the codec on the front and the 100 nF parts on the back. ESS package confirmation and prototype measurements are still pending.
 
-[![CAD close-up of A_U201 on the experimental signal board with its pin 1 marker and 48 perimeter connections](docs/assets/hardware/afx1000-codec-mounted.jpg)](docs/assets/hardware/afx1000-codec-mounted.jpg)
+[![CAD close-up of A_U201 on S07 with its pin 1 marker and 48 perimeter connections](docs/assets/hardware/afx1000-codec-mounted.jpg)](docs/assets/hardware/afx1000-codec-mounted.jpg)
 
-| Front · Exposed pad and nine thermal vias | Back · Ground copper and clock resistors |
+| Front · Exposed pad and nine thermal vias | Back · Reference capacitors and clock resistors |
 | --- | --- |
 | [![Bare codec footprint, signal traces and nine thermal via holes](docs/assets/hardware/afx1000-codec-lands.jpg)](docs/assets/hardware/afx1000-codec-lands.jpg) | [![Underside of the codec area showing the ground pour, vias and nearby components](docs/assets/hardware/afx1000-codec-back.jpg)](docs/assets/hardware/afx1000-codec-back.jpg) |
 
-The experimental layout adds A_U201 to a copy of S06. KiCad found zero open connections, design-rule violations or schematic mismatches after refilling and reopening the board. The [offline gallery](hardware/cad/studio/viewer.html) lets you select any of the 49 pads in the **Codec** tab to see its pin function and net.
+The [reopened S07 layout](hardware/cad/engineering-07/signal/reload.json) has zero open connections, design-rule violations or schematic mismatches. The [offline gallery](hardware/cad/studio/viewer.html) lets you select any of the 49 pads in the **Codec** tab to see its pin function and net.
 
-**Hold fabrication.** These CAD renders use the trial board’s copper, holes, solder mask and silkscreen. Component bodies, markings and finishes are illustrative. The trial combines the [ES9292QPRO pinout](https://www.esstech.com/wp-content/uploads/2026/08/ES9292_DS_v0.1.pdf#page=12) with unconfirmed dimensions from the [ES9291Q drawing](https://www.esstech.com/wp-content/uploads/2026/10/ES9291_DS_v0.3.1.pdf#page=173). The S06 project below retains the original codec reservation.
+**Hold fabrication.** These CAD renders use the trial board’s copper, holes, solder mask and silkscreen. Component bodies, markings and finishes are illustrative. The trial combines the [ES9292QPRO pinout](https://www.esstech.com/wp-content/uploads/2026/08/ES9292_DS_v0.1.pdf#page=12) with unconfirmed dimensions from the [ES9291Q drawing](https://www.esstech.com/wp-content/uploads/2026/10/ES9291_DS_v0.3.1.pdf#page=173). The archived S06 project retains the original codec reservation.
 
 ## Current hardware: two main PCBs
 
-The **S06 signal board** carries the audio circuits, controls, LED drivers and a 40-pin socket for the Daisy Seed 3. The C-shaped **P06 power and protection board** wraps around it. These two main boards replace the earlier eight-board layout. Panel boards and bought-in modules are additional.
+The **S07 signal board** carries the audio circuits, controls, LED drivers and a 40-pin socket for the Daisy Seed 3. The C-shaped **P06 power and protection board** wraps around it. These two main boards replace the earlier eight-board layout. Panel boards and bought-in modules are additional.
 
-[![Front of the bare boards with the long S06 signal PCB inside the C-shaped P06 power PCB](docs/assets/hardware/afx1000-s06-p06-front.jpg)](docs/assets/hardware/afx1000-s06-p06-front.jpg)
+[![Front of the bare boards with the long S07 signal PCB inside the C-shaped P06 power PCB](docs/assets/hardware/afx1000-s07-p06-front.jpg)](docs/assets/hardware/afx1000-s07-p06-front.jpg)
 
-*Front of S06 and P06. These board views are CAD renders of the unpopulated KiCad layouts. Colors and finishes are illustrative. Select any view for full resolution.*
+*Front of S07 and the P06 contact trial. The S07 KiCad layout still carries the inherited “SIGNAL S06” front silkscreen. These bare-board renders preserve that label. Colors and finishes are illustrative. Select any view for full resolution.*
 
-**Hold fabrication and power-up.** S06 still needs the approved ESS ES9292QPRO land and stencil dimensions, footprint and final routing. P06 has a fully connected ten-layer option. Both boards still need manufacturing, electrical, thermal and installed fit checks.
+**Hold fabrication and power-up.** Confirm the ESS land pattern, stencil and exposed-pad via process before releasing S07. The P06 rear contacts need insulation and pressure checks. Both boards still need manufacturing, electrical, thermal and installed fit checks.
 
-| Current board | Functions | Overall size | Checked routing status |
+| Candidate shown | Functions | Overall size | Checked routing status |
 | --- | --- | --- | --- |
-| [Signal main](hardware/cad/engineering-06/signal/signal_main.kicad_pro) | Audio, converter interface, Daisy processor, controls and LED drivers | 268 × 63 mm | 0 opens among placed parts, zero geometry/ERC errors, missing ESS codec footprint |
-| [Power/protection](hardware/cad/engineering-06/power/power_protection.kicad_pro) | 12 V supply, inlet, rail protection, monitoring, negative-rail startup and fan health | 320 × 181.1 mm | 10 layers, 0 open connections, zero geometry/parity/ERC errors, two retained isolated-reference ERC warnings |
+| [S07 signal main](hardware/cad/engineering-07/signal/signal_main.kicad_pro) | Audio, converter interface, Daisy processor, controls and LED drivers | 268 × 63 mm | 8 layers, 0 opens, provisional ES9292QPRO footprint |
+| [P06 contact trial](hardware/cad/p06_contact_trial/power/power_protection.kicad_pro) | 12 V supply, inlet, rail protection, monitoring, negative-rail startup and fan health | 320 × 181.1 mm | 10 layers, 0 open connections, zero geometry/parity/ERC errors, two retained isolated-reference ERC warnings |
 
-The signal board has 466 placed electrical footprints. Ground on In1, In4 and B.Cu covers the nominal codec body at the center of the reservation. Three source resistors and four bypass capacitors now sit beside the reservation. The longer serial nets require timing review. A_U201 still requires approved package data, placement and routing. [Signal routing and reference checks](hardware/cad/signal_completion/codec-support-01/README.md)
+The [S07 routing review](hardware/cad/engineering-07/README.md#routing-tradeoffs) found intervening ground fill at all 26 selected digital and analog copper overlaps. The bit clock still runs 165 mm through five vias. Verify timing and return paths on a prototype.
 
 The ten-layer power option closes all 193 original opens. Thirteen power-board keepouts protect the main washer areas. P_U22 now senses the output at P_C254 through a dedicated trace. Six original thermal windows still overlap 30 rear component courtyards. Two new center layers distribute the analog 5 V supply and feed the fan input. Verify the stackup, return paths, external links and loaded rail performance before use. [Power checks](hardware/cad/engineering-06/README.md) · [Supply construction](hardware/cad/engineering-06/qualification.md) · [Eight-layer alternative with 3 opens](hardware/cad/power_completion/native-routes-3/README.md)
 
 ### Current PCB layouts
 
-[![Underside of S06 and P06 with exposed pads and routing visible through the solder mask](docs/assets/hardware/afx1000-s06-p06-back.jpg)](docs/assets/hardware/afx1000-s06-p06-back.jpg)
+[![Underside of S07 and the P06 contact trial with exposed pads and routing visible through the solder mask](docs/assets/hardware/afx1000-s07-p06-back.jpg)](docs/assets/hardware/afx1000-s07-p06-back.jpg)
 
 *Back of both boards, flipped left to right. Their closest edges are [1.60 mm apart in the layout](hardware/cad/engineering-06/pair.json). Both boards are shown flat for comparison.*
 
-| S06 · Processor area, front | P06 · Power circuitry, back |
+| S07 · Codec routing, front | P06 · Rear contact trial |
 | --- | --- |
-| [![S06 header rows, silkscreen and signal fan-out](docs/assets/hardware/afx1000-s06-detail.jpg)](docs/assets/hardware/afx1000-s06-detail.jpg) | [![P06 rear pads, traces and vias near the P_U22 area](docs/assets/hardware/afx1000-p06-detail.jpg)](docs/assets/hardware/afx1000-p06-detail.jpg) |
+| [![S07 bare copper around A_U201 and the relocated reference capacitors](docs/assets/hardware/afx1000-s07-detail.jpg)](docs/assets/hardware/afx1000-s07-detail.jpg) | [![P06 rear pads and traces near P_U101 and P_U22](docs/assets/hardware/afx1000-p06-contact-detail.jpg)](docs/assets/hardware/afx1000-p06-contact-detail.jpg) |
 
-The [signal and fit review](hardware/cad/pcb_review_06/README.md) found ground copper between all 22 overlapping digital and analog net/layer pairs checked on S06. On P06, eight of ten rear thermal contact areas accommodate a rectangular insulator in a trial with ±0.15 mm placement error. **P_U101 and P_U22** have too little clearance in that trial. See the [contact drawings](hardware/cad/pcb_review_06/contacts.svg).
+The [P06 contact trial](hardware/cad/p06_contact_trial/README.md) shown here moves P_C101, P_C241 and P_R241. At ±0.15 mm placement error, rectangular insulators now fit all ten modeled thermal windows, up from [eight on the original P06](hardware/cad/pcb_review_06/contacts.svg). Both new contacts sit off center. The P_U22 contact spans two traces with no rear ground fill beneath it. Check insulation, heat transfer and installed clearances before adoption.
 
-A separate P06 contact trial moves two rear capacitors and a resistor. Rectangles fit all ten sites under the same placement assumption. Both new contacts sit off center, and the P_U22 contact spans two traces with no rear ground fill beneath it. Check insulation, heat transfer and installed clearances before adoption. The power board shown above is the original P06.
+#### Earlier S06 and P06 designs
 
 [Signal S06 and power P06 review](hardware/cad/engineering-06/README.md) · [Copper and clock comparison](hardware/cad/engineering-06/review.html) · [Searchable component and pin map](hardware/cad/engineering-06/bench.html)
 
@@ -113,7 +113,7 @@ A separate P06 contact trial moves two rear capacitors and a resistor. Rectangle
 <details>
 <summary>Outer copper plots and earlier design checks</summary>
 
-Both copper plots use the front viewpoint, including the back layers. Select a plot for its native SVG.
+These S06 and original P06 copper plots use the front viewpoint, including the back layers. Select a plot for its native SVG.
 
 **Signal main** · [Front copper](hardware/cad/engineering-06/signal/plots/signal_main-F_Cu.svg) · [Back copper](hardware/cad/engineering-06/signal/plots/signal_main-B_Cu.svg)
 

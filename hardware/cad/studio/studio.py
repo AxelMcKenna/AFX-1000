@@ -445,7 +445,7 @@ def assembly():
         from population import populated
 
         ceramic = finish("Ceramic", (0.47, 0.26, 0.117), 0.51)
-        populated(solid, (steel, grip, keys, ceramic, gold, jade, ink))
+        populated(solid, (steel, grip, keys, ceramic, gold, jade, ink), folder)
     if view != "installed":
         for name, mat, level, width in [
             ("controls_lid", panel, 3, 0.025),

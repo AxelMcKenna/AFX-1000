@@ -1,5 +1,6 @@
 """Blender 4.3 Cycles studio views of the two unpopulated PCB designs."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -93,6 +94,12 @@ def obj(name, vert, polys, mat):
 
 def board(name):
     mesh = np.load(folder / (name + ".npz"))
+    # Candidate renders carry their source digests in JPEG metadata.
+    metadata = folder / f"{name}.json"
+    if name in ("signal", "power") and metadata.is_file():
+        digest = json.loads(metadata.read_text())["sha256"]
+        scene.render.use_stamp_note = True
+        scene.render.stamp_note_text += f"{name}={digest} "
     h = float(mesh["thickness"]) * 0.1
     x0, y0, x1, y1 = mesh["bounds"]
 
@@ -153,7 +160,15 @@ if __name__ == "__main__":
         aim(cam, (-0.4, 1.58, 0))
     if "detail" in view:
         scene.render.resolution_y = round(res * 0.63)
-        target = Vector((5.0, 2.15, 0) if view == "detail" else (-6.6, -5.1, 0))
-        cam.location = target + Vector((4.4, -11, 14) if view == "detail" else (-3.1, -7.0, 10.8))
+        # Targets are in the projected board plane, in centimetres.
+        center, distance = {
+            "detail": ((5.0, 2.15), 1),
+            "pairbackdetail": ((-6.6, -5.1), 1),
+            "s07detail": ((-7.6, 1.995), 0.56),
+            "pairbackdetail07": ((-4.65, -4.4), 1.12),
+        }[view]
+        target = Vector((*center, 0))
+        offset = Vector((-3.1, -7.0, 10.8) if back else (4.4, -11, 14))
+        cam.location = target + offset * distance
         aim(cam, target)
     bpy.ops.render.render(write_still=True)

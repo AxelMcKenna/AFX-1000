@@ -10,7 +10,13 @@ from pathlib import Path
 from lighting import SEGMENTS, check_wiring, example
 
 HERE = Path(__file__).resolve().parent
+BOARDS = {
+    "signal": HERE.parent / "engineering-07/signal/signal_main.kicad_pcb",
+    "power": HERE.parent / "p06_contact_trial/power/power_protection.kicad_pcb",
+}
+PCB_VIEWS = ["s07-p06-front", "s07-p06-back", "s07-detail", "p06-contact-detail"]
 NAMES = [
+    *PCB_VIEWS,
     "panel",
     "lights",
     "complete",
@@ -42,8 +48,10 @@ def build(work, assets, out, wiring=HERE.parent / "two_board_controls_04"):
     leds = [key for key in keys if key[0] in sample]
     assert len(leds) == 25
     pins = json.loads((HERE / "codec-pins.json").read_text())
-    codec = HERE.parent / "ess9292_routing/signal/signal_main.kicad_pcb"
-    if pins["sha256"] != sha256(codec.read_bytes()).hexdigest():
+    hashes = {name: sha256(path.read_bytes()).hexdigest() for name, path in BOARDS.items()}
+    if hashes != json.loads((HERE.parent / "engineering-07/assembly.json").read_text())["boards"]:
+        raise ValueError("Refresh the assembly review for the changed boards")
+    if pins["sha256"] != hashes["signal"]:
         raise ValueError("Update the ESS renders for the changed layout")
     pins["nets"] = json.loads((HERE.parent / "ess9292_trial/review.json").read_text())["schematic_pins"]
     if set(pins["nets"]) != set(pins["polygons"]):
@@ -56,8 +64,15 @@ def build(work, assets, out, wiring=HERE.parent / "two_board_controls_04"):
     )
     for name in NAMES:
         jpeg = (assets / f"afx1000-{name}.jpg").read_bytes()
-        if name.startswith("codec-") and pins["sha256"].encode() not in jpeg[:1024]:
-            raise ValueError(f"Re-render {name} for the trial PCB")
+        if name.startswith("codec-") or name == "s07-detail":
+            required = ("signal",)
+        elif name in PCB_VIEWS or name in ("installed", "exploded"):
+            required = ("signal", "power")
+        else:
+            required = ()
+        for role in required:
+            if hashes[role].encode() not in jpeg[:1024]:
+                raise ValueError(f"Re-render {name} for the current {role} PCB")
         page = page.replace(f"{{{{{name}}}}}", "data:image/jpeg;base64," + base64.b64encode(jpeg).decode())
     assert "{{" not in page
     out.write_text(page)

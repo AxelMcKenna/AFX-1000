@@ -1,4 +1,4 @@
-"""Extract a cropped, drilled tile and the actual outer layers of the ESS routing trial."""
+"""Extract a cropped, drilled tile and the actual outer layers of the S07 codec."""
 
 import hashlib
 import json
@@ -15,12 +15,12 @@ CAD = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CAD))
 from pcb_review_06.prepare import drill_shapes, point, save_mesh  # noqa: E402
 
-BOARD = CAD / "ess9292_routing/signal/signal_main.kicad_pcb"
+BOARD = CAD / "engineering-07/signal/signal_main.kicad_pcb"
 
 
-def plot(path, side, folder, crop, px_per_mm):
+def plot(path, side, folder, crop, px_per_mm, name="codec"):
     """Plot at native board coordinates. Render channels are mask openings, ink and copper."""
-    svg = folder / f"codec-{side}.svg"
+    svg = folder / f"{name}-{side}.svg"
     subprocess.run(
         [
             "kicad-cli",
@@ -82,6 +82,7 @@ def plot(path, side, folder, crop, px_per_mm):
 
 
 def pad_size(pad):
+    # Keep the KiCad box alive while reading its borrowed size vector.
     box = pad.GetBoundingBox()
     return point(box.GetSize())
 

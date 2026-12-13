@@ -4,6 +4,14 @@
 
 [Signal project](signal/signal_main.kicad_pro) · [Power contact candidate](../p06_contact_trial/power/power_protection.kicad_pro) · [Assembly volumes](assembly.scad) · [Copper measurements](audit.json) · [Power models](feeds.json)
 
+[![S07 with a provisional A_U201 body and the front reference capacitors](../../../docs/assets/hardware/afx1000-codec-mounted.jpg)](../../../docs/assets/hardware/afx1000-codec-mounted.jpg)
+
+| Front lands and exposed pad | Rear reference capacitors |
+| --- | --- |
+| [![Forty-eight perimeter pads and nine holes under pad 49](../../../docs/assets/hardware/afx1000-codec-lands.jpg)](../../../docs/assets/hardware/afx1000-codec-lands.jpg) | [![Underside of A_U201 with the 100 nF reference capacitors](../../../docs/assets/hardware/afx1000-codec-back.jpg)](../../../docs/assets/hardware/afx1000-codec-back.jpg) |
+
+*CAD renders from the saved S07 layout. Component bodies and finishes are illustrative.* [Inspect all 49 pads offline](../studio/viewer.html#codec) · [Full board views](../../../README.md#current-hardware-two-main-pcbs)
+
 ![Planar routes from the codec to the six reference capacitors, with separate scale bars](references.svg)
 
 ## What changed
