@@ -10,6 +10,8 @@ The render shows the enclosure upside down with panel electronics omitted. The k
 
 The [P06-T3 comparison](windows/README.md) uses the same mechanical kit with two paste-free ground openings. Its temperatures refer to the copper beneath the interface. Keep the T2 board as the fully masked control.
 
+[See the P06-T4 analog feed and cooling trial](t4/README.md) for the additional capped via, revised ceramic bases and measured-fit worksheet. Keep its board, via schedule and mechanical files together.
+
 ## What changed from the first cooling trial
 
 | Quantity | First trial | T2 | Design goal |

@@ -2,6 +2,8 @@
 
 **13 December 2026 · Hold fabrication, assembly and power-up.** This review covers the [S07 signal board](../signal/signal_main.kicad_pro) and the [P06 rear contact trial](../../p06_contact_trial/power/power_protection.kicad_pro). The design files remain unchanged. The stackups are proposals for a fabricator to evaluate. No assembled hardware measurements are available.
 
+[See the P06-T4 analog feed and cooling trial](../cooling/t4/README.md) for the additional capped via, revised ceramic bases and measured-fit worksheet. Keep its board, via schedule and mechanical files together.
+
 ## Package and assembly
 
 The [ESS product page](https://www.esstech.com/products-overview/codecs/) still lists [ES9292PRO v0.1](https://www.esstech.com/wp-content/uploads/2026/08/ES9292_DS_v0.1.pdf). The retrieved SHA-256 matches the [package study](../../ess9292_trial/README.md). Page 183 identifies a 7 × 7 mm QFN. Page 15 refers to a separate sizing drawing for pad 49. No dimensioned ES9292QPRO drawing or approved stencil was located. Obtain the drawing number, revision, pin 1 view, terminal tolerances, pitch, pad 49 size and offset, seating height, land pattern, mask, stencil and via treatment. Compare all 49 assignments and dimensions against the trial before updating the library, board, BOM or placement output.

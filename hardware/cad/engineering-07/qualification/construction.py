@@ -27,7 +27,7 @@ def stack(copper, dielectric):
     return dict(copper_um=copper, dielectric_um=dielectric, center_depths_from_front_center_mm=centers)
 
 
-def model(board, key, net, data, design):
+def model(board, key, net, data, design, *, cases=None):
     spec = data[key]
     window = sh.box(*spec["window_mm"])
     inner = [pcb.In4_Cu, pcb.In5_Cu]
@@ -61,14 +61,15 @@ def model(board, key, net, data, design):
         shapes.append(sh.union_all([sheet, *extras, *(sh.Point(s).buffer(0.30) for s in sites)]))
     depths = design["center_depths_from_front_center_mm"][4 : 4 + len(inner)]
     rows = []
-    for pitch, outer, inner_um, wall in [
+    default_cases = [
         (0.075, 35, 35, 25),
         (0.075, 70, 70, 25),
         (0.075, 70, 70, 35),
         (0.075, 70, 70, 40),
         (0.05, 70, 70, 40),
         (0.075, 63, 63, 35),
-    ]:
+    ]
+    for pitch, outer, inner_um, wall in default_cases if cases is None else cases:
         r = solve(
             shapes,
             pads,

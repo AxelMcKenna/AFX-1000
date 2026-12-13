@@ -114,3 +114,7 @@ def layout(mesh):
 def sections(name, tip):
     levels = {"P_U20": [(6.0, 6.0, 4.2), (5.0, 3.6, 6.2)], "P_U101": [(3.4, 3.2, 4.2)]}
     return levels.get(name, []) + [(*tip, PCB - GEL)]
+
+
+def centered(name):
+    return 0.0, 0.0

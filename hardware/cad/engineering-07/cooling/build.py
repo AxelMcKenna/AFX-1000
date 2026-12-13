@@ -25,6 +25,7 @@ from design import (
     TAP_R,
     THICK,
     WINDOW,
+    centered,
     layout,
     read,
     sections,
@@ -51,7 +52,7 @@ def export(out, name, solids):
     return obj, m
 
 
-def build(folder, out):
+def build(folder, out, *, profile_fn=sections, base_offset=centered, report=HERE / "layout.json"):
     out.mkdir(exist_ok=True, parents=True)
     d = layout(folder)
     x0, y0, x1, y1 = PLATE
@@ -75,19 +76,24 @@ def build(folder, out):
     boxes = []
     openings = [sh.Point(x, y).buffer(2.2) for x, y in CLAMPS]
     for name, c in d["contacts"].items():
-        x, y = c["center"]
-        profile = sections(name, c["size"])
+        tx, ty = c["center"]
+        ox, oy = base_offset(name)
+        x, y = tx + ox, ty + oy
+        profile = profile_fn(name, c["size"])
+        if ox or oy:
+            assert len(profile) > 1
         w, h, _ = profile[0]
         parts["bond"].append(block(x, y, w, h, 0, BOND))
         z = BOND
         steps = []
-        for width, length, top in profile:
-            steps.append(block(x, y, width, length, z, top - z))
+        for level, (width, length, top) in enumerate(profile):
+            sx, sy = (tx, ty) if level else (x, y)
+            steps.append(block(sx, sy, width, length, z, top - z))
             boxes.append(
                 (
                     name,
-                    x,
-                    y,
+                    sx,
+                    sy,
                     width / 2 + REGISTRATION + SPREAD,
                     length / 2 + REGISTRATION + SPREAD,
                     z,
@@ -96,7 +102,7 @@ def build(folder, out):
             )
             z = top
         parts["aln"].append(steps[0].fuse(*steps[1:]) if len(steps) > 1 else steps[0])
-        parts["interface"].append(block(x, y, *c["size"], PCB - GEL, GEL))
+        parts["interface"].append(block(tx, ty, *c["size"], PCB - GEL, GEL))
         cuts.append(block(x, y, w + 2 * WINDOW, h + 2 * WINDOW, -0.1, FLOOR + 0.2))
         openings.append(
             sh.box(x - w / 2 - WINDOW, y - h / 2 - WINDOW, x + w / 2 + WINDOW, y + h / 2 + WINDOW)
@@ -177,7 +183,7 @@ def build(folder, out):
         desk_gap_mm=26 - FIN_H,
     )
     assert d["checks"]["min_web_between_new_cuts_mm"] >= 2
-    (HERE / "layout.json").write_text(json.dumps(d, indent=2) + "\n")
+    report.write_text(json.dumps(d, indent=2) + "\n")
     print(d["checks"])
 
 

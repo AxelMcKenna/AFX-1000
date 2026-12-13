@@ -87,6 +87,8 @@ The [P06-T2 cooling trial](hardware/cad/engineering-07/cooling/README.md) widens
 
 The [P06-T3 thermal window study](hardware/cad/engineering-07/cooling/windows/README.md) compares masked and exposed ground at U20 and U101. Both variants require isolation and thermal tests.
 
+The [P06-T4 power and cooling trial](hardware/cad/engineering-07/cooling/t4/README.md) adds a filled via at the analog output capacitor and widens the insulated bases under U102 and U11. The model predicts about 9 °C lower contact temperatures at both sites with full gel coverage. [Review the drawing and plating limits](hardware/cad/engineering-07/cooling/t4/review.pdf). Fabrication and power-up remain on hold.
+
 [![Underside CAD study of the P06-T2 cooling assembly](hardware/cad/engineering-07/cooling/underside.jpg)](hardware/cad/engineering-07/cooling/README.md)
 
 

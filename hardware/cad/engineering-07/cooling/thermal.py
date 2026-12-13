@@ -3,7 +3,21 @@
 import json
 
 import numpy as np
-from design import ACCESS_R, BOND, CERAMIC, FIN_H, FIN_W, GEL, HERE, PLATE, TAP_R, THICK, read, sections
+from design import (
+    ACCESS_R,
+    BOND,
+    CERAMIC,
+    FIN_H,
+    FIN_W,
+    GEL,
+    HERE,
+    PLATE,
+    TAP_R,
+    THICK,
+    centered,
+    read,
+    sections,
+)
 from post import post_resistance
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
@@ -18,7 +32,7 @@ def resistance(area, gap=GEL, k_gel=6, k_ceramic=150, k_bond=3):
     return 1000 * (gap / k_gel + CERAMIC / k_ceramic + BOND / k_bond) / area
 
 
-def solve(d, h, dx=1):
+def solve(d, h, dx=1, profile_fn=sections, base_offset=centered):
     x0, y0, x1, y1 = PLATE
     x, y = np.meshgrid(np.arange(x0 + dx / 2, x1, dx), np.arange(y0 + dx / 2, y1, dx))
     active = np.ones(x.shape, bool)
@@ -34,7 +48,9 @@ def solve(d, h, dx=1):
     indices = []
     for key, c in d["contacts"].items():
         a, b = c["center"]
-        w, l, _ = sections(key, c["size"])[0]
+        ox, oy = base_offset(key)
+        a, b = a + ox, b + oy
+        w, l, _ = profile_fn(key, c["size"])[0]
         area = span(x, a - w / 2, a + w / 2) * span(y, b - l / 2, b + l / 2)
         assert abs(area[active].sum() - w * l) < 1e-7, key
         q += area * c["watts"] / (w * l)

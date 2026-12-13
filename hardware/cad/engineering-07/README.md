@@ -16,6 +16,8 @@
 
 ![Planar routes from the codec to the six reference capacitors, with separate scale bars](references.svg)
 
+[See the P06-T4 analog feed and cooling trial](cooling/t4/README.md) for the additional capped via, revised ceramic bases and measured-fit worksheet. Keep its board, via schedule and mechanical files together.
+
 ## What changed
 
 The comparison starts from the [routed S06 experiment](../ess9292_routing/README.md). The published S06 board retains its vacant codec reservation. S07 moves nine capacitors and shifts A_R606 by 0.34 mm to clear the new PLL capacitor courtyard. The values, packages and pin assignments are unchanged. Each reference pair branches directly at its codec escape via. The 100 nF parts on ADC1, ADC2 and DAC are on the back. Their 1 µF partners are on the front.

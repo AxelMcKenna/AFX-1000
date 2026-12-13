@@ -1,25 +1,43 @@
 """3D cell-centred conduction in a stepped AlN post with an insulated perimeter."""
 
 import numpy as np
-from design import BOND, sections
+from design import BOND, centered, sections
 from scipy import sparse
 from scipy.sparse.linalg import cg
 
 
-def post_resistance(name, tip, gap, k_gel, k_ceramic, k_bond, dx=0.1, interface=None):
+def post_resistance(
+    name,
+    tip,
+    gap,
+    k_gel,
+    k_ceramic,
+    k_bond,
+    dx=0.1,
+    interface=None,
+    profile_fn=sections,
+    base_offset=centered,
+):
     # Unit power prescribed uniformly across tip. Distributed bond to isothermal base.
     # Report maximum interface temperature rise, not a junction resistance.
-    profile = sections(name, tip)
+    profile = profile_fn(name, tip)
+    ox, oy = base_offset(name)
     w, h, _ = profile[0]
     nx, ny = round(w / dx), round(h / dx)
     planes = []
     dz = []
     z = BOND
-    for a, b, t in profile:
+    for layer, (a, b, t) in enumerate(profile):
         i, j = round(a / dx), round(b / dx)
         assert abs(i * dx - a) < 1e-6 and abs(j * dx - b) < 1e-6
         mask = np.zeros((ny, nx), bool)
-        mask[(ny - j) // 2 : (ny - j) // 2 + j, (nx - i) // 2 : (nx - i) // 2 + i] = True
+        # Only the base may be offset. Upper levels share the tip centre.
+        x0 = (nx - i) / 2 - (ox / dx if layer else 0)
+        y0 = (ny - j) / 2 - (oy / dx if layer else 0)
+        assert abs(x0 - round(x0)) < 1e-6 and abs(y0 - round(y0)) < 1e-6
+        x0, y0 = round(x0), round(y0)
+        assert 0 <= x0 <= nx - i and 0 <= y0 <= ny - j
+        mask[y0 : y0 + j, x0 : x0 + i] = True
         count = round((t - z) / dx)
         planes.extend([mask] * count)
         dz.extend([(t - z) / count] * count)
@@ -49,7 +67,7 @@ def post_resistance(name, tip, gap, k_gel, k_ceramic, k_bond, dx=0.1, interface=
         i, j = round(tip[0] / dx), round(tip[1] / dx)
         xx, yy = np.meshgrid((np.arange(i) + 0.5) * dx - tip[0] / 2, (np.arange(j) + 0.5) * dx - tip[1] / 2)
         conductance = interface(xx, yy, dx, gap, k_gel, dz[-1] / 2 / k_ceramic)
-        assert conductance.size == len(top) and np.all(conductance > 0)
+        assert conductance.size == len(top) and np.all(conductance >= 0) and conductance.sum() > 0
         q[top] = conductance.ravel()
         temp, info = cg(matrix + sparse.diags(q), q, rtol=1e-9, maxiter=3000)
         rejected = g @ temp
