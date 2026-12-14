@@ -2,6 +2,8 @@
 
 [Design and cost](hardware/models/afx-1000c/c10/README.md) · [Assembly guide](hardware/models/afx-1000c/c10/ASSEMBLY.md) · [Exploded view](#exploded-assembly) · [Mac app and plugins](#run-it) · **[Original AFX-1000 design](AFX-1000.md)**
 
+**[C12 fabrication corrections](hardware/models/afx-1000c/c12/README.md)** · [Fit tests and assembly](hardware/models/afx-1000c/c12/ASSEMBLY.md) · [Verification](hardware/models/afx-1000c/c12/checks.json). The three C12 boards are routed. Hold orders pending sample checks, power qualification, supplier review and delivered pricing. Earlier boards share issues documented in the [C11 audit](hardware/models/afx-1000c/c11/audit/README.md).
+
 **[C11 engineering review](hardware/models/afx-1000c/c11/README.md)** · [Fit check and wiring](hardware/models/afx-1000c/c11/ASSEMBLY.md) · [Test plan](hardware/models/afx-1000c/c11/TEST.md). C11 adds a routed power board and revises the case and button fit. Fabrication and powered testing remain on hold.
 
 **C10** is a standalone stereo DJ effects processor with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever. The controls and processor lift out together on one board. Four keyed plugs connect the lid to the base.
