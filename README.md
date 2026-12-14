@@ -1,4 +1,81 @@
-# AFX-1000
+# AFX-1000C · C10
+
+[Design and cost](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/README.md) · [Assembly guide](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/ASSEMBLY.md) · [Exploded view](#exploded-assembly) · [Mac app and plugins](#run-it) · **[Original AFX-1000 design](AFX-1000.md)**
+
+**C10** is a standalone stereo DJ effects processor with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever. The controls and processor lift out together on one board. Four keyed plugs connect the lid to the base.
+
+[![Assembled C10 with three isolator knobs, a recessed beat strip, ten scene selectors and the orange swing release](hardware/models/afx-1000c/c10/renders/complete.jpg)](hardware/models/afx-1000c/c10/renders/complete.jpg)
+
+**Prototype · 334 × 157 mm · 48 kHz.** The estimated DIY cost for one unit is **NZ$637.62** including GST, delivery and filament, assuming free printer access. Pricing, physical fit and audio performance still need confirmation. Hold fabrication and power-up pending review.
+
+Select any render for full resolution. The finishes, lighting and component bodies are illustrative. [Gallery and rendering instructions](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/GALLERY.md) · [Panel PCB](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/controller/panel.kicad_pro) · [Print list](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/mechanical/print.csv) · [Parts and order quantities](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/orders.csv)
+
+**Proprietary — all rights reserved.** Original project code, firmware, PCB and housing designs require a separate written license for reuse, builds, manufacture or redistribution. Public access and build instructions do not grant that permission. Third-party licenses and GitHub's applicable platform permissions remain in effect. See [LICENSE](LICENSE) and [dependency notices](THIRD_PARTY_NOTICES.md).
+
+## Controls and lighting
+
+[![Dim-room view with amber meters, selected effects and a red 128 BPM display](hardware/models/afx-1000c/c10/renders/lights.jpg)](hardware/models/afx-1000c/c10/renders/lights.jpg)
+
+| Isolate FX and X-Pad | Scene and Release FX |
+| --- | --- |
+| [![Three band controls above the four sampler keys and eight beat divisions](hardware/models/afx-1000c/c10/renders/sampler.jpg)](hardware/models/afx-1000c/c10/renders/sampler.jpg) | [![Scene selectors around the depth dial beside the swing lever and its return loop](hardware/models/afx-1000c/c10/renders/scene.jpg)](hardware/models/afx-1000c/c10/renders/scene.jpg) |
+
+The eight beat divisions sit on a continuous film over the touch electrodes. On the right, select Back Spin, Echo or Vinyl Brake with the slide, then pull the orange lever to vary the effect. The return post partly hides the **SPIN** label from the angle shown in the close-up. The overhead view shows all three labels.
+
+[Panel layout](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/mechanical/assembly.svg) · [Full-size overlay](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/mechanical/legends.svg) · [Keycap markings](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/mechanical/caps.svg)
+
+## Exploded assembly
+
+[![Five layers showing the controls, printed lid, full-width controller, power and audio assemblies, and lower tray](hardware/models/afx-1000c/c10/renders/exploded.jpg)](hardware/models/afx-1000c/c10/renders/exploded.jpg)
+
+The printed lid captures the button and slide caps. The **326 × 149 mm** board underneath spans both lid halves. The stereo insert and power modules stay in the tray when you lift off the lid. Wiring and some small hardware are omitted to show how the parts line up.
+
+## The removable controller
+
+[![Component side of the controller with the pots, keys, display, meters and touch strip in place](hardware/models/afx-1000c/c10/renders/front.jpg)](hardware/models/afx-1000c/c10/renders/front.jpg)
+
+The upper face carries ten pots, 29 push switches, four slides, three digits and 72 indicators. The angle sensor sits directly below the lever pivot.
+
+[![Underside of the lid with the Seed 3 and four white connectors visible](hardware/models/afx-1000c/c10/renders/back.jpg)](hardware/models/afx-1000c/c10/renders/back.jpg)
+
+With the lid turned over and the rear edge at the top, the two-pin bypass header is at the upper left. The other three surround the processor.
+
+[![Detail of the Seed 3 between the six-pin relay, five-pin audio and four-pin power headers](hardware/models/afx-1000c/c10/renders/sockets.jpg)](hardware/models/afx-1000c/c10/renders/sockets.jpg)
+
+| Header | Pins | Connection |
+| --- | ---: | --- |
+| J2 | 2 | Manual bypass |
+| J4 | 4 | Processor and display power |
+| J5 | 5 | Stereo audio in and out, with ground |
+| J6 | 6 | Relay control and supply |
+
+[Connector locations](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/underside.svg) · [All 17 conductors](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/loom.csv) · [Assembly sequence](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/ASSEMBLY.md)
+
+## Inside the base
+
+[![Open tray with the two power assemblies in the centre and the square stereo insert at the right](hardware/models/afx-1000c/c10/renders/installed.jpg)](hardware/models/afx-1000c/c10/renders/installed.jpg)
+
+The left side is open because the controller now travels with the lid. The two small boards illustrate the space reserved for the protected 5 V supply and 24 V converter. The **100 × 100 mm** stereo insert on the right carries over from C08.
+
+[![Rear panel showing the low-voltage openings, switch and two pairs of RCA jacks](hardware/models/afx-1000c/c10/renders/ports.jpg)](hardware/models/afx-1000c/c10/renders/ports.jpg)
+
+## Circuit boards
+
+[![Unpopulated component side of the routed C10 panel with eight touch electrodes along the lower edge](hardware/models/afx-1000c/c10/renders/copper.jpg)](hardware/models/afx-1000c/c10/renders/copper.jpg)
+
+The eight rectangular electrodes are part of the controller PCB. Solder mask covers them beneath the touch film.
+
+[![Close-up of the C08 stereo insert with the analogue stages, capacitors and relays](hardware/models/afx-1000c/c10/renders/audio.jpg)](hardware/models/afx-1000c/c10/renders/audio.jpg)
+
+[Controller PCB](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/controller/panel.kicad_pcb) · [Stereo insert PCB](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c08/audio/insert.kicad_pcb) · [Base connections](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/base.csv)
+
+## Other designs
+
+- **[Original AFX-1000](AFX-1000.md)** · Separate signal and power boards, enclosure renders, PCB layouts and engineering checks.
+- **[AFX-1000C C09](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c09/GALLERY.md)** · Earlier hand-wired panel with an [interactive lighting preview](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c09/viewer.html) and [DIY build estimate](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c09/README.md).
+- [Compare AFX-1000C revisions](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/README.md)
+
+## AFX-1000 software
 
 [![Build](https://github.com/AxelMcKenna/afx-1000/actions/workflows/build.yml/badge.svg)](https://github.com/AxelMcKenna/afx-1000/actions/workflows/build.yml)
 ![macOS 12+](https://img.shields.io/badge/macOS-12%2B-222222?style=flat-square&logo=apple&logoColor=white)
@@ -6,17 +83,11 @@
 ![C++20](https://img.shields.io/badge/C%2B%2B-20-167d8d?style=flat-square)
 ![Standalone hardware development](https://img.shields.io/badge/Hardware-Standalone_development-d69a36?style=flat-square)
 
-**Proprietary — all rights reserved.** Original project code, firmware, PCB and housing designs require a separate written license for reuse, builds, manufacture or redistribution. Public access and build instructions do not grant that permission. Third-party licenses and GitHub's applicable platform permissions remain in effect. See [LICENSE](LICENSE) and [dependency notices](THIRD_PARTY_NOTICES.md).
+The shared C++20 audio engine runs as a native Mac app, AU and VST3. Use it with rekordbox through app capture or an audio interface. The effects and factory drums are original implementations. Matching the RMX-1000’s sound and timing remains a work in progress.
 
-**AFX-1000** is an RMX-1000-inspired effects processor built around a shared C++20 audio engine, available as a native Mac app, AU and VST3. The standalone hardware design uses **Daisy Seed 3 and two main custom PCBs**—signal and power/protection—in a proposed custom housing.
+The features below describe the software. C10 uses internal drum banks and has no card-based sample or preset import.
 
-Use it with rekordbox through app capture or an audio interface. The effects and factory drums are original implementations. Matching the reference unit's sound, timing and full feature set is still work in progress.
-
-[![AFX-1000 assembled concept with the effect controls, meters and release lever](docs/assets/hardware/afx1000-complete.jpg)](docs/assets/hardware/afx1000-complete.jpg)
-
-*S7R and P06-T4 concept with the finned heatsink and feet installed.* [Exploded view](#assembled-and-exploded-views) · [Panel lighting](#panel-lighting) · [PCB layouts](#current-hardware-two-main-pcbs) · [Heatsink](#heatsink-and-thermal-contacts) · [Run it](#run-it)
-
-## What's in it
+### What's in it
 
 - **Scene FX:** BPF Echo, Echo, Noise, Spiral Up, Reverb Up, HPF Echo, LPF Echo, Crush Echo, Spiral Down and Reverb Down.
 - **Isolate FX:** three bands, with Isolator, Cut/Add, Trans/Roll and Gate/Drive modes.
@@ -37,78 +108,6 @@ Rebuilt kick, snare, clap and hat voices, with independent gain, decay and envel
 Pitch travel has separate up/down ranges from 1 to 24 semitones. The extra range is a project extension. These changes are implemented, but have not been matched against recordings of an RMX-1000. [DSP notes](docs/dsp-model.md) cover the details and limits.
 
 </details>
-
-## Assembled and exploded views
-
-The six groups show the removable controls, faceplate, control carriers, two main boards, tray and cooling kit. The ceramic posts on the heatsink meet the underside of the power board through openings in the tray.
-
-[![Exploded CAD view with the controls, faceplate, guide, two main PCBs, tray and finned heatsink separated vertically](docs/assets/hardware/afx1000-exploded.jpg)](docs/assets/hardware/afx1000-exploded.jpg)
-
-| Inside the chassis | Rear connections |
-| --- | --- |
-| [![S7R and P06-T4 in the open tray, with simplified components and the lever on the right](docs/assets/hardware/afx1000-installed.jpg)](docs/assets/hardware/afx1000-installed.jpg) | [![Rear panel with illustrative audio, service and power connectors](docs/assets/hardware/afx1000-ports.jpg)](docs/assets/hardware/afx1000-ports.jpg) |
-
-These renders combine the [mechanical assembly](hardware/cad/assembly_workflow/README.md) with the [S7R signal and P06-T4 power trials](hardware/cad/engineering-07/preflight/README.md). The open views show a provisional ESS package. Component bodies, connectors, markings and finishes are illustrative. Wiring is omitted. The exploded spacing is for visibility.
-
-### Panel lighting
-
-[![Low-light concept with green button indicators and meters, a blue Scene FX ring and the yellow BPM display reading 128](docs/assets/hardware/afx1000-lights.jpg)](docs/assets/hardware/afx1000-lights.jpg)
-
-[Interactive panel and CAD gallery](hardware/cad/studio/viewer.html) · [LED channel map](hardware/electronics/led_driver/generated/channel-map.csv) · [Panel wiring](hardware/cad/two_board_controls_04/panel_electrical/README.md) · [LED driver thermal pads](hardware/cad/studio/driver-pads.svg)
-
-Download the HTML file and open it locally. Toggle individual buttons, adjust the two meters, select a bank, set the tempo or change the ring color. The channel test shows the driver output and header pin for each of the 96 channels.
-
-The example uses green LEDs behind 25 translucent keys, two 20-step meters and four bank indicators. TAP, NUDGE ± and BANK remain unlit. Three yellow digits display the tempo. All eight Scene FX emitters share one RGB setting. The X-Pad markings are printed. Brightness, diffusion and color balance still need prototype testing.
-
-## Current hardware: two main PCBs
-
-The long signal board fits inside the C-shaped power board. A 40-pin socket on the signal board carries the Daisy Seed 3. Separate panel boards connect the controls and indicators.
-
-**Hold fabrication and power-up.** The ES9292QPRO footprint uses provisional dimensions from the ES9291Q. Confirm the package, land pattern, stencil and exposed-pad via process with ESS and the board shop before releasing either signal layout. Both boards still need [electrical, thermal and mechanical qualification](hardware/cad/engineering-07/qualification/README.md).
-
-[![Front of the S7R and P06-T4 bare boards in their installed XY positions](docs/assets/hardware/afx1000-s7r-t4-front.jpg)](docs/assets/hardware/afx1000-s7r-t4-front.jpg)
-
-*The [S7R and P06-T4 trials](hardware/cad/engineering-07/preflight/README.md) add two ground vias on the signal board and one supply via on the power board. The KiCad projects below are the baselines.*
-
-### Current PCB layouts
-
-| Baseline KiCad project | Main functions | Size | Layers |
-| --- | --- | --- | ---: |
-| [S07 signal](hardware/cad/engineering-07/signal/signal_main.kicad_pro) | Audio, codec, processor, controls and LED drivers | 268 × 63 mm | 8 |
-| [P06 contact trial](hardware/cad/p06_contact_trial/power/power_protection.kicad_pro) | 12 V input, rail protection, monitoring, startup and fan health | 320 × 181.1 mm | 10 |
-
-KiCad reports zero open connections on both layouts. Two warnings remain on the power board’s isolated ground references. The [S07 routing review](hardware/cad/engineering-07/README.md#routing-tradeoffs) covers clock timing and return paths. The [P06 contact study](hardware/cad/p06_contact_trial/README.md) identifies where the thermal contacts need electrical isolation.
-
-[![Rear copper, solder mask and contact areas on the S7R and P06-T4 trials](docs/assets/hardware/afx1000-s7r-t4-back.jpg)](docs/assets/hardware/afx1000-s7r-t4-back.jpg)
-
-| S07 · Provisional ESS codec | T4 · Supply via at P_C254 |
-| --- | --- |
-| [![CAD close-up of A_U201 on S07 with its pin 1 marker and 48 perimeter connections](docs/assets/hardware/afx1000-codec-mounted.jpg)](docs/assets/hardware/afx1000-codec-mounted.jpg) | [![Rear of P_C254 showing the via near one end of pad 1 before filling and capping](docs/assets/hardware/afx1000-t4-feed.jpg)](docs/assets/hardware/afx1000-t4-feed.jpg) |
-
-*The T4 close-up shows the drill location before filling. The finished land requires a flat, solderable copper cap.*
-
-[Codec routing and capacitor placement](hardware/cad/engineering-07/README.md#ess-codec-routing-trial) · [Interactive pad map](hardware/cad/studio/viewer.html#codec) · [Board spacing](hardware/cad/engineering-06/pair.json)
-
-### Heatsink and thermal contacts
-
-The [P06-T4 cooling assembly](hardware/cad/engineering-07/cooling/t4/README.md) uses a 294 × 172 mm aluminium heatsink with 49 rows of 18 mm fins. Ten ceramic posts carry heat from the power board to the plate. Wider bases under U102 and U11 lower their modeled contact temperatures by about 9 °C with full gel coverage. [Review the contact drawings and fabrication limits](hardware/cad/engineering-07/cooling/t4/review.pdf).
-
-[![Underside of the aluminium heatsink with 49 interrupted fin rows and openings for mounting hardware](hardware/cad/engineering-07/cooling/t4/fins.jpg)](hardware/cad/engineering-07/cooling/t4/fins.jpg)
-
-| Exploded underside | Board-side contacts |
-| --- | --- |
-| [![Four feet and the heatsink lifted away from the inverted T4 enclosure](hardware/cad/engineering-07/cooling/t4/exploded.jpg)](hardware/cad/engineering-07/cooling/t4/exploded.jpg) | [![Ceramic posts for U20, U102 and U101 with the offset U102 base in the centre](hardware/cad/engineering-07/cooling/t4/contacts.jpg)](hardware/cad/engineering-07/cooling/t4/contacts.jpg) |
-| The four feet leave 8 mm below the fins when installed. | From left to right, U20, U102 and U101. Teal shows the insulating gel. |
-
-*P06-T4 CAD renders. Finishes are illustrative. The exploded view omits the internal electronics and clamp screws. Select any image for full resolution.*
-
-The T4 trial adds a filled via at the analog output capacitor. Use the [three-via treatment schedule](hardware/cad/engineering-07/cooling/t4/via-treatment.csv) with the [matching kit and shell](hardware/cad/engineering-07/cooling/t4/README.md).
-
-### Housing and fabrication status
-
-The [assembly checks](hardware/cad/two_board_integrated_07/README.md) cover the control carriers, sensor, lever and cooling hardware. The [assembly workflow](hardware/cad/assembly_workflow/README.md) tracks the board placements used for clearance checks. Wiring, actual part fit, loaded power rails and cooling still need prototype verification.
-
-[Hardware guide](hardware/README.md) · [Standalone firmware](hardware/firmware/full_engine/README.md) · [Earlier boards and enclosures](hardware/REVISIONS.md) · [Fabrication inventory](hardware/fabrication/README.md)
 
 ## Run it
 
@@ -230,24 +229,9 @@ Choose a new output directory each time. These clips use the current engine; the
 
 The engine uses stereo floating-point audio and preallocated processing buffers. The core audio callback does no allocation, locking, file I/O or UI work. Signal checks cover 44.1, 48, 88.2 and 96 kHz. Results belong to the revisions and configurations documented in [validation](docs/validation.md); they do not establish MCU deadlines or hardware-equivalent specifications. See [specifications](docs/specifications.md) for the remaining measurements.
 
-**No hardware has been ordered or assembled.** Audio performance, relay fault timing, power/thermal behavior, card I/O and physical fit remain unmeasured. Draft fabrication files are not a production release. Start with the [hardware guide](hardware/README.md) and [clone roadmap](docs/clone-roadmap.md).
-
-<details>
-<summary>Hardware checks and card export</summary>
-
-```sh
-./build/rmx_memory_budget
-uv run --locked python tools/generate_hardware.py --check
-./build/rmx_card_export Performance.rmx /path/to/new-card-folder
-```
-
-The exporter writes the project's card layout. `--settings-only` exports User settings without needing audio files; `--samples-only` exports samples. Original RSD/SD interoperability, USB MIDI, live card insertion and complete lighting feedback remain unfinished. See the hardware guide for supported formats and calibration instructions.
-
-</details>
-
 ## Reference
 
-[Controls](docs/controls.md) / [Routing](docs/routing.md) / [Specifications](docs/specifications.md) / [Validation](docs/validation.md) / [Hardware](hardware/README.md) / [Roadmap](docs/clone-roadmap.md)
+[Controls](docs/controls.md) / [Routing](docs/routing.md) / [Specifications](docs/specifications.md) / [Validation](docs/validation.md) / [Original hardware](AFX-1000.md) / [Roadmap](docs/clone-roadmap.md)
 
 [Mac packages](docs/release.md) / [Reference captures and runtime checks](docs/reference-validation.md) / [Engineering update](docs/engineering-update-2026-10-22.md)
 
