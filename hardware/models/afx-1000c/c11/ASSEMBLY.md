@@ -2,6 +2,8 @@
 
 [Parts and checks](README.md) · [Full-size artwork](mechanical/legends.svg) · [Print counts](mechanical/print.csv) · [Cable map](harness.csv)
 
+**Fabrication hold.** The S33 continuity table below describes the required behaviour. The current routing is unlikely to deliver it. See the [pre-fabrication audit](https://github.com/AxelMcKenna/AFX-1000/tree/model/afx-1000c/hardware/models/afx-1000c/c11/audit) before using any electronic files.
+
 **Prototype fit guide.** Start with the small fit piece. Hold the board order and powered tests until the part drawings, factory preview, supply protection and clearances have been reviewed. Keep the power supply and USB unplugged for every step here.
 
 ![Top layout of C11](mechanical/assembly.svg)

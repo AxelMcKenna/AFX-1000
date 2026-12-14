@@ -1,5 +1,7 @@
 # AFX-1000C · C11 engineering review
 
+**[Pre-fabrication audit · 14 December 2026](https://github.com/AxelMcKenna/AFX-1000/tree/model/afx-1000c/hardware/models/afx-1000c/c11/audit)** found release-selector wiring, touch IC paste, slot, fuse and relay footprint problems in the current plots. Do not order from the C11 review archive. The trial checks leave all three layout masters unchanged.
+
 **Ready for an unpowered fit trial. Hold PCB orders, flashing, powered use and release.** No physical prototype, factory review, measured audio results or delivered quote are on file. The front, swing lever, 48 kHz effects engine, four removable lid plugs and hardware dry path carry over from C10.
 
 [Assembly](ASSEMBLY.md) · [Cable map](harness.csv) · [Bench plan](TEST.md) · [Order lots](orders.csv) · [Quote worksheet](quote.csv) · [Power schematic](power/power.kicad_sch) · [Power PCB](power/power.kicad_pcb)
