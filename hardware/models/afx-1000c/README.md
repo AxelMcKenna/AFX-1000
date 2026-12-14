@@ -2,6 +2,8 @@
 
 **[C10 render gallery](c10/GALLERY.md)** · [Design and pricing](c10/README.md) · [Assembly guide](c10/ASSEMBLY.md) · [Plug map](c10/underside.svg) · [Controller](c10/controller/panel.kicad_pro)
 
+**[C11 engineering review](c11/README.md)** · [Fit check and wiring](c11/ASSEMBLY.md) · [Test plan](c11/TEST.md). C11 adds a routed power board and revises the case and button fit. Fabrication and powered testing remain on hold.
+
 C10 moves the controls onto one PCB and reduces the lid harness to four keyed plugs. Estimated one-unit cost is **NZ$637.62** including GST, delivery and a full spool. This assumes factory assembly of the panel surface-mount parts and owner assembly of the remaining electronics. Pricing, physical fit and audio performance still need confirmation.
 
 ## C09 classic panel

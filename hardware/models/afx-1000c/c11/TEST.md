@@ -1,0 +1,35 @@
+# C11 · First article test record
+
+**All physical checks are open.** Save a copy for each serial number. Record the revision and firmware hash, date, operator, instruments, supply, ambient temperature, load, raw traces and worst result for every check. A missing measurement stays open. The limits below are proposed prototype screens. Passing them does not qualify a product for sale.
+
+## Before committing to boards
+
+- [ ] Print one fit piece, two keys, one lever and one keeper per [assembly guide](ASSEMBLY.md). Check the actual film and screw fit. Retain a measured coupon. Dry fit dummy board outlines, connectors and the tallest parts in the case before finalising the tray.
+- [ ] Confirm all actual suffixes against pin numbering, package drawings and footprints. Inspect SW1 throw and poles, USB-C shell slots, PH and XH keying, Seed clearance, display anodes, LED cathodes, relay contacts, Q1 diode direction, boost module orientation and exposed pads. Review paste apertures, plated slots, mask bridges, fuse derating, pulse ratings and copper current capacity. Resolve each mismatch before release.
+- [ ] Cross-check aligned copper, mask, paste, board contour and drills per board in an independent viewer. Confirm 1.6 mm stackups, finished holes and panel minimum trace/space 0.16/0.16 mm and 0.30 mm drills with the fabricator. Check supplier placement preview against marked pads on all 163 top placements. No paste or assembly on E1–E8. Check rotation conventions, panel support and warpage. Approve the full delivered quote separately.
+
+## Controlled lab evaluation
+
+Use trained bench support after electrical review. Keep speakers, mixer and headphones disconnected. Use a current-limited low-voltage fixture, isolated measuring equipment and 10 kΩ audio loads. Keep mains equipment sealed. Never improvise faults by shorting a live rail. Disconnect all supplies and meter every reservoir before changing wiring. R12 drains MID24 only. No fixed wait proves discharge.
+
+- [ ] Check shorts, polarity, mounting isolation, harness continuity, both DRY poles and service VBUS isolation unpowered. Confirm dry RCA continuity with no processor. Inspect hidden solder joints. Verify fuse cold resistance and time-current curve with the real supply limit. Reject any unprotected wiring or fault energy exceeding a part's rating.
+- [ ] Evaluate the carrier separately with rated dummy loads. Scope USB5, STAR5, BOOST5, FAULT_N, BOOST_EN, RAW24, LINE24 and branch currents at power-on, switch-off, disconnect and rapid restart. Measure CT rise and the actual latch reset interval. Confirm no repeated retries or false startup trips. Check the 0.475–0.565 A design range at U2 under the data sheet test conditions. Exercise sustained and intermittent overloads with a programmable load and thermal protection. Reject uncontrolled cycling, excessive heating or persistent output after a latched fault. Confirm the adapter itself limits a main-rail overload safely. Do not rely on the fuse to clear every fault.
+- [ ] Integrate one branch at a time. At maximum legal LED brightness and DSP load, require at least 4.75 V locally, regulated rails within component limits and at least 22 V at A24 after D24 under the design load. Measure ripple and U26, U32 and U33 reset margins. Check that both missing rails, each single missing rail, stuck processor, missing heartbeat and open manual loop leave the insert dry. Verify the 7.5 s cold hold, 550 ms rearm, no chatter, actual watchdog timing and at most 5 mV absolute zero-input switch transient on each output. Capture the whole event including contact bounce. Check range changes separately under signal.
+- [ ] Verify the exact Seed3 65 MB and bootloader variant, packed section copy and CRC on a development fixture before programming the unit. Confirm the C09 profile, stack margin, callback deadlines and watchdog behaviour across every scene, sampler, isolation and release combination. Check all 29 keys, four switches, ten pots, eight touch positions and slides, three digits, meters and lever. Look for double presses, jitter and ghost inputs with rapid combined use.
+- [ ] Repeat 20 cold starts, 20 warm restarts and a two-hour closed-case run with maximum display activity and the highest measured DSP load. Log the converter, switches, fuse, carrier, insert and nearby plastic temperatures to steady state. Compare against derated limits and the selected filament's loaded temperature rating. Stop on rising temperatures without margin, smell, resets, softening or noise. Check 500 lever returns, 100 presses per key and ten open/close cycles. Inspect bosses, seams, rubbing, retention, return loop and cable strain.
+
+## Stereo audio
+
+- [ ] Establish the analyser's direct loopback floor first. Use one shared-clock stereo interface with fixed gain for playback and recording. The [offline test](bench.py) uses 48 kHz signed PCM or float stereo. Keep the same recording start relative to playback for every take. Record at least the entire 12 seconds, retaining both sync chirps and the quiet interval. Disable AGC, trimming, time correction, normalisation and resampling. Record the input and output RMS voltages separately. A digital file level alone cannot establish analogue gain or headroom.
+- [ ] Repeat in separate directories for SEND (0.316 V RMS nominal) and MAIN (1.228 V RMS nominal). Start below nominal. Record hardware dry, processed unity with effects off and lowest available display activity, then the same audio under maximum changing lights. Match all other settings. Record any diagnostic firmware differences. Confirm no clipping at the device or interface. Use an equivalent series path and the same loads for any C10 reference comparison.
+
+```sh
+python3 bench.py --test
+python3 bench.py --generate signal.wav
+python3 bench.py --compare dry.wav quiet.wav lit.wav > results.json
+```
+
+- [ ] Check both channels. The analyser reports 40 Hz and 15 kHz relative to 1 kHz, added delay versus dry, 20 Hz–20 kHz residual plus noise, silent-channel leakage plus noise and idle noise relative to the 1 kHz tone. Negative dB values further below zero are better for the last three. Inspect the raw waveform, FFT and long-run stream for missing blocks or LED-correlated spurs. Marker alignment alone cannot detect every discontinuity.
+- [ ] Aim for calibrated gain within ±0.25 dB of dry and response within ±0.5 dB at both test frequencies. Review any noise or THD+N rise over 3 dB with lights, any new audible tone or any missed block. Capture a full sweep and clipping curves in both ranges. Compare headroom, distortion, crosstalk, noise, latency and listening results to a measured reference before claiming parity. For calibration use a separate copy of the C09 profile and all four measured mode/channel pairs. Repeat the checks with the final binary. Never apply synthetic trims.
+
+Record all failures, corrections and retests before considering use with speakers. Keep the unit on hold if any power, fault, boot or thermal result is missing.
