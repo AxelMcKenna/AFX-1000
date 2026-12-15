@@ -74,7 +74,7 @@ def physical(tmp, boards, previous):
     )
 
 
-def firmware(tmp, sdk):
+def firmware(tmp, sdk, *, test_runtime=False):
     # Use tracked sources even with a sparse checkout. Build from the exact tree being archived.
     repo = BASE.parents[2]
     src = tmp / "source"
@@ -104,9 +104,10 @@ def firmware(tmp, sdk):
     report = verify_c49.firmware()
     with tempfile.TemporaryDirectory() as build:
         files = []
-        for profile in ("c44", "c49"):
+        profiles = ("c44", "c49", "c53") if test_runtime else ("c44", "c49")
+        for profile in profiles:
             out = Path(build) / profile
-            subprocess.run(
+            process = subprocess.run(
                 [
                     "make",
                     "-C",
@@ -118,13 +119,21 @@ def firmware(tmp, sdk):
                 ],
                 check=True,
                 stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE if profile == "c53" else None,
+                text=True,
             )
+            if profile == "c53" and process.stderr.strip():
+                raise ValueError(process.stderr)
             files.append(out / ("afx_1000c_" + profile + ".elf"))
         result = json.loads(
-            subprocess.check_output([sys.executable, src / model / "c49/firmware/check_image.py", *files])
+            subprocess.check_output([sys.executable, src / model / "c49/firmware/check_image.py", *files[:2]])
         )
         assert result["application_sha256"] == report["arm_reference"]["sha256"]
         report["comparison"] = result
+        if test_runtime:
+            report["c53_candidate"] = json.loads(
+                subprocess.check_output([sys.executable, src / model / "c53/firmware/check_image.py", *files])
+            )
     return report
 
 

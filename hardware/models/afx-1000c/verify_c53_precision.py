@@ -51,7 +51,9 @@ def main(save, spice, archive, meshes, sdk):
         )
         if archive:
             report["physical"] = kit.physical(tmp, boards, meshes)
-            report["firmware"] = kit.firmware(tmp, sdk)
+            report["firmware"] = kit.firmware(tmp, sdk, test_runtime=True)
+            report["c53_candidate"] = report["firmware"].pop("c53_candidate")
+            shutil.copyfile(ROOT / "firmware/README.md", tmp / "RUNTIME.md")
             assert all(report[k] == base[k] for k in ("physical", "firmware"))
             record("kit.json", (json.dumps(report, indent=2) + "\n").encode())
             for name in [
