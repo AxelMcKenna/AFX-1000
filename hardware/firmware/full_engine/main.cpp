@@ -1,4 +1,7 @@
 #include "BoardIO.h"
+#ifdef AFX_C43
+#include "../../models/afx-1000c/c43/firmware/Polarity.h"
+#endif
 #ifdef AFX_C09
 #include "../../models/afx-1000c/c09/firmware/Tables.h"
 #include "../../models/afx-1000c/c09/firmware/Controls.h"
@@ -43,6 +46,9 @@ using Controls = rmx::hardware::Controls;
 daisy::DaisySeed hw;
 #ifdef AFX_C07
 afx::c07::Insert insert;
+#ifdef AFX_C43
+afx::c43::Polarity polarity;
+#endif
 #endif
 alignas(rmx::Engine) std::byte engineStorage[sizeof(rmx::Engine)];
 rmx::Engine* engine{};
@@ -111,7 +117,18 @@ void audio(daisy::AudioHandle::InputBuffer input, daisy::AudioHandle::OutputBuff
         return;
     }
 #endif
-    engine->process(input[0], input[1], output[0], output[1], static_cast<uint32_t>(frames), {},
+#ifdef AFX_C43
+    if (!polarity.prepare(input[0], input[1], frames)) {
+        audioFault();
+        std::fill_n(output[0], frames, 0.f);
+        std::fill_n(output[1], frames, 0.f);
+        return;
+    }
+    const float* corrected[] = {polarity.left, polarity.right};
+#else
+    const auto corrected = input;
+#endif
+    engine->process(corrected[0], corrected[1], output[0], output[1], static_cast<uint32_t>(frames), {},
                     reset.reset ? std::span<const rmx::Event>(&panic, 1) : std::span<const rmx::Event>{});
 #ifdef AFX_C07
     if (!insert.finish(output[0], output[1], frames))

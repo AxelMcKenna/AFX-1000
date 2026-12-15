@@ -15,7 +15,7 @@ ROOT = BASE / "c38"
 OLD = BASE / "c37"
 
 
-def relay_land_patterns(b, *, te=False):
+def relay_land_patterns(b, *, te=False, passive=False):
     # Omron K046-E1 p4 is a bottom view. K106-E1 p6 is a top view.
     # Compare each pin independently of the shared C37 footprints and symbols.
     for ref, part, x, nets in (
@@ -27,6 +27,9 @@ def relay_land_patterns(b, *, te=False):
             # TE IM relay Rev 0117 pp. 2–3, SMT gull wings, top view.
             part, x = "IM21GR", x + 0.5
             nets = nets.replace("GAIN_LOW", ref + "_RETURN")
+        if passive and ref == "K2":
+            assert te
+            nets = "+5V NC_L ADC_L HI_L HI_R ADC_R NC_R K2_RETURN"
         fp = b.FindFootprintByReference(ref)
         assert fp.GetValue() == part and fp.GetLayer() == k.F_Cu and len(list(fp.Pads())) == 8
         tht = ref == "K1"

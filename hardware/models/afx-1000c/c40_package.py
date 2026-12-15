@@ -100,8 +100,9 @@ def drawings(files, out, insert):
     for ext in (".kicad_pcb", ".kicad_sch", "-plots-REVIEW.zip"):
         assert sum(k.endswith(ext) for k in files) == 3
     cards = ["c40/monitor.svg", insert + "/relays.svg"]
-    if insert + "/probes.svg" in files:
-        cards.append(insert + "/probes.svg")
+    for stem in ("probes", "input"):
+        if insert + "/" + stem + ".svg" in files:
+            cards.append(insert + "/" + stem + ".svg")
     for name in cards:
         target = out / (Path(name).stem + ".pdf")
         subprocess.run(["inkscape", BASE / name, "-o", target], cwd=out, check=True)

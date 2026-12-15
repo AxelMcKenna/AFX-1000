@@ -1,6 +1,8 @@
 # AFX-1000C
 
-**[C42 stereo insert with C40 S2 power](hardware/models/afx-1000c/c42/README.md)** is the latest engineering candidate. The new input amplifier tolerates a live reference with power removed. Two resistor changes reduce current from stored charge on the codec connections. **Hold fabrication** pending output injection, thermal, bypass, fit and audio checks. One DIY unit is estimated at **NZ$901.99** including GST and delivery allowances.
+**[C43 passive input study](hardware/models/afx-1000c/c43/README.md)** removes 12 components and brings the owner-build estimate to **NZ$888.44 including GST and delivery allowances**. **Hold fabrication and powered use.** A high-level signal in SEND can exceed the Seed input rating. The [fault analysis](hardware/models/afx-1000c/c43/README.md#a-more-fault-tolerant-option) compares two fixed alternatives. [Signal drawing](hardware/models/afx-1000c/c43/input.svg) · [Assembly map](hardware/models/afx-1000c/c43/assembly.html)
+
+**[C42 stereo insert with C40 S2 power](hardware/models/afx-1000c/c42/README.md)** remains the active-buffer reference. The new input amplifier tolerates a live reference with power removed. Two resistor changes reduce current from stored charge on the codec connections. **Hold fabrication** pending output injection, thermal, bypass, fit and audio checks. One DIY unit is estimated at **NZ$901.99** including GST and delivery allowances.
 
 [Assembly map](hardware/models/afx-1000c/c42/assembly.html) · [Probe map](hardware/models/afx-1000c/c42/probes.svg) · [Combined order](hardware/models/afx-1000c/c42/orders.csv) · [Earlier C41 reference study](hardware/models/afx-1000c/c41/README.md)
 

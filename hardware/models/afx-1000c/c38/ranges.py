@@ -29,19 +29,33 @@ def expected(root=ROOT):
             assert part["part"].split()[0] == value, ref
 
     check("J_AUD1", None, ["ADC_L", "ADC_R", "DAC_L", "DAC_R", "GND"])
-    te = root.name in {"c39", "c41", "c42"}
+    passive = root.name == "c43"
+    te = passive or root.name in {"c39", "c41", "c42"}
     value = "IM21GR" if te else "G6K-2F-Y"
     check(
         "K2",
         value,
-        ["+5V", "IP_L", "PAD_L", None, None, "PAD_R", "IP_R", "K2_RETURN" if te else "GAIN_LOW"],
+        "+5V NC_L ADC_L HI_L HI_R ADC_R NC_R K2_RETURN".split()
+        if passive
+        else ["+5V", "IP_L", "PAD_L", None, None, "PAD_R", "IP_R", "K2_RETURN" if te else "GAIN_LOW"],
     )
-    check(
-        "K3", value, ["+5V", None, "FB_L", "OP_L", "OP_R", "FB_R", None, "K3_RETURN" if te else "GAIN_LOW"]
-    )
+    check("K3", value, ["+5V", None, "FB_L", "OP_L", "OP_R", "FB_R", None, "K3_RETURN" if te else "GAIN_LOW"])
     for channel, offset, n in (("L", 0, 1), ("R", 20, 2)):
         check(f"J_IN{n}", None, ["IN_" + channel, "GND"])
         check(f"J_OUT{n}", None, ["OUT_" + channel, "GND"])
+        if passive:
+            for i, value, pins in [
+                (0, "11.3k", "IN HI"),
+                (1, "3.01k", "HI LO"),
+                (2, "3.01k", "LO GND"),
+                (9, "1.5k", "LO NC"),
+                (3, "100k", "ADC GND"),
+            ]:
+                check(
+                    f"R{410 + offset + i}",
+                    value,
+                    [k if k == "GND" else k + "_" + channel for k in pins.split()],
+                )
         for ref, value, pins in (
             ("R411", "6.19k", "BUF PAD"),
             ("R419", "6.19k", "BUF IP"),
@@ -50,6 +64,8 @@ def expected(root=ROOT):
             ("R414", "36.5k", "LINE OP"),
             ("C415", "15pF", "LINE FB"),
         ):
+            if passive and ref in ("R411", "R419", "C411"):
+                continue
             name = ref[0] + str(int(ref[1:]) + offset)
             check(name, value, [p + "_" + channel for p in pins.split()])
 
@@ -58,7 +74,8 @@ def expected(root=ROOT):
         wrc = math.tau * 1000 * r * c
         return 10 * math.log10((4 + wrc**2) / (1 + wrc**2))
 
-    return step(6190, 100e-12), -step(36500, 15e-12)
+    # The passive target is the ideal 2:1 tap ratio. Include load error in the tolerance.
+    return (20 * math.log10(2) if passive else step(6190, 100e-12)), -step(36500, 15e-12)
 
 
 def template():
