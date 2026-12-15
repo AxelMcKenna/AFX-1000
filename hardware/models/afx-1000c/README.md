@@ -1,0 +1,133 @@
+# AFX-1000C   /   C10 removable controller
+
+**[C10 render gallery](c10/GALLERY.md)** · [Design and pricing](c10/README.md) · [Assembly guide](c10/ASSEMBLY.md) · [Plug map](c10/underside.svg) · [Controller](c10/controller/panel.kicad_pro)
+
+C10 moves the controls onto one PCB and reduces the lid harness to four keyed plugs. Estimated one-unit cost is **NZ$637.62** including GST, delivery and a full spool. This assumes factory assembly of the panel surface-mount parts and owner assembly of the remaining electronics. Pricing, physical fit and audio performance still need confirmation.
+
+## C09 classic panel
+
+**[C09 render gallery](c09/GALLERY.md)** · [Playability and fit](c09/QUALITY.md) · [Interactive lighting](c09/viewer.html) · [Design and validation](c09/README.md) · [Order lots](c09/orders.csv)
+
+C09 keeps the swing lever and classic 334 × 157 mm footprint. One matrix board replaces the four tiles. The cardless build generates its drum banks at startup. Estimated cost for one DIY unit is **NZ$631.29** with GST, delivery and a full spool, or **NZ$607.30** with supplied filament. Hold fabrication and power-up pending component, mechanical and electrical review.
+
+## C08 home insert
+
+**[C08 design and verification](c08/README.md)** · [Audio board](c08/audio/insert.kicad_pcb) · [Two-layer control board](c08/tile/tile.kicad_pcb) · [Wiring](c08/loom.csv) · [Orders](c08/orders.csv)
+
+C08 estimates **NZ$785.54** for one complete DIY unit including GST and delivery, down NZ$105.29 from C07. NZ$556.10 is allowances. Both designs are routed. Hold fabrication for power protection, harness, mechanical and part review. Use the C08 bypass wiring and firmware together.
+
+## C07 two-range insert
+
+**[C07 engineering review](c07/README.md)** · [Audio PCB](c07/audio/insert.kicad_pcb) · [Repeated controller](c07/tile/tile.kicad_pcb) · [Panel wiring](c07/panel.csv) · [One-unit orders](c07/orders.csv)
+
+C07 estimates **NZ$890.83** delivered including GST, with NZ$650 in allowances. The original noise and master headroom targets are relaxed. Use the opt-in F06 `c07` profile only with this design. Both boards are routed. **Hold fabrication and power-up** pending the checks in the review. C06 and earlier designs remain separate.
+
+## C06 power architecture
+
+**[C06 engineering review](c06/README.md)** · [Power project](c06/afx1000c.kicad_pro) · [Routed PCB](c06/afx1000c.kicad_pcb) · [C05 signal](c05/signal/signal_main.kicad_pro) · [Budget](c06/cost-check.json)
+
+C06 uses one dual converter and keeps the six regulated outputs. The one-unit estimate is **NZ$1,571.70** including GST and a delivery allowance. **Hold fabrication and power-up.** The full-load startup estimate exceeds the inverter's minimum current limit. Load isolation, sequencing, ESS integration, sourcing and physical qualification remain open.
+
+## C05 signal redesign
+
+**[C05 engineering review](c05/README.md)** · [Signal project](c05/signal/signal_main.kicad_pro) · [PCB](c05/signal/signal_main.kicad_pcb) · [Panel wiring](c05/loom.csv) · [One-unit cost](c05/cost-check.json)
+
+Pair C05 with the C04 supply and C03 panel plan. The one-unit estimate is **NZ$1,603.77** including GST and a delivery allowance. The NZ$900 ceiling and audio equivalence remain unproven. **Hold fabrication and power-up.** The ESS footprint is missing and the power protection design is incomplete.
+
+## C04 power redesign
+
+**[C04 engineering review](c04/README.md)** · [KiCad project](c04/afx1000c.kicad_pro) · [Schematic](c04/afx1000c.kicad_sch) · [Routed PCB](c04/afx1000c.kicad_pcb) · [Parts](c04/bom.csv) · [One-unit estimate](c04/cost-check.json)
+
+The C04 prototype shares one source reference across five analogue regulators and preserves independent load monitoring. Its estimated one-unit cost of **NZ$1,613.59** includes GST and a delivery allowance. It remains over budget and has no fabrication or power-up approval. Use the separate C04 folder and checks for the new design. The C03 and C02 files below remain available for comparison.
+
+## C03 sourcing study and C02 electronics
+
+**Hold fabrication and power-up.** AFX-1000C is a separate cost-reduction experiment for the standalone AFX-1000. The original [S06/P06 pair](../../cad/engineering-06/README.md), active profile, firmware and enclosure remain unchanged. Neither the price ceiling nor audio equivalence has been demonstrated.
+
+![C02 board placement and reserved protection bay](overview.svg)
+
+[Power project](power/afx1000c.kicad_pro) · [Schematic](power/afx1000c.kicad_sch) · [Board](power/afx1000c.kicad_pcb) · [BOM](power/bom.csv) · [S06 interface schedule](interfaces.csv) · [Open connections](opens.json)
+
+## C03 manufacturing and sourcing
+
+[One-unit buying plan](SOURCING.md) · [Price comparison](purchase.csv) · [Kitting index](kitting.csv) · [Panel assembly map](panels/lot-pick.csv) · [LED connections](panels/lot-channels.csv)
+
+C03 changes procurement and control-carrier panelisation. The C02 supply, audio PCB, firmware and product features remain unchanged. The two new panels use a five-copy minimum to supply the 34 installed carriers. They include trim tabs and need shop approval. Keep the original arrays below as the C02 reference.
+
+![Carrier layouts for a five-copy minimum](panels/lot.svg)
+
+## C02 electronics
+
+- The **160 × 70 mm, four-layer** [power board](power/afx1000c.kicad_pcb) combines [P03](../../electronics/power_distribution/p03/README.md) and [E13](../../electronics/rail_monitor/README.md). The [C01 checkpoint](https://github.com/AxelMcKenna/AFX-1000/tree/7925cd4/hardware/models/afx-1000c) had 147 opens. C02 has zero. This covers the source and monitoring circuit only. The connector schedule, downstream protection and S06 remain separate work.
+- **433 populated positions** plus bare J103. U5 uses the OPA2192 dual for the positive regulators. U24 uses a single OPA192 for analogue 5 V. These remove three unused channels. The [TI D-package pinouts](https://www.ti.com/lit/ds/symlink/opa192.pdf) differ. Check the new layouts and verify start-up and loop stability. U24 still runs from protected VIN ahead of buck enable. Neither regulator relies on a spare channel in another stage.
+- R1/R3 now use 210 kΩ and 10 kΩ. R47 uses 210 kΩ against R46 at 15 kΩ. Removing R2 and R48 preserves both nominal raw feedback ratios. The positive divider draws 100 µA at 22 V, up from 66.7 µA. Check its changed impedance, C12 compensation and the two single resistors' availability and voltage ratings. Keep the eight raw divider elements within 0.1% total error.
+- Of the 79 monitor resistors initially assigned 0.05% in C01, **16 series positions** now use 1% and **39 ratio positions** use 0.1%. The remaining 24 keep 0.05%. [Grade limits](grades.py) budget initial tolerance, 65 °C temperature excursion and drift separately. The eight windows pass only within those combined limits. Include solder shift and self-heating when qualifying parts. Coarse supervision still uses 0.1% total error. The other 37 source precision positions retain 0.01%.
+- J101 is a vertical JST VH inlet next to Q101. Check the plug height, harness bend and clearance at H1 and J501. The new input pour, protected supply pour and ground returns require a current and thermal review. No P03 qualification transfers to this stack.
+- The original [panel circuits](../../cad/two_board_controls_04/panel_electrical/README.md) are grouped in two translation-only arrays, [25 thin carriers](panels/array-06.kicad_pcb) at 0.6 mm and [nine thicker carriers](panels/array-16.kicad_pcb) at 1.6 mm. Both fit inside a 100 mm square before rails and tabs. [Offsets](panels/placement.csv) map back to each original. Copper, holes and relative LED positions stay intact. There are still 12 unique designs. Get fabrication pricing for mixed designs, tooling borders, tabs and separation. The separate sensor is outside these arrays.
+- [Mechanical study](boards.scad) places S06 at its original XY datum, with 3 mm nominal board gap to C02. This tests bare outlines only. The 81 × 70 mm reserved area has no proven component fit, no mounting solution and no guard PCB. Do not use the P06 tray as a verified C02 housing.
+
+## Power boundaries
+
+Use a certified external 12 V supply as the design input. Retain the guarded P03 inlet, direct digital buck and separate preregulated quiet 5 V path. The source rating review must cover **2.4 A digital** and **251 mA analogue**, including startup and control loads. The earlier 1.8 A allowance missed the later P03 reserve. Keep the ±12 V pair at 150 mA per side and the ±19 V master pair at 25 mA per side pending load tests. The latter serves the OPA2992 rather than the entire audio chain.
+
+**The guard is a required missing circuit.** Source outputs must pass through independent overvoltage disconnect, reverse-current blocking and sequenced startup before reaching S06. J501 and J502 sense the protected side. J503 returns the two bias measurements and J504 carries PRE_ANALOG_OK. Never bridge the source and sense headers to bypass the guard. The [interface schedule](interfaces.csv) associates logical endpoints, not approved physical leads or current ratings. The digital allocation is shared. The eFuse and voltage windows do not replace downstream isolation.
+
+The target sequence starts dry, checks input and thermal conditions, qualifies the six sources, then closes the protected distribution paths under controlled inrush. Require all six load windows and both bias windows before enabling converter qualification. Preserve [E11](../../electronics/sequenced_bypass/README.md) settling, independent watchdog and manual bypass. The software truth table describes steady-state requirements only. Verify open, short, reverse feed, single-rail loss, brownout, startup, shutdown, stuck gate, cooling failure and watchdog loss on current-limited fixtures before connecting audio hardware. Keep active cooling in scope until the thermal design is demonstrated.
+
+## Audio and controls
+
+Use the original [S06](../../cad/engineering-06/signal/signal_main.kicad_pro), external ESS converter profile, full-memory Seed3, DSP, switches, 96 lighting channels, sensors, sample storage and lever. S06 still needs approved ESS lands and routing. The project preserves the same [audio targets](../../../research/hardware/audio-design-history.md). With a 10 kΩ load, master requires 12.283 V RMS (17.37 V peak) and send/return 3.162 V RMS for 20 dB headroom. Compare the same signal board on reference bench supplies and the candidate supply at matched gain with both channels driven, full lighting, SD access, relay switching and temperature extremes. Measure clipping, response, noise spectrum, channel separation, THD+N, latency and switching transients. Neither board has a measured baseline yet.
+
+## One-unit cost decision
+
+**NZ$1,692.89 including GST and estimated delivery** is an optimistic DIY scenario on 13 December 2026. The strict NZ$900 target is unmet. None of the seven lots has a delivered quote. The model excludes the missing guard and sequencer, incremental via fill and capping, panel tooling, the separate sensor board, test equipment, labour and redesign. The ESS allowance is US$20 with no confirmed supply. The price can rise materially.
+
+| Lot | NZD incl. GST |
+| --- | ---: |
+| Full-memory Seed3 | 74.72 |
+| S06 components and ESS allowance | 347.91 |
+| C02 supply and external adapter | 458.75 |
+| Prototype PCB lots | 249.85 |
+| Controls, lighting, enclosure and cooling | 166.59 |
+| Connectors, wiring and assembly supplies | 192.19 |
+| Freight, minimum buys and spares | 202.87 |
+| **Scenario total before missing costs** | **1,692.89** |
+
+Compared with C02 at NZ$1,829.99, the 19 catalog lines reduce the estimate by **NZ$137.10**. The remaining gap is **NZ$792.89** before the costs above. Even deleting the entire PCB, hardware and freight allowances leaves NZ$1,047.97. Keeping the panel fabrication budget unchanged avoids guessing what a shop will charge for mixed designs. Totals are rounded after summing.
+
+[Power IC inputs](ic-prices.csv) and [S06 IC inputs](signal-prices.csv) use TI quantity 1–99 tiers, assumed Analog Devices family price multipliers and allowances. Confirm that tape versions are available in singles. [Procurement](procurement.py) applies the [catalog snapshot](catalog.csv) with order multiples and stock checks to this baseline. The [calculation](costs.py) counts the two component schedules and prices remaining parts and services with explicit allowances. It converts at NZ$1.856944/USD with 15% GST. Enter complete, non-overlapping delivered quotes in [quotes.csv](quotes.csv). [Cost check](cost-check.json) replaces only the quoted lots and requires every lot before accepting a total below NZ$900. The historical NZ$880 allocation is a target only.
+
+## Routing and verification
+
+The [review record](verification.json) binds the board and schematic by SHA-256. KiCad 9.0.2 reports **zero opens, zero DRC errors, no dangling tracks or vias, clean ERC and zero schematic parity issues**. Both original arrays and both C03 panels pass DRC. All 199 residual warnings concern differences between embedded footprints and installed libraries. Review pad, paste, mask and courtyard geometry before accepting library updates. The original C01 library identifiers and UUID namespace are retained to preserve CAD references.
+
+The [trace inventory](copper.csv) counts 1,517 through vias. [Via inspection](via-in-pad.csv) finds 491 distinct via centres inside same-net SMD pads, with 515 pad hits including opposite faces. Explicitly quote filled and capped vias or redesign those transitions. This centre test can miss partial pad overlap. Check drill registration, plating and annular rings separately. Trace totals omit zones and cannot establish current capacity. Review thin branches on VIN_PROTECTED, DC_IN and 5V_DIG_SRC, ground-plane interruptions, converter hot loops, feedback pickup, return currents and rail drops with actual copper thickness. The 73,728 monitor cases are static corner calculations. There are no manufacturing outputs.
+
+From the repository root, use Python 3.11+ without optimization and KiCad 9.0.2 with its standard footprint libraries for this study. S06 itself remains in KiCad 10 format. The model reads its pinned geometry and board locator without rewriting S06.
+
+```sh
+export PYTHONPATH="$PWD"
+cd hardware/models/afx-1000c
+python3 costs.py
+python3 verify.py
+```
+
+To regenerate C02 and C03 in a clean checkout with Shapely 2.2.0 installed for lot.py use the following sequence. It replaces only the generated files in this model directory. The board generator expects Debian's /usr/share/kicad/footprints. The second command uses the interpreter providing KiCad's pcbnew bindings.
+
+```sh
+python3 board.py
+/usr/bin/python3 refill.py
+python3 panel.py
+python3 lot.py
+python3 model.py
+python3 view.py
+/usr/bin/python3 copper.py
+python3 costs.py
+python3 verify.py
+```
+
+The checked-in native PCB is the source of routed tracks and vias. The generator reads those items by net name before rebuilding placements and zones. Keep the PCB in the checkout and review CAD edits before regeneration. The checks reject routing regressions. Fabrication remains on hold pending physical and electrical qualification.
+
+### S07 compatibility
+
+The separate [S07 signal candidate](https://github.com/AxelMcKenna/AFX-1000/blob/945bdbadfb531a2a693dad35aec5ff1f4ab8878e/hardware/cad/engineering-07/signal/signal_main.kicad_pcb) appeared after the branch was cut. All 24 logical rows in the interface schedule matched S07 pad numbers and net names at board SHA-256 `8d5c45c3db50caec8fbd651ca33815ef04d24d0e1a2cdc4a2e930905bd199124`. Repeat with `python3 check_signal.py /path/to/signal_main.kicad_pcb` using the same environment as above. This test covers the named electrical endpoints only. It leaves the S06 baseline in place and makes no claim about harness reach, board fit or converter performance.

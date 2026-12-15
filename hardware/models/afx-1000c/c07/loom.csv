@@ -1,0 +1,31 @@
+section,endpoint,connect_to,implementation
+Power,24V input,isolated regulated 24V 1.5A centre positive,external NZ approved adapter and mains lead
+Power,DC inlet positive,1A time delay fuse then DC switch then protected bus,rate all series hardware for 30V DC or higher and validate inrush
+Power,protected bus,D24V22F5 VIN,reverse protected and transient limited input required with 100uF 50V at regulator
+Power,protected bus,insert J24.1,100mA time delay branch fuse then 4.7 ohm flameproof 0.5W and 220uF 50V to return
+Power,DC return,regulator GND and insert J24.2,route quiet branch separately to inlet return
+Power,regulator 5V output,insert J_PWR1.1 and Seed VIN39 and tile J3.1,parallel separate feeds with 470uF 10V on tile branch
+Power,regulator GND,insert J_PWR1.2 and Seed DGND40 and tile J3.2/4/10,keep display current out of audio returns
+Audio,J_IN1.1 and J_IN2.1,left and right RCA input tips,respective pin 2 to isolated shield
+Audio,J_OUT1.1 and J_OUT2.1,left and right RCA output tips,respective pin 2 to isolated shield
+Audio,J_AUD1.1..5,Seed pins 16 17 18 19 20 in order,ADC L R then DAC L R then AGND
+Audio,J_BP2.1..6,D13 D26 D28 D9 +3V3D DGND in order,heartbeat permit permission range power return
+Audio,J_BYP1.1..2,manual DPDT pole A,short for dry
+Audio,D0 to DGND,manual DPDT pole B,short for dry independent of pole A
+Audio,D25 to DGND,range switch,short for send open for master
+Logic,Seed +3V3D pin 38,tiles J3.3 SD VCC MPR121 VIN AS5600 3V3,use 3V3 compatible modules and check regulator current before fit
+Logic,D14 D8 D7,J3.5 J3.6 J3.8 on every tile,BLANK CLOCK LATCH use short ground paired lines and 33 ohm series at source
+Logic,D10,T0 J3.7,33 ohm source series data
+Logic,T0 T1 T2 J3.9,next tile J3.7,do not parallel DATA and leave T3 SOUT open
+Logic,D11 D12,J3.11 J3.12 plus MPR121 and AS5600,SCL SDA at 400kHz target net pullups 2.2k to 3V3D after module pullups
+Logic,D27,J3.13 on T0 T1 T2,10k pulldown until Seed drives RESET_N high
+Logic,T0 J3.14 and J3.15,GND and GND,A0 A1 address 0x20
+Logic,T1 J3.14 and J3.15,3V3D and GND,A0 A1 address 0x21
+Logic,T2 J3.14 and J3.15,GND and 3V3D,A0 A1 address 0x22
+Logic,T3 J3.11..15 and J4,leave open,omit U2 only
+Logic,MPR121 ADDR and ELE0..7,GND and eight foil pads left to right,address 0x5A isolate from LED clock
+Logic,AS5600 DIR,GND,address 0x36 validate magnet presence and calibrate endpoints
+Logic,module and SD grounds,Seed DGND,100nF local per module plus 10uF at SD
+Logic,D1 D2 D3 D4 D5 D6,SD DAT3 DAT2 DAT1 DAT0 CMD CLK,47k pullups on four data and CMD to 3V3D plus 33 ohm series at CLK source
+Pots,D15..24,RV1..10 wipers via 1k each,10nF to AGND at each ADC pin
+Pots,RV1..10 terminals 1 and 3,Seed AGND20 and +3V3A21,never connect 5V to pot rails

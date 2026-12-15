@@ -1,0 +1,10 @@
+section,endpoint,connect_to,implementation
+Power,external sealed 5.1V 3A Pi supply,3A USB-C sink with independent 5.1k Rd on CC1 and CC2,dedicated captive lead only no data or PD
+Power,VBUS,2.5A time delay fuse then rated DC switch then protected 5V bus,low drop reverse protection and controlled inrush required
+Power,5V bus,insert J_PWR1.1 and C10 J4.1 and J4.3,"separate feeds, 470uF 10V positive to J4.3 negative to J4.4"
+Power,sink GND,insert J_PWR1.2 and C10 J4.2 and J4.4,separate returns to star keep display currents out of audio
+Power,5V bus,0.5A current limited branch with soft start and fault shutdown then U3V9F24 VIN,47uF 10V and 100nF close to VIN
+Power,U3V9F24 output,10 ohm pulse rated 0.5W to node A then another 10 ohm pulse rated 0.5W to J24.1,220uF 50V node A to quiet return D24 and C54 on insert
+Power,U3V9F24 ground,star return and insert J24.2,route 24V with its return separate from switching loop
+Audio,J_IN1.1 and J_IN2.1,left and right RCA input tips,respective pin 2 to isolated shield
+Audio,J_OUT1.1 and J_OUT2.1,left and right RCA output tips,respective pin 2 to isolated shield
