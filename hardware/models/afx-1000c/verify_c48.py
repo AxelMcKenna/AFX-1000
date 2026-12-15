@@ -19,6 +19,8 @@ import c48_keys
 import c48_loss_card
 import c48_power
 import c48_rotary
+import c48_source
+import c48_supply_card
 import c48_trial
 import c48_wave
 import verify_c47
@@ -192,14 +194,17 @@ def verify(parent, out, save=False, mesh=False):
         fabrication=fab.analyse(out),
         dc=c48_dc.check(save, mesh),
         display_power=c48_power.check(save),
+        input_supply=c48_source.check(save),
         trial=c48_trial.check(parent / "C47B-TRIAL.zip", out / "trial/stl", save),
     )
+    author(ROOT / "supply.svg", c48_supply_card.drawing(report["input_supply"]), save)
     author(ROOT / "power.svg", c48_wave.drawing(), save)
     author(ROOT / "foil.svg", c48_foil.drawing(out, report["fabrication"]), save)
     author(ROOT / "loss.svg", c48_loss_card.drawing(), save)
     author(ROOT / "rotary.svg", c48_rotary.drawing(), save)
     author(ROOT / "keys.svg", c48_keys.drawing(), save)
     subprocess.run(["python3", "-I", ROOT / "loss_test.py", "--test"], check=True)
+    subprocess.run(["python3", "-I", ROOT / "adapter.py", "--test"], check=True)
     text = json.dumps(report, indent=2) + "\n"
     author(ROOT / "checks.json", text, save)
     (out / "checks.json").write_text(text)

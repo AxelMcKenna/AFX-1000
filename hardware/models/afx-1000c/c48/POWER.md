@@ -2,7 +2,7 @@
 
 **Keep C26 on the controller. Hold fabrication, orders, flashing and powered use.** The model supports removing both cable splices. With the same 170 mm leads and matched component assumptions, the AC current through the plug fell by at least 26% and local LED rail ripple fell by at least 3% across the cases sampled. The current drawn from the power board sometimes **increased**. The audio outputs still need a noise test.
 
-[One-page comparison](power.svg) · [Eight display states](../c46/scan.csv) · [Reference results](scan-reference.csv) · [Largest readings](scan-max.csv) · [Largest paired ratios](scan-pairs.csv) · [Assembly guide](README.md)
+[Adapter and startup](SUPPLY.md) · [One-page comparison](power.svg) · [Eight display states](../c46/scan.csv) · [Reference results](scan-reference.csv) · [Largest readings](scan-max.csv) · [Largest paired ratios](scan-pairs.csv) · [Assembly guide](README.md)
 
 ## Which patterns to try
 

@@ -11,7 +11,7 @@ from c47_bundle import STEP
 from c48_design import BASE, ROOT
 
 
-def check(save=False, mesh=False):
+def panel_network(mesh=False):
     stored = json.loads((ROOT / "copper.json").read_text())
     if mesh:
         assert dc.extract(c48_ports, "--c48") == stored
@@ -35,6 +35,11 @@ def check(save=False, mesh=False):
                 r["mOhm"] = z[:-1, :-1].tolist()
             assert r["ports"] == NETS[key].split()
     assert len(panel["nets"]) == 3 and 0 < min(loop) <= max(loop) < 15
+    return panel, loop
+
+
+def check(save=False, mesh=False):
+    panel, loop = panel_network(mesh)
     report = dc.check(save, BASE / "c47", c47_ports, panel=panel, output=ROOT)
     report["J4_to_C26_loop_mOhm"] = loop.round(4).tolist()
     lengths = [170 - STEP * i for i in range(4)]

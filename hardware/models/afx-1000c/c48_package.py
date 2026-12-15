@@ -19,6 +19,7 @@ Check two buttons in the loose fixture with review/keys.pdf.
 Try the four loose selectors with review/selectors.pdf and the two switch gauges.
 Use review/polarity.pdf and review/bundle.pdf with the loose gauges in review/trial/stl.
 See c48/service.md and review/foil.pdf before a prototype quotation.
+See c48/SUPPLY.md and review/supply.pdf before assuming the adapter meets the board limits.
 See c48/POWER.md and review/power.pdf for the calculated display currents.
 See c48/LOSS.md and review/loss.pdf for the paired insert-loss traces.
 Install no trial pieces on a PCB. No manufacturing release or firmware binary enclosed.
@@ -83,7 +84,7 @@ def assemble(out, archive, *, home=False, nz=False):
     # Satisfy them with the same C48B quantities, never the inline capacitor list.
     assert files["c47/audio/insert.kicad_sch"].count(b"See c47/orders.csv") == 3
     files["c47/orders.csv"] = files["c48/orders.csv"]
-    for stem in ["polarity", "bundle", "power", "loss", "foil", "selectors", "rotary", "keys"]:
+    for stem in ["polarity", "bundle", "power", "supply", "loss", "foil", "selectors", "rotary", "keys"]:
         subprocess.run(["inkscape", ROOT / (stem + ".svg"), "-o", out / (stem + ".pdf")], check=True)
     for item in out.rglob("*"):
         if item.is_file():
@@ -110,11 +111,19 @@ def assemble(out, archive, *, home=False, nz=False):
     )
     resolve_links(files, "c48/README.md")
     resolve_links(files, "c48/POWER.md")
+    resolve_links(files, "c48/SUPPLY.md")
     resolve_links(files, "c48/LOSS.md")
     resolve_links(files, "c48/service.md")
 
     files["START-HERE.txt"] = START
-    tests = ("c47/bench.py", "c45/screen.py", "c46/scan.py", "c32/dropout.py", "c48/loss_test.py")
+    tests = (
+        "c47/bench.py",
+        "c45/screen.py",
+        "c46/scan.py",
+        "c32/dropout.py",
+        "c48/loss_test.py",
+        "c48/adapter.py",
+    )
     if home:
         from home_c48 import apply_home
 
