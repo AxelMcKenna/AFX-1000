@@ -10,11 +10,13 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parents[2]
 
 
-def check(files):
+def check(files, candidate="c49"):
+    if candidate not in ("c49", "c53"):
+        raise ValueError(candidate)
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
     images = []
-    for profile, elf in zip(("c44", "c49"), files, strict=True):
+    for profile, elf in zip(("c44", candidate), files, strict=True):
         record = json.loads(
             subprocess.check_output([sys.executable, BASE / "c09/firmware/check_image.py", elf])
         )
@@ -26,10 +28,10 @@ def check(files):
         ].split("\n\n", 1)[0]
         for name, count in [
             ("GetUs", 2 if profile == "c44" else 0),
-            ("GetTick", 2 if profile == "c49" else 0),
+            ("GetTick", 2 if profile == candidate else 0),
         ]:
             assert callback.count(f"<daisy::System::{name}()>") == count, (profile, name)
-        if profile == "c49":
+        if profile == candidate:
             # The HAL defaults to a weak no-op. Verify the actual linked DMA
             # half-transfer path and a strong replacement from the application.
             hook = "HAL_ADC_ConvHalfCpltCallback"

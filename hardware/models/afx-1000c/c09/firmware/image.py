@@ -25,9 +25,32 @@ TABLES = """
     ASSERT(SIZEOF(.c09_boot) == 177540, "unexpected kernel payload")
 """
 mode, src, dest = sys.argv[1:]
-if mode == "script":
+if mode in ("script", "script-c53"):
     s = Path(src).read_text()
     assert s.count(".text :") == 1
+    if mode == "script-c53":
+        # In this image the vector table and C++ constructor lists are immutable.
+        for section in (".isr_vector", ".preinit_array", ".init_array", ".fini_array"):
+            if s.count(section + " :") != 1:
+                raise ValueError("Unexpected SDK linker script at " + section)
+            s = s.replace(section + " :", section + " (READONLY) :")
+        anchor = "PROVIDE(end = .);"
+        if s.count(anchor) != 1:
+            raise ValueError("Missing SDK heap marker")
+        s = s.replace(
+            anchor,
+            anchor
+            + """
+    .c53_heap (NOLOAD) : ALIGN(8)
+    {
+        __c53_heap_begin = .;
+        . = ORIGIN(RAM_D2) + LENGTH(RAM_D2);
+        __c53_heap_limit = .;
+    } > RAM_D2
+    ASSERT(__c53_heap_begin >= __live_end && SIZEOF(.c53_heap) > 0, "invalid C53 heap")
+    ASSERT(__c53_heap_limit == 0x30048000, "unexpected D2 memory map")
+""",
+        )
     Path(dest).write_text(
         s.replace("*(.ARM.extab)", "*(.ARM.extab*)").replace(".text :", TABLES + "\n    .text :")
     )
