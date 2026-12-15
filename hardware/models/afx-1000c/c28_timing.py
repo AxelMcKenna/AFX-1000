@@ -78,7 +78,7 @@ def check():
     return supervisor_budget(2.93)
 
 
-def supervisor_budget(threshold):
+def supervisor_budget(threshold, *, series=None, capacitance=(5e-6, 12e-6)):
     """Evaluate the same RUN filter with a specified U14 falling threshold in volts."""
     # Rising Schmitt threshold 0.70 VCC, 2 uA total pin and board leakage.
     keep_margin = 4.5 - 2e-6 * max(pair(33000)) - 0.70 * 5.5
@@ -88,7 +88,7 @@ def supervisor_budget(threshold):
     discharged = []
     logic = []
     for v, r, g, c, ith, hys in itertools.product(
-        (4.5, 5.5), pair(6810), pair(68100), (5e-6, 12e-6), (0.98, 1.02), (0.009, 0.015)
+        (4.5, 5.5), series or pair(6810), pair(68100), capacitance, (0.98, 1.02), (0.009, 0.015)
     ):
         vt = threshold * ith
         # Fastest possible release budget takes no credit for the input RC.

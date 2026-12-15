@@ -6,6 +6,8 @@ A standalone stereo DJ effector with three-band isolation, ten scene effects, an
 
 [Stock and price update](hardware/models/afx-1000c/c49/sourcing/README.md) · [C49 firmware and timer checks](hardware/models/afx-1000c/c49/firmware/README.md) · [C49 one-unit order](hardware/models/afx-1000c/c49/orders.csv) · [Display current and audio checks](hardware/models/afx-1000c/c49/DISPLAY.md) · [Cost since C10](hardware/models/afx-1000c/c49/README.md#delivered-cost) · [Cold-start check](hardware/models/afx-1000c/c49/COLD.md) · [Supply card](hardware/models/afx-1000c/c49/supply.svg) · [Verification results](hardware/models/afx-1000c/c49/checks.json) · [Restart test](hardware/models/afx-1000c/c49/README.md#check-repeated-recharge)
 
+**[C50 power review](hardware/models/afx-1000c/c50/README.md)** tests a different RUN filter and two available chip variants on the same PCB. The estimated one-unit cost is NZ$798.01. Capacitor selection and physical restart checks are outstanding. Keep this trial separate from C49.
+
 ### Previous C48B assembly
 
 Use the following files for the original component values. Keep these assembly and order sheets separate from C49.

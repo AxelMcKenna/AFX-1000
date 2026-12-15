@@ -125,7 +125,7 @@ def validate(root, sweeps, runner, spice, save, count, fine_count):
                 if latch:
                     expected = tau * math.log((dc - v["avg_start"]) / (dc - target))
                     assert abs((v["kill_at"] - 0.51) * 1000 - expected) < 1
-            elif rev == "C49" and mode == "brief_15":
+            elif rev in ("C49", "C50") and mode == "brief_15":
                 assert latch == edge.endswith("_lo")
                 assert v["timer_peak"] < 0.003 and v["avg_peak"] < 0.1185
             elif mode in ("inrush", "full", "brief_15"):

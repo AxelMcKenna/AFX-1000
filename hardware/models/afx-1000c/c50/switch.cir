@@ -1,0 +1,43 @@
+C49 and C50 matched RUN stimulus. U1 pin and U14 inputs, no switched loads.
+Vref ref 0 5.35
+Vrun run 0 PWL(0 0 1u 5.35 295m 5.35 295.001m 0 331m 0 331.001m 5.35)
+* Apply sink leakage only with positive voltage to avoid negative bias at startup.
+.subckt filters run main filt deadline timer params: vt=2.93 r=6810 cf=12u cm=.8u
+R3 run enable 60.4k
+R4 enable 0 150k
+C1 enable 0 {cm}
+R36 enable main 365k
+Cpin main 0 20p
+Bon enable 0 I=4.3u*min(1,max(0,v(enable)*10))
+Ben main 0 I=.2u*min(1,max(0,v(main)*10))
+R34 run filt {r}
+C34 filt 0 {cf}
+Bidle filt 0 I=2u*min(1,max(0,v(filt)*10))
+R35 filt deadline 68100
+Cload deadline 0 10p
+Vhigh high 0 5.35
+Sgood high good filt 0 sense
+.model sense sw(ron=1 roff=1e12 vt={vt*.98*1.006} vh={vt*.98*.006})
+Rgood good 0 1Meg
+Btime 0 timer I=1u*u(v(good)-2)
+Ctime timer 0 1u
+Rtime timer 0 1e12
+Breset reset 0 V=5*u(2-v(good))
+Szero timer 0 reset 0 zero
+.model zero sw(ron=1 roff=1e12 vt=2 vh=.1)
+Bwait pending 0 V=5*u(.270-v(timer))
+Sod deadline 0 pending 0 sink
+.model sink sw(ron=40 roff=1e12 vt=.5 vh=.01)
+.ends filters
+X49 run m49 f49 d49 t49 filters
+X50 run m50 f50 d50 t50 filters vt=3.08 r=10000 cf=4.9u cm=.9u
+.tran 5u 800m 0 5u
+.meas tran main49 find v(m49) at=331m
+.meas tran main50 find v(m50) at=331m
+.meas tran filter49 find v(f49) at=331m
+.meas tran filter50 find v(f50) at=331m
+.meas tran timer49 find v(t49) at=331m
+.meas tran timer50 find v(t50) at=331m
+.meas tran deadline49 when v(d49)=2.14 rise=last
+.meas tran deadline50 when v(d50)=2.14 rise=last
+.end
