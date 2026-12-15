@@ -21,7 +21,9 @@ from verify_c12 import plots, run
 
 OLD = BASE / "c37"
 MPN = "LTC4411ES5#TRPBF"
-SOURCE = "https://nz.element14.com/analog-devices/ltc4411es5-trpbf/ideal-diode-controller-40-to-125deg/dp/4026045"
+SOURCE = (
+    "https://nz.element14.com/analog-devices/ltc4411es5-trpbf/ideal-diode-controller-40-to-125deg/dp/4026045"
+)
 
 
 def positions(pose, paste, parts, lots, revision):
@@ -118,9 +120,7 @@ def shopping(out, save):
         )
     )
     refs = [ref for row in orders for ref in row["placements"].split()]
-    assert (
-        len(refs) == len(set(refs)) == 442 and {r[2:] for r in refs if r.startswith("A.")} == parts.keys()
-    )
+    assert len(refs) == len(set(refs)) == 442 and {r[2:] for r in refs if r.startswith("A.")} == parts.keys()
     for name, records in [
         ("insert-positions", placement),
         ("insert-bom", lots),
@@ -163,7 +163,7 @@ def limits():
     )
 
 
-def audit_insert(out, tmp, design, save):
+def audit_insert(out, tmp, design, save, *, entry=()):
     parts, pins = check(design.AUDIO, "insert", design.contract(), tmp)
     assert pins["U39"] == {
         "1": "FUSED5",
@@ -176,6 +176,7 @@ def audit_insert(out, tmp, design, save):
         "U39.1",
         "F1.2",
         "C504.1",
+        *entry,
     }
     assert pins["F1"] == {"1": "VIN5", "2": "FUSED5"} and pins["C504"]["2"] == "GND"
     feedback = c34_feedback.check(parts, pins, h1=True)

@@ -87,7 +87,7 @@ def collect(out):
     return files
 
 
-def drawings(files, out, insert, power="c40"):
+def drawings(files, out, insert, power="c40", *, cards_from=None):
     for folder, board, plot, entries in [
         ("c21/controller", "panel", "factory-163/", 11),
         (insert + "/audio", "insert", "insert/", 12),
@@ -99,10 +99,11 @@ def drawings(files, out, insert, power="c40"):
             assert z.testzip() is None and len(z.namelist()) == entries
     for ext in (".kicad_pcb", ".kicad_sch", "-plots-REVIEW.zip"):
         assert sum(k.endswith(ext) for k in files) == 3
-    cards = [power + "/monitor.svg", insert + "/relays.svg"]
+    origin = cards_from or insert
+    cards = [power + "/monitor.svg", origin + "/relays.svg"]
     for stem in ("probes", "input"):
-        if insert + "/" + stem + ".svg" in files:
-            cards.append(insert + "/" + stem + ".svg")
+        if origin + "/" + stem + ".svg" in files:
+            cards.append(origin + "/" + stem + ".svg")
     for name in cards:
         target = out / (Path(name).stem + ".pdf")
         subprocess.run(["inkscape", BASE / name, "-o", target], cwd=out, check=True)

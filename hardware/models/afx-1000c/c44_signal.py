@@ -18,8 +18,8 @@ VPK = 6.6085 * math.sqrt(2)
 FAULTS = [("none", None)] + list(itertools.product(("open", "short"), range(10)))
 
 
-def population():
-    parts = {p["ref"]: p for p in json.loads((ROOT / "audio/components.json").read_text())}
+def population(root=ROOT):
+    parts = {p["ref"]: p for p in json.loads((root / "audio/components.json").read_text())}
     assert {"K2", "R540", "U28", "R413", "R433"}.isdisjoint(parts)
     for ch, start in BANKS.items():
         nodes = [f"{s}_{ch}" for s in ["IN", "ATT1", "ATT2", "ATT3", "ATT4", "ADC"]]

@@ -25,6 +25,24 @@ def check(out, save):
     old = boards[0]["parts"]
     new = {f"R{x + i}" for x in BANKS.values() for i in range(10)}
     assert set(parts) == (old.keys() - DROP) | new
+    verify_returns(b, report)
+    for ref in parts.keys() - new:
+        for key in ["value", "face", "pads"]:
+            assert parts[ref][key] == old[ref][key], (ref, key)
+    boards[0] = a
+    page = (
+        prefix.replace("C43", "C44")
+        + "const boards="
+        + json.dumps(boards, separators=(",", ":")).replace("<", "\\u003c")
+        + body[n:]
+    )
+    if save:
+        (ROOT / "assembly.html").write_text(page)
+    assert (ROOT / "assembly.html").read_text() == page
+    return report
+
+
+def verify_returns(b, report):
     vias = {
         k.ToMM(t.GetPosition())
         for t in b.GetTracks()
@@ -48,20 +66,6 @@ def check(out, save):
             returns.add(point)
     assert len(returns) == 10
     report["dedicated_ground_vias"] = len(returns)
-    for ref in parts.keys() - new:
-        for key in ["value", "face", "pads"]:
-            assert parts[ref][key] == old[ref][key], (ref, key)
-    boards[0] = a
-    page = (
-        prefix.replace("C43", "C44")
-        + "const boards="
-        + json.dumps(boards, separators=(",", ":")).replace("<", "\\u003c")
-        + body[n:]
-    )
-    if save:
-        (ROOT / "assembly.html").write_text(page)
-    assert (ROOT / "assembly.html").read_text() == page
-    return report
 
 
 if __name__ == "__main__":

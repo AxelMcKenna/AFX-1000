@@ -77,11 +77,11 @@ def test_pads():
         raise AssertionError("Bad pad record accepted")
 
 
-def check(windings, levels):
+def check(windings, levels, *, root=ROOT):
     coils = pickup.review(windings, te=True, passive=True, relays=RELAYS)
-    gain = ranges.review(levels, root=ROOT)
+    gain = ranges.review(levels, root=root)
     if coils["serial"] != gain["serial"]:
-        raise ValueError("Use the same C44 serial for both records")
+        raise ValueError("Use the same unit serial for both records")
     return dict(
         serial=coils["serial"],
         winding_margin_mV=coils["minimum_pickup_margin_mV"],
@@ -91,7 +91,7 @@ def check(windings, levels):
     )
 
 
-def tests():
+def tests(root=ROOT):
     test_pads()
     pickup.tests()
     assert ranges.template() == (ROOT.parent / "c38/ranges.csv").read_text()
@@ -126,7 +126,7 @@ def tests():
         return f
 
     def run():
-        return check(stream(co), stream(lv))
+        return check(stream(co), stream(lv), root=root)
 
     result = run()
     assert not result["flags"] and result["winding_margin_mV"]["hot K3"] == 260

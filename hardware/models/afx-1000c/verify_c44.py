@@ -13,70 +13,79 @@ import verify_c38
 import verify_c40
 from c11_costs import D
 from c37_shop import index, natural, table
-from c44_design import AUDIO, BASE, ROOT
+from c44_design import BASE, ROOT
 from verify_c10 import rows
 
 
 def shopping(out, save):
-    pose = index(out / "insert-orientation.csv", "ref")
-    paste = c37_shop.artwork(
-        out / "insert-plots-REVIEW.zip", "A", pose, layout=("insert", 100, 100, -100, 140, 122, 323)
-    )
-    parts = index(AUDIO / "bom.csv", "Reference")
-    assert pose.keys() == parts.keys()
-    old = BASE / "c43"
-    lots = {r["supplier_code"] or r["mpn"]: r for r in rows(old / "insert-bom.csv")}
-    power = {r["supplier_code"] or r["mpn"]: r for r in rows(BASE / "c40/power-bom.csv")}
     changes = {
         f"R{first + i}": design.SERIES if i < 5 else design.RETURN
         for first in design.BANKS.values()
         for i in range(10)
     }
+    return reconcile(out, save, design, changes, "c43", "c43", "c40", 140, 440, "877.25")
+
+
+def reconcile(out, save, model, changes, prior, order_set, psu, placements, tags_expected, estimate):
+    revision = model.ROOT.name.upper()
+    old = BASE / prior
+    purchases = BASE / order_set
+    pose = index(out / "insert-orientation.csv", "ref")
+    paste = c37_shop.artwork(
+        out / "insert-plots-REVIEW.zip", "A", pose, layout=("insert", 100, 100, -100, placements, 122, 323)
+    )
+    parts = index(model.AUDIO / "bom.csv", "Reference")
+    assert pose.keys() == parts.keys()
+    lots = {r["supplier_code"] or r["mpn"]: r for r in rows(old / "insert-bom.csv")}
+    power = {r["supplier_code"] or r["mpn"]: r for r in rows(BASE / psu / "power-bom.csv")}
     selection = []
     for sku, lot in lots.items():
-        refs = set(lot["refs"].split()) - design.DROP - changes.keys()
+        refs = set(lot["refs"].split()) - model.DROP - changes.keys()
         refs.update(ref for ref, code in changes.items() if code == sku)
         if refs:
             selection.append(
                 dict(lot, qty_per_board=str(len(refs)), refs=" ".join(sorted(refs, key=natural)))
             )
-    placement = verify_c38.positions(pose, paste, parts, selection, "C44")
-    prior = index(old / "insert-positions.csv", "ref")
+    placement = verify_c38.positions(pose, paste, parts, selection, revision)
+    prior_map = index(old / "insert-positions.csv", "ref")
     for r in placement:
         if r["ref"] not in changes:
-            assert dict(r, revision="C43") == prior[r["ref"]]
+            assert dict(r, revision=prior.upper()) == prior_map[r["ref"]]
     manual = []
-    for row in rows(old / "non-smt.csv"):
+    for row in rows(purchases / "non-smt.csv"):
         if row["board"] == "A":
-            if row["ref"] in design.DROP:
+            if row["ref"] in model.DROP:
                 continue
-            row.update(revision="C44", note=parts[row["ref"]]["Note"])
+            row.update(revision=revision, note=parts[row["ref"]]["Note"])
         manual.append(row)
     assert {r["ref"] for r in manual if r["board"] == "A"} == parts.keys() - paste.keys()
     orders = []
-    for row in rows(old / "orders.csv"):
+    for row in rows(purchases / "orders.csv"):
         tags = row["placements"].split()
         remaining = [
-            t for t in tags if not (t.startswith("A.") and (t[2:] in changes or t[2:] in design.DROP))
+            t for t in tags if not (t.startswith("A.") and (t[2:] in changes or t[2:] in model.DROP))
         ]
         for ref, code in changes.items():
             if row["order"] == lots[code]["mpn"]:
                 remaining.append("A." + ref)
         if tags and not remaining:
             continue
-        row.update(placements=" ".join(remaining), order=row["order"].replace("C43 100 x", "C44 100 x"))
-        if row["order"] == "IM21GR":
+        row.update(
+            placements=" ".join(remaining),
+            order=row["order"].replace(prior.upper() + " 100 x", revision + " 100 x"),
+        )
+        if revision == "C44" and row["order"] == "IM21GR":
             assert remaining == ["A.K3"] and row["unit"] == "11.18950"
             row.update(paid_qty="1", nzd_incl_gst="11.19")
         orders.append(row)
     mapping = {t: r for r in orders for t in r["placements"].split()}
-    assert len(mapping) == sum(len(r["placements"].split()) for r in orders) == 440
+    assert len(mapping) == sum(len(r["placements"].split()) for r in orders) == tags_expected
     assert {t[2:] for t in mapping if t.startswith("A.")} == parts.keys()
     for r in placement:
         order = mapping["A." + r["ref"]]
         assert order["order"] == r["mpn"], (r["ref"], order["order"], r["mpn"])
         assert int(order["paid_qty"]) >= len(order["placements"].split())
-    shared = index(old / "shared-lots.csv", "supplier_code")
+    shared = index(purchases / "shared-lots.csv", "supplier_code")
     assert shared.keys() == power.keys() & {r["supplier_code"] for r in selection}
     for code, r in shared.items():
         lot = next(l for l in selection if l["supplier_code"] == code)
@@ -93,7 +102,7 @@ def shopping(out, save):
             extras=str(qty - len(allrefs)),
         )
     total = sum(D(r["nzd_incl_gst"]) for r in orders)
-    assert total == D("877.25"), total
+    assert total == D(estimate), total
     for name, data in [
         ("orders", orders),
         ("shared-lots", list(shared.values())),
@@ -101,7 +110,7 @@ def shopping(out, save):
         ("insert-bom", selection),
         ("insert-positions", placement),
     ]:
-        table(ROOT / (name + ".csv"), data, save)
+        table(model.ROOT / (name + ".csv"), data, save)
     return dict(
         insert_smt=len(placement),
         insert_flashes=sum(map(len, paste.values())),
@@ -110,13 +119,13 @@ def shopping(out, save):
     )
 
 
-def audit(out, save, spice):
+def audit(out, save, spice, *, model=design, price=shopping, entry=()):
     insert = out / "insert"
     insert.mkdir()
     with tempfile.TemporaryDirectory() as folder:
         temp = Path(folder)
-        report, feedback, plots, pins = verify_c38.audit_insert(insert, temp, design, save)
-        assert not design.DROP.intersection(pins)
+        report, feedback, plots, pins = verify_c38.audit_insert(insert, temp, model, save, entry=entry)
+        assert not model.DROP.intersection(pins)
         subprocess.run(
             [
                 "g++",
@@ -134,8 +143,9 @@ def audit(out, save, spice):
             check=True,
         )
         subprocess.run([temp / "frames"], check=True)
-    cost = shopping(insert, save)
-    signal = c44_signal.study(save, spice)
+    cost = price(insert, save)
+    c44_signal.population(model.ROOT)
+    signal = c44_signal.study(save and model == design, spice)
     subprocess.run(["python3", ROOT / "bench.py", "--test"], check=True)
     return dict(signal=signal, shopping=cost, insert=report, plots=plots, feedback=feedback)
 
