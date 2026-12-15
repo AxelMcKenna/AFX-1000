@@ -1,11 +1,15 @@
 """Build the C47B unpowered trial kit directly from the current assembly and native boards."""
 
 import argparse
+import csv
+import io
 import json
 import tempfile
 from pathlib import Path
 
 import c47_leads
+import c47_plug_card
+import c47_plugs
 import c47_rca
 import verify_c46_fit as trial
 from c47_design import BASE, PCB_REVISION, ROOT
@@ -23,6 +27,39 @@ def audit(folder):
     files["leads.svg"] = c47_leads.drawing()
     files["display.md"] = (trial.DOC / "display.md").read_text()
     report = json.loads(files["fit.json"])
+    blocks, turns, service = c47_plugs.check(folder, files)
+    files["exits.csv"] = trial.base.table(turns)
+    files["service.csv"] = trial.base.table(service)
+    files["plugs.svg"] = c47_plug_card.drawing(blocks, turns, service)
+    inventory = list(csv.DictReader(io.StringIO(files["print.csv"]))) + blocks
+    files["print.csv"] = trial.base.table(inventory)
+    assert len(inventory) == len(list(folder.glob("*.stl"))) == 32
+    totals = {k: sum(int(row[k]) for row in inventory) for k in ("trial", "additional", "installed")}
+    assert totals == dict(trial=24, additional=50, installed=57)
+    grams = sum(
+        trial.base.mesh(folder / (row["name"] + ".stl")).volume()
+        * 0.00124
+        * (int(row["trial"]) + int(row["additional"]))
+        for row in inventory
+    )
+    assert grams * 1.2 < 1000
+    report["printing"] = dict(
+        models=len(inventory),
+        pieces=totals["trial"] + totals["additional"],
+        **totals,
+        solid_pla_g=round(grams, 1),
+        with_20_percent_g=round(grams * 1.2, 1),
+    )
+    report["plugs"] = dict(
+        blocks=len(blocks),
+        conductors=len(turns),
+        parallel_lift_mm=c47_plugs.LIFT,
+        radius_mm=c47_plugs.R,
+        smallest_balance_after_first_turn_mm=min(t["raised_balance_mm"] for t in turns),
+        pin1_least_diagonal_balance_mm=min(t["balance_mm"] for t in service),
+        pin1_least_square_balance_mm=min(t["square_balance_mm"] for t in service),
+        scope="First turns only. Nine dressing estimates for J4.1. Check real restraint, wire data and service motion.",
+    )
     report["rear_leads"] = dict(
         jackets=4,
         diameter_limit_mm=2.5,
@@ -56,6 +93,9 @@ def verify(archive=None, save=False):
                     "display.md",
                     "harness.html",
                     "wiring.html",
+                    "exits.csv",
+                    "service.csv",
+                    "plugs.svg",
                     "leads.csv",
                     "leads.svg",
                 )

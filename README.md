@@ -6,7 +6,7 @@ A standalone stereo DJ effector with three-band isolation, ten scene effects, an
 
 [Assembly map](hardware/models/afx-1000c/c47/assembly.html) · [Routing comparison](hardware/models/afx-1000c/c47/routing.svg) · [Resistor inspection card](hardware/models/afx-1000c/c47/probes.svg) · [One-unit order list](hardware/models/afx-1000c/c47/orders.csv) · [Verification results](hardware/models/afx-1000c/c47/checks.json) · [C46-M1 baseline](hardware/models/afx-1000c/c46/README.md)
 
-[Start with the unpowered fit trial](hardware/models/afx-1000c/c47/mechanical/README.md) · [Printable plate guide](hardware/models/afx-1000c/c47/mechanical/trial.svg) · [Four rear RCA leads](hardware/models/afx-1000c/c47/mechanical/leads.svg) · [21-wire schedule](hardware/models/afx-1000c/c47/mechanical/reach.csv)
+[Start with the unpowered fit trial](hardware/models/afx-1000c/c47/mechanical/README.md) · [Printable plate guide](hardware/models/afx-1000c/c47/mechanical/trial.svg) · [Four rear RCA leads](hardware/models/afx-1000c/c47/mechanical/leads.svg) · [Plug gauges and lid lift](hardware/models/afx-1000c/c47/mechanical/plugs.svg) · [21-wire schedule](hardware/models/afx-1000c/c47/mechanical/reach.csv)
 
 **NZ$873.85 estimated for one DIY unit** includes minimum quantities, filament, GST and delivery allowances. This assumes free printer access. Labour, tools, professional assembly, inspection and rework are extra. NZ$650 remains a flexible target.
 

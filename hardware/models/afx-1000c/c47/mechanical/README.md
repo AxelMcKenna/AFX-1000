@@ -2,7 +2,7 @@
 
 **Hold PCB orders, fabrication, flashing and power.** Start with samples, loose parts and dummy boards. Disconnect both USB leads and verify discharge before handling hardware. The RUN switch leaves circuitry live. This guide covers the [C47B insert, C45B S2 power and C21 panel](../README.md) with the C20 tray and C36 slider. It supersedes older case wiring instructions.
 
-[Rear audio guide](leads.svg) · [Four trial cords](leads.csv) · [Print list](print.csv) · [Left sheet](left.svg) · [Right sheet](right.svg) · [Fastener locations](mounts.csv) · [Cable reach](reach.csv) · [Model results](fit.json)
+[Plug gauges and lid lift](plugs.svg) · [Rear audio guide](leads.svg) · [Four trial cords](leads.csv) · [Print list](print.csv) · [Left sheet](left.svg) · [Right sheet](right.svg) · [Fastener locations](mounts.csv) · [Cable reach](reach.csv) · [Model results](fit.json)
 
 ![Orientation map of the four disposable plates and pin 1 recesses](trial.svg)
 
@@ -20,9 +20,9 @@ Use the **trial** column first. Print in mm at 100% and centre each STL on the b
 | rcaFit, jackKey | Try one AV-5, a real RCA plug and the proposed cable. Follow the [jack trial](../../c20/README.md#start-with-a-single-jack). Check barrel engagement, retention and the bend under the key. |
 | serviceFit | Check the actual VBUS-blocked service lead through the 14 × 8 opening. Check the full 22.62 mm lateral offset to the module separately. |
 
-The first 14 pieces cover the small trials above. Next print **trialW, trialA, trialPL and trialPR**. Check the large flat plates for shrinkage before spending time on the shell. All four are disposable. No electronics or purchased PCBs are needed to check the plate outlines.
+The first 14 pieces cover the small trials above. Next print **trialW, trialA, trialPL and trialPR**. Check the large flat plates for shrinkage before spending time on the shell. All four are disposable. Print the six **plug** blocks for the cable trial in section 3. No electronics or purchased PCBs are needed to check the plate outlines.
 
-**18 trial pieces, 50 more after fit.** Reuse the two caps, lever, keeper and three RUN parts if undamaged. The five jack keys include a dedicated trial key. The complete plan has 26 distinct meshes, 57 installed pieces and eleven trial-only pieces. At 1.24 g/cm³ it models 712.2 g solid PLA or 854.7 g including a 20% allowance. Check support, purge and failed-print consumption in the slicer against the one paid 1 kg spool.
+**24 trial pieces, 50 more after fit.** Reuse the two caps, lever, keeper and three RUN parts if undamaged. The five jack keys include a dedicated trial key. The complete plan has 32 distinct meshes, 57 installed pieces and 17 trial-only pieces. At 1.24 g/cm³ it models 718.4 g solid PLA or 862.1 g including a 20% allowance. Check support, purge and failed-print consumption in the slicer against the one paid 1 kg spool.
 
 ### Orient the four plates
 
@@ -42,7 +42,7 @@ Identify the **C45B** trialW by the straight 8 mm spacing from J24 pin 1 to H4. 
 | J24 | 90, 46 | Pin 1 faces you. Leave cavity 2 empty. Ground at (90, 42). Confirm 4 mm between the two outer pins. |
 | H4 | 90, 54 | Check straight driver access within Ø8 mm with J24 mated and the lid off. |
 
-The trial plate places C7 0.25 mm left and C8 0.25 mm right and forward to use up the assumed assembly tolerance. Bound the plug and rising wires beside C8 within X 86.75–93.25 and Y 39.25–48.75. These limits include 0.25 mm motion on each side of the 6 × 9 mm envelope. Route the free leads toward the insert above the PCB edge. The nearest corner of that envelope is 6 mm right and 3 mm forward of the displaced C8 centre. Subtracting the 5.25 mm radius leaves 1.458 mm. Confirm real dimensions, wire bends and removal by the housing. The STL holes are oversized for cord.
+The trial plate places C7 0.25 mm left and C8 0.25 mm right and forward to use up the assumed assembly tolerance. Bound the plug and straight portion of the rising wires beside C8 within X 86.75–93.25 and Y 39.25–48.75. These limits include 0.25 mm motion on each side of the 6 × 9 mm envelope. Route the free leads toward the insert above the PCB edge. The nearest corner of that envelope is 6 mm right and 3 mm forward of the displaced C8 centre. Subtracting the 5.25 mm radius leaves 1.458 mm. Confirm real dimensions, wire bends and removal by the housing. The STL holes are oversized for cord.
 
 ## 2 · Check the shell and screws
 
@@ -65,7 +65,7 @@ The largest half is 186 × 157 mm before brim. Print trays floor down. Turn the 
 
 Use [the 21-wire schedule](../../c33/wires.csv). Mock up all six with cord, housings and dummy strain relief at the specified **finished** lengths. Keep the two USB cables disconnected. Use the [wiring card](wiring.html) for pin order and the [C47B map](../assembly.html) for actual faces. Meter the [loose harnesses](harness.html) before fitting the display capacitor or soldering the tails.
 
-| Start → end | Leads | Length each | Smallest remaining length in the model |
+| Start → end | Leads | Length each | Shortest surplus at 40 mm lift, straight pad-to-pad only |
 | --- | --- | ---: | ---: |
 | P.J2 → A.J_BYP1 | 2 × 26 AWG | 200 mm | 83.0 mm |
 | P.J4 → W.J4 | 4 × 22 AWG | 170 mm | **39.9 mm** |
@@ -77,6 +77,20 @@ Use [the 21-wire schedule](../../c33/wires.csv). Mock up all six with cord, hous
 The model subtracts the straight 3D pad-to-pad span from each wire length with P lifted parallel by 40 mm and both base boards fixed. This is a trial position only. Bends, anchors, connector exits, solder, twists and obstacles consume the remainder. Verify access with actual cables before fixing any anchor. Stop if any lead takes strain. Changing lengths requires another voltage-drop check.
 
 **P.J4 has one XH plug at the lid.** The other end solders directly to W.J4. Keep 1/2 together for the Seed and 3/4 together for the display. Follow the [display capacitor procedure](display.md) for the 470 µF capacitor, positive to 3 and negative to 4. Reserve X 117–145, Y 36–55, Z 8–23 mm for the restrained assembly with the vent left. Leave 2 mm extra around it during closing. Keep power clear of the shielded audio cable. W.J24 uses cavities 1 and 3 to A.J24 pins 1 and 2. Leave its middle cavity empty.
+
+### Try the plugs before cutting wire
+
+![Pin 1 and cable exits viewed from above, with the critical J4 lead in plan and elevation](plugs.svg)
+
+1. Print `plugs.pdf` from the trial ZIP at actual size. Check the 100 mm bar. Print the six blocks flat with the wider pin 1 opening up. Match each block to the card and mark the side. Clear the 1.4 mm holes on the plastic only. Keep the middle of plugWJ24 solid.
+2. Set each block flush against the corresponding plate on the cable side. Align the marked end to the plate's pin 1 recess. The wider opening faces **up on W** and **down under P** when installed. Use removable tape. Feed soft cord through both parts. Mark the finished span on the cord so the extra handling ends cannot add reach. Remove all gauges after the trial.
+3. Looking down through the lid with the rear away, bend P.J2 and W.J3 toward you (+Y), P.J5, P.J6 and W.J24 to your right (+X). Take P.J4 toward you at **30° to your left**. Start with 2 mm straight before a 6 mm centreline radius. Give P.J4 pin 1 **3.5 mm straight** to clear the next lead. Check the actual cable's bend limits and the rigid length near crimps and solder before relying on these trial values.
+4. Within the display pocket, put the dummy capacitor body at X 120–133, Y 39.75–48.25, Z 11.25–19.75 mm with the lid closed. Keep its vent left. The pin 1 trial allows for 2 mm of motion around the body. From W.J4 pin 1, rise toward Z 19, turn toward the DJ and pass in front of the capacitor along Y 54.5. Follow green on the card.
+5. Support the lid independently, keep it parallel and check the actual four-wire bundle with the other cables, restraint and taps in place. Check every 5 mm up to **at most 40 mm**, then close gently. Stop at the first sign of tension. Disconnect P.J4 by its housing before lifting further. If the plug cannot be reached without pulling, stop and revise the route. Never lift by the wires. Check all four 22 AWG paths against the 34.2 mΩ limit before assembly.
+
+The [XH](https://datasheet.lcsc.com/datasheet/pdf/51bbcb0476af7caf7f697437212da775.pdf) and [PH](https://datasheet.lcsc.com/datasheet/pdf/6324c8615b21464c92f0a46fe6f6545c.pdf) gauges allow 10 and 8.2 mm of mated height against catalogue heights of 9.8 and 8 mm. These symmetric blocks omit keying, pin offsets and latches. Repeat with real housings. The [first-bend check](exits.csv) models up to 1.9 mm wire OD at XH and 1.5 mm at PH. It sweeps the lid plugs and first bends against the tray, trial boards, jack bodies and keys, rear jackets, screw heads, display pocket, assumed Seed envelope and other exits. It charges a mated height, the first turn, a straight free span, 5 mm above the target and 4.1 mm for the board and tail. That leaves just **19.87 mm** at P.J4 pin 1 at full lift.
+
+The [longer route check](service.csv) follows **only J4 pin 1** at nine separate positions. A square turn via Y 58.1 needs 173.29 mm at full lift, **3.29 mm too long**. The angled line needs 161.81 mm closed and 165.67 mm raised, leaving **4.33 mm** at full lift. A fixed 170 mm wire must store the surplus without pinching at every height. These poses cannot prove continuous flex, clearance of all four runs, splice fit or strain relief. Check with real wire before cutting or soldering.
 
 ## 4 · Route the four rear audio pairs
 

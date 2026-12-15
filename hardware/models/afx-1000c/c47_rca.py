@@ -24,7 +24,7 @@ TURN = 23.65
 END = 14.0
 
 
-def rounded(points):
+def rounded(points, radius=RADIUS):
     """Tangent arcs in the plane of each corner. Return exact length and drawing chords."""
     pts = np.array(points, dtype=float)
     path = [pts[0]]
@@ -33,14 +33,14 @@ def rounded(points):
         u = (b - a) / np.linalg.norm(b - a)
         v = (c - b) / np.linalg.norm(c - b)
         angle = math.acos(u @ v)
-        setback = RADIUS * math.tan(angle / 2)
+        setback = radius * math.tan(angle / 2)
         tangent = b - u * setback
         assert (tangent - path[-1]) @ u > 0, "Bends overlap"
-        length += np.linalg.norm(tangent - path[-1]) + RADIUS * angle
+        length += np.linalg.norm(tangent - path[-1]) + radius * angle
         toward = (v - u * math.cos(angle)) / math.sin(angle)
         n = math.ceil(angle / (math.pi / 24))
         for theta in np.linspace(0, angle, n + 1):
-            path.append(tangent + RADIUS * (math.sin(theta) * u + (1 - math.cos(theta)) * toward))
+            path.append(tangent + radius * (math.sin(theta) * u + (1 - math.cos(theta)) * toward))
     assert (pts[-1] - path[-1]) @ (pts[-1] - pts[-2]) > 0
     return path + [pts[-1]], float(length + np.linalg.norm(pts[-1] - path[-1]))
 
