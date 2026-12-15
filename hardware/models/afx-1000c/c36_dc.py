@@ -45,10 +45,14 @@ def allocation(h1=False):
     )
 
 
-def check(h1=False):
+def check(h1=False, mesh=False):
     # The plot audit independently compares C35 and C36 Gerber / drill features.
     assert pcb() == (POWER / "power.kicad_pcb").read_text()
-    data = c22_dc.copper(False, root=OLD.parent, nets=c35_ports.NETS)
+    data = (
+        c22_dc.copper(mesh, root=BASE / "c37", nets=c35_ports.NETS, flag="--c37")
+        if h1
+        else c22_dc.copper(False, root=OLD.parent, nets=c35_ports.NETS)
+    )
     data["A"] = json.loads((BASE / "c34/copper.json").read_text())["A"]
     from c33_fault import DIVIDER
 

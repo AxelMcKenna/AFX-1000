@@ -15,6 +15,7 @@ import c36_build
 import c36_dc
 import c37_design
 import c37_fault
+import c37_plots
 import verify_c36
 from c37_design import BASE, ROOT
 from verify_c07 import check
@@ -31,9 +32,9 @@ def drawings(save=False):
     }
     cards.update(
         {
-            "monitor.svg": c31_probes.draw(ROOT, "C37", monitor=True),
-            "probes.svg": c29_probes.guide(False, ROOT).replace("C29", "C37"),
-            "protection.svg": c29_probes.guide(True, ROOT).replace("C29", "C37"),
+            "monitor.svg": c31_probes.draw(ROOT, "C37B", monitor=True),
+            "probes.svg": c29_probes.guide(False, ROOT).replace("C29", "C37B"),
+            "protection.svg": c29_probes.guide(True, ROOT).replace("C29", "C37B"),
         }
     )
     for name in ("relay", "gates", "feedback"):
@@ -59,7 +60,7 @@ def boards(out, old, tmp):
         "kicad-cli", "sch", "export", "pdf", "-o", out / "insert-schematic.pdf", insert / "insert.kicad_sch"
     )
     for name, report, changes in [
-        ("power", carrier, {"R40": "180k 1%", "R41": "4.99k 0.1%"}),
+        ("power", carrier, {"R39": "0.040R 1%", "R40": "180k 1%", "R41": "4.99k 0.1%"}),
         ("insert", audio, {"K1": "G5V-2-H1 DC5"}),
     ]:
         file = name + "-orientation.csv"
@@ -67,9 +68,32 @@ def boards(out, old, tmp):
         for row in prior:
             if row["ref"] in changes:
                 row["value"] = changes[row["ref"]]
+        if name == "power":
+            r39 = next(r for r in prior if r["ref"] == "R39")
+            assert r39["pad_x"] == "44.985"
+            r39["pad_x"] = "45.24"
         assert prior == rows(out / file)
-        report["same_artwork"] = artwork(old, out, name)
+        if name == "power":
+            report["artwork"] = c37_plots.check(old, out)
+        else:
+            report["same_artwork"] = artwork(old, out, name)
     return carrier, audio
+
+
+def shunt(supply):
+    # Vishay 30100, component including terminals. The pickup values are two
+    # point-contact estimates at 50 C, not guaranteed solder or drift limits.
+    low, high = supply["pickup_mOhm"]
+    drift = 75e-6 * 25
+    limits = [40 * 0.99 * (1 - drift), 40 * 1.01 * (1 + drift)]
+    total = limits[0] + low, limits[1] + high
+    assert 38 < total[0] < total[1] < 41.5
+    return dict(
+        component_mOhm=[round(v, 5) for v in limits],
+        estimated_with_pickup_mOhm=[round(v, 5) for v in total],
+        remaining_upper_mOhm=round(41.5 - total[1], 5),
+        required_installed_mOhm=[38, 41.5],
+    )
 
 
 def export(out, old, spice=False, mesh=False):
@@ -86,15 +110,17 @@ def export(out, old, spice=False, mesh=False):
                 shutil.copytree(f, out / f.name)
             elif f.is_file() and f.name.startswith("panel-"):
                 shutil.copy(f, out)
+        supply = c36_dc.check(h1=True, mesh=mesh)
         result = dict(
             status=parent["status"],
-            assembly=parent["assembly"] | {"power": "C37", "insert": "C37"},
+            assembly=parent["assembly"] | {"power": "C37B", "insert": "C37"},
             baseline="c36/checks.json",
             baseline_sha256=hashlib.sha256(previous.read_bytes()).hexdigest(),
             power=carrier,
             insert=audio,
             wire_count=parent["wire_count"],
-            supply=c36_dc.check(h1=True),
+            supply=supply,
+            shunt=shunt(supply),
             fault=c37_fault.check(spice),
             order=c36_build.generate(root=ROOT, revision="C37"),
             quote_tests_passed=quote_checks(tmp, ROOT),

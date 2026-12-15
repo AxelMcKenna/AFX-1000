@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en-NZ">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C37B · Shunt inspection</title>
+<style>
+@page{size:A4;margin:14mm}
+*{box-sizing:border-box}
+body{font:10.5pt/1.4 Arial,sans-serif;color:#15293c;max-width:182mm;margin:auto;padding:8px}
+header,footer{border-top:4px solid #137975;padding-top:10px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+h1{font-size:18pt;margin:0}h2{font-size:13pt;margin:14px 0 5px}
+p{margin:6px 0 10px}strong{color:#963613}
+svg{width:100%;max-width:145mm;display:block;margin:10px auto}
+text{font:bold 14px Arial,sans-serif;fill:#183044;text-anchor:middle}
+form{background:#edf4f4;padding:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:7px}
+input,button{font:inherit;background:white;padding:5px;border:1px solid #8097a7}
+input{display:block;width:100%}
+output{font-weight:bold;display:block;padding-top:9px}
+button{float:right;margin-top:8px}
+footer{border-width:2px;margin-top:15px}
+@media print{button{display:none}body{padding:0}.grid{grid-template-columns:1fr 1fr}}
+</style>
+<header><h1>AFX-1000C &nbsp; / &nbsp; C37B power</h1><strong>ENGINEERING HOLD</strong></header>
+<p>Serial ______________ &nbsp; Lot ______________ &nbsp; Photo ID ______________ &nbsp; Date ____________</p>
+<h2>01 &nbsp; Match the artwork to W.R39</h2>
+<p>Check <b>C37B POWER</b> on the front legend. Match the PCB, stencil and placement file to the same revision. Require <b>Vishay WSL0805R0400FEA</b>, 40 mΩ ±1%. Record the reel label. Quarantine older 39 mΩ stock and any board or stencil with the earlier 1.27 × 1.93 mm pads.</p>
+<svg viewBox="0 0 550 202" role="img" aria-label="Component side detail of R39. Two pads, 1.02 by 1.27 mm each, with a 0.50 mm gap.">
+<rect width="550" height="202" rx="8" fill="#edf4f4"/>
+<g stroke="#486775" fill="#fff" stroke-width="1.6">
+<rect x="148" y="36" width="102" height="127"/><rect x="300" y="36" width="102" height="127"/>
+<path d="M148 32v-9h102v9 M300 32v-9h102v9 M250 167v9h50v-9 M406 36h9v127h-9" fill="none"/>
+</g>
+<text x="199" y="18">1.02</text><text x="351" y="18">1.02</text>
+<text x="275" y="193">0.50 gap</text>
+<text x="199" y="94">1</text><text x="199" y="113">LIMITED5</text>
+<text x="351" y="94">2</text><text x="351" y="113">INSERT5</text>
+<text x="463" y="105">1.27</text><text x="71" y="92">FRONT</text><text x="71" y="112">mm</text>
+</svg>
+<p>Dimensions from Vishay 30100, page 2. Diagram enlarged for inspection. In the front placement file the pad centres are (45.24, 16.80) and (46.76, 16.80) mm. Inspect both joints and separate sense tracks. <strong>A solder bridge can disable overload sensing while the output still works.</strong></p>
+<h2>02 &nbsp; Check a recorded transfer measurement</h2>
+<p>Use existing results from an independently approved fixture. Enter a positive voltage difference measured at U16 pins 4 and 5 and the corresponding current difference. Include offset, drift, thermal EMF and instrument error. Use absolute uncertainties in the same units as each reading.</p>
+<form id="calc" autocomplete="off">
+<div class="grid">
+<label>Current span (mA)<input name="i" inputmode="decimal"></label>
+<label>Current uncertainty (±mA)<input name="di" inputmode="decimal"></label>
+<label>Sense span (µV)<input name="u" inputmode="decimal"></label>
+<label>Sense uncertainty (±µV)<input name="du" inputmode="decimal"></label>
+</div>
+<button type="reset">Clear</button>
+<output id="result" aria-live="polite">HOLD · Enter four positive readings.</output>
+</form>
+<p>Require the whole current interval within 100–125 mA and the entire transfer interval within 38–41.5 mΩ. Divide the low voltage by the high current for the lower limit and vice versa for the upper limit. Keep the source readings and uncertainty budget.</p>
+<footer><strong>One reading cannot release a board.</strong> Record all nine conditions in screen.csv and verify trip, filter timing, heating, load and fault response under the release plan. Unplug W.J1 before service.</footer>
+<script>
+const form = document.querySelector('#calc');
+const result = document.querySelector('#result');
+const empty = result.textContent;
+function update() {
+  const entries = Array.from(new FormData(form).values(), v => v.trim());
+  if (!entries.every(s => /^\d{1,7}(\.\d{1,6})?$/.test(s) && Number(s)>0)) {
+    result.textContent = empty;
+    return;
+  }
+  const [i,di,u,du] = entries.map(v => Math.round(Number(v)*1e6));
+  if (i-di<100e6 || i+di>125e6) {
+    result.textContent = 'HOLD · Current interval outside 100–125 mA.';
+    return;
+  }
+  const valid = u-du>=38*(i+di) && 2*(u+du)<=83*(i-di);
+  const lo = Math.floor(1000*(u-du)/(i+di))/1000;
+  const hi = Math.ceil(1000*(u+du)/(i-di))/1000;
+  result.textContent = (valid ? 'In range for this reading only' : 'HOLD · Outside limits') +
+    ' · ' + lo.toFixed(3) + ' to ' + hi.toFixed(3) + ' mΩ';
+}
+form.addEventListener('input',update);
+form.addEventListener('reset',() => result.textContent=empty);
+form.addEventListener('submit',e => e.preventDefault());
+</script>
+</html>

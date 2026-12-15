@@ -1,5 +1,7 @@
 # AFX-1000C · C35 build guide
 
+**Superseded power board.** The W.R39 land pattern is oversized. Hold the board and stencil. See the [corrected C37B supply with its matched C37 insert](../c37/README.md). Keep the earlier assembly files separate.
+
 **Hold fabrication and powered use.** C35 measures the current going to the stereo insert and can shut down a sustained overload independently of firmware. The [C34 stereo board](../c34/README.md#relay-feedback), C21 controller, four lid plugs, C20 tray and C33 firmware are unchanged. The new circuit passed the 15 Ω simulation. Higher resistance faults can still heat small areas. See the [release checklist](TEST.md) before considering any hardware.
 
 [Release checklist](TEST.md) · [Offline locator](assembly.html) · [21-wire checklist](wiring.html) · [Harness test](harness.html) · [All references](manifest.csv) · [Order lots](orders.csv) · [Quote request](service.md)
@@ -43,7 +45,7 @@ The fast U15 switch has to pass charging current. Its guaranteed limit cannot di
 
 ### What the numbers mean
 
-The [copper extraction](copper.json) uses the actual two-layer layout. The WSL0805 footprint follows [Vishay 30100](https://www.vishay.com/docs/30100/wsl.pdf), page 2. Each land is 1.27 × 1.93 mm with a 0.76 mm gap. Separate sense tracks approach the inner edges. This is a two-terminal resistor. Current spreading, solder and temperature affect the measurement. At 50 °C the two grid resolutions estimate an extra 0.667–0.689 mΩ using point terminals at the pad centres. The model does not resolve the solder fillets or resistor ends.
+The [copper extraction](copper.json) uses the actual two-layer layout. The WSL0805 footprint differs from [Vishay 30100](https://www.vishay.com/docs/30100/wsl.pdf), page 2. Each land is 1.27 × 1.93 mm with a 0.76 mm gap. Separate sense tracks approach the inner edges. This is a two-terminal resistor. Current spreading, solder and temperature affect the measurement. At 50 °C the two grid resolutions estimate an extra 0.667–0.689 mΩ using point terminals at the pad centres. The model does not resolve the solder fillets or resistor ends.
 
 **Require 39.65 mΩ ±0.5% measured across the installed sense points**, including operating temperature, ageing and error. A nominal 39 mΩ part alone cannot establish that. Reject a board that falls outside the range. The [bench screen](screen.csv) and [procedure](TEST.md#current-monitor-qualification) also require the complete trip measurement. Confirm yield before ordering any quantity.
 

@@ -60,6 +60,28 @@ def generate(save=False, *, root=ROOT, revision="C36"):
         if lot["sku"] in additions:
             lot["placements"] += " " + additions[lot["sku"]]
     lots.extend(reservoirs())
+    if h1:
+        lots.append(
+            dict(
+                sku="C4203251",
+                model="WSL0805R0400FEA",
+                maker="VISHAY",
+                package="0805",
+                description="RES 40mΩ ±1% 125mW 0805",
+                value="0.040Ω",
+                tolerance="±1%",
+                tempco="±75ppm/°C",
+                voltage="",
+                pitch="",
+                power="125mW",
+                minimum_qty="1",
+                stock_seen="104",
+                buy_qty="3",
+                usd_unit="0.7332",
+                placements="W.R39",
+                url=c33_build.LCSC + "C4203251.html",
+            )
+        )
     if save:
         write(root / "sourcing.csv", lots)
         for source in [parent / "quote.py", BASE / "c33/tones.py"]:
@@ -74,6 +96,8 @@ def generate(save=False, *, root=ROOT, revision="C36"):
         ("U17", "TLV9021DCKR", 1, "0.618", "TLV9021"),
         ("R39", "WSL0805R0390FEA", 10, "0.50", ""),
     ]:
+        if h1 and ref == "R39":
+            continue
         assert parts[ref] == (item if product else "0.039R 1%")
         monitor.append(
             dict(

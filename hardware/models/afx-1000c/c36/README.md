@@ -1,5 +1,7 @@
 # AFX-1000C · C36 build guide
 
+**Superseded power board.** The W.R39 land pattern is oversized. Hold the board and stencil. See the [corrected C37B supply with its matched C37 insert](../c37/README.md). Keep the earlier assembly files separate.
+
 **Hold fabrication and powered use.** C36 changes four resistor specifications on W. It keeps the C34 stereo board, all three relays, controller, 21 wires and C33 firmware. The new limit is **210 mA sustained at the insert**. Prove it with both channels active before accepting the design. The model trips at the former 300 mA load. Do not mix power board revisions or use a C35 placement list.
 
 [Release checklist](TEST.md) · [Offline locator](assembly.html) · [21-wire checklist](wiring.html) · [Harness test](harness.html) · [All references](manifest.csv) · [Order lots](orders.csv) · [Quote request](service.md)
@@ -64,9 +66,9 @@ The fast U15 switch has to pass charging current. Its guaranteed limit cannot di
 
 ### What the numbers mean
 
-The [C35 copper extraction](../c35/copper.json) uses the actual two-layer layout. The WSL0805 footprint follows [Vishay 30100](https://www.vishay.com/docs/30100/wsl.pdf), page 2. Each land is 1.27 × 1.93 mm with a 0.76 mm gap. Separate sense tracks approach the inner edges. This is a two-terminal resistor. Current spreading, solder and temperature affect the measurement. At 50 °C the two grid resolutions estimate an extra 0.667–0.689 mΩ using point terminals at the pad centres. The model does not resolve the solder fillets or resistor ends.
+The [C35 copper extraction](../c35/copper.json) uses the actual two-layer layout. The WSL0805 footprint differs from [Vishay 30100](https://www.vishay.com/docs/30100/wsl.pdf), page 2. Each land is 1.27 × 1.93 mm with a 0.76 mm gap. Separate sense tracks approach the inner edges. This is a two-terminal resistor. Current spreading, solder and temperature affect the measurement. At 50 °C the two grid resolutions estimate an extra 0.667–0.689 mΩ using point terminals at the pad centres. The model does not resolve the solder fillets or resistor ends.
 
-**Require 38–41.5 mΩ measured across the installed sense points**, including operating temperature, ageing and error. The candidate WSL0805R0390FEA has 1% initial tolerance. At ±110 ppm/°C over 25 °C either side of room temperature, initial tolerance and temperature alone give roughly 38.50–39.50 mΩ before pickup and ageing. Verify the exact lot, body temperature and solder process. Reject a board that falls outside the range. The [bench screen](screen.csv) and [procedure](TEST.md#current-monitor-qualification) also require the complete trip measurement. Confirm yield before ordering any quantity.
+**Require 38–41.5 mΩ measured across the installed sense points**, including operating temperature, ageing and error. The candidate WSL0805R0390FEA has 1% initial tolerance. Using a conservative ±110 ppm/°C assumption over 25 °C either side of room temperature, initial tolerance and temperature alone give roughly 38.50–39.50 mΩ before pickup and ageing. Verify the exact lot, body temperature and solder process. Reject a board that falls outside the range. The [bench screen](screen.csv) and [procedure](TEST.md#current-monitor-qualification) also require the complete trip measurement. Confirm yield before ordering any quantity.
 
 The [calculation](checks.json) uses ±0.25% reference error, ±0.35% amplifier gain, ±50 µV input-referred error and ±11 mV at the comparator including leakage, offsets, noise and return shifts. TI SBOS863D gives ±15 µV at 1.8 V, up to 5 µV/V supply sensitivity, 80 nV/°C drift and 0.3% gain error with 7 ppm/°C drift. These allocations require verification under the actual common mode, reference connection and loading. A 10 nA leakage at the filter contributes about 1.24 mV. Compare local grounds, especially during switching. Validate U10 stability with the additional divider and routing.
 

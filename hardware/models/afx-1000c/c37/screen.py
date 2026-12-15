@@ -61,7 +61,7 @@ def check(stream):
 def test():
     assert template() == Path(__file__).with_name("screen.csv").read_text()
     good = [
-        ["SYNTHETIC", t, v, 120, 0.05, 4758, 3, 210, 0.2, 18, 0.1, 230, 1, 12, 0.5, 115, 0.5, "synthetic"]
+        ["SYNTHETIC", t, v, 120, 0.05, 4884, 3, 210, 0.2, 18, 0.1, 230, 1, 12, 0.5, 115, 0.5, "synthetic"]
         for t, v in CORNERS
     ]
     assert check(io.StringIO(encode(good)))
@@ -79,7 +79,9 @@ def test():
         (0, "other"),
         (3, 99),
         (4, 0),
-        (5, 7500),
+        (5, 4992),  # 41.6 mOhm
+        (5, 4979),  # Nominally below 41.5, but the uncertainty crosses the limit.
+        (5, 4561),  # Lower edge including uncertainty.
         (6, 450),
         (7, 196.9),
         (8, 17),
@@ -97,7 +99,7 @@ def test():
         bad = [r.copy() for r in good]
         bad[-1][index] = x
         reject(bad)
-    print("Synthetic records only. Nine valid rows passed and 19 invalid sets rejected.")
+    print("Synthetic records only. Nine valid rows passed and 21 invalid sets rejected.")
 
 
 if __name__ == "__main__":

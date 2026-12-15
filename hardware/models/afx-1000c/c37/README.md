@@ -1,18 +1,19 @@
-# AFX-1000C · C37 build guide
+# AFX-1000C · C37 insert and C37B power board
 
-**Hold fabrication and powered use.** Use the C37 stereo and power boards together. The new Omron H1 bypass relay cuts coil dissipation from 500 mW to 150 mW nominal. Two resistor changes lower the sustained overload threshold without adding wiring, placements or firmware. The revised limit is **125 mA at the insert**. Prove normal operation with the actual mixer and all relays engaged.
+**Hold fabrication and powered use.** Use the C37 stereo and C37B power boards together. The new Omron H1 bypass relay cuts coil dissipation from 500 mW to 150 mW nominal. Two resistor changes lower the sustained overload threshold without adding wiring, placements or firmware. The revised limit is **125 mA at the insert**. Prove normal operation with the actual mixer and all relays engaged.
 
 [Release checklist](TEST.md) · [Offline locator](assembly.html) · [21-wire checklist](wiring.html) · [Harness test](harness.html) · [All references](manifest.csv) · [Order lots](orders.csv) · [Quote request](service.md)
 
-## Three changes to check before assembly
+## Four changes to check before assembly
 
-| Location | C37 part | Identification |
+| Location | Required part | Identification |
 | --- | --- | --- |
 | A.K1 | [Omron G5V-2-H1 DC5](https://www.lcsc.com/product-detail/C28066.html) | Check the **H1** marking and 166.7 Ω winding before soldering. The old relay also fits. Use the [inspection card](relay-check.html). |
+| W.R39 | [Vishay WSL0805R0400FEA](https://www.lcsc.com/product-detail/C4203251.html) | 40 mΩ, 1%. Match **C37B POWER** and its stencil using the [inspection card](shunt-check.html). |
 | W.R40 | 180 kΩ, 1% | Same C22827 lot as W.R27. Keep R28 at 124 kΩ. |
 | W.R41 | 4.99 kΩ, 0.1% | Same C667000 lot as A.R57. R42 remains 10 kΩ, 0.1%. |
 
-The [board checks](checks.json) compare 140 insert and 107 power placements, copper, paste, masks, drills and outlines to the C34 insert and C36 supply. Only the three component values change in the placement records. Both boards carry C37 legends. The older boards remain documented separately.
+**Discard earlier W fabrication files from this build.** C35 through the first C37 power board used oversized shunt lands. The C37B board corrects both pad dimensions and spacing, moves the two feed endpoints and refills ground. The [board checks](checks.json) compare all 140 insert and 107 power placements, track the four substitutions above and check the corrected pin 1 coordinate for R39. The C34 insert copper, paste, masks, outline and drills carry over. Compared with C36, W keeps its back layers, outline and drills. The front copper, mask, paste and legend change. No wire, firmware or audio path changes are needed for C37B.
 
 ## Try the rear switch before ordering boards
 
@@ -25,7 +26,7 @@ The [five-piece fit trial](../c36/mechanical/README.md) uses one loose switch an
 | Board | Source | Assembly |
 | --- | --- | --- |
 | A · C37 stereo | [PCB](audio/insert.kicad_pcb) · [Schematic](audio/insert.kicad_sch) · [BOM](audio/bom.csv) | 100 × 100 mm. Fit **TI SN74LVC1G17DBVR** at A.U35 and **SN74AUP1G17DBVR** at A.U38. Verify the DBV reel. Pin 1 is isolated, upper left at X 66.8625, Y 63.050 mm for U35 and X 70.1625, Y 67.150 mm for U38 from the top left. |
-| W · C37 power | [PCB](power/power.kicad_pcb) · [Schematic](power/power.kicad_sch) · [BOM](power/bom.csv) · [Service scope](service.md) | 94 × 58 mm. Request 100 shop placements and inspection of U1 and U4. Keep the latch-off suffix at W.U15. **Unplug W.J1 before service. SW1 leaves circuitry live.** |
+| W · C37B power | [PCB](power/power.kicad_pcb) · [Schematic](power/power.kicad_sch) · [BOM](power/bom.csv) · [Service scope](service.md) | 94 × 58 mm. Request 100 shop placements and inspection of U1 and U4. Keep the latch-off suffix at W.U15. **Unplug W.J1 before service. SW1 leaves circuitry live.** |
 | P · C21 panel | [PCB](../c21/controller/panel.kicad_pcb) · [Factory list](../c21/controller/assembly-bom.csv) · [Placement](../c21/controller/positions.csv) | 326 × 149 mm. Use 163 factory placements including the touch chip and swing lever sensor. |
 
 Keep all three boards at two layers, 1.6 mm FR-4 and 1 oz copper. Retain the [C20 tray and jack keys](../c20/README.md), [21 connections](../c33/wires.csv), four removable lid plugs, Seed3 65 MB and the [C15 cold hold](../c15/firmware/Timing.h). Select **PROFILE=c33** for the controller. Verify the [application checksum](../c33/firmware/build-check.json) and inspect both relay channels independently.
@@ -35,15 +36,25 @@ Keep all three boards at two layers, 1.6 mm FR-4 and 1 oz copper. Retain the [C2
 1. Open the locator locally, select the board and search by reference. The [manifest](manifest.csv) joins all 440 board references to the [order](orders.csv). A, W and P distinguish repeated names. The eight P electrodes are copper. Count shared A/W lots once and keep the two-panel factory buy separate.
 2. Have the shop review [100 front placements](service.csv), USB shell tabs and hidden-joint inspection on W. Obtain a second price for the skilled insert work. Leave W.A1, C7, C8, J3, J4, J24 and SW1 for final assembly. Use direct 22 AWG tails at W.J4 despite the connector footprint. Verify the nine A tail interfaces against the wiring and jack drawings. C2337 covers five 40-position strips including stock for the Seed and tails.
 3. Check [loose harnesses](TEST.md#loose-harness-acceptance) against the [wiring table](../c33/wires.csv) before fitting the cable capacitor or soldering to a board. Check orientation from the specified side. The [supply](probes.svg), [protection](protection.svg), [relay](relay.svg), [gate](gates.svg), [current monitor](monitor.svg) and [feedback](feedback.svg) maps identify measurement points. **SW1 leaves parts of W live. Unplug W.J1 to isolate.**
-4. The [distributor snapshot](sourcing.csv) covers 109 loose lots and 251 references. Checks match all 163 factory references to the panel assembly BOM and compare 179 resistor and capacitor placements with package or radial dimensions, values and specified electrical requirements. Confirm component drawings and biased capacitance independently. A.C22–27 require 0603 X7R. A.C502 is a Panasonic KS candidate subject to leakage testing. Order estimates include ten 47 µF parts for selection. Two must meet the 0.30 µA output limit. Yield remains unknown.
+4. The [110 LCSC lots](sourcing.csv) and [three Mouser lots](distributor.csv) cover 255 references. Checks match all 163 factory references to the panel assembly BOM and compare 182 resistor and capacitor placements with package or radial dimensions, values and specified electrical requirements. Confirm component drawings and biased capacitance independently. A.C22–27 require 0603 X7R. A.C502 is a Panasonic KS candidate subject to leakage testing. Order estimates include ten 47 µF parts for selection. Two must meet the 0.30 µA output limit. Yield remains unknown.
 
 ## One DIY unit delivered to New Zealand
 
-**NZ$820.52** includes 15% GST, minimum buys, five of each PCB, two factory-populated panels, filament and NZ$149.48 delivery allowances. Printing access is free. The NZ$650 target is flexible. The [calculation](cost-check.json) uses NZ$1.856944 per US dollar. NZ$331.27 is provisional, including freight. A 10% rise in allowances gives NZ$853.65. Owner tools and labour are assumed. Paid W and A assembly and X-ray are extra. If service includes the W stencil, start at NZ$814.11 plus service and any additional delivery.
+**NZ$832.12** includes 15% GST, minimum buys, five of each PCB, two factory-populated panels, filament and NZ$179.48 delivery allowances. Printing access is free. The NZ$650 target is flexible. The [calculation](cost-check.json) uses NZ$1.856944 per US dollar. NZ$333.20 is provisional, including freight. A 10% rise in allowances gives NZ$865.44. Owner tools and labour are assumed. Paid W and A assembly and X-ray are extra. If service includes the W stencil, start at NZ$825.71 plus service and any additional delivery.
 
-The H1 relay adds NZ$0.17 over C36. The distributor listed 3,182 at US$1.6039 each with a one-piece minimum. The new resistor values use existing purchases. The three [capacitor lots](reservoirs.md) cost NZ$4.19. The TI listings for [U16](https://www.ti.com/product/INA190/part-details/INA190A4IDCKR) and [U17](https://www.ti.com/product/TLV9021/part-details/TLV9021DCKR) contribute NZ$3.46 combined. The NZ$10.68 allowance for ten shunts assumes the shop can bundle them. Verify order code, minimums and screening yield. The other six monitor parts share existing lots. Include any extra freight and shop testing in the quote.
+The H1 relay adds NZ$0.17 over C36. The distributor listed 3,182 at US$1.6039 each with a one-piece minimum. R40 and R41 use existing purchases. The three [capacitor lots](reservoirs.md) cost NZ$4.19. The TI listings for [U16](https://www.ti.com/product/INA190/part-details/INA190A4IDCKR) and [U17](https://www.ti.com/product/TLV9021/part-details/TLV9021DCKR) contribute NZ$3.46 combined. Three 40 mΩ shunts for selection cost NZ$4.70. The listing showed 104 available, one minimum, at US$0.7332. The previous 39 mΩ variant was unavailable in small quantities at the suppliers checked. Verify order code, minimums and screening yield. The other six monitor parts share existing lots. Include any extra freight and shop testing in the quote.
 
-W.U5 alone costs NZ$66.27 in the model. Seek a traceable quote for the same [ADI rising-edge timer](https://www.analog.com/media/en/technical-documentation/data-sheets/699412fb.pdf). The listing showed eight pieces, W.R7 six pieces and the 36.5 kΩ lot exactly one minimum buy. No stock is reserved. Confirm A.D24 STPS2L40AF, W.R6 CRCW25128R20FKEGHP, W.R14 93.1 kΩ precision, the capacitor selections, leads, factory stock and all freight before relying on the figure. Complete a copy of the [quote sheet](quote.csv) with evidence. Keep W.U15 TPS2553DBVR-1 separate from W.U2 TPS2553DBVR.
+The [NZ cut tape snapshot](distributor.csv) records one piece each, with supplier prices before GST. The [order](orders.csv) uses GST-inclusive NZD and pre-tax USD. W.R14 uses the [Yageo RT series](https://www.mouser.com/datasheet/3/203/1/PYU_RT_1_TO_0_01_ROHS_L.pdf) B tolerance and D temperature code. Check the reel specification against the full order code. A short listing description conflicts with the 0.1% specification.
+
+| Ref | Manufacturer part | NZD including GST | Incoming check |
+| --- | --- | ---: | --- |
+| A.D24 | STPS2L40AF | 2.16 | F2L4, SMA Flat, band to A24. Verify leakage and forward drop. |
+| W.R6 | CRCW25128R20FKEGHP | 2.55 | 8.2 Ω, pulse-rated HP suffix. The supplier SKU ends in H. Verify the full manufacturer code. |
+| W.R14 | RT0805BRD0793K1L | 0.26 | 93.1 kΩ, 0.1%, 25 ppm/°C. Require ≤0.2% total over life. |
+
+These parts and W.R39 replace NZ$28.07 of allowances with NZ$9.67 of listed parts. A separate **NZ$30 Mouser delivery allowance** raises the estimate by NZ$11.60 overall. Check actual shipping, taxes and component loss. If a single supplier covers all three cut tape parts at these prices with no incremental shipping, the estimate falls to NZ$802.12. Stock and price observations are snapshots, without a checkout or reservation.
+
+W.U5 alone costs NZ$66.27 in the model. Keep the industrial grade. [element14 NZ 4023698](https://nz.element14.com/analog-devices/ltc6994is6-1-trmpbf/delay-block-1-timer-tsot-23/dp/4023698) showed NZ$12.35 before GST for the industrial non-automotive version but no stock in the search results. LTFCV also appears on commercial parts. Check the reel code and review any substitution. Seek a traceable quote for the same [ADI rising-edge timer](https://www.analog.com/media/en/technical-documentation/data-sheets/699412fb.pdf). The LCSC listings showed eight W.U5 timers, six W.R7 resistors and exactly one minimum buy for the 36.5 kΩ lot. [Mouser also listed W.R7](https://nz.mouser.com/en/ProductDetail/Vishay/CRCW25126R80FKEGHP?qs=h6fGum7Wt975C9uSA%252BSP2g%3D%3D) at NZ$1.47 before GST if the LCSC stock runs out. No stock is reserved. Confirm A.D24 STPS2L40AF, W.R6 CRCW25128R20FKEGHP, W.R14 93.1 kΩ precision, the capacitor selections, leads, factory stock and all freight before relying on the figure. Complete a copy of the [quote sheet](quote.csv) with evidence. Keep W.U15 TPS2553DBVR-1 separate from W.U2 TPS2553DBVR.
 
 ## Running current
 
@@ -74,7 +85,7 @@ The fast U15 switch has to pass charging current. Its guaranteed limit cannot di
 
 | Path | Function |
 | --- | --- |
-| U15.6 → LIMITED5 → R39 → INSERT5 → J3.1 | A 39 mΩ shunt feeds the same connector. W.C35 decouples U15 before R39. R24 senses the delivered side. U15 and U2 have different suffixes. |
+| U15.6 → LIMITED5 → R39 → INSERT5 → J3.1 | A 40 mΩ shunt feeds the same connector. W.C35 decouples U15 before R39. R24 senses the delivered side. U15 and U2 have different suffixes. |
 | U16.4 and .5 → U16.6 | [INA190A4IDCKR](https://www.ti.com/lit/ds/symlink/ina190.pdf) senses across R39 at gain 200. Pins 1 and 2 are grounded. Check the 1DS marking. |
 | R40 → C38 → U17.4 | 180 kΩ and 100 nF average the measured current. Require effective 80–120 nF and total resistance error ≤1.5%. |
 | REF25 → R41 and R42 → U17.3 | 4.99 kΩ above 10 kΩ gives 1.668 V nominal. Keep both within 0.2% including drift. Check U10 with the divider drawing 167 µA nominally. |
@@ -82,9 +93,9 @@ The fast U15 switch has to pass charging current. Its guaranteed limit cannot di
 
 ### What the numbers mean
 
-The [C35 copper extraction](../c35/copper.json) uses the actual two-layer layout. The WSL0805 footprint follows [Vishay 30100](https://www.vishay.com/docs/30100/wsl.pdf), page 2. Each land is 1.27 × 1.93 mm with a 0.76 mm gap. Separate sense tracks approach the inner edges. This is a two-terminal resistor. Current spreading, solder and temperature affect the measurement. At 50 °C the two grid resolutions estimate an extra 0.667–0.689 mΩ using point terminals at the pad centres. The model does not resolve the solder fillets or resistor ends.
+The [C37B copper extraction](copper.json) uses the actual two-layer layout. The WSL0805 footprint follows [Vishay 30100](https://www.vishay.com/docs/30100/wsl.pdf), page 2. Each land is 1.02 × 1.27 mm with a 0.50 mm gap. Separate sense tracks approach the inner edges. This is a two-terminal resistor. Current spreading, solder and temperature affect the measurement. At 50 °C the two grid resolutions estimate an extra 0.628–0.649 mΩ using point terminals at the pad centres. The model does not resolve the solder fillets or resistor ends.
 
-**Require 38–41.5 mΩ measured across the installed sense points**, including operating temperature, ageing and error. The candidate WSL0805R0390FEA has 1% initial tolerance. At ±110 ppm/°C over 25 °C either side of room temperature, initial tolerance and temperature alone give roughly 38.50–39.50 mΩ before pickup and ageing. Verify the exact lot, body temperature and solder process. Reject a board that falls outside the range. The [bench screen](screen.csv) and [procedure](TEST.md#current-monitor-qualification) also require the complete trip measurement. Confirm yield before ordering any quantity.
+**Require 38–41.5 mΩ measured across the installed sense points**, including operating temperature, ageing and error. The candidate WSL0805R0400FEA has 1% initial tolerance. At ±75 ppm/°C over 25 °C either side of room temperature, initial tolerance and temperature alone give roughly 39.526–40.476 mΩ before pickup and ageing. Combining these bounds with the two 50 °C pickup estimates gives about 40.154–41.125 mΩ. Only 0.375 mΩ remains at the top before other errors. The estimates do not bound solder variation. Verify the exact lot, body temperature and solder process. Reject a board that falls outside the range. The [bench screen](screen.csv) and [procedure](TEST.md#current-monitor-qualification) also require the complete trip measurement. Confirm yield before ordering any quantity.
 
 The [calculation](checks.json) uses ±0.25% reference error, ±0.35% amplifier gain, ±50 µV input-referred error and ±12 mV at the comparator including leakage, offsets, noise and return shifts. TI SBOS863D gives ±15 µV at 1.8 V, up to 5 µV/V supply sensitivity, 80 nV/°C drift and 0.3% gain error with 7 ppm/°C drift. These allocations require verification under the actual common mode, reference connection and loading. A 10 nA leakage at the filter contributes about 1.80 mV. Compare local grounds, especially during switching. Validate U10 stability with the additional divider and routing.
 
@@ -119,7 +130,7 @@ Remote faults use a 5.026 V source behind 333 mΩ, a 190 mΩ switched path and a
 
 W.R22 is 12.6 kΩ and W.R23 is 11.3 kΩ, both 0.1% initial and 0.2% total. The predicted trip range is 5.247–5.329 V against 5.170 V maximum steady regulation. At 12 pF the nominal sense time constant rises from 56.7 to 71.5 ns. Include that delay in the 1 µs limit. The independent energy estimate reaches **5.466 V**, only 34 mV below 5.50 V. It fails at 2 µs or with only 30 µF effective. Confirm actual switch cessation, temperature and local capacitance on a separately protected fixture.
 
-Retain the C33 supply sequence and U15 qualifications. Hold charging load to 125 mA and downstream capacitance to 125 µF. Confirm startup with the real ramp. In [1,296 DC cases](checks.json), W.U15 output to J3 costs up to 7.01 mV including tracks and a 41.5 mΩ resistor allowance. The 4.77 V insert screen retains 88.975 mV at 200 mΩ hot A.F1 and 77.725 mV at the new 290 mΩ maximum. Modelled peak input demand during recovery is 1.935 A, 317.8 mA below the assumed breaker floor. The estimated ground shift at the comparator divider relative to U16 reaches 0.561 mV. Recheck the 1 µs shutdown budget with the shared BAD_N line and added U10 load.
+Retain the C33 supply sequence and U15 qualifications. Hold charging load to 125 mA and downstream capacitance to 125 µF. Confirm startup with the real ramp. In [1,296 DC cases](checks.json), W.U15 output to J3 costs up to 7.04 mV including tracks and a 41.5 mΩ resistor allowance. The 4.77 V insert screen retains 88.942 mV at 200 mΩ hot A.F1 and 77.692 mV at the new 290 mΩ maximum. Modelled peak input demand during recovery is 1.935 A, 317.8 mA below the assumed breaker floor. The estimated ground shift at the comparator divider relative to U16 reaches 0.561 mV. Recheck the 1 µs shutdown budget with the shared BAD_N line and added U10 load.
 
 ## Audio, relay and controller
 
@@ -129,7 +140,7 @@ The [C34 feedback logic](../c34/README.md#relay-feedback), [gate timing](../c34/
 
 ## Reproduce the review
 
-Run from the model directory with the repository on PYTHONPATH, KiCad 9 and system Python bindings. Keep assertions enabled. Add `--mesh` and `--spice` to regenerate the numerical studies with the required libraries. The complete chain checks the retained boards and the C33 guard. Verify the [ARM image](../c33/firmware/README.md#reproduction) separately.
+Run from the model directory with the repository on PYTHONPATH, KiCad 9, its system Python bindings and Shapely 2 for Gerber geometry. Keep assertions enabled. Add `--mesh` and `--spice` to regenerate the numerical studies with the required libraries. The complete chain checks the retained boards and the C33 guard. Verify the [ARM image](../c33/firmware/README.md#reproduction) separately.
 
 ```sh
 python3 c37/screen.py --test

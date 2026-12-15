@@ -2,7 +2,7 @@
   "status": "HOLD for sequencing, injection current, relay, power, thermal, audio, fit and supplier evidence and independent review.",
   "assembly": {
     "insert": "C37",
-    "power": "C37",
+    "power": "C37B",
     "panel": "C21",
     "firmware": "c33",
     "tray": "C20",
@@ -45,16 +45,28 @@
       "RPW_paste_flashes": 16,
       "DRC0010J_paste_flashes": 16
     },
-    "same_artwork": [
-      "power-B_Cu.gbr",
-      "power-B_Mask.gbr",
-      "power-Edge_Cuts.gbr",
-      "power-F_Cu.gbr",
-      "power-F_Mask.gbr",
-      "power-F_Paste.gbr",
-      "power-NPTH.drl",
-      "power-PTH.drl"
-    ]
+    "artwork": {
+      "unchanged": [
+        "power-B_Cu.gbr",
+        "power-B_Mask.gbr",
+        "power-B_Silkscreen.gbr",
+        "power-Edge_Cuts.gbr",
+        "power-NPTH.drl",
+        "power-PTH.drl"
+      ],
+      "shunt_changes": [
+        "power-F_Cu.gbr",
+        "power-F_Mask.gbr",
+        "power-F_Paste.gbr"
+      ],
+      "land_mm": [
+        1.02,
+        1.27
+      ],
+      "gap_mm": 0.5,
+      "refill_difference_mm2": 2.31563,
+      "outside_area_limit_mm2": 1e-05
+    }
   },
   "insert": {
     "layers": 2,
@@ -211,20 +223,35 @@
     },
     "cases": 1296,
     "insert_margin_mV": {
-      "100": 101.4746,
-      "200": 88.9746,
-      "290": 77.7246
+      "100": 101.4422,
+      "200": 88.9422,
+      "290": 77.6922
     },
     "max_steady_A": 1.61658,
-    "max_divider_ground_shift_mV": 0.560295,
+    "max_divider_ground_shift_mV": 0.56032,
     "max_current_A": 1.934576,
     "breaker_margin_mA": 317.7811,
     "minimum_margin_mV": 48.7081,
-    "max_switched_path_mV": 7.00068,
-    "max_ground_difference_mV": 0.350664,
+    "max_switched_path_mV": 7.03307,
+    "max_ground_difference_mV": 0.350683,
     "pickup_mOhm": [
-      0.666689,
-      0.688797
+      0.628248,
+      0.648969
+    ]
+  },
+  "shunt": {
+    "component_mOhm": [
+      39.52575,
+      40.47575
+    ],
+    "estimated_with_pickup_mOhm": [
+      40.154,
+      41.12472
+    ],
+    "remaining_upper_mOhm": 0.37528,
+    "required_installed_mOhm": [
+      38,
+      41.5
     ]
   },
   "fault": {
@@ -306,11 +333,11 @@
     }
   },
   "order": {
-    "estimated_nzd": 820.52,
-    "allowances_nzd": 331.27,
-    "loose_lots": 109,
-    "loose_refs": 251,
-    "passives_checked": 179,
+    "estimated_nzd": 832.12,
+    "allowances_nzd": 333.2,
+    "loose_lots": 113,
+    "loose_refs": 255,
+    "passives_checked": 182,
     "manifest": 440
   },
   "quote_tests_passed": 13

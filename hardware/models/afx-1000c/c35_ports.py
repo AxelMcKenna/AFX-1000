@@ -21,20 +21,22 @@ NETS["W.PROTECTED"] += " U16.3 U17.5"
 NETS["W.LIMITED5"] = "U15.6 R39.1 U16.4"
 
 
-def extract():
-    pcb = ROOT / "c35/power/power.kicad_pcb"
+def extract(revision="c35"):
+    pcb = ROOT / revision / "power/power.kicad_pcb"
     fingerprint = hashlib.sha256(pcb.read_bytes()).hexdigest()
     data = {}
     for key in NETS:
         print(key, flush=True)
         data[key[2:]] = [
             json.loads(
-                subprocess.check_output(["/usr/bin/python3", ROOT / "c21_mesh.py", "--c35", key, str(pitch)])
+                subprocess.check_output(
+                    ["/usr/bin/python3", ROOT / "c21_mesh.py", "--" + revision, key, str(pitch)]
+                )
             )
             for pitch in ((8, 10) if key == "W.GND" else (20, 22))
         ]
     assert fingerprint == hashlib.sha256(pcb.read_bytes()).hexdigest()
-    (ROOT / "c35/copper.json").write_text(
+    (ROOT / revision / "copper.json").write_text(
         json.dumps(dict(nets=data, sha256=fingerprint), indent=2, sort_keys=True) + "\n"
     )
 

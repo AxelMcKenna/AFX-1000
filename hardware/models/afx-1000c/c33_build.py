@@ -22,7 +22,11 @@ def passive(part, lot):
         dia, pitch = re.search(r"D([\d.]+)mm_P([\d.]+)mm", footprint).groups()
         assert float(pitch) == float(lot["pitch"].removesuffix("mm"))
         assert float(dia) == float(re.search(r"D([\d.]+)x", lot["package"])[1])
-    if footprint.startswith("Resistor"):
+    shunt = footprint == "RMX_C12:WSL0805_40m"
+    if shunt:
+        assert lot["sku"] == "C4203251" and lot["model"] == "WSL0805R0400FEA"
+        assert lot["package"] == "0805" and lot["power"] == "125mW" and lot["tempco"] == "±75ppm/°C"
+    if shunt or footprint.startswith("Resistor"):
 
         def ohms(text):
             value, scale = re.fullmatch(r"([\d.]+)([RkM]?)Ω?", text).groups()
@@ -78,6 +82,57 @@ def model_matches(ref, part, lot):
     assert lot["model"] == model, (ref, model, lot)
 
 
+def nz_cut_tape(root, parts, by_ref, order):
+    """NZD list prices exclude GST. NZD order lines include GST. One parcel."""
+    required = {"W.R6": "CRCW25128R20FKEGHP", "W.R14": "RT0805BRD0793K1L", "A.D24": "STPS2L40AF"}
+    checked = 0
+    for lot in rows(root / "distributor.csv"):
+        key = lot["placements"]
+        assert key not in by_ref and required.pop(key) == lot["model"]
+        assert lot["sku"].split("-", 1)[1] in lot["model"]
+        assert (
+            lot["url"].startswith("https://nz.mouser.com/en/ProductDetail/") and lot["model"] in lot["url"]
+        )
+        assert int(lot["minimum_qty"]) == int(lot["buy_qty"]) == 1 <= int(lot["stock_seen"])
+        if key == "A.D24":
+            model_matches(key, parts[key], lot)
+            assert parts[key]["Footprint"] == "RMX_C13:STPS2L40AF" and lot["package"] == "SMA Flat"
+        else:
+            assert passive(parts[key], lot)
+            checked += 1
+        by_ref[key] = lot
+        price = cents(cents(D(lot["nzd_unit_ex_gst"])) * TAX)
+        assert price > 0
+        order.append(
+            dict(
+                group="Power" if key.startswith("W.") else "Audio",
+                order=lot["model"],
+                paid_qty=1,
+                currency="NZD",
+                unit=price,
+                basis="list",
+                nzd_incl_gst=price,
+                source=lot["url"],
+                placements=key,
+            )
+        )
+    assert not required and checked == 2
+    order.append(
+        dict(
+            group="Delivery",
+            order="Mouser NZ cut tape parcel",
+            paid_qty=1,
+            currency="NZD",
+            unit="30.00",
+            basis="allowance",
+            nzd_incl_gst=D("30.00"),
+            source="",
+            placements="",
+        )
+    )
+    return checked
+
+
 def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revision="C35", inline_sku=None):
     def table(name, records):
         if save:
@@ -85,6 +140,7 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
         assert rows(root / name) == [{k: str(v) for k, v in r.items()} for r in records], name
 
     h1 = power_revision == "C37"
+    power_label = "C37B" if h1 else power_revision
     insert_revision = "C37" if h1 else "C34"
     parts = {
         label + "." + p["Reference"]: p
@@ -98,7 +154,7 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
     shop = {"W." + r["ref"] for r in rows((root if monitor else ROOT) / "service.csv")}
     old = rows(BEFORE / "orders.csv")
     lots = rows(root / "sourcing.csv")
-    assert len({l["sku"] for l in lots}) == len(lots) == (109 if inline_sku else 106)
+    assert len({l["sku"] for l in lots}) == len(lots) == (110 if h1 else 109 if inline_sku else 106)
     by_ref = {}
     if h1:
         (relay,) = [r for r in old if r["placements"] == "A.K1"]
@@ -152,6 +208,8 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
                 placements=lot["placements"],
             )
         )
+    if h1:
+        checked += nz_cut_tape(root, parts, by_ref, order)
     assert by_ref["W.U5"]["model"] == "LTC6994IS6-1#WTRMPBF"
     assert by_ref["W.U2"]["model"] + "-1" == by_ref["W.U15"]["model"] == "TPS2553DBVR-1"
     assert by_ref["A.U21"]["model"] == "TPS3435AFACADDFRQ1"
@@ -205,7 +263,7 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
         for row in order:
             row["order"] = (
                 row["order"]
-                .replace("C33 94 x", f"{power_revision} 94 x")
+                .replace("C33 94 x", f"{power_label} 94 x")
                 .replace("W.U13-U14 and A.U35", "W.U13-U14, W.U16-U17 and A.U35")
             )
     order.sort(key=lambda r: r["group"])
@@ -302,8 +360,8 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
         if monitor:
             r["include"] = (
                 r["include"]
-                .replace("C33 94x", f"{power_revision} 94x")
-                .replace("C33 power", f"{power_revision} power")
+                .replace("C33 94x", f"{power_label} 94x")
+                .replace("C33 power", f"{power_label} power")
             )
             if r["group"] == "Power":
                 if inline_sku:
@@ -330,11 +388,17 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
                     r["include"] += (
                         " Quote 100 W placements, four-wire measurements and screening separately."
                     )
+        if h1:
+            r["include"] = (
+                r["include"]
+                .replace("and the unpriced R6 and R14.", "and the Mouser cut tape for R6 and R14.")
+                .replace("TI, loose components", "TI, Mouser, loose components")
+            )
     table("quote.csv", q)
     return dict(
         estimated_nzd=info["total"],
         allowances_nzd=info["allowances"],
-        loose_lots=len(lots),
+        loose_lots=len(lots) + (3 if h1 else 0),
         loose_refs=len(by_ref),
         passives_checked=checked,
         manifest=len(manifest),

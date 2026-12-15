@@ -27,7 +27,27 @@ def relay_lands():
             assert (pad.GetShape() == k.PAD_SHAPE_RECT) == (pin == "1")
 
 
+def shunt_lands():
+    """Vishay 30100, WSL0805 row. Check the library and fitted instance separately."""
+    board = k.LoadBoard(str(design.POWER / "power.kicad_pcb"))
+    fitted = board.FindFootprintByReference("R39")
+    lib = k.FootprintLoad(str(design.POWER / "RMX_C12.pretty"), "WSL0805_40m")
+    assert fitted.GetValue() == "0.040R 1%" and fitted.GetLayerName() == "F.Cu"
+    for fp in (lib, fitted):
+        assert len(list(fp.Pads())) == 2
+        for pin, x, net in (("1", -0.76, "/LIMITED5"), ("2", 0.76, "/INSERT5")):
+            pad = fp.FindPadByNumber(pin)
+            assert k.ToMM(pad.GetSize()) == (1.02, 1.27)
+            assert k.ToMM(pad.GetPosition() - fp.GetPosition()) == (x, 0)
+            assert pad.GetShape() == k.PAD_SHAPE_RECT
+            assert all(pad.IsOnLayer(layer) for layer in (k.F_Cu, k.F_Mask, k.F_Paste))
+            if fp is fitted:
+                assert pad.GetNetname() == net
+    assert k.ToMM(fitted.GetPosition()) == (46, 41.2)
+
+
 if __name__ == "__main__":
+    shunt_lands()
     relay_lands()
     with tempfile.TemporaryDirectory() as tmp:
         save = sys.argv[1:] == ["--save"]
