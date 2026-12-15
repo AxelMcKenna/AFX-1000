@@ -5,6 +5,7 @@ import subprocess
 from copy import deepcopy
 
 import c44_design
+import c45_design
 
 from hardware.electronics.common.flat_schematic import generate
 
@@ -12,6 +13,7 @@ BASE = c44_design.BASE
 ROOT = BASE / "c46"
 PCB_REVISION = "C46-M1"
 MECHANICAL_LOTS = {
+    "C45 S2 94 x 58 mm 2-layer 1 oz lot of five, use one": "C45B S2 94 x 58 mm 2-layer 1 oz lot of five, use one",
     "30 M3 screws, feet and return bands": (
         "22 insulating M3 x 6 (18 panel, 4 insert) heads <=5.5 x 2.5 mm, "
         "8 case M3 x 10 heads <=6 x 2.5 mm, feet and return bands"
@@ -21,6 +23,7 @@ MECHANICAL_LOTS = {
         "heads <=5.5 x 2.5 mm. W.J4 direct solder only"
     ),
 }
+POWER = ROOT / "power"
 AUDIO = ROOT / "audio"
 DROP = {"C502", "C503"}
 CHANGES = {
@@ -41,7 +44,7 @@ def contract():
             if pin["net"] == "REF_SENSE":
                 pin["net"] = "ENTRY_SENSE"
     d["U32"]["note"] = "AVR marking. G18 only. Monitors FUSED5 ahead of U39."
-    d["K1"]["note"] = "H1 winding only. C46 with C45 S2."
+    d["K1"]["note"] = "H1 winding only. C46 with C45B S2."
     extra = deepcopy(d["R55"])
     extra.update(ref="R542", x=d["C502"]["x"], y=d["C502"]["y"])
     parts.append(extra)
@@ -58,6 +61,15 @@ def contract():
 
 
 def build():
+    c45_design.original.generate_board(
+        POWER,
+        "C45B",
+        PCB_REVISION,
+        c45_design.pcb(),
+        c45_design.contract(),
+        "C46-M1 ONLY / 95 mA RUN / R40 365k / R41 12.6k / R42 8.45k / C38 EFFECTIVE 90-110 nF",
+    )
+    subprocess.run(["/usr/bin/python3", BASE / "c46_power.py"], cwd=BASE, check=True)
     AUDIO.mkdir(exist_ok=True, parents=True)
     old = c44_design.AUDIO
     shutil.copy(old / "insert.kicad_pro", AUDIO)
@@ -69,7 +81,7 @@ def build():
         contract(),
         [
             (20.32, 17.78, "AFX-1000C C46-M1 / DUAL SUPPLY MONITOR / ENGINEERING HOLD"),
-            (20.32, 25.4, "C45 S2 POWER / C21 PANEL / C44 FIRMWARE ONLY / H1 BYPASS"),
+            (20.32, 25.4, "C45B S2 POWER / C21 PANEL / C44 FIRMWARE ONLY / H1 BYPASS"),
             (20.32, 32.0, "K3 IM21GR ONLY / MAIN NC / SEND NO / CHECK BOTH POLES"),
             (20.32, 38.1, "U32 SENSES FUSED5 / U26 SENSES +5V / ENTRY AND LOCAL BLEEDS REQUIRED"),
             (165.1, 1651.0, "Q2 LOW SIDE / R541 ONLY / D2 CLAMP"),

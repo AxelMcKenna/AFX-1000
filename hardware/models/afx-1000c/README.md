@@ -2,7 +2,7 @@
 
 A standalone stereo DJ effector with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever.
 
-**[C46-M1 engineering review](c46/README.md) · Hold orders, fabrication, flashing and powered use.** The earlier C46 insert was missing all four mounting holes. Use only the M1 layout with C45 POWER S2, the C21 controller and firmware profile `c44`. Physical clearance, bypass timing, thermal behaviour, mixer levels and audio performance still need measurements.
+**[C46-M1 engineering review](c46/README.md) · Hold orders, fabrication, flashing and powered use.** The earlier C46 insert was missing all four mounting holes. Use only the M1 layout with C45B POWER S2, the C21 controller and firmware profile `c44`. Physical clearance, bypass timing, thermal behaviour, mixer levels and audio performance still need measurements.
 
 [Start with the unpowered fit trial](c46/mechanical/README.md) · [Printable plate guide](c46/mechanical/trial.svg) · [Assembly map](c46/assembly.html) · [21-wire schedule](c46/mechanical/reach.csv) · [One-unit order list](c46/orders.csv) · [Verification results](c46/checks.json)
 

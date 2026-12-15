@@ -50,7 +50,36 @@ def check(out):
             name = Path(stem).name + "-NPTH.drl"
             assert z.namelist().count(name) == 1
             hits = mounts(z.read(name).decode())
+            if board == "W":
+                power_holes(z.read("power-PTH.drl").decode())
         assert sorted(hits) == sorted(expected[board]), (board, hits, expected[board])
         counts[board] = len(hits)
     assert counts == {"A": 4, "W": 4, "P": 18}
     return counts
+
+
+def power_holes(data):
+    """Catch a stale W drill file even if the M3 holes and SMT placements match."""
+    lines = data.splitlines()
+    assert "METRIC" in lines and "G90" in lines and lines[-1] == "M30"
+    assert any("TF.FileFunction,Plated," in line for line in lines)
+    tools = {}
+    active = None
+    hits = []
+    for line in lines:
+        if match := re.fullmatch(r"(T\d+)C([\d.]+)", line):
+            assert match[1] not in tools
+            tools[match[1]] = D(match[2])
+        elif re.fullmatch(r"T\d+", line):
+            active = tools[line]
+        elif match := re.fullmatch(r"X(-?[\d.]+)Y(-?[\d.]+)", line):
+            x, y = D(match[1]), D(match[2])
+            if x >= 78 and 10 <= y <= 42:
+                hits.append((x, y, active))
+    expected = (
+        [(90, y, D("0.75")) for y in (12, 14, 16)]
+        + [(D("86.25"), y, D("0.8")) for y in (38, 40)]
+        + [(x, 22, 1) for x in (78, 83)]
+        + [(80, D(y), 1) for y in ("40", "37.46", "34.92")]
+    )
+    assert sorted(hits) == sorted(expected), hits

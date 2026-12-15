@@ -1,6 +1,6 @@
 # C46-M1 · Unpowered assembly trial
 
-**Hold PCB orders, fabrication, flashing and power.** Start with samples, loose parts and dummy boards. Disconnect both USB leads and verify discharge before handling hardware. The RUN switch leaves circuitry live. This guide covers the [C46-M1 insert, C45 S2 power and C21 panel](../README.md) with the C20 tray and C36 slider. It supersedes older case wiring instructions.
+**Hold PCB orders, fabrication, flashing and power.** Start with samples, loose parts and dummy boards. Disconnect both USB leads and verify discharge before handling hardware. The RUN switch leaves circuitry live. This guide covers the [C46-M1 insert, C45B S2 power and C21 panel](../README.md) with the C20 tray and C36 slider. It supersedes older case wiring instructions.
 
 [Print list](print.csv) · [Left sheet](left.svg) · [Right sheet](right.svg) · [Fastener locations](mounts.csv) · [Cable reach](reach.csv) · [Model results](fit.json)
 
@@ -28,6 +28,19 @@ The first 14 pieces cover the small trials above. Next print **trialW, trialA, t
 2. The two small plates sit on the tray. The rectangular block on W stands in for the boost converter. On A, the tall narrow block near the right edge represents K1. Seven columns represent capacitors. Keep their vents and the two relay bodies clear.
 3. Attach PL and PR to the **empty lid** with no caps, knobs, touch film or lever fitted. The underside has the pin 1 recesses and faces the tray. The split at X 168 is offset from the shell joint at X 186. Leave the plates separate. The real panel is one piece. Check the full span against the paper template to catch cumulative error.
 4. Use soft cord up to 1 mm in the 1.4 mm wire holes. The wider mouth marks pin 1. SW1 has 1.2 mm holes for the loose switch. The long parallel rows mark the Seed socket. Use a dummy module and actual unplugged housing shapes for a realistic bend test. The plates omit most small parts and the control cutouts. They cannot confirm solder fit, switch feel, module access or final clearance.
+
+### C45B power board
+
+Identify the **C45B** trialW by the straight 8 mm spacing from J24 pin 1 to H4. The earlier plate has an offset row and a 12 mm front-to-back spacing. Looking down from above, measure from the rear left corner of W. X increases to the right and Y toward you. The board is 94 × 58 mm. Its rear left corner sits at (12, 2.7) in the tray.
+
+| Part | Pin 1 on W in mm | Physical check |
+| --- | --- | --- |
+| C7 | 86.25, 18 | Positive at the rear. Allow a 5.5 mm can centred at (86.25, 19), height ≤12 mm. Keep A1 left of X 81.5. |
+| C8 | 78, 36 | Positive at left. Allow a 10.5 mm can centred at (80.5, 36), height ≤16 mm. |
+| J24 | 90, 46 | Pin 1 faces you. Leave cavity 2 empty. Ground at (90, 42). Confirm 4 mm between the two outer pins. |
+| H4 | 90, 54 | Check straight driver access within Ø8 mm with J24 mated and the lid off. |
+
+The trial plate places C7 0.25 mm left and C8 0.25 mm right and forward to use up the assumed assembly tolerance. Bound the plug and rising wires beside C8 within X 86.75–93.25 and Y 39.25–48.75. These limits include 0.25 mm motion on each side of the 6 × 9 mm envelope. Route the free leads toward the insert above the PCB edge. The nearest corner of that envelope is 6 mm right and 3 mm forward of the displaced C8 centre. Subtracting the 5.25 mm radius leaves 1.458 mm. Confirm real dimensions, wire bends and removal by the housing. The STL holes are oversized for cord.
 
 ## 2 · Check the shell and screws
 
@@ -57,11 +70,11 @@ Use [the 21-wire schedule](../../c33/wires.csv). Mock up all six with cord, hous
 | P.J5 → A.J_AUD1 | 5 × 24 AWG | 150 mm | 55.3 mm |
 | P.J6 → A.J_BP2 | 6 × 24 AWG | 200 mm | 54.4 mm |
 | W.J3 → A.J_PWR1 | 2 × 24 AWG | 250 mm | 83.0 mm |
-| W.J24 → A.J24 | 2 × 24 AWG | 250 mm | 73.9 mm |
+| W.J24 → A.J24 | 2 × 24 AWG | 250 mm | 74.7 mm |
 
 The model subtracts the straight 3D pad-to-pad span from each wire length with P lifted parallel by 40 mm and both base boards fixed. This is a trial position only. Bends, anchors, connector exits, solder, twists and obstacles consume the remainder. Verify access with actual cables before fixing any anchor. Stop if any lead takes strain. Changing lengths requires another voltage-drop check.
 
-**P.J4 has one XH plug at the lid.** The other end solders directly to W.J4. Keep 1/2 together for the Seed and 3/4 together for the display. Follow the [reservoir procedure](../../c37/reservoirs.md) for the 470 µF capacitor, positive to 3 and negative to 4. Reserve X 117–145, Y 36–55, Z 8–23 mm for the restrained assembly with the vent left. Leave 2 mm extra around it during closing. Keep power clear of the shielded audio cable. W.J24 uses cavities 1 and 3 to A.J24 pins 1 and 2. Leave its middle cavity empty.
+**P.J4 has one XH plug at the lid.** The other end solders directly to W.J4. Keep 1/2 together for the Seed and 3/4 together for the display. Follow the [display capacitor procedure](display.md) for the 470 µF capacitor, positive to 3 and negative to 4. Reserve X 117–145, Y 36–55, Z 8–23 mm for the restrained assembly with the vent left. Leave 2 mm extra around it during closing. Keep power clear of the shielded audio cable. W.J24 uses cavities 1 and 3 to A.J24 pins 1 and 2. Leave its middle cavity empty.
 
 ## 4 · Rehearse closing and service
 
@@ -69,7 +82,7 @@ Use the printed substitutes first. Reserve the checks on the populated lid for a
 
 1. Fit the four jacks before A. From the left rear corner, X 235, 259, 294 and 318 are input L, input R, output L, output R. Check tip to pin 1 and isolated sleeve to pin 2. Slide each jack into place, then drop in its key. Check relief and actual cable bend before placing A at (222, 33).
 2. Keep the RUN slider out, PH plugs free and W.J4 tails away from the screws. Start W 1.2 mm toward the DJ. Lower to 0.8 mm above the seats, slide back, then lower to (12, 2.7). A straight drop at the final position catches the switch. Fit the slider from outside after seating. Mate the two PH plugs.
-3. Check ≥0.5 mm between W.A1 and C7 and ≥0.75 mm between the mated J24 wires or housing and C8 throughout insertion and withdrawal. The nominal 0.5 mm J24 gap in the earlier slider simulation is insufficient. Keep housing and leads at W-local X ≥86.75 beside C8. Limit the dressed assembly to 18 mm above W. At 2.5 mm maximum panel tails only 0.9 mm nominal space remains above it. Check lower-board tails ≤2.5 mm, including all four USB stakes.
+3. Check ≥1.5 mm between W.A1 and C7 and ≥1.4 mm between the mated J24 wires or housing and C8 throughout insertion and withdrawal, including measurement uncertainty. Check R7 and the H4 screw head separately. Limit the dressed assembly to 18 mm above W. At 2.5 mm maximum panel tails only 0.9 mm nominal space remains above it. Check lower-board tails ≤2.5 mm, including all four USB stakes.
 4. Use [the lid sequence, sections 2 and 3 only](../../c12/ASSEMBLY.md) with the full 163-placement panel. Check the 29 keys, all four slide caps, ten knobs, displays, insulated touch film, magnet gap and lever return. Confirm the Seed faces the rear. Check the service lead bend around the rear posts, restraint and withdrawal without loading the module.
 5. Support the lid independently, mate the four XH housings and check the capacitor pocket, anchors and wires as the lid descends. The lid must seat under gentle hand pressure with no screws. Reopen and inspect both sides for witness marks. For removal release the service lead restraint first, raise only as far as free cable allows and unplug P.J4, J2, J5 and J6 by the housings. Leave both PH plugs in the tray. Remove the slider before moving W.
 
@@ -80,5 +93,5 @@ Record actual screw margins, lid lift, cable bends, plug gaps, photographs and a
 From the model directory with the repository root on PYTHONPATH, use Python 3.12, NumPy, trimesh 5.2.5, manifold3d 4, OpenSCAD 2021.01, KiCad 9 pcbnew, Inkscape, pdfunite and sha256sum. Set PCB_PYTHON if the KiCad interpreter differs from /usr/bin/python3. Use a fresh output name.
 
 ```sh
-python3 verify_c46_fit.py --archive /tmp/AFX-1000C-C46-M1-FIT.zip
+python3 verify_c46_fit.py --archive /tmp/AFX-1000C-C46-M1-C45B-FIT.zip
 ```

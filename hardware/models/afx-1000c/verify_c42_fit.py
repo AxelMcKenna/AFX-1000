@@ -213,11 +213,14 @@ def lengths(model=MODEL):
 def audit(folder, model=MODEL):
     counts, rear = generate(folder)
     run = c36_switch.check(folder, s2=True, model=model, kit=folder)
-    assert run == json.loads((c36_switch.KIT / "fit.json").read_text())
+    baseline = json.loads((c36_switch.KIT / "fit.json").read_text())
+    if model.name == "c46":
+        baseline["insertion"]["plug_to_C8_nominal_gap_mm"] = round(math.hypot(6.5, 3.5) - 5, 3)
+    assert run == baseline
     parts, totals = inventory(folder, counts)
     mounts = hardware(folder, model)
     wires = lengths(model)
-    revisions = {"c42": ("C42", "C40"), "c46": ("C46-M1", "C45")}[model.name]
+    revisions = {"c42": ("C42", "C40"), "c46": ("C46-M1", "C45B")}[model.name]
     report = dict(
         status="Unpowered fit only. Physical clearance and assembly unverified.",
         printing=totals,
@@ -241,7 +244,7 @@ def audit(folder, model=MODEL):
 
 def pack(folder, archive, *, doc=DOC, revision="C42", extras=None):
     files = {"stl/" + p.name: p.read_bytes() for p in sorted(folder.glob("*.stl"))}
-    assert len(files) == {"C42": 22, "C46-M1": 26}[revision]
+    assert len(files) == {"C42": 22, "C46-M1 + C45B": 26}[revision]
     for name in ("left.svg", "right.svg", "fit.json", "print.csv", "mounts.csv", "reach.csv", "README.md"):
         files[name] = (doc / name).read_bytes()
     for rev, stem in [("c20", "rca"), ("c36", "run")]:

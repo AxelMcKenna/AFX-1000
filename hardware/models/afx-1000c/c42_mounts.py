@@ -104,7 +104,7 @@ if __name__ == "__main__":
         raise RuntimeError("Enable assertions")
     if sys.argv[1:] == ["c46"]:
         BOARDS["A"] = ("c46/audio/insert.kicad_pcb", 222, 33)
-        BOARDS["W"] = ("c45/power/power.kicad_pcb", 12, 2.7)
+        BOARDS["W"] = ("c46/power/power.kicad_pcb", 12, 2.7)
     elif sys.argv[1:] not in ([], ["c42"]):
         raise ValueError("Unknown stack")
     print(json.dumps({key: extract(*args) for key, args in BOARDS.items()}))

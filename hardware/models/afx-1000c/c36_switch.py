@@ -82,19 +82,21 @@ def insertion(shell, board, boards, s2=False):
         pads = parts[ref]["pads"]
         return tuple(round(sum(p[i] for p in pads) / len(pads), 4) for i in (1, 2))
 
-    assert centre("C8") == (80.5, 36) and centre("J24") == (89, 40)
+    assert centre("C8") == (80.5, 36) and centre("J24") in {(89, 40), (90, 44)}
     assert centre("J3") == (52, 40.3)
     cap = M.cylinder(16, 5).translate((80.5, 36, 8))
-    ph = box(86, 92, 35.5, 44.5, 8, 26)
+    x, y = centre("J24")
+    ph = box(x - 3, x + 3, y - 4.5, y + 4.5, 8, 26)
+    gap = round(((x - 3 - 80.5) ** 2 + max(0, y - 4.5 - 36) ** 2) ** 0.5 - 5, 3)
     clear(ph, cap, "plug versus C8")
-    assert overlap(ph.translate((-0.8, 0, 0)), cap) > 1
+    assert overlap(ph.translate((-0.8, 0, 0) if x == 89 else (-4, 0, 0)), cap) > 1
     return dict(
         underside_joints=len(tails),
         joint_height_limit_mm=2.5,
         underside_floor_gap_mm=1.5,
         case_forward_offset_mm=1.2,
         seat_lift_mm=0.8,
-        plug_to_C8_nominal_gap_mm=0.5,
+        plug_to_C8_nominal_gap_mm=gap,
         maximum_plug_and_bend_height_mm=18,
         gap_to_panel_with_2_5mm_tails_mm=0.9,
         USB_overmould_test_mm=[16, 9],

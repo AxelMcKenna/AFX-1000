@@ -14,7 +14,17 @@
 
 C44 removed the input amplifier. Its 2.5 V reference then drove only U32. The reference capacitor could hold a charge for seconds, and that extra monitor was slow to recognise an unplugged supply. C46 removes C502 and C503 and puts U32 to work sensing the incoming FUSED5 node. U26 still senses the local +5 V rail after U39. Either supervisor can clear relay permission. The heartbeat, manual bypass, 3.3 V checks, line supply monitors, watchdog, U33 timer and C44 firmware remain in place.
 
-Use the **C46-M1 insert, C45 POWER S2, C21 panel and PROFILE=c44** together. The review archive changes the C45 schematic's pairing captions and checks the new export against the unchanged power PCB. In the repository the standalone [C45 files](../c45/README.md) retain their earlier C44 captions. The [wiring](../c33/wires.csv), case and swing release stay the same. Check actual clearances using the [unpowered assembly guide](mechanical/README.md).
+Use the **C46-M1 insert, C45B POWER S2, C21 panel and PROFILE=c44** together. The [wiring](../c33/wires.csv), case and swing release stay the same. The power board is now in [c46/power](power/power.kicad_pcb) with its [matched schematic](power/power.kicad_sch), [SMT parts](power-bom.csv), [placement file](power-positions.csv) and [monitor probe map](monitor.svg). The earlier C45 and C45B use the same parts. Use the C45B assembly map, hand-placement list and trialW together.
+
+## Plug access on C45B
+
+The old 6 × 9 mm plug envelope missed a nominal C8 by only 0.50 mm. At maximum can diameter, with each part shifted 0.25 mm toward the other, the same envelope could overlap the can by 0.25 mm. The previous guide required tighter wire dressing. On C45B the connector moves 1 mm right and 4 mm toward the front. The same envelope clears C8 by **2.38 mm nominal and 1.46 mm with the stated allowances**. The plug pulls straight up with the lid off. Check with an actual mated housing and leads.
+
+C7 moves 1.25 mm right and 1 mm toward the front. Its conditional clearance to the boost module increases from 0.50 to **1.75 mm**. Both changed traces stay on the front. The 0.8 mm output trace from R7 to J24 shortens from 6.69 to 6.04 mm. The 0.76 mm feed from the module input to C7 grows from 5.41 to 6.25 mm. Check converter ripple, startup and coupled noise at the actual module and insert. The electrical simulations omit trace parasitics. The stereo PCB copper is unchanged.
+
+Check the [fit limits](mechanical/README.md#c45b-power-board) with the matching trial plate. All 100 factory power placements and all six cable lengths stay unchanged. The seven manual power positions are listed in [non-smt.csv](non-smt.csv). Plot Y is measured up from the lower edge. The assembly drawing measures down from the rear.
+
+## Insert changes
 
 | Insert part | Value | Connection | Same ordered lot |
 | --- | ---: | --- | --- |
@@ -23,7 +33,7 @@ Use the **C46-M1 insert, C45 POWER S2, C21 panel and PROFILE=c44** together. The
 | R60 | 4.99 kΩ | FUSED5 to ENTRY_SENSE near F1 | R57 |
 | R501 | 3.01 kΩ | ENTRY_SENSE to ground | R58 |
 
-Use the new [SMT list](insert-bom.csv), [positions](insert-positions.csv), [shared lots](shared-lots.csv), [manual list](non-smt.csv) and [C45 power service sheet](../c45/service.csv). There are 122 SMT placements and 17 manual parts on the insert. Check the close spacing at J_PWR1, C504 and F1 against real components. Both boards have two copper layers. The 57.28 mm sense route includes six vias. Inspect the two crossings near the stereo inputs and measure coupled interference and false resets.
+Use the new [SMT list](insert-bom.csv), [positions](insert-positions.csv), [shared lots](shared-lots.csv), [manual list](non-smt.csv) and [unchanged C45 SMT service sheet](../c45/service.csv). There are 122 SMT placements and 17 manual parts on the insert. Check the close spacing at J_PWR1, C504 and F1 against real components. Both boards have two copper layers. The 57.28 mm sense route includes six vias. Inspect the two crossings near the stereo inputs and measure coupled interference and false resets.
 
 **NZ$873.85 for one DIY unit** includes minimum quantities, 15% GST and delivery allowances. The NZ$3.40 reduction comes from deleting the 9.1 kΩ, 7.32 kΩ and 100 µF reference capacitor purchases. Printer access is free and filament is included. Labour, tools, professional assembly, hidden-joint inspection and rework are excluded. Obtain current stock and delivered quotes before relying on the estimate.
 
@@ -83,6 +93,6 @@ The review archive includes the complete trial kit under `c46/mechanical`. Use t
 
 ```sh
 python3 c46_design.py
-python3 verify_c46.py --spice --review /tmp/afx-c46 --archive /tmp/AFX-1000C-C46-M1-REVIEW.zip
+python3 verify_c46.py --spice --review /tmp/afx-c46 --archive /tmp/AFX-1000C-C46-M1-C45B-REVIEW.zip
 cmp c46/checks.json /tmp/afx-c46/checks.json
 ```

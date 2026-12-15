@@ -1,4 +1,4 @@
-"""C46 with C45 S2, C21 controller and unchanged C44 firmware."""
+"""C46 with C45B S2, C21 controller and unchanged C44 firmware."""
 
 import argparse
 import json
@@ -7,48 +7,93 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import c31_probes
+import c45_design
 import c46_design as design
 import c46_drills
 import verify_c40
 import verify_c44
-import verify_c45
+from c37_shop import artwork, index, table
 from c46_design import BASE, ROOT
-from verify_c12 import run
+from verify_c07 import check
+from verify_c10 import rows
+from verify_c12 import plots, run
+
+REV = "C45B S2"
 
 
 def shopping(out, save):
     changes = {ref: spec[1] for ref, spec in design.CHANGES.items()}
-    return verify_c44.reconcile(out, save, design, changes, "c44", "c45", "c45", 139, 439, "873.85")
+    return verify_c44.reconcile(
+        out,
+        save,
+        design,
+        changes,
+        "c44",
+        "c45",
+        "c46",
+        139,
+        439,
+        "873.85",
+        power_pose=index(out.parent / "power-orientation.csv", "ref"),
+        power_revision=REV,
+    )
+
+
+def power(out, save):
+    with tempfile.TemporaryDirectory() as folder:
+        tmp = Path(folder)
+        report = json.loads(subprocess.check_output(["/usr/bin/python3", BASE / "c46_power.py", tmp]))
+        check(design.POWER, "power", c45_design.contract(), tmp)
+        for test in ("erc", "drc"):
+            data = json.loads((tmp / test).read_text())
+            assert not any(
+                data[key] for key in ("violations", "unconnected_items", "schematic_parity") if key in data
+            )
+        shutil.copy(tmp / "power-orientation.csv", out)
+        report["plots"] = plots(tmp, out, "power", design.POWER / "power.kicad_pcb")
+        run(
+            "kicad-cli",
+            "sch",
+            "export",
+            "pdf",
+            "-o",
+            out / "power-schematic.pdf",
+            design.POWER / "power.kicad_sch",
+        )
+    pose = index(out / "power-orientation.csv", "ref")
+    paste = artwork(out / "power-plots-REVIEW.zip", "W", pose)
+    assert len(paste) == 100
+    for filename in ("power-positions.csv", "power-bom.csv"):
+        entries = rows(BASE / "c45" / filename)
+        for row in entries:
+            assert row["revision"] == "C45 S2"
+            row["revision"] = REV
+        if filename == "power-positions.csv":
+            assert {r["ref"] for r in entries} == paste.keys()
+            for r in entries:
+                pos = pose[r["ref"]]
+                assert r["side"] == "Top" and pos["side"] == "F.Cu"
+                assert r["kicad_deg"] == pos["rotation"] and r["marked_pad"] == pos["marked_pad"]
+                assert all(
+                    r[field + "_mm"] == pos[field] for field in ("origin_x", "origin_y", "pad_x", "pad_y")
+                )
+                assert int(r["paste_flashes"]) == len(paste[r["ref"]])
+        table(ROOT / filename, entries, save)
+    return report
 
 
 def boards(out, save, spice):
     out.mkdir(parents=True)
-    power, _ = verify_c40.boards(
-        out, False, design=verify_c45.design, revision=verify_c45.REV, shopping=verify_c45.reconcile
-    )
+    supply = power(out, save)
     audio = verify_c44.audit(out, save, spice, model=design, price=shopping, entry=("R60.1", "R542.1"))
-    with tempfile.TemporaryDirectory() as folder:
-        board = Path(folder) / "power"
-        shutil.copytree(BASE / "c45/power", board)
-        sch = board / "power.kicad_sch"
-        data = sch.read_text()
-        assert data.count("C44 INSERT ONLY") == 1 and data.count("C44 ONLY") == 1
-        sch.write_text(
-            data.replace("C44 INSERT ONLY", "C46-M1 INSERT ONLY").replace("C44 ONLY", "C46-M1 ONLY")
-        )
-        run(
-            "kicad-cli",
-            "pcb",
-            "drc",
-            "--schematic-parity",
-            "--exit-code-violations",
-            "-o",
-            board / "report",
-            board / "power.kicad_pcb",
-        )
-        run("kicad-cli", "sch", "export", "pdf", "-o", out / "power-schematic.pdf", sch)
-        shutil.copy(sch, out)
-    return dict(power=power, panel=verify_c40.panel(out), audio=audio)
+    card = c31_probes.draw(ROOT, REV, monitor=True)
+    if save:
+        (ROOT / "monitor.svg").write_text(card)
+    assert card == (ROOT / "monitor.svg").read_text()
+    owner = [r for r in rows(ROOT / "non-smt.csv") if r["board"] == "W"]
+    assert len(owner) == 7 and {r["ref"] for r in owner} == {"A1", "C7", "C8", "J24", "J3", "J4", "SW1"}
+    return dict(power=supply, panel=verify_c40.panel(out), audio=audio)
 
 
 def verify(out, save, spice):

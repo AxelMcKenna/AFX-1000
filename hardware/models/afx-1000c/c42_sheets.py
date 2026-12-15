@@ -102,7 +102,7 @@ def sheet(right, mounts, wires, panel, revisions=("C42", "C40")):
     for x, y, t in [
         (50, 45, "J4"),
         (64, 49, "J3"),
-        (93, 52, "J24"),
+        (93, 55 if revisions[1] == "C45B" else 52, "J24"),
         (228, 55, "5 V"),
         (272, 47, "24 V"),
         (251, 56, "AUDIO"),

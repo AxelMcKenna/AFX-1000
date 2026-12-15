@@ -53,19 +53,24 @@ def verify(archive=None, save=False):
                 (DOC / name).write_text(text)
             assert (DOC / name).read_text() == text, name
         if archive:
-            base.pack(
-                folder,
-                archive,
-                doc=DOC,
-                revision=PCB_REVISION,
-                extras={
-                    "trial.svg": DOC / "trial.svg",
-                    "assembly.html": ROOT / "assembly.html",
-                    "harness.html": DOC / "harness.html",
-                    "wiring.html": DOC / "wiring.html",
-                    "wires.csv": base.BASE / "c33/wires.csv",
-                },
-            )
+            package(folder, archive)
+
+
+def package(folder, archive):
+    base.pack(
+        folder,
+        archive,
+        doc=DOC,
+        revision=PCB_REVISION + " + C45B",
+        extras={
+            "display.md": DOC / "display.md",
+            "trial.svg": DOC / "trial.svg",
+            "assembly.html": ROOT / "assembly.html",
+            "harness.html": DOC / "harness.html",
+            "wiring.html": DOC / "wiring.html",
+            "wires.csv": base.BASE / "c33/wires.csv",
+        },
+    )
 
 
 if __name__ == "__main__":

@@ -26,7 +26,21 @@ def shopping(out, save):
     return reconcile(out, save, design, changes, "c43", "c43", "c40", 140, 440, "877.25")
 
 
-def reconcile(out, save, model, changes, prior, order_set, psu, placements, tags_expected, estimate):
+def reconcile(
+    out,
+    save,
+    model,
+    changes,
+    prior,
+    order_set,
+    psu,
+    placements,
+    tags_expected,
+    estimate,
+    *,
+    power_pose=None,
+    power_revision=None,
+):
     revision = getattr(model, "PCB_REVISION", model.ROOT.name.upper())
     old = BASE / prior
     purchases = BASE / order_set
@@ -59,6 +73,11 @@ def reconcile(out, save, model, changes, prior, order_set, psu, placements, tags
             row.update(revision=revision, note=parts[row["ref"]]["Note"])
             if revision == "C46-M1" and row["operation"] == "Optional insert through-hole":
                 row["operation"] = "Required through-hole"
+        elif power_pose is not None:
+            assert row["board"] == "W" and power_revision
+            pos = power_pose[row["ref"]]
+            assert row["marked_pad"] == pos["marked_pad"] and row["side"] == pos["side"]
+            row.update(revision=power_revision, pad_x_mm=pos["pad_x"], pad_y_mm=pos["pad_y"])
         manual.append(row)
     assert {r["ref"] for r in manual if r["board"] == "A"} == parts.keys() - paste.keys()
     orders = []

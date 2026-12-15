@@ -1,6 +1,7 @@
 """Cord-routing stand-ins from the C46 board map. Dimensions in case coordinates."""
 
 import json
+import math
 from pathlib import Path
 
 import manifold3d as m
@@ -37,9 +38,10 @@ def shapes(boards):
             for i in range(2)
         ]
 
-    def obstacle(key, ref, w, h, depth=None, shift=0):
+    def obstacle(key, ref, w, h, depth=None, shift=0, dy=0):
         x, y = centre(key, ref)
         x += shift
+        y += dy
         obj = (
             box(x - w / 2, x + w / 2, y - depth / 2, y + depth / 2, 1.6, 1.6 + h)
             if depth
@@ -56,10 +58,13 @@ def shapes(boards):
     obstacle("A", "K1", 10.4, 13, 21)
     obstacle("A", "K3", 6.5, 6, 10.5)
     # Shift the cans toward their nearest neighbours. A1 is a keep-out
-    # ending at W-local X81.5, leaving 0.5 mm at the C7 gauge.
+    # ending at W-local X81.5, leaving 1.75 mm at the C7 gauge.
     obstacle("W", "C7", 5.5, 12, shift=-0.25)
-    obstacle("W", "C8", 10.5, 16, shift=0.25)
+    obstacle("W", "C8", 10.5, 16, shift=0.25, dy=0.25)
     obstacle("W", "A1", 19, 16, 17, -8)
+    assert centre("W", "J24") == [102, 46.7]
+    assert centre("W", "C8") == [92.5, 38.7]
+    assert centre("W", "C7") == [98.25, 21.7]
     return stock, columns
 
 
@@ -160,19 +165,32 @@ def fit_blanks(folder, mounts):
             z = 26.9 if r["board"] == "P" else 8
             clear(lower, cyl(x, y, 6, z, z + 2.5), ("screw", x, y))
     # The limiting can and PH harness are envelopes, not measurements.
-    plug = box(12 + 86.75, 12 + 92, 2.7 + 35.5, 2.7 + 44.5, 1.6, 19.6)
+    # Bound the 6 x 9 plug with 0.25 mm additional travel on each edge.
+    # Keep the same allowance on each axis for the maximum diameter can.
+    plug = box(86.75, 93.25, 39.25, 48.75, 1.6, 19.6).translate((12, 2.7, 0))
     w = models["trialW"]
     clear(w, plug, "PH3 to C8")
-    assert overlap(w, plug.translate((-0.85, 0, 0))) > 0.1
+    gap = math.hypot(86.75 - 80.75, 39.25 - 36.25) - 5.25
+    assert gap >= 1.4 and overlap(w, plug.translate((-2, 0, 0))) > 0.1
+    # Verify the exported gauge itself, including both limiting can positions.
+    clear(w, plug.translate((-1.4 * 2 / math.sqrt(5), -1.4 / math.sqrt(5), 0)), "C8 reserve")
+    clear(w, box(93.51, 95.24, 21, 22, 2, 12), "C7 reserve")
+    # A straight unplug stroke with the lid removed must clear H4 and its tool.
+    lifted = box(86.75, 93.25, 39.25, 48.75, 8, 65).translate((12, 2.7, 0))
+    clear(tray(folder / "baseL.stl"), lifted, "PH removal")
+    clear(lifted, cyl(102, 56.7, 8, 8, 70), "H4 tool")
+    clear(lifted, box(88.4, 97.6, 46.5, 50.9, 8, 11), "R7 envelope")
     return (
         print_rows,
         drawing,
         dict(
             holes=checks,
             split_x_mm=SPLIT,
-            minimum_J24_can_gap_mm=0.75,
+            minimum_J24_can_gap_mm=round(gap, 3),
+            J24_outer_limits_W_mm=[86.75, 93.25, 39.25, 48.75],
+            H4_driver_diameter_mm=8,
             maximum_J24_height_mm=18,
             minimum_panel_tail_gap_mm=0.9,
-            minimum_C7_gap_mm=0.5,
+            minimum_C7_gap_mm=1.75,
         ),
     )

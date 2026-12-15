@@ -26,7 +26,7 @@ def diagram(holes, obstacles, split):
         svg.append(f'<circle cx="{x}" cy="{y}" r="{r}" stroke="{c}" stroke-width=".32" fill="{fill}"/>')
 
     rect(0, 0, 348, 27, INK, INK)
-    text(11, 11, "C46-M1    /    Unpowered trial", 6, "white")
+    text(11, 11, "C46-M1 + C45B    /    Unpowered trial", 6, "white")
     text(11, 20, "Both views look down from above. Rear sockets face the top of the page.", 4, "white", False)
     text(337, 11, "PIN 1", 4, "#ffe0a6", True, "end")
     dot(319, 9.6, 1.4, "white", "#ff8032")
@@ -67,7 +67,7 @@ def diagram(holes, obstacles, split):
             for x, y, t in [
                 (51, 34, "J4"),
                 (64, 50, "J3"),
-                (94, 50, "J24"),
+                (93, 54, "J24"),
                 (55, 9, "SW1"),
                 (234, 47, "J_PWR1"),
                 (240, 55, "J_AUD1"),

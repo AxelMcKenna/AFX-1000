@@ -39,9 +39,24 @@ def check(out, save):
     report["sense_vias"] = sum(isinstance(t, k.PCB_VIA) for t in monitored)
     assert report["sense_vias"] == 6
     boards[0] = fresh
+    power = board("c46/power/power", 94, 58)["parts"]
+    prior = boards[1]["parts"]
+    assert power.keys() == prior.keys()
+    offsets = {"J24": (1, 4), "C7": (1.25, 1)}
+    for ref, part in power.items():
+        old = prior[ref]
+        assert part["value"] == old["value"] and part["face"] == old["face"]
+        dx, dy = offsets.get(ref, (0, 0))
+        for p, q in zip(old["pads"], part["pads"], strict=True):
+            assert [p[0], p[1] + dx, p[2] + dy, *p[3:]] == q, (ref, p, q)
+        old["pads"] = part["pads"]
+    prior["C7"]["note"] = "Positive pad 1. Height <=12 mm. Check 1.5 mm clearance to module."
+    prior["C8"]["note"] = "Positive pad 1. Height <=16 mm. Check 1.4 mm clearance to plug and leads."
+    prior["J24"]["note"] = "C45B S2. Pin 1 nearest the front. Leave cavity 2 empty."
     page = (
         prefix.replace("C44", "C46")
-        .replace("C46 + C45", "C46-M1 + C45")
+        .replace("C46 + C45", "C46-M1 + C45B")
+        .replace("C45 S2 power", "C45B S2 power")
         .replace("C46 audio insert", "C46-M1 audio insert")
         + "const boards="
         + json.dumps(boards, separators=(",", ":")).replace("<", "\\u003c")
