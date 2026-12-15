@@ -121,6 +121,10 @@ def solve(
         retained["amplifier"] = ("U16.3", "U16.2", 0.00020)
         retained["overload"] = ("U17.5", "U17.2", 0.00010)
         retained["reference"] = ("U10.4", "U10.1", data["W"].get("reference_A", 0.00018))
+    if "U18.5" in network("W", "PROTECTED")[0]:
+        # C53. Stress the enable comparator and the VANA network separately.
+        retained["start"] = ("U18.5", "U18.2", 0.00010)
+        monitor["enable"] = ("R16.1", "R44.2", 0.00015)
     switched = "INSERT5" in data["W"]["nets"]
     if switched:
         # C29. Allow 200 uA at U15 including ILIM and the tied enable.
@@ -345,6 +349,16 @@ def solve(
             ground["W.U10.1"] + data["W"].get("divider_fraction", 0.301 / 1.301) * (ground["W.R42.2"] - ground["W.U10.1"])
             - ground["W.U16.2"]
         )} if "divider_A" in data["W"] else {}),
+        **({"enable_offsets_mV": {
+            "ref": ground["W.U10.1"] - ground["W.U4.9"],
+            "low": ground["W.U18.2"] - ground["W.U4.9"],
+            "bottom": ground["W.R44.2"] - ground["W.U4.9"],
+            "load": ground["W.R46.2"] - ground["W.U4.9"],
+            "bypass": ground["W.C17.2"] - ground["W.U4.9"],
+            "local_bypass": ground["W.C39.2"] - ground["W.U18.2"],
+            "feed": star["U4.5"] - star["R16.1"],
+            "protected": upstream["U18.5"] - upstream["U10.4"],
+        }} if "start" in retained else {}),
         **({"ov_sense_error_mV": error} if retained else {}),
     )
 

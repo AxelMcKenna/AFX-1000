@@ -51,9 +51,11 @@ def audio(name, data):
     return text.replace("C47B with C45B S2", "C49 insert with C52 power").encode()
 
 
-def stage(tmp):
+def stage(tmp, power_root=ROOT):
+    rev = power_root.name.upper()
+    assert rev in ("C52", "C53")
     for key, (folder, _) in PROJECTS.items():
-        source = BASE / dict(A="c47", W="c52", P="c48")[key] / folder
+        source = BASE / dict(A="c47", W=power_root.name, P="c48")[key] / folder
         for path in source.rglob("*"):
             if path.suffix not in (
                 ".kicad_sch",
@@ -67,16 +69,25 @@ def stage(tmp):
             target = tmp / folder / path.relative_to(source)
             target.parent.mkdir(parents=True, exist_ok=True)
             data = path.read_bytes()
-            target.write_bytes(audio(path.name, data) if key == "A" else data)
+            if key == "A":
+                data = (
+                    audio(path.name, data)
+                    .replace(b"C52 POWER", rev.encode() + b" POWER")
+                    .replace(b"C52 power", rev.encode() + b" power")
+                )
+            target.write_bytes(data)
     for filename in ("insert-bom.csv", "insert-positions.csv"):
         (tmp / "audio" / filename).write_bytes(
             (BASE / "c47" / filename).read_bytes().replace(b"A,C47B,", b"A,C49 on C47B,")
         )
-    for filename in ("power-smt.csv", "positions.csv", "divider.svg", "inspect.svg"):
-        (tmp / "power" / filename).write_bytes((ROOT / filename).read_bytes())
+    extras = ("divider.svg", "inspect.svg") if rev == "C52" else ()
+    for filename in ("power-smt.csv", "positions.csv", *extras):
+        (tmp / "power" / filename).write_bytes((power_root / filename).read_bytes())
     hand = (BASE / "c49/non-smt.csv").read_bytes()
     hand = hand.replace(b"C47B with C45B S2", b"C49 insert with C52 power")
     hand = hand.replace(b"W,C45B S2,", b"W,C52 on C51 S2,").replace(b"A,C47B,", b"A,C49 on C47B,")
+    if rev == "C53":
+        hand = hand.replace(LABEL.encode(), b"C53 S2").replace(b"C52 power", b"C53 power")
     (tmp / "non-smt.csv").write_bytes(hand)
     for name in ["harness.html", "wiring.html"]:
         text = (
@@ -85,17 +96,18 @@ def stage(tmp):
             .replace("C48B &nbsp;", "C52 Home &nbsp;")
             .replace("<title>C48B", "<title>C52 Home")
         )
-        (tmp / name).write_text(text)
+        (tmp / name).write_text(text.replace("C52 Home", rev + " Home"))
 
 
 def check_xy(actual, x, y):
     assert abs(actual[0] - float(x)) < 0.00011 and abs(actual[1] - float(y)) < 0.00011, (actual, x, y)
 
 
-def populate(tmp):
+def populate(tmp, power_root=ROOT):
+    c53 = power_root.name == "c53"
     boards = json.loads(subprocess.check_output(["/usr/bin/python3", BASE / "c52_locator.py", tmp]))
     cart = {}
-    for line in rows(ROOT / "estimate.csv"):
+    for line in rows(power_root / "estimate.csv"):
         for code in line["placements"].split():
             assert code not in cart, code
             cart[code] = line
@@ -118,7 +130,7 @@ def populate(tmp):
                 ), ref
                 bom[ref] = line["Comment" if panel else "mpn"]
         positions = rows(tmp / folder / ("insert-positions.csv" if key == "A" else "positions.csv"))
-        assert len(positions) == len(bom) == dict(A=125, W=100, P=163)[key]
+        assert len(positions) == len(bom) == dict(A=125, W=106 if c53 else 100, P=163)[key]
         seen = set()
         for line in positions + [r for r in hand if r["board"] == key]:
             ref = line.get("ref", line.get("Designator"))
@@ -150,7 +162,7 @@ def populate(tmp):
                     )
                 else:
                     assert line["board"] == key and line["revision"] == (
-                        "C49 on C47B" if key == "A" else LABEL
+                        "C49 on C47B" if key == "A" else ("C53 S2" if c53 else LABEL)
                     )
                     check_xy(item["origin"], line["origin_x_mm"], line["origin_y_mm"])
                 assert (
@@ -219,6 +231,8 @@ def wires(tmp, boards):
 
 
 def locator(boards):
+    c53 = "U18" in boards["W"]["parts"]
+    extra = [("W.U18", "Start"), ("W.R43", "Select")] if c53 else []
     text = (BASE / "c19_locator.html").read_text()
     shortcuts = (
         '<nav aria-label="Review critical parts">'
@@ -226,6 +240,7 @@ def locator(boards):
             f'<button data-jump="{ref}">{ref} · {desc}</button>'
             for ref, desc in [
                 ("W.R42", "Trip"),
+                *extra,
                 ("W.U5", "Timer"),
                 ("W.U14", "Reset"),
                 ("A.C500", "Inrush"),
@@ -238,9 +253,9 @@ def locator(boards):
     data = json.dumps(list(boards.values()), separators=(",", ":")).replace("<", r"\u003c")
     return (
         text.replace("C19 audio insert", "A · C49 on C47B")
-        .replace("C14 power", "W · C52 on C51 S2")
+        .replace("C14 power", "W · C53 S2" if c53 else "W · C52 on C51 S2")
         .replace("C12 controller", "P · C48B")
-        .replace("C19", "C52 Home")
+        .replace("C19", "C53 Home" if c53 else "C52 Home")
         .replace("/*BOARD_DATA*/null", data)
         .replace("<main>", shortcuts + "<main>")
         .replace(

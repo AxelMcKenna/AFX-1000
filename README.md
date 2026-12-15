@@ -2,11 +2,13 @@
 
 A standalone stereo DJ effector with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever.
 
+**[C53 Home · matched three-board review](hardware/models/afx-1000c/c53/README.md) · NZ$800.74 for one DIY unit including GST and delivery allowances.** The revised power board adds a startup delay with hysteresis for NZ$2.95. Audio, controls, case and cabling stay unchanged. Hold fabrication and powered use pending physical checks. [Assembly map](hardware/models/afx-1000c/c53/assembly.html) · [One-unit estimate](hardware/models/afx-1000c/c53/estimate.csv) · [Cost comparison](hardware/models/afx-1000c/c53/README.md#cost-for-one-delivered-diy-unit) · [Verification results](hardware/models/afx-1000c/c53/kit.json)
+
+## Previous engineering reviews
+
 **[C52 Home · matched three-board review](hardware/models/afx-1000c/c52/KIT.md) · NZ$797.79 for one DIY unit including GST and delivery allowances.** Hold fabrication and powered use. This pairs the C52 power assembly with the C49 insert population, C48B controller and C49 firmware. [Downloadable assembly map](hardware/models/afx-1000c/c52/assembly.html) · [Parts and cost](hardware/models/afx-1000c/c52/estimate.csv) · [Verification results](hardware/models/afx-1000c/c52/kit.json)
 
 **[C52 insert protection](hardware/models/afx-1000c/c52/README.md)** uses a 6.19 kΩ resistor from an existing lot on the C51 power PCB. The estimate stays at **NZ$797.79**. It stopped all 64 simulated 43 Ω faults within 124 ms. Verify the narrower restart margin, early regulator startup and sustained heating before fabrication. [Cold-start comparison](hardware/models/afx-1000c/c52/startup/README.md) · [Unrouted enable option](hardware/models/afx-1000c/c52/startup/gate/README.md) · [C52 measurements](hardware/models/afx-1000c/c52/screen.csv) · [Simulation results](hardware/models/afx-1000c/c52/checks.json)
-
-## Previous engineering reviews
 
 **[C49 Home NZ engineering review](hardware/models/afx-1000c/c49/README.md) · NZ$796.33 estimate for one DIY unit including GST and delivery allowances after the TI price update. Hold orders, fabrication, flashing and powered use.** C49 changes W.R38 and A.C500 together to reduce peak demand during a restart. It keeps the three PCB layouts and full display allowance. The calculated boost margin is only 14 mV in the worst simultaneous load case. Confirm adapter performance, startup, fault recovery and audio on hardware before release.
 

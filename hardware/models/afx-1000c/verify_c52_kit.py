@@ -128,7 +128,7 @@ def firmware(tmp, sdk):
     return report
 
 
-def projects(tmp):
+def projects(tmp, rev="C52"):
     results = {}
     for key, (folder, name) in match.PROJECTS.items():
         path = tmp / folder
@@ -146,9 +146,9 @@ def projects(tmp):
         )
         text = " ".join(subprocess.check_output(["pdftotext", "-layout", output, "-"], text=True).split())
         assert (
-            dict(A="C52 POWER / C48B PANEL / C49 FIRMWARE ONLY", W="LTC6994CS6-1#TRMPBF", P="C48B / PANEL")[
-                key
-            ]
+            dict(
+                A=f"{rev} POWER / C48B PANEL / C49 FIRMWARE ONLY", W="LTC6994CS6-1#TRMPBF", P="C48B / PANEL"
+            )[key]
             in text
         )
         if key == "A":

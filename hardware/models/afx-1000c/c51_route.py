@@ -169,7 +169,7 @@ if __name__ == "__main__":
     build(BASE / "c51/power")
 
 
-def audit(root):
+def audit(root, *, build=build, contract=contract):
     """Read back board and bind schematic values, pad functions and actual CPL."""
     import tempfile
 
