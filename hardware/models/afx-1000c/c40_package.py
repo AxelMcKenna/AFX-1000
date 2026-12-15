@@ -87,9 +87,9 @@ def collect(out):
     return files
 
 
-def drawings(files, out, insert, power="c40", *, cards_from=None):
+def drawings(files, out, insert, power="c40", *, cards_from=None, controller="c21/controller"):
     for folder, board, plot, entries in [
-        ("c21/controller", "panel", "factory-163/", 11),
+        (controller, "panel", "factory-163/", 11),
         (insert + "/audio", "insert", "insert/", 12),
         (power + "/power", "power", "", 11),
     ]:

@@ -153,7 +153,7 @@ def drawing(entries, turns, service):
     return "\n".join(s + ["</g></svg>"]) + "\n"
 
 
-def bundle_drawing(rows):
+def bundle_drawing(rows, *, onboard=False):
     from c47_bundle import ENDS, MAX_LIFT, STEP, TAPS, measure
 
     s, text, line, rect, dot = sheet("C47B J4 alternative four-cord trial only")
@@ -184,8 +184,14 @@ def bundle_drawing(rows):
         text(199, base - 6, "Top view   /   Rear at top   /   1:1", 3.3, INK, False, "end")
         ox, oy = -26, base - 31
         rect(11, base, 95 - 26, 29.7, PALE)
-        rect(120 + ox, 39.75 + oy, 13, 8.5, "#f2d699", AMBER)
-        text(126.5 + ox, 45 + oy, "470 µF", 2.7, INK, True, "middle")
+        if onboard:
+            s.append(
+                f'<circle cx="{146.66256 + ox}" cy="{40.63744 + oy}" r="4.75" fill="#f2d699" stroke="{AMBER}" stroke-width=".2"/>'
+            )
+            text(138 + ox, 41.5 + oy, "C26", 3, INK, True, "end")
+        else:
+            rect(120 + ox, 39.75 + oy, 13, 8.5, "#f2d699", AMBER)
+            text(126.5 + ox, 45 + oy, "470 µF", 2.7, INK, True, "middle")
         rect(156 - 3 + ox, 42 + oy, 13.5, 8, PALE, INK)
         rect(60.5 + ox, 40 + oy, 7, 6, PALE, INK)
         rect(99 + ox, 42.2 + oy, 6, 9, PALE, INK)
@@ -196,7 +202,7 @@ def bundle_drawing(rows):
             line([(ox + x, oy + y) for x, y, z in path], col, 1.2)
             for x, y, z in [path[0], path[-1]]:
                 s.append(f'<circle cx="{ox + x}" cy="{oy + y}" r=".95" fill="{col}"/>')
-            if i + 1 in TAPS:
+            if not onboard and i + 1 in TAPS:
                 a, b = TAPS[i + 1]
                 rect(ox + a, oy + 64 - 3 * i - 1.6, b - a, 3.2, "none", INK)
         for i, msg in enumerate(
@@ -245,4 +251,14 @@ def bundle_drawing(rows):
     for i in (270, 280, 290):
         line([(189, i), (193, i)])
     text(186, 281, "20 mm", 3.4, INK, True, "end")
+    if onboard:
+        s = [
+            t.replace("C47B", "C48")
+            .replace("Boxes show mock taps.", "No cable splices.")
+            .replace(
+                "Try four cords together with the dummy capacitor and two insulated joint gauges.",
+                "Try all four cords with the C26 gauge against the back of the controller plate.",
+            )
+            for t in s
+        ]
     return "\n".join(s + ["</g></svg>"]) + "\n"

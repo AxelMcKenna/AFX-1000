@@ -215,8 +215,11 @@ def coupled(data, case, t1, t3):
     raise ValueError("No DC convergence")
 
 
-def check(save=False, root=ROOT, layout=ports):
+def check(save=False, root=ROOT, layout=ports, *, panel=None, output=None):
     data = circuits(root, layout)
+    if panel is not None:
+        data["P"] = panel
+    output = output or root
     # Tie the current budget to the actual sources. No 24 V or panel load
     # belongs in the 5 V insert envelope.
     parts = json.loads((root / "audio/components.json").read_text())
@@ -296,8 +299,8 @@ def check(save=False, root=ROOT, layout=ports):
                         )
                     )
     assert len(pickup) == 60
-    table(root / "current.csv", limits, save)
-    table(root / "hot.csv", pickup, save)
+    table(output / "current.csv", limits, save)
+    table(output / "hot.csv", pickup, save)
     display = []
     for grid in (0, 1):
         c = (5100, sum(c22_dc.feedback()) / 2, 20, 20, 290, None, grid, "U27")
@@ -314,7 +317,7 @@ def check(save=False, root=ROOT, layout=ports):
                     bright_return_mA=round(bright["audio_return_mA"], 3),
                 )
             )
-    table(root / "display.csv", display, save)
+    table(output / "display.csv", display, save)
     return dict(
         cases=1152 * len(PROFILES),
         passive_mA=round(PASSIVE, 4),

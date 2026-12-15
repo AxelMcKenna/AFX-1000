@@ -126,6 +126,14 @@ def solve(
     before_switch = sum(current for _, _, current in retained.values())
     total += before_switch
     link = {name: resistance(row, contact) for name, row in HARNESS[variant].items()}
+    # Keep separate conductor resistances for staggered power leads.
+    lengths = data["P"].get("J4_mm")
+    if lengths is not None:
+        assert variant == "direct" and len(lengths) == 4 and all(n > 0 for n in lengths)
+        for i, n in enumerate(lengths, 1):
+            link[f"J4.{i}"] = resistance((n, 22, 1), contact)
+    else:
+        link.update({f"J4.{i}": link["J4"] for i in range(1, 5)})
     # Reduce each board's grounded impedance matrix to a floating terminal
     # admittance, then stamp the six cable returns and the module ground tie.
     names = []
@@ -151,8 +159,8 @@ def solve(
         g[j, i] -= 1 / r
 
     edges = [
-        ("P.J4.2", "W.J4.2", "J4"),
-        ("P.J4.4", "W.J4.4", "J4"),
+        ("P.J4.2", "W.J4.2", "J4.2"),
+        ("P.J4.4", "W.J4.4", "J4.4"),
         ("P.J5.5", "A.J_AUD1.5", "J5"),
         ("P.J6.6", "A.J_BP2.6", "J6"),
         ("A.J_PWR1.2", "W.J3.2", "J3"),
@@ -247,7 +255,7 @@ def solve(
     branch = feed("A", "VIN5", {"F1.1": insert})["F1.1"]
     converter = feed("W", "BOOST5", {"A1.1": boost})["A1.1"]
     bus = 5100 - loss - common
-    lamp_bus = bus - star["J4.3"] - led * link["J4"]
+    lamp_bus = bus - star["J4.3"] - led * link["J4.3"]
     if regulated is None:
         wire_source = bus - star["J3.1"]
     elif switched:
@@ -270,7 +278,7 @@ def solve(
         out = feed("W", "REG5", {"J3.1": insert, "R17.1": 0.00021, **sense})
         wire_source = regulated_mV + ground["W.R18.2"] + out["R17.1"] - out["J3.1"]
     local = {
-        "Seed": bus - star["J4.1"] - seed * link["J4"] - seed_pad - ground["P.A1.40"],
+        "Seed": bus - star["J4.1"] - seed * link["J4.1"] - seed_pad - ground["P.A1.40"],
         "VLED": lamp_bus - lamp["U1.16"] - ground["P.U1.41"],
         "VCC": lamp_bus - lamp["U1.40"] - ground["P.U1.31"],
         "F1_out": wire_source - insert * (link["J3"] + fuse) - branch - ground["A.J_PWR1.2"],
@@ -319,7 +327,7 @@ def solve(
         audio_return_mA=returns["P.J5.5"] * 1000,
         logic_return_mA=returns["P.J6.6"] * 1000,
         control_ground_mV=ground["P.A1.40"] - ground["A.J_BP2.6"],
-        dc_lead_mOhm=link["J4"],
+        dc_lead_mOhm=link["J4.1"],
         common_drop_mV=common,
         **({"insert_ground_mV": {
             n[2:]: value - ground["A.J_PWR1.2"] for n, value in ground.items() if n.startswith("A.")

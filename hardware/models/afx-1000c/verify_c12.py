@@ -81,7 +81,7 @@ def flashes(file):
     return sorted((int(x), int(y)) for x, y in re.findall(r"X(-?\d+)Y(-?\d+)D03", s))
 
 
-def plots(tmp, out, name, board, *, insert_layers=4, factory_only=False):
+def plots(tmp, out, name, board, *, insert_layers=4, factory_only=False, drill_grid=None):
     layers = ["F.Cu", "B.Cu", "F.Silkscreen", "B.Silkscreen", "F.Mask", "B.Mask", "F.Paste", "Edge.Cuts"]
     if name == "insert":
         assert insert_layers in (2, 4)
@@ -126,7 +126,7 @@ def plots(tmp, out, name, board, *, insert_layers=4, factory_only=False):
         for f in sorted(dest.iterdir()):
             if f.suffix in (".gbr", ".drl", ".gbrjob"):
                 z.write(f, f.name)
-    report = check_plots(out, name)
+    report = check_plots(out, name, drill_grid=drill_grid)
     paste = flashes(dest / (name + "-F_Paste.gbr"))
     if name == "panel":
 

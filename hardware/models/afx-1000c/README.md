@@ -2,11 +2,9 @@
 
 A standalone stereo DJ effector with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever.
 
-**[C47B engineering review](c47/README.md) · Hold orders, fabrication, flashing and powered use.** C47B moves the gain relay wiring away from the left feedback trace. No resistor pads in the relay bank overlap the left input trace. The four resistors share up to 343 mW in the shorted-winding model, with at most 86 mW per part. Physical fit, thermal behaviour, bypass timing, mixer limits and audio performance still need measurements.
+**[C48 engineering review](c48/README.md) · Hold orders, fabrication, flashing and powered use.** The display capacitor now mounts on the controller. All four power wires run straight from their crimps to the power board without splices. C48 keeps the C47B stereo insert, C45B S2 power board and C44 firmware profile. The earlier C21 cable capacitor must be omitted.
 
-[Assembly map](c47/assembly.html) · [Routing comparison](c47/routing.svg) · [Resistor inspection card](c47/probes.svg) · [One-unit order list](c47/orders.csv) · [Verification results](c47/checks.json) · [C46-M1 baseline](c46/README.md)
-
-[Start with the unpowered fit trial](c47/mechanical/README.md) · [Printable plate guide](c47/mechanical/trial.svg) · [Four rear RCA leads](c47/mechanical/leads.svg) · [Plug gauges and lid lift](c47/mechanical/plugs.svg) · [Four-cord trial](c47/mechanical/bundle.svg) · [21-wire schedule](c47/mechanical/reach.csv)
+[Assembly map](c48/assembly.html) · [Capacitor polarity](c48/polarity.svg) · [Unpowered cord trial](c48/bundle.svg) · [One-unit order list](c48/orders.csv) · [Verification results](c48/checks.json) · [Previous C47B and C21 set](c47/README.md)
 
 **NZ$873.85 estimated for one DIY unit** includes minimum quantities, filament, GST and delivery allowances. This assumes free printer access. Labour, tools, professional assembly, inspection and rework are extra. NZ$650 remains a flexible target.
 

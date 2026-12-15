@@ -95,7 +95,7 @@ def measure(lift, step=STEP):
     return lines, crests, closest
 
 
-def check(wires, paths, fixed, panel):
+def check(wires, paths, fixed, panel, *, onboard=False):
     # Interior crossing, separated skew lines, parallel runs and an end stop.
     axis = np.array([[-1, 0, 0], [1, 0, 0]], dtype=float)
     for line, d in [
@@ -134,7 +134,8 @@ def check(wires, paths, fixed, panel):
 
     static = [*fixed.values(), *paths["W.J3"], *paths["W.J24"]]
     moving = [obj for name, obj in panel.items() if name != "display"]
-    moving.append(box(118, 135, 37.75, 50.25, 9.25, 21.75))
+    if not onboard:
+        moving.append(box(118, 135, 37.75, 50.25, 9.25, 21.75))
     records = []
     for lift in range(MAX_LIFT + 1):
         # For every pair check the full 3 x 3 cross-product. Shell and
@@ -147,7 +148,7 @@ def check(wires, paths, fixed, panel):
         # Inner leads have a straight zone for each proposed insulating sleeve.
         # No assumption that the real splice, capacitor legs or ties fit inside it.
         sleeves = {}
-        for pin, (x0, x1) in TAPS.items():
+        for pin, (x0, x1) in ({} if onboard else TAPS).items():
             y, z = 64 - 3 * (pin - 1), 11.4 + lift
             for path, _ in runs[pin - 1]:
                 assert any(
@@ -155,7 +156,8 @@ def check(wires, paths, fixed, panel):
                     for a, b in pairwise(path)
                 )
             sleeves[pin] = box(x0, x1, y - 1.6, y + 1.6, z - 1.6, z + 1.6)
-        clear(*sleeves.values(), "sleeves")
+        if sleeves:
+            clear(*sleeves.values(), "sleeves")
         objects = static + [obj.translate((0, 0, lift)) for obj in moving]
         for sleeve in sleeves.values():
             for obj in nearby(sleeve, objects):

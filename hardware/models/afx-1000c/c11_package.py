@@ -20,7 +20,7 @@ def run(*args):
     subprocess.run(args, check=True, stdout=subprocess.DEVNULL)
 
 
-def check_plots(out, name):
+def check_plots(out, name, *, drill_grid=None):
     """Catch coordinate offsets in the actual KiCad metric 4.6 exports."""
     with ZipFile(out / (name + "-plots-REVIEW.zip")) as plots:
         assert plots.testzip() is None
@@ -46,7 +46,14 @@ def check_plots(out, name):
                 (round(int(x) / 10), round(int(y) / 10))
                 for x, y in re.findall(r"X(-?\d+)Y(-?\d+)D03", copper)
             }
-            assert all(position(x, y) in flashes for x, y in holes), (name, side)
+            if drill_grid is None:
+                assert all(position(x, y) in flashes for x, y in holes), (name, side)
+            else:
+                # Excellon rounds rotated land centres to a 1 um grid. Require the
+                # exact high-resolution flash as well as its rounded drill coordinate.
+                assert all((round(x, 3), round(y, 3)) == xy for xy, (x, y) in drill_grid.items())
+                assert all(holes.count(xy) == 1 for xy in drill_grid)
+                assert all(position(*drill_grid.get(xy, xy)) in flashes for xy in holes), (name, side)
             with (out / (name + "-orientation.csv")).open() as stream:
                 marked = [r for r in csv.DictReader(stream) if r["side"] == side + ".Cu"]
                 for row in marked:

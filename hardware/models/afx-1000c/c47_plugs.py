@@ -122,8 +122,8 @@ def turn(row, height):
     )
 
 
-def check(folder, files):
-    data = (ROOT / "assembly.html").read_text().split("const boards=")[1]
+def check(folder, files, *, controller=None):
+    data = ((controller or ROOT) / "assembly.html").read_text().split("const boards=")[1]
     maps = dict(zip("AWP", json.JSONDecoder().raw_decode(data)[0], strict=True))
     entries = []
     limits = []
@@ -141,6 +141,17 @@ def check(folder, files):
         balls = [M.sphere(1.4, quality=16).translate(tuple(p)) for p in points]
         rear.extend(M.batch_hull([a, b]) for a, b in pairwise(balls))
     panel = {"display": box(115, 147, 34, 57, 6, 25), "Seed": box(175, 194.25, 39, 94, 12, 29.4)}
+    if controller:
+        # Guard the entire projected C26 section throughout the lid travel.
+        cap = maps["P"]["parts"]["C26"]
+        assert cap["face"] == "B.Cu" and cap["value"] == "16ZLH470MEFC8X11.5"
+        x, y = np.mean([p[1:3] for p in cap["pads"]], axis=0) + [4, 4]
+        assert np.allclose([x, y], [146.66256, 40.63744], atol=0.00001, rtol=0)
+        del panel["display"]
+        guard = cyl(x, y, 9.52, 15.9, 29.4)
+        for name, obj in fixed.items():
+            clear(sweep(guard, (0, 0, LIFT)), obj, ("C26", name))
+        panel["C26"] = guard
     for row in csv.DictReader(io.StringIO(files["mounts.csv"])):
         which = row["board"]
         x, y = float(row["x"]), float(row["y"])
@@ -164,6 +175,8 @@ def check(folder, files):
         rows = [w for w in wires if w["from"] == ref]
         assert [int(w["pin"]) for w in rows] == [n for n in pins if ref != "W.J24" or n != 2]
         for row in rows:
+            if controller and ref == "P.J4":
+                continue  # All four full routes are checked below.
             pts, record = turn(row, entry["z_mm"])
             limits.append(record)
             # Boxes contain the full monotonic arc between consecutive points
@@ -196,6 +209,8 @@ def check(folder, files):
                 for b in more:
                     obj = sweep(a, (0, 0, LIFT)) if ref[0] != other[0] else a
                     clear(obj, b, (ref, other))
+    if controller:
+        return c47_bundle.check(wires, paths, fixed, panel, onboard=True)
     return entries, limits, service_check(wires, paths, fixed), c47_bundle.check(wires, paths, fixed, panel)
 
 
