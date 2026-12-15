@@ -1,8 +1,8 @@
 # AFX-1000C
 
-**[C41 stereo insert with C40 S2 power](hardware/models/afx-1000c/c41/README.md)** is the latest engineering candidate. One 470 Ω resistor limits discharge from the audio reference through the input amplifier, without adding wires. **Hold fabrication.** Shutdown voltage, overload heating, bypass timing and audio still need bench evidence. The one-unit DIY estimate is **NZ$892.54** including GST and delivery allowances.
+**[C42 stereo insert with C40 S2 power](hardware/models/afx-1000c/c42/README.md)** is the latest engineering candidate. The new input amplifier tolerates a live reference with power removed. Two resistor changes reduce current from stored charge on the codec connections. **Hold fabrication** pending output injection, thermal, bypass, fit and audio checks. One DIY unit is estimated at **NZ$901.99** including GST and delivery allowances.
 
-[Assembly map](hardware/models/afx-1000c/c41/assembly.html) · [Probe map](hardware/models/afx-1000c/c41/probes.svg) · [Combined order](hardware/models/afx-1000c/c41/orders.csv) · [Previous C39/C40 overload study](hardware/models/afx-1000c/c40/README.md)
+[Assembly map](hardware/models/afx-1000c/c42/assembly.html) · [Probe map](hardware/models/afx-1000c/c42/probes.svg) · [Combined order](hardware/models/afx-1000c/c42/orders.csv) · [Earlier C41 reference study](hardware/models/afx-1000c/c41/README.md)
 
 ## C37 reference build
 

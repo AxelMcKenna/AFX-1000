@@ -29,7 +29,7 @@ def expected(root=ROOT):
             assert part["part"].split()[0] == value, ref
 
     check("J_AUD1", None, ["ADC_L", "ADC_R", "DAC_L", "DAC_R", "GND"])
-    te = root.name in {"c39", "c41"}
+    te = root.name in {"c39", "c41", "c42"}
     value = "IM21GR" if te else "G6K-2F-Y"
     check(
         "K2",

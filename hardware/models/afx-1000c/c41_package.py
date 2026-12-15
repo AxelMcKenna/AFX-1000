@@ -26,18 +26,23 @@ Full verification needs the repository. No firmware binaries or enclosure parts 
 """
 
 
-def package(out, archive):
+def package(out, archive, rev="c41"):
+    assert rev in ("c41", "c42")
+
+    def current(s):
+        return s.replace("c41", rev).replace("C41", rev.upper())
+
     files = tracked(
         [
-            "c41/",
-            "c41*.py",
-            "verify_c41.py",
+            current("c41/"),
+            current("c41*.py"),
+            current("verify_c41.py"),
             "c40/power/",
             "c40/power-*.csv",
             "c40/service.csv",
             "c40/screen.*",
             "c40/monitor.svg",
-            "c40/shared-lots.csv",
+            "c40/shared-lots.csv" if rev == "c41" else "c42/shared-lots.csv",
             "c21/controller/",
             "c33/wires.csv",
             "c37/harness.html",
@@ -48,20 +53,25 @@ def package(out, archive):
             "c38/ranges.csv",
         ]
     )
-    assert files["c41/checks.json"] == (out / "checks.json").read_bytes()
+    assert files[rev + "/checks.json"] == (out / "checks.json").read_bytes()
     for f in out.rglob("*"):
         if f.is_file():
             files["review/" + f.relative_to(out).as_posix()] = f.read_bytes()
-    for key in ("c41/audio/insert.kicad_sch", "c41/assembly.html", "c41/non-smt.csv", "c41/orders.csv"):
+    for key in (
+        rev + "/audio/insert.kicad_sch",
+        rev + "/assembly.html",
+        rev + "/non-smt.csv",
+        rev + "/orders.csv",
+    ):
         assert b"C37D S2" not in files[key] and b"C39 100 x" not in files[key]
-    drawings(files, out, "c41")
-    doc = files["c41/README.md"].decode()
+    drawings(files, out, rev)
+    doc = files[rev + "/README.md"].decode()
     for ref in re.findall(r"\]\((?!http|#)([^)]+)\)", doc):
-        path = os.path.normpath("c41/" + ref)
+        path = os.path.normpath(rev + "/" + ref)
         name = path.split("#")[0]
         assert not name.startswith("../") and (BASE / name).is_file(), name
         if name not in files:
             doc = doc.replace("](" + ref + ")", "](" + GITHUB + path + ")")
-    files["c41/README.md"] = doc.encode()
-    files["START-HERE.txt"] = START
-    checked_zip(archive, files, ("c40/screen.py", "c41/bench.py", "c41/capture.py"))
+    files[rev + "/README.md"] = doc.encode()
+    files["START-HERE.txt"] = current(START.decode()).encode()
+    checked_zip(archive, files, ("c40/screen.py", rev + "/bench.py", rev + "/capture.py"))
