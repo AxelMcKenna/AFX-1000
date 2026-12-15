@@ -77,13 +77,17 @@ SWEEPS = (("trip.csv", cases, 20), ("fine.csv", fine, 5))
 
 
 def verify(spice=False, save=False):
+    return validate(ROOT, SWEEPS, sweep, spice, save, 384, 20)
+
+
+def validate(root, sweeps, runner, spice, save, count, fine_count):
     groups = defaultdict(list)
     raw = {}
     shifts = []
-    for name, gen, step in SWEEPS:
-        path = ROOT / name
+    for name, gen, step in sweeps:
+        path = root / name
         if spice:
-            fresh = sweep(gen, step)
+            fresh = runner(gen, step)
             if save:
                 write(path, fresh)
         with path.open() as f:
@@ -121,12 +125,15 @@ def verify(spice=False, save=False):
                 if latch:
                     expected = tau * math.log((dc - v["avg_start"]) / (dc - target))
                     assert abs((v["kill_at"] - 0.51) * 1000 - expected) < 1
+            elif rev == "C49" and mode == "brief_15":
+                assert latch == edge.endswith("_lo")
+                assert v["timer_peak"] < 0.003 and v["avg_peak"] < 0.1185
             elif mode in ("inrush", "full", "brief_15"):
                 assert not latch and v["timer_peak"] < 0.003 and v["avg_peak"] < 0.1185
             elif mode != "stress_15":
                 assert latch
             groups[mode].append(v)
-    assert len(raw) == 384 and len(shifts) == 20 and max(shifts) < 50
+    assert len(raw) == count and len(shifts) == fine_count and max(shifts) < 50
     report = {}
     for mode, rows in groups.items():
         onset = 0 if mode in ("inrush", "full", "cold_15") else 0.51

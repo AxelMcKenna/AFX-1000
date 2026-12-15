@@ -27,7 +27,7 @@ def priced(orders, offers):
         assert code not in prices and o["source"].startswith(SHOP) and o["source"].endswith("/dp/" + code)
         if mpn == "SC0523":
             assert not refs and code == "3106943"
-            (index,) = [i for i, r in enumerate(orders) if r["order"] == PSU]
+            (index,) = [i for i, r in enumerate(orders) if r["order"] in (PSU, "SC0523")]
         else:
             assert refs
             (index,) = [i for i, r in enumerate(orders) if r["placements"] == refs and r["order"] == mpn]

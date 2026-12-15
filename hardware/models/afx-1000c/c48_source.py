@@ -110,10 +110,10 @@ def run_case(data, state, source, target, grid, contact, extra):
     )
 
 
-def overlap(data):
+def overlap(data, limits):
     # Find how sensitive the simultaneous-limit case is to display load at J4.
     rows = []
-    for led, insert in itertools.product((30, 120, 150, 180, 190, 200, 240, 350), (362, 456)):
+    for led, insert in itertools.product((30, 120, 150, 180, 190, 200, 240, 350), limits):
         state = (led / 1000, insert, LIMIT_HIGH, False)
         trials = [
             run_case(data, state, 4845, *corner)
@@ -121,7 +121,10 @@ def overlap(data):
         ]
         demand = max(t["input_mA"] for t in trials)
         boost = min(t["boost_mV"] for t in trials)
-        assert (demand < BREAKER * 1000) == (led <= 190 if insert == 456 else led <= 240)
+        if limits == (362, 456):
+            assert (demand < BREAKER * 1000) == (led <= 190 if insert == 456 else led <= 240)
+        else:
+            assert demand < BREAKER * 1000 and boost > 4450
         rows.append(
             dict(
                 display_mA=led,
@@ -134,14 +137,14 @@ def overlap(data):
     return rows
 
 
-def ramp():
+def ramp(maximum=456):
     # Sensitivity at the high end of simultaneous linear ramps. The 20 mA
     # allowance includes supervision, converter bias and the feedback networks.
     cases = []
     for panel_ms, reg_ms, reg_uf in itertools.product((10, 21, 58.46), (1, 2, 5, 10), (50, 108)):
         charging = (564 + 1.2 * (24 + 26.1)) * 5.355 / panel_ms
         reg = reg_uf * 5.17 / reg_ms
-        total = 851.36 + 30 + 20 + charging + (456 + reg) * 5.17 / (4.45 * 0.8)
+        total = 851.36 + 30 + 20 + charging + (maximum + reg) * 5.17 / (4.45 * 0.8)
         cases.append(
             dict(
                 star_ms=panel_ms,
@@ -157,17 +160,21 @@ def ramp():
     return cases
 
 
-def check(save=False):
+def check(save=False, *, root=ROOT, limits=(362, 456)):
+    states = STATES.copy()
+    for name in ("overlap_dark", "overlap_lit"):
+        led, _, boost, coil = states[name]
+        states[name] = (led, limits[1], boost, coil)
     verify_power()
     data = dc.circuits(BASE / "c47", c47_ports)
     data["P"], _ = panel_network()
-    table(ROOT / "startup.csv", ramp(), save)
-    table(ROOT / "overlap.csv", overlap(data), save)
+    table(root / "startup.csv", ramp(limits[1]), save)
+    table(root / "overlap.csv", overlap(data, limits), save)
     results = []
-    for harness, source, state in itertools.product(("equal", "trial"), INPUTS, STATES):
+    for harness, source, state in itertools.product(("equal", "trial"), INPUTS, states):
         data["P"]["J4_mm"] = [170] * 4 if harness == "equal" else [170, 161, 152, 143]
         trials = [
-            run_case(data, STATES[state], source, *corner)
+            run_case(data, states[state], source, *corner)
             for corner in itertools.product(c22_dc.feedback(), (0, 1), (10, 20), (0, 20))
         ]
         worst = {
@@ -175,7 +182,7 @@ def check(save=False):
         }
         worst["breaker_headroom_mA"] = BREAKER * 1000 - worst["input_mA"]
         if 4845 <= source <= 5355:
-            if state == "overlap_lit":
+            if state == "overlap_lit" and limits == (362, 456):
                 assert worst["breaker_headroom_mA"] < 0
             else:
                 assert min(worst["breaker_headroom_mA"], worst["operating_margin_mV"]) > 0
@@ -190,12 +197,12 @@ def check(save=False):
                 **{k: round(float(v), 3) for k, v in worst.items()},
             )
         )
-    table(ROOT / "source.csv", results, save)
+    table(root / "source.csv", results, save)
     return dict(
         cases=len(results) * len(trials),
         breaker_estimate_mA=round(BREAKER * 1000, 3),
         allowed_input_mV=[4845, 5355],
-        lit_overlap="outside breaker budget",
+        lit_overlap="outside breaker budget" if limits == (362, 456) else "inside estimated static budget",
         worst_at_floor=[r for r in results if r["source_mV"] == 4845 and r["harness"] == "equal"],
     )
 

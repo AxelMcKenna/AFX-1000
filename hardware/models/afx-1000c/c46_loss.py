@@ -82,11 +82,11 @@ I2 0 rail {feed}
     return 1000 * float(re.search(r"^crossing\s*=\s*([\d.e+-]+)", res.stdout, re.M)[1])
 
 
-def check(save, spice):
+def check(save, spice, *, root=ROOT, local_uF=120.22):
     population()
     rows = []
     cases = []
-    for name, cap, bleed in [("FUSED5", 5.29e-6, 1500), ("+5V", 120.22e-6, 2670)]:
+    for name, cap, bleed in [("FUSED5", 5.29e-6, 1500), ("+5V", local_uF * 1e-6, 2670)]:
         for a, b, c, i, v, f in itertools.product(
             (0.998, 1.002),
             (0.998, 1.002),
@@ -102,12 +102,12 @@ def check(save, spice):
         with ThreadPoolExecutor(4) as pool:
             for row, t in zip(rows, pool.map(simulate, cases), strict=True):
                 assert abs(t - row["time_ms"]) < 0.001, (row, t)
-    table(ROOT / "crossings.csv", rows, save)
+    table(root / "crossings.csv", rows, save)
     falling = min(r["falling_rail_V"] for r in rows)
     rising = max(r["rising_max_V"] for r in rows)
     assert 4.3 < falling < rising < 4.70
     metrics = {}
-    for name, cap, bleed in [("FUSED5", 5.29, 1500), ("+5V", 120.22, 2670)]:
+    for name, cap, bleed in [("FUSED5", 5.29, 1500), ("+5V", local_uF, 2670)]:
         selected = [r for r in rows if r["node"] == name]
         peak = max(r["time_ms"] for r in selected)
         metrics[name] = dict(
@@ -138,7 +138,7 @@ def check(save, spice):
                 bounce_allowance_ms=round(5 - dry, 5),
             )
         )
-    table(ROOT / "release.csv", relay, save)
+    table(root / "release.csv", relay, save)
     return dict(
         cases=len(rows),
         min_threshold_V=falling,

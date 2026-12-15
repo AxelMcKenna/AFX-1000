@@ -4,7 +4,7 @@ from c47_plug_card import AMBER, BLUE, GREEN, GREY, INK, PALE, sheet
 from c48.adapter import WINDOWS
 
 
-def drawing(report):
+def drawing(report, revision="C48B"):
     s, text, line, rect, _ = sheet("AFX-1000C C48B • USB supply review")
     text(12, 14, "AFX–1000C    /    C48B    •    ADAPTER & STARTUP", 3.5, BLUE, True)
     text(198, 14, "ENGINEERING HOLD", 3.5, AMBER, True, "end")
@@ -84,7 +84,12 @@ def drawing(report):
         text(146, pos, f"{row['breaker_headroom_mA']:+.0f} mA", 3.5, color, alert, "end")
         text(196, pos, f"{row['boost_mV'] / 1000:.3f} V", 3.5, color, alert, "end")
     text(12, 226, "U1 estimated low trip 2.252 A    /    W.A1 input minimum 4.450 V", 3.6, BLUE, True)
-    text(12, 235, "A lit overlap can exceed the breaker estimate and miss the boost floor.", 3.8, AMBER, True)
+    warning = (
+        "A lit overlap can exceed the breaker estimate and miss the boost floor."
+        if report["worst_at_floor"][-1]["breaker_headroom_mA"] < 0
+        else "Small overlap margin. Check actual trip, boost voltage and transient sag."
+    )
+    text(12, 235, warning, 3.8, AMBER, True)
     text(12, 242, "Capture STAR5, REG5, READY, BOOST_EN, U2 and U15 currents and the display load.", 3.5)
     text(12, 249, "Check startup slew and latch behaviour separately. Stop on unintended retries.", 3.5)
     rect(12, 258, 186, 20, PALE)
@@ -92,4 +97,4 @@ def drawing(report):
     text(16, 273, "See c48/SUPPLY.md for the fixture procedure, model limits and release checks.", 3.4)
     text(12, 287, "AFX–1000C    /    C48B", 3.3, BLUE, True)
     text(198, 287, "NO POWER AUTHORISATION", 3.3, AMBER, True, "end")
-    return "\n".join(s + ["</g></svg>"]) + "\n"
+    return "\n".join(s + ["</g></svg>"]).replace("C48B", revision) + "\n"

@@ -2,6 +2,14 @@
 
 A standalone stereo DJ effector with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever.
 
+**[C49 Home NZ engineering review](c49/README.md) · NZ$792.03 estimated for one DIY unit including GST and delivery allowances. Hold orders, fabrication, flashing and powered use.** C49 changes W.R38 and A.C500 together to reduce peak demand during a restart. It keeps the three PCB layouts and full display allowance. The calculated boost margin is only 14 mV in the worst simultaneous load case. Confirm adapter performance, startup, fault recovery and audio on hardware before release.
+
+[C49 one-unit order](c49/orders.csv) · [Cost since C10](c49/README.md#delivered-cost) · [Supply card](c49/supply.svg) · [Verification results](c49/checks.json) · [Restart test](c49/README.md#check-repeated-recharge)
+
+### Previous C48B assembly
+
+Use the following files for the original component values. Keep these assembly and order sheets separate from C49.
+
 **[C48B engineering review](c48/README.md) · Hold orders, fabrication, flashing and powered use.** C48B corrects all 116 pushbutton lands. Use the C48B controller and stencil together. The display capacitor mounts on the controller. All four power wires run straight from their crimps to the power board without splices. C48B keeps the C47B stereo insert, C45B S2 power board and C44 firmware profile. Omit the earlier C21 cable capacitor. Use the flat-backed C48B keycaps and the revised knobs and dials.
 
 [Adapter qualification](c48/SUPPLY.md) · [First prototype checks](c48/README.md#first-prototype) · [Pushbutton trial](c48/KEYS.md) · [Rotary caps](c48/ROTARY.md) · [Switch trial](c48/SELECTORS.md) · [Quote brief](c48/service.md) · [Assembly map](c48/assembly.html) · [Capacitor polarity](c48/polarity.svg) · [Unpowered cord trial](c48/bundle.svg) · [Display power review](c48/POWER.md) · [One-unit order list](c48/orders.csv) · [Verification results](c48/checks.json) · [Previous C47B and C21 set](c47/README.md)
