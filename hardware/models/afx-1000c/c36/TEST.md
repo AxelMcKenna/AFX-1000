@@ -2,6 +2,11 @@
 
 **Hold PCB orders and powered use.** No hardware results, supplier approval or independent sign-off are recorded. Preserve the date, serials, part lots, firmware hash, equipment and calibration, temperatures, load, raw data and photos. Apply measurement uncertainty against the limit. Record each finding, corrective action and retest.
 
+## Unpowered rear switch and power board trial
+
+- [ ] Follow the [coupon and installation guide](mechanical/README.md). Record actual print dimensions, switch seating, full travel, both contact pairs, retention, 100 strokes and ten removals. Check the keeper stays bonded, the fork cannot jam and the exterior assembly can be removed intact. Repeat with the installed switch and check the correct RUN states independently.
+- [ ] Fit W with the rear slider removed. Inspect joint height, all four seats, USB engagement, lead clearance, switch force and screw access. Confirm removal without bending the switch. Record W.J24 clearance to C8 and to the closed panel with actual wire bends. Verify retention, wear and thermal stability with the final materials. The mesh study supplies no physical sign-off.
+
 ## C36 sourcing and placement review
 
 - [ ] Reconcile [every reference](manifest.csv) with the released drawings, reel labels and approved lot quantities. Confirm 100 shop placements, USB shell tabs, setup and hidden-joint inspection. Record the tape orientation for W.U5 LTC6994IS6-1#WTRMPBF (LTFCV). Verify W.U15 latch-off and W.U2 current limit by full order code and controlled functional test.

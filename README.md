@@ -6,6 +6,8 @@
 
 One DIY unit is estimated at **NZ$820.00 including GST and delivery allowances**. NZ$650 is a flexible target. Professional board assembly and hidden-joint inspection are recommended and unpriced. Use the [C34 stereo insert](hardware/models/afx-1000c/c34/audio/insert.kicad_pcb), [C36 power board](hardware/models/afx-1000c/c36/power/power.kicad_pcb), [C21 panel](hardware/models/afx-1000c/c21/README.md), 21 wires and C20 case. The gallery below illustrates C10. [Earlier C35 build](hardware/models/afx-1000c/c35/README.md).
 
+**[Try the rear RUN switch without a PCB](hardware/models/afx-1000c/c36/mechanical/README.md)** · [Assembly drawing](hardware/models/afx-1000c/c36/mechanical/guide.svg) · [Printable models](hardware/models/afx-1000c/c36/mechanical)
+
 **[C20 rear jack assembly](hardware/models/afx-1000c/c20/README.md)** · [Fit sample](hardware/models/afx-1000c/c20/mechanical/rcaFit.stl) · [Printed key](hardware/models/afx-1000c/c20/mechanical/jackKey.stl) · [Cutaway guide](hardware/models/afx-1000c/c20/mechanical/guide.svg) · [Fit checks](hardware/models/afx-1000c/c20/TEST.md)
 
 <details>

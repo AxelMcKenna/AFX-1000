@@ -4,6 +4,12 @@
 
 [Release checklist](TEST.md) · [Offline locator](assembly.html) · [21-wire checklist](wiring.html) · [Harness test](harness.html) · [All references](manifest.csv) · [Order lots](orders.csv) · [Quote request](service.md)
 
+## Try the rear switch before ordering boards
+
+The [five-piece fit trial](mechanical/README.md) uses one loose switch and about 8.4 g of plastic. The slider is removable from outside. Fit W with the slider out, slide the board rearward to engage the switch fin, then install the slider. Remove it before lifting W. Check the 0.5 mm nominal gap at J24 and C8 with the actual parts.
+
+![Rear RUN slider and unpowered test fixture](mechanical/guide.svg)
+
 ## Matched build
 
 | Board | Source | Assembly |
@@ -111,5 +117,7 @@ python3 verify_c36.py --review /tmp/c36-review
 cmp c36/checks.json /tmp/c36-review/checks.json
 python3 c36/quote.py /path/to/completed-quote.csv
 ```
+
+For the separate mechanical audit install OpenSCAD, trimesh, manifold3d and NumPy. Run `python3 c36_switch.py` to re-export the prints into a temporary directory, compare volumes and repeat the insertion checks. Run `python3 c36_switch_guide.py` to regenerate the guide.
 
 The output is for review and quotes only. See the [release record](TEST.md).
