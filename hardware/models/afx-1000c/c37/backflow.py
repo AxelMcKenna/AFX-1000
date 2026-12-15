@@ -10,7 +10,10 @@ from concurrent.futures import ThreadPoolExecutor
 from itertools import product
 from pathlib import Path
 
-import recharge as rc
+if __package__:
+    from . import recharge as rc
+else:
+    import recharge as rc
 
 PATH = Path(__file__).with_suffix(".csv")
 KEYS = "bank_uF direct_uF switch_mOhm loop_mOhm active_mA sink_mS".split()

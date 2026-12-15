@@ -57,8 +57,8 @@ def flashes(plot, tag):
     return flashes
 
 
-def artwork(path, board, pose):
-    name, w, h, base, refs, count, total = BOARDS[board]
+def artwork(path, board, pose, *, layout=None):
+    name, w, h, base, refs, count, total = BOARDS[board] if layout is None else layout
     assert len(pose) == refs
     with ZipFile(path) as z:
 

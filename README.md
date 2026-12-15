@@ -6,6 +6,8 @@
 
 One DIY unit is estimated at **NZ$861.08 including GST and delivery allowances**. NZ$650 is a flexible target. [Sourcing and shunt changes](hardware/models/afx-1000c/c37/README.md#one-diy-unit-delivered-to-new-zealand) include one shunt plus two spares and NZ$59.90 for the two extra parcels. Professional board assembly and hidden-joint inspection are recommended and unpriced. Use the [C37 stereo insert](hardware/models/afx-1000c/c37/audio/insert.kicad_pcb), [C37D S2 power board](hardware/models/afx-1000c/c37/power/power.kicad_pcb), [C21 panel](hardware/models/afx-1000c/c21/README.md), 21 wires and C20 case. The gallery below illustrates C10. [Earlier C36 build](hardware/models/afx-1000c/c36/README.md).
 
+**[C38 insert evaluation](hardware/models/afx-1000c/c38/README.md)** adds two parts to reduce reverse current without extra wiring. The modelled one-unit estimate is NZ$873.94 including GST and delivery allowances. Turn-off time and loaded voltage still need verification. Keep C37 as the baseline and use the separate [C38 assembly map](hardware/models/afx-1000c/c38/assembly.html) for this candidate.
+
 **[Shared stereo gain and headroom tests](hardware/models/afx-1000c/c36/audio/README.md)** · [Simulation results](hardware/models/afx-1000c/c36/audio/simulation.json) · [Bench readings](hardware/models/afx-1000c/c36/audio/levels.csv)
 
 **[Try the rear RUN switch without a PCB](hardware/models/afx-1000c/c36/mechanical/README.md)** · [Assembly drawing](hardware/models/afx-1000c/c36/mechanical/guide.svg) · [Printable models](hardware/models/afx-1000c/c36/mechanical)
