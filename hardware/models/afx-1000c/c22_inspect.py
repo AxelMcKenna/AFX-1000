@@ -7,15 +7,15 @@ from pathlib import Path
 import pcbnew as k
 from c11.inspect_pcb import audit, rows
 from c19_assembly import board
-from c22_design import OLD, POWER, ROOT
+from c22_design import OLD, ROOT
 
 
-def service(fp, out, save):
+def service(fp, out, save, root):
     from c17_design import write
 
     owner = {"A1", "C7", "C8", "J3", "J4", "J24", "SW1"}
     top = {r for r, f in fp.items() if any(p.IsOnLayer(k.F_Paste) for p in f.Pads())}
-    bom = {r["Reference"]: r for r in rows(POWER / "bom.csv")}
+    bom = {r["Reference"]: r for r in rows(root / "power/bom.csv")}
     assert len(top) == 43 and top == set(bom) - owner
     assert {r for r in top if any(p.GetDrillSize().x for p in fp[r].Pads())} == {"J1"}
     assert sum(p.GetDrillSize().x > 0 for p in fp["J1"].Pads()) == 4
@@ -38,20 +38,22 @@ def service(fp, out, save):
                 **{key: bom[r][key] for key in ("Part_or_value", "Footprint", "Source", "Note")},
             )
         )
-    path = ROOT / "service.csv"
+    path = root / "service.csv"
     if save:
         write(path, service_rows)
     assert rows(path) == service_rows and len(service_rows) == len(top)
     return len(service_rows)
 
 
-def inspect(out, save=False):
-    report = audit(POWER / "power", (0, 58), 2, out)
-    b = k.LoadBoard(str(POWER / "power.kicad_pcb"))
+def inspect(out, save=False, *, root=ROOT, changes=None):
+    power = root / "power"
+    changes = changes or {}
+    report = audit(power / "power", (0, 58), 2, out)
+    b = k.LoadBoard(str(power / "power.kicad_pcb"))
     old = k.LoadBoard(str(OLD / "power.kicad_pcb"))
     fp = {f.GetReference(): f for f in b.GetFootprints()}
 
-    report["service_placements"] = service(fp, out, save)
+    report["service_placements"] = service(fp, out, save, root)
 
     def pads(f):
         return sorted(
@@ -69,7 +71,7 @@ def inspect(out, save=False):
         r = f.GetReference()
         assert pads(f) == pads(fp[r]) and f.GetLayer() == fp[r].GetLayer(), r
         if r != "J4":
-            assert f.GetValue() == fp[r].GetValue()
+            assert changes.get(r, f.GetValue()) == fp[r].GetValue()
 
     def pin(r, n):
         return fp[r].FindPadByNumber(str(n))
@@ -111,10 +113,11 @@ def inspect(out, save=False):
     return report
 
 
-def drawing():
+def drawing(root=ROOT):
+    revision = root.name.upper()
     boards = [
         board("c19/audio/insert", 100, 100),
-        board("c22/power/power", 94, 58),
+        board(f"{root.name}/power/power", 94, 58),
         board("c21/controller/panel", 326, 149),
     ]
     assert [len(b["parts"]) for b in boards] == [134, 50, 193]
@@ -130,7 +133,7 @@ def drawing():
         "REG5": "VIN5",
         "LINE24": "VIN24",
     }
-    for w in rows(ROOT / "wires.csv"):
+    for w in rows(root / "wires.csv"):
         a, r = w["from"].split(".")
         c, t = w["to"].split(".")
         n = w["signal"]
@@ -143,10 +146,10 @@ def drawing():
     template = (
         (ROOT.parent / "c19_locator.html")
         .read_text()
-        .replace("C19 assembly map", "C22 assembly map")
-        .replace("C19 &nbsp; ·", "C22 &nbsp; ·")
+        .replace("C19 assembly map", f"{revision} assembly map")
+        .replace("C19 &nbsp; ·", f"{revision} &nbsp; ·")
         .replace("C12 controller", "C21 controller")
-        .replace("C14 power", "C22 power")
+        .replace("C14 power", f"{revision} power")
     )
     return template.replace("/*BOARD_DATA*/null", data)
 

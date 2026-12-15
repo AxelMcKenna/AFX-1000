@@ -1,13 +1,15 @@
-# AFX-1000C · C22 engineering review
+# AFX-1000C · C23 engineering review
 
-**[C22 power and build guide](c22/README.md)** · [Wiring card](c22/wiring.html) · [Offline assembly map](c22/assembly.html) · [Order list](c22/orders.csv) · [Assembly quote request](c22/service.md) · [Release record](c22/TEST.md)
+**[C23 power and build guide](c23/README.md)** · [Wiring card](c23/wiring.html) · [Offline assembly map](c23/assembly.html) · [Order list](c23/orders.csv) · [Assembly quote request](c23/service.md) · [Release record](c23/TEST.md)
 
-**Hold PCB orders.** C22 gives the stereo insert its own regulated supply. It keeps the [C21 controller and four lid plugs](c21/README.md), [C19 stereo insert](c19/README.md) and C20 case. One DIY unit is estimated at **NZ$648.06 including GST and delivery** against a flexible NZ$650 target. Professional power-board assembly and inspection are recommended and unpriced. Supply, noise, thermal and fit tests, quotes and independent review remain open. The gallery below illustrates C10.
+**Hold PCB orders.** C23 adjusts the power board’s current limits and startup timing. It clears the modelled C22 recovery overload. At reduced boost power, 8 of 192 simulated starts exceeded the timing screen. Verify startup and increased fault energy on a bench. It keeps the [C21 controller and four lid plugs](c21/README.md), [C19 stereo insert](c19/README.md) and C20 case. One DIY unit is estimated at **NZ$648.06 including GST and delivery** against a flexible NZ$650 target. Professional power-board assembly and inspection are recommended and unpriced. Supply, noise, thermal and fit tests, quotes and independent review remain open. The gallery below illustrates C10.
 
 **[C20 rear jack assembly](c20/README.md)** · [Fit sample](c20/mechanical/rcaFit.stl) · [Printed key](c20/mechanical/jackKey.stl) · [Cutaway guide](c20/mechanical/guide.svg) · [Fit checks](c20/TEST.md)
 
 <details>
 <summary>Earlier engineering revisions and review notes</summary>
+
+[Earlier C22 power board](c22/README.md) introduced the regulated insert supply. C23 changes R5, R10 and R15. Keep the resistor lists separate.
 
 [Earlier C18 assembly](c18/README.md) · [C17 four-layer electronics](c17/README.md). C19 keeps the C17 circuit and uses the full 163-placement panel. Keep the earlier 162-placement variants separate.
 
