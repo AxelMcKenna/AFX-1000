@@ -1,0 +1,41 @@
+C49 alternative enable path. Imposed driver levels, no regulator or supervisor macro.
+* W.U11 and U18 share node QUAL. U19 senses QUAL. Only U4 touches EN4.
+* Initial high injection 4 uA on QUAL and 500 nA on the small divider.
+Vdd star 0 5.5
+R30 star qual 60.4k
+Ihigh 0 qual 4u
+Cpair qual 0 25p
+* Clamp just below 0.1 V, including drop at the assumed sink resistance.
+Vlow sink 0 .094
+Vkill kill 0 pwl(0 0 1u 0 1.001u 5)
+S11 qual sink kill 0 pulldown
+.model pulldown sw(ron=40 roff=1e10 vt=2.5 vh=.05)
+R44a qual fast 8.45k
+R45a fast 0 68.1k
+Cfast fast 0 5p
+Ifast 0 fast .5u
+* Duplicate the entire fixture so the three capacitances never load one another.
+R30b star qb 60.4k
+Ib 0 qb 4u
+Cb qb 0 25p
+Sb qb sink kill 0 pulldown
+R44b qb nominal 8.45k
+R45b nominal 0 68.1k
+Cnom nominal 0 10p
+Inom 0 nominal .5u
+R30c star qc 60.4k
+Ic 0 qc 4u
+Cc qc 0 25p
+Sc qc sink kill 0 pulldown
+R44c qc slow 8.45k
+R45c slow 0 68.1k
+Cslow slow 0 25p
+Islow 0 slow .5u
+.tran 0.25n 5u
+.meas tran pre find v(nominal) at=.99u
+.meas tran pin find v(qb) at=4u
+.meas tran off find v(nominal) at=4u
+.meas tran t5 trig v(kill) val=2.5 rise=1 targ v(fast) val=.3 fall=1
+.meas tran t10 trig v(kill) val=2.5 rise=1 targ v(nominal) val=.3 fall=1
+.meas tran t25 trig v(kill) val=2.5 rise=1 targ v(slow) val=.3 fall=1
+.end

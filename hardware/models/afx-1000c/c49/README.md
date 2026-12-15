@@ -2,7 +2,7 @@
 
 **Engineering hold. No orders, fabrication, flashing or powered use.** C49 changes two fitted parts together. It keeps the C48B controller, C47B insert and C45B S2 power PCB layouts, display allowance and signal path. Use the [C49 firmware profile](firmware/README.md) for review. It corrects a timer rollover that can falsely latch dry bypass on C44 and detects stalled knob scans. See [release lever calibration](firmware/README.md#release-lever-calibration) for the revised feel near home, save checks and recovery after a magnet repair. Confirm the pair by inspecting the parts and records. The silk alone cannot distinguish this version.
 
-[One-unit order](orders.csv) · [Power SMT](power-bom.csv) · [Positions](power-positions.csv) · [Hand assembly](non-smt.csv) · [Calculation report](checks.json) · [Display current and audio checks](DISPLAY.md) · [Cold-start check](COLD.md) · [Startup alternatives under review](sequence/README.md) · [Probe locator](cold-probes.svg) · [Supply card](supply.svg)
+[One-unit order](orders.csv) · [Power SMT](power-bom.csv) · [Positions](power-positions.csv) · [Hand assembly](non-smt.csv) · [Calculation report](checks.json) · [Display current and audio checks](DISPLAY.md) · [Cold-start check](COLD.md) · [Startup alternatives under review](sequence/README.md) · [Regulator and timer tests](sequence/regulator/README.md) · [Probe locator](cold-probes.svg) · [Supply card](supply.svg)
 
 ## Fit as a pair
 

@@ -2,6 +2,8 @@
 
 **Keep the existing C49 design on hold.** These are circuit studies. Neither the PCB nor its order sheet contains the changes below. The most promising option adds a 4.2 V supervisor and three passives on W. It avoids a long control trace from the main switch to the regulator. No change to the controller, audio path, wiring or display is needed for this comparison.
 
+The [regulator and timer follow-up](regulator/README.md) tests a different circuit for retained charge, sag and peak current. Its estimate includes a change of U4, two supervisors and their support parts.
+
 ## Decision
 
 The main switch W.U1 charges STAR5. W.U4 then has to charge its REG5 reservoir and W.U15 connects a second reservoir in the insert. Starting each job separately reduces peak demand. Starting too late can also leave the insert unpowered when protection arms.

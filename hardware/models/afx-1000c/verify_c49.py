@@ -25,6 +25,7 @@ from c48_cost import breakdown
 from c48_package import assemble
 from c48_supply_card import drawing
 from c49 import lever, screen
+from c49.sequence.regulator import check as regulator
 from c49_fault import CHARGE, MAX_MA, MIN_MA, ROOT
 from home_c48 import ORIGINAL, PART
 from nz_c48 import FREE, FREIGHT, HOME, NZ, SHOP, choose, priced
@@ -207,6 +208,7 @@ def evaluate(save=False, spice=False, mesh=False):
         input_supply=supply,
         cold_start=c49_ramp.verify(save),
         sequence_study=c49_sequence.verify(save, spice),
+        regulator_study=regulator.verify(rerun=spice),
         probe_review=c49_probes.verify(save, mesh),
         display_feed=c49_display.verify(save, spice),
         fault=fault,
@@ -323,6 +325,8 @@ def package(review, archive, report):
             files["review/" + output.name] = output.read_bytes()
     for name in ("README.md", "demand.csv", "timing.csv", "parts.csv", "enable.cir", "sense.cir"):
         files[f"c49/sequence/{name}"] = (ROOT / "sequence" / name).read_bytes()
+    for name in regulator.FILES:
+        files[f"c49/sequence/regulator/{name}"] = (regulator.HERE / name).read_bytes()
     files["c49/lever.py"] = (ROOT / "lever.py").read_bytes()
     stops = lever.inspect(files.__getitem__)
     assert all(item["seat_spread_counts"] < 16 for item in stops.values())
