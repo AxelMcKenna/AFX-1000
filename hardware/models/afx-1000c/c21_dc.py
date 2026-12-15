@@ -90,8 +90,25 @@ def solve(
             "sense": ("R14.1", "R21.2", 0.00006),
             "flag": ("R9.1", "U2.2", 0.0006),
         }
+    # C26 draws from ahead of the main eFuse. Model each protection IC and
+    # the two new REG5 dividers separately, with the READY pull-up sinking.
+    retained = {}
+    sense = {}
+    if "U8.14" in network("W", "PROTECTED")[0]:
+        retained = {
+            "memory": ("U8.14", "U8.7", 0.00010),
+            "window": ("U9.8", "U9.4", 0.00015),
+            "reference": ("U10.4", "U10.1", 0.00015),
+            "inhibit": ("U11.5", "U11.3", 0.00005),
+            "discharge": ("U12.5", "U12.3", 0.00010),
+            "invert": ("U13.5", "U13.3", 0.00005),
+        }
+        monitor["supervisor"] = ("U7.6", "U7.2", 0.0006)
+        sense = {"R22.1": 0.00030, "R24.1": 0.00003}
     total = seed + led + branch_input + boost + logic + (0.0001 if comparator else 0)
     total += sum(current for _, _, current in monitor.values())
+    before_switch = sum(current for _, _, current in retained.values())
+    total += before_switch
     link = {name: resistance(row, contact) for name, row in HARNESS[variant].items()}
     # Reduce each board's grounded impedance matrix to a floating terminal
     # admittance, then stamp the six cable returns and the module ground tie.
@@ -140,11 +157,14 @@ def solve(
         "W.A1.2": boost - analog,
     }
     if regulated is not None:
-        inj["W.U4.3"] = branch_input - insert
+        inj["W.U4.3"] = branch_input - insert - sum(sense.values())
+        if retained:
+            inj["W.R23.2"] = sense["R22.1"]
+            inj["W.R25.2"] = sense["R24.1"]
         inj["W.U3.7"] = logic
     if comparator:
         inj["W.U5.2"] = inj["W.R20.2"] = 0.00005
-    for _, ret, current in monitor.values():
+    for _, ret, current in (*monitor.values(), *retained.values()):
         inj["W." + ret] = inj.get("W." + ret, 0) + current
     rhs = np.array([inj.get(n, 0) for n in names])
     v = np.r_[0.0, np.linalg.solve(g[1:, 1:], rhs[1:])]
@@ -157,6 +177,15 @@ def solve(
 
     # 23 mOhm cold nominal W.F1, 12 mOhm W.Q1, 45 mOhm W.U1. Source loss
     # applies up to J1 including adapter, captive lead and mating connection.
+    if retained:
+        # Matrix referenced to U1.5. Inject thirds of total at Q1, withdraw
+        # the protection load locally, and let the rest flow out through U1.
+        currents = {f"Q1.{i}": total / 3 for i in (1, 2, 3)}
+        currents.update({pin: -load for pin, _, load in retained.values()})
+        upstream = feed("W", "PROTECTED", currents)
+        feed_loss = sum(upstream[f"Q1.{i}"] for i in (1, 2, 3)) / 3
+    else:
+        feed_loss = total * shared("W", "PROTECTED", 3)
     common = total * (
         23
         + 12
@@ -164,8 +193,7 @@ def solve(
         + extra_path
         + shared("W", "USB5", 2)
         + shared("W", "FUSED", 4)
-        + shared("W", "PROTECTED", 3)
-    )
+    ) + feed_loss - before_switch * 45
     loads = {"J4.1": seed, "J4.3": led, "U2.1": boost}
     if regulated is None:
         loads["J3.1"] = insert
@@ -185,7 +213,7 @@ def solve(
         wire_source = bus - star["J3.1"]
     else:
         # Divider senses REG5 at R17.1, referred to its own return at R18.2.
-        out = feed("W", "REG5", {"J3.1": insert, "R17.1": 0.00021})
+        out = feed("W", "REG5", {"J3.1": insert, "R17.1": 0.00021, **sense})
         wire_source = regulated_mV + ground["W.R18.2"] + out["R17.1"] - out["J3.1"]
     local = {
         "Seed": bus - star["J4.1"] - seed * link["J4"] - seed_pad - ground["P.A1.40"],
@@ -208,6 +236,17 @@ def solve(
             )
         for name, (pin, ret, _) in monitor.items():
             local[name] = bus - star[pin] - ground["W." + ret]
+        if retained:
+            for name, (pin, ret, _) in retained.items():
+                local[name] = bus + (total - before_switch) * 45 + upstream[pin] - ground["W." + ret]
+            # Local mismatch projected to the comparator input. Measure
+            # dynamic error independently during shutdown.
+            beta = 8.96 / (10 + 8.96)
+            error = (
+                beta * (out["R17.1"] - out["R22.1"] + ground["W.R18.2"])
+                + (1-beta) * ground["W.R23.2"] - ground["W.U10.1"]
+            )
+            assert abs(error) < 2.5, error
         # C22 evaluates separate thresholds for each branch.
         spare = None
     else:
@@ -222,6 +261,7 @@ def solve(
         control_ground_mV=ground["P.A1.40"] - ground["A.J_BP2.6"],
         dc_lead_mOhm=link["J4"],
         common_drop_mV=common,
+        **({"ov_sense_error_mV": error} if retained else {}),
     )
 
 

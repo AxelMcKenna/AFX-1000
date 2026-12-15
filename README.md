@@ -1,17 +1,19 @@
-# AFX-1000C · C25 engineering review
+# AFX-1000C · C26 engineering review
 
-**[C25 power and build guide](hardware/models/afx-1000c/c25/README.md)** · [Wiring card](hardware/models/afx-1000c/c25/wiring.html) · [Offline assembly map](hardware/models/afx-1000c/c25/assembly.html) · [Order list](hardware/models/afx-1000c/c25/orders.csv) · [Assembly quote request](hardware/models/afx-1000c/c25/service.md) · [Release record](hardware/models/afx-1000c/c25/TEST.md)
+**[C26 power and build guide](hardware/models/afx-1000c/c26/README.md)** · [Wiring card](hardware/models/afx-1000c/c26/wiring.html) · [Offline assembly map](hardware/models/afx-1000c/c26/assembly.html) · [Order list](hardware/models/afx-1000c/c26/orders.csv) · [Assembly quote request](hardware/models/afx-1000c/c26/service.md) · [Release record](hardware/models/afx-1000c/c26/TEST.md)
 
-**Hold PCB orders.** C25 uses a dedicated startup timer so intermittent faults cannot keep extending the delay. The board passes KiCad checks. In [simulation](hardware/models/afx-1000c/c25/checks.json), all 30 qualifying faults latched off. Resetting the supply supervisor allowed a restart. Brownout retries, insert overvoltage protection, actual converter behaviour, temperature, sound, fit and supplier review remain open.
+**Hold PCB orders.** C26 adds independent shutdown for insert supply faults. The routed board passes KiCad checks. All 48 fault cases latched off in the [behavioural model](hardware/models/afx-1000c/c26/checks.json). A slower shutdown or lower effective capacitance can still exceed 5.50 V. Verify actual converter response, brownout retries, thermal limits, sound and fit. Obtain independent design review and supplier approval before ordering. **SW1 leaves protection circuitry live. Unplug before service.**
 
-One DIY unit is estimated at **NZ$726.11 including GST and delivery**. NZ$650 remains a target. Timer availability needs confirmation. Professional power-board assembly and inspection are recommended and unpriced. C25 keeps the [C21 panel](hardware/models/afx-1000c/c21/README.md), [C19 stereo insert](hardware/models/afx-1000c/c19/README.md) and C20 case. The gallery below illustrates C10.
+One DIY unit is estimated at **NZ$749.67 including GST and delivery allowances**. NZ$650 is a flexible target. Timer availability needs confirmation. Professional power-board assembly and inspection are recommended and unpriced. C26 adds 32 surface-mount parts and keeps the 21 wires, [C21 panel](hardware/models/afx-1000c/c21/README.md), [C19 stereo insert](hardware/models/afx-1000c/c19/README.md) and C20 case. The gallery below illustrates C10.
 
 **[C20 rear jack assembly](hardware/models/afx-1000c/c20/README.md)** · [Fit sample](hardware/models/afx-1000c/c20/mechanical/rcaFit.stl) · [Printed key](hardware/models/afx-1000c/c20/mechanical/jackKey.stl) · [Cutaway guide](hardware/models/afx-1000c/c20/mechanical/guide.svg) · [Fit checks](hardware/models/afx-1000c/c20/TEST.md)
 
 <details>
 <summary>Earlier engineering revisions and review notes</summary>
 
-[C24 comparator](hardware/models/afx-1000c/c24/README.md) passed sustained faults but missed nine intermittent cases. Use C25 for review.
+[C25 boost timing](hardware/models/afx-1000c/c25/README.md) introduced a fixed startup interval. C26 adds protection for the separate insert regulator.
+
+[C24 comparator](hardware/models/afx-1000c/c24/README.md) passed sustained faults but missed nine intermittent cases.
 
 [C23 power limits](hardware/models/afx-1000c/c23/README.md) corrected the recovery overload. Eight reduced-power startup cases exceeded its earliest shutdown time.
 
@@ -39,7 +41,7 @@ One DIY unit is estimated at **NZ$726.11 including GST and delivery**. NZ$650 re
 
 [![Assembled C10 with three isolator knobs, a recessed beat strip, ten scene selectors and the orange swing release](hardware/models/afx-1000c/c10/renders/complete.jpg)](hardware/models/afx-1000c/c10/renders/complete.jpg)
 
-**Prototype · 334 × 157 mm · 48 kHz.** The estimated DIY cost for one unit is **NZ$637.62** including GST, delivery and filament, assuming free printer access. Pricing, physical fit and audio performance still need confirmation. Hold fabrication and power-up pending review.
+**Earlier C10 prototype · 334 × 157 mm · 48 kHz.** The estimated DIY cost for one unit is **NZ$637.62** including GST, delivery and filament, assuming free printer access. Pricing, physical fit and audio performance still need confirmation. Hold fabrication and power-up pending review.
 
 Select any render for full resolution. The finishes, lighting and component bodies are illustrative. [Gallery and rendering instructions](hardware/models/afx-1000c/c10/GALLERY.md) · [Panel PCB](hardware/models/afx-1000c/c10/controller/panel.kicad_pro) · [Print list](hardware/models/afx-1000c/c10/mechanical/print.csv) · [Parts and order quantities](hardware/models/afx-1000c/c10/orders.csv)
 

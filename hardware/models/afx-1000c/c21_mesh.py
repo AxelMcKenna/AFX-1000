@@ -18,8 +18,11 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--c22", action="store_true")
 parser.add_argument("--c24", action="store_true")
 parser.add_argument("--c25", action="store_true")
+parser.add_argument("--c26", action="store_true")
 options, _ = parser.parse_known_args()
-if options.c25:
+if options.c26:
+    from c26_ports import BOARDS, NETS
+elif options.c25:
     from c25_ports import BOARDS, NETS
 elif options.c24:
     from c24_ports import BOARDS, NETS

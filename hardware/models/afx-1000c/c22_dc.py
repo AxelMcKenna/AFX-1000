@@ -64,9 +64,10 @@ def scenario(
     # Hold the 24 V branch at its adverse demand or assigned current-limited start.
     analog = 0.026
     boost = limit or 24.96 * (analog + 24.96 / 9850.5) / (0.70 * FLOOR)
+    divider = 0.00054 if "R22.1" in data["W"]["nets"]["REG5"][0]["ports"] else 0.00021
     vin = source
     for _ in range(20):
-        current = target * (insert + 0.00021) / (vin * eff) + 0.003
+        current = target * (insert + divider) / (vin * eff) + 0.003
         row = dc.solve(
             data,
             "direct",
@@ -91,6 +92,8 @@ def scenario(
         raise RuntimeError("Regulator input did not converge")
     # Explicit operating screens, separate from DC targets at the audio board.
     floor = dict(Seed=4250, VLED=4350, VCC=4350, F1_out=4770, boost=4450, latch=4500, regulator=4450)
+    if "memory" in v:
+        floor.update(memory=4500, window=4500, reference=4500, inhibit=4500, discharge=4500, invert=4500)
     if "supervisor" in v:
         floor.update(clock=4500, logic=4500, supervisor=4500, code=4500, sense=4500, flag=4500)
     if "comparator" in v:
@@ -100,7 +103,7 @@ def scenario(
         input_mV=source,
         reg5_target_mV=target,
         regulator_A=current,
-        regulator_loss_W=(current * vin - (insert + 0.00021) * target) / 1000,
+        regulator_loss_W=(current * vin - (insert + divider) * target) / 1000,
         boost_A=boost,
         insert_margin_mV=v["F1_out"] - 4770,
     )
