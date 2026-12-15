@@ -2,7 +2,7 @@
 
 **Engineering hold. No orders, fabrication, flashing or powered use.** C49 changes two fitted parts together. It keeps the C48B controller, C47B insert and C45B S2 power PCB layouts, C44 firmware, display allowance and signal path. Confirm the pair by inspecting the parts and records. The silk alone cannot distinguish this version.
 
-[One-unit order](orders.csv) · [Power SMT](power-bom.csv) · [Positions](power-positions.csv) · [Hand assembly](non-smt.csv) · [Calculation report](checks.json) · [Display current and audio checks](DISPLAY.md) · [Supply card](supply.svg)
+[One-unit order](orders.csv) · [Power SMT](power-bom.csv) · [Positions](power-positions.csv) · [Hand assembly](non-smt.csv) · [Calculation report](checks.json) · [Display current and audio checks](DISPLAY.md) · [Cold-start check](COLD.md) · [Supply card](supply.svg)
 
 ## Fit as a pair
 
@@ -24,7 +24,7 @@ The lower insert switch limit reduces demand if the insert and boost converter b
 | Margin to estimated 2.252 A breaker floor | −161 mA | +60 mA |
 | Boost voltage relative to 4.450 V | −15 mV | +14 mV |
 
-**The remaining margin is small.** The breaker floor is an estimate. Switching ripple, load edges and actual trip spread can consume it. Ordinary lit recovery still calculates to 1.892 A. Two of the [24 independent cold ramp combinations](startup.csv) exceed the same current reference, both assuming a 1 ms rise into 108 µF. The largest is 2.489 A. W.U1 limits current during startup. These cases need measured ramp and thermal checks even though the modelled post-start overlap fits.
+**The remaining margin is small.** The breaker floor is an estimate. Switching ripple, load edges and actual trip spread can consume it. Ordinary lit recovery still calculates to 1.892 A. At an assumed 4.45 V converter input, two of the [24 independent cold ramp combinations](startup.csv) exceed the same current reference, both assuming a 1 ms rise into 108 µF. The largest is 2.489 A. The [rising-input check](COLD.md) shows why fast REG5 ramps need particular attention before the input has settled. W.U1 limits current during startup. These cases need measured ramp and thermal checks even though the modelled post-start overlap fits.
 
 ![C49 adapter fixture and recovery estimates](supply.svg)
 

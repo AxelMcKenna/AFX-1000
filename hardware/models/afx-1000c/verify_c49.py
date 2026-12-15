@@ -14,6 +14,7 @@ import c46_loss
 import c48_source
 import c49_display
 import c49_fault
+import c49_ramp
 from c37_shop import table
 from c40_package import checked_zip
 from c45_limits import FAST, LOW, SLOW
@@ -155,6 +156,7 @@ def evaluate(save=False, spice=False):
         combined_order=orders(save),
         insert=limits(),
         input_supply=supply,
+        cold_start=c49_ramp.verify(save),
         display_feed=c49_display.verify(save, spice),
         fault=fault,
         loss=decay,
@@ -269,7 +271,7 @@ def package(review, archive, report):
         ("c48h/nz", "offers.csv element14.csv"),
         (
             "c49",
-            "README.md DISPLAY.md display-peaks.csv display-spice.csv recharge.py checks.json crossings.csv release.csv trip.csv fine.csv",
+            "README.md COLD.md cold.py cold-demand.csv DISPLAY.md display-peaks.csv display-spice.csv recharge.py checks.json crossings.csv release.csv trip.csv fine.csv",
         ),
     ]:
         for name in names.split():
@@ -328,6 +330,12 @@ def package(review, archive, report):
     i = doc.index("[updated insert limits]")
     j = doc.index(" Check U1", i)
     doc = doc[:i] + "[C49 insert limits](../c49/README.md)." + doc[j:]
+    doc = doc.replace(
+        "## Independent check during slew",
+        """## Independent check during slew
+
+The [C49 cold-start check](../c49/COLD.md) accounts for the rising input at W.U4. The following fixed-input examples alone cannot screen a cold start.""",
+    )
     files["c48/SUPPLY.md"] = doc.encode()
     for folder, names in [
         ("c45", "screen.py screen.csv"),
@@ -360,6 +368,7 @@ Copy these seven templates into a separate directory for one serial. Keep their 
 Run `python3 c47/bench.py --unit /path/to/one-serial` from the archive root. Check [C49 recovery](../c49/README.md) and [loss of power](../c48/LOSS.md) separately. These checks cannot release the hardware.
 """.encode()
     files["c49/README.md"] += b"\n[Matched relay probes and seven bench templates](../c38/pickup.md)\n"
+    files["c49/COLD.md"] = files["c49/COLD.md"].replace(b"](startup.csv)", b"](../c48/startup.csv)")
     for key, data in files.items():
         if key.endswith(".md"):
             for link in re.findall(r"\]\((?!http|#)([^)]+)\)", data.decode()):
@@ -378,6 +387,7 @@ Run `python3 c47/bench.py --unit /path/to/one-serial` from the archive root. Che
         "c48/adapter.py",
         "c48h/qualify.py",
         "c49/recharge.py",
+        "c49/cold.py",
     )
     checked_zip(archive, files, tests, "c45")
 
