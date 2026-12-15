@@ -9,6 +9,22 @@
 - [ ] Resolve A.D24, W.R6, W.R14, W.C7, W.C8 and the panel reservoir with supplier part numbers, fit, leakage, pulse, thermal and working voltage checks as applicable. Verify A.C22–27 as 0603 X7R. Confirm pitch and polarity on all radials. Screen A.C502 to ≤10 µA. Screen A.C414 and A.C434 individually at operating bias and temperature to ≤0.30 µA. Record leakage versus time, measurement floor and rejection count. Reject insufficient yield and repeat recovery measurements with the fitted pair.
 - [ ] Recheck minimums, stock and freight including each extra parcel. Reject any substitution until reviewed. The 106 distributor lots are a snapshot. Factory parts require separate confirmation even for identical part numbers.
 
+## Loose harness acceptance
+
+Use the [two-page meter sheet](harness.html) alongside the [wiring card](wiring.html). The screen applies to **six separate unconnected harnesses** with both ends clear of all boards. It covers 21 paths and 34 within-plug pairs. Keep them physically separate until checked. Verify labels and pin 1 against the connector drawings. Keep W.J24 cavity 2 empty and inspect for loose strands. Never apply a high-voltage insulation tester to assembled electronics.
+
+- [ ] Confirm each pin reaches its labelled end, including the separate P.J4 returns. A continuity check catches gross miswiring. For resistance qualification use a calibrated four-wire measurement from a mated test header to the exposed tail. Subtract only fixture resistance outside the intended path. Record temperature, range and uncertainty. Include a gentle flex and reject intermittent contacts. Verify installed warm drops separately.
+- [ ] Each upper limit in **mΩ** uses 60, 96 or 154 mΩ/m for 22, 24 or 26 AWG, a 20 mΩ mated contact and 4 mΩ for terminations. This is a preliminary path budget. The same method is extended to the P.J2 signal lead. A room-temperature pass cannot guarantee warm resistance.
+- [ ] With conductors separated, check each listed pair using a low-voltage meter. The proposed **1 MΩ** lower screen is for gross leakage in loose wiring. Enter the verified numeric lower bound for an overrange indication and its absolute uncertainty. It cannot certify material insulation ratings. Reinspect all connections for bridges, pinch points and clearance after installation. Joined ground paths invalidate this loose-wire test.
+- [ ] Record the worst reading, positive absolute error in the listed unit and raw evidence ID in a copy of [harness.csv](harness.csv). Check calibration and evidence separately. Quote the measurements with board service if needed. The estimate assumes owner instruments. Repeat for any reworked wire.
+
+```sh
+python3 c33/harness.py --template /path/to/new-unit.csv
+python3 c33/harness.py --check /path/to/new-unit.csv
+```
+
+- [ ] Attach the [local heating assessment](protection.md#where-heat-can-appear) for each plausible site. Retain the 2.358 W steady branch envelope and separate series-contact review. Record actual limits, margins and uncertainty. Escalate any local hot spot or missing evidence for redesign before use.
+
 ## C32 partial power review
 
 The C33 matched set and criteria below take precedence over older assembly lists. Follow the [relay map](../c32/relay.svg) and [component locator](assembly.html). Disconnect all sources and verify capacitor discharge before attaching insulated leads. Use a separately reviewed, current-limited low-voltage fixture with independent shutdown for any future measurements. Do not connect an external source to a live logic output. Review absolute limits, reverse paths and current containment first.

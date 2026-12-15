@@ -23,6 +23,26 @@ With 4.927–5.170 V on REG5, up to 10 mV additional input loss and a purely res
 
 **Startup is conditional.** Keep the coils off and verify ≤125 mA of other insert load during charging, with ≤125 µF effective downstream capacitance including A.C500. This new target needs a measurement. It preserves the 300 mA operating allocation. At 362 mA with 30 µA for the sense network, charging to 5.17 V takes 2.73 ms under a constant current assumption. Only 273 µs remains against the shortest filter. TI's turn-on test uses 1 µF. Actual ramps, partial starts, inrush and reverse current must be measured. Allowing another 3 ms to turn on plus this charge time leaves 14.65 ms of the calculated startup reserve. No credit for this timing in a safety decision.
 
+### Why changing R38 cannot cover a running 15 Ω fault
+
+Use the [current calculation](branch.py) and [numerical bounds](branch.json). This evaluates a shunt **replacing** the load. A short in parallel with running electronics can draw more total current. The distinction matters because reset or relay dropout can remove that other load.
+
+| Requirement | Current at U15 | R38 condition using the two TI limit curves |
+| --- | ---: | ---: |
+| Charge 125 µF to 5.17 V in 3 ms with 125 mA load and 30 µA sense | ≥340.45 mA under the constant-current screen | ≤69.11 kΩ |
+| Carry the full load and sense current continuously | ≥300.03 mA | ≤78.26 kΩ |
+| Guarantee detection of 15 Ω at 4.927 V, even granting zero cable loss and 30 µA sense | trip by 328.50 mA | ≥91.93 kΩ |
+
+Both limit curves decrease with resistance. The lower bound needed for fault detection exceeds even the upper bound for normal operation. Removing the startup capacitor alone cannot close the gap. Real path loss makes detection harder. Retain 64.9 kΩ and do not credit the switch, software or the 750 mA fuse with clearing this fault. A device with tighter limits would still need separate inrush management under this startup screen.
+
+### Where heat can appear
+
+At 5.17 V a 15 Ω shunt alone can dissipate **1.782 W**. At a 456 mA ceiling and zero other load, the total electrical input approaches **2.358 W**. At a sustained 115 mA other load, at most 341 mA remains for a shunt, or about 1.763 W. The 115 mA design allocation is a ceiling on electronics demand. It provides no guaranteed minimum consumption. Retain the zero-load case for review.
+
+A series defect is different. With an illustrative fixed 16.67 Ω load (300 mA at 5 V), power in a resistive connection is V²r/(R+r)². Its maximum at r = R is 0.401 W at 5.17 V. This example ignores converter dynamics, relay release and undervoltage shutdown. Loose contacts, arcing, backfeed and pre-U15 faults need separate analysis. An external bench load dissipating heat outside the case cannot demonstrate local containment.
+
+**Thermal release gate.** Map fault sites at W.U15, W.J3, both conductors, A.J_PWR1, A.F1 and downstream parts to their nearest insulation, printed supports and accessible surfaces. Establish continuous limits from actual material grades and load-bearing creep data. Before any powered trial, have an independent reviewer approve the limits, source isolation, energy limits and shutdown plan. Use a controlled surrogate and representative construction for local heating. Record the closed case, maximum declared ambient, simultaneous normal loads, location, power, time history, instrument error and evidence of equilibrium. The upper measured temperature including uncertainty must remain below each qualified limit. Verify clearance, retention, insulation and contact resistance after cooling. If the limit, exposure or thermal path is unknown, keep the hold. A thermal switch at W alone cannot establish protection at a distant tail.
+
 ### Startup and reset retained from C28
 
 Investigate shutdowns before attempting a restart. Allow at least 2.5 s off with the adapter stable before a deliberate start. This is a test condition pending validation. A valid fall of READY after startup requests a full shutdown, so a brownout may interrupt playback and require a manual restart. Complete adapter collapse can erase the fault memory.

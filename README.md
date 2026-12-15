@@ -1,6 +1,6 @@
 # AFX-1000C · C33 engineering review
 
-**[C33 build guide](hardware/models/afx-1000c/c33/README.md)** · [Wiring card](hardware/models/afx-1000c/c33/wiring.html) · [Assembly map](hardware/models/afx-1000c/c33/assembly.html) · [Parts by reference](hardware/models/afx-1000c/c33/manifest.csv) · [Order list](hardware/models/afx-1000c/c33/orders.csv) · [Shop quote request](hardware/models/afx-1000c/c33/service.md) · [Release record](hardware/models/afx-1000c/c33/TEST.md)
+**[C33 build guide](hardware/models/afx-1000c/c33/README.md)** · [Wiring card](hardware/models/afx-1000c/c33/wiring.html) · [Harness test](hardware/models/afx-1000c/c33/harness.html) · [Assembly map](hardware/models/afx-1000c/c33/assembly.html) · [Parts by reference](hardware/models/afx-1000c/c33/manifest.csv) · [Order list](hardware/models/afx-1000c/c33/orders.csv) · [Shop quote request](hardware/models/afx-1000c/c33/service.md) · [Release record](hardware/models/afx-1000c/c33/TEST.md)
 
 **Hold PCB orders and powered use.** C33 changes the power board’s overvoltage divider and timer order code. The [power review](hardware/models/afx-1000c/c33/protection.md) identifies a sustained partial fault that can heat the assembly. Check actual shutdown speed, heat, supply margins, audio, fit and supplier evidence before release. **SW1 leaves circuitry live. Unplug before service.**
 

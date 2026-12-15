@@ -2,7 +2,7 @@
 
 **Hold fabrication and powered use.** The power board now uses a stocked divider pair and a specified industrial timer. The audio PCB, control surface, firmware and case are unchanged from the C32 set. The physical protection tests, supplier review, assembly trial, audio measurements and independent sign-off are outstanding.
 
-[Release checklist](TEST.md) · [Offline locator](assembly.html) · [21-wire checklist](wiring.html) · [All references](manifest.csv) · [Order lots](orders.csv) · [Quote request](service.md)
+[Release checklist](TEST.md) · [Offline locator](assembly.html) · [21-wire checklist](wiring.html) · [Harness test](harness.html) · [All references](manifest.csv) · [Order lots](orders.csv) · [Quote request](service.md)
 
 ## Matched build
 
@@ -18,7 +18,7 @@ Keep all three boards at two layers, 1.6 mm FR-4 and 1 oz copper. Retain the [C2
 
 1. Open the locator locally, select the board and search by reference. The [manifest](manifest.csv) joins all 427 board references to the [order](orders.csv). A, W and P distinguish repeated names. The eight P electrodes are copper. Count shared A/W lots once and keep the two-panel factory buy separate.
 2. Have the shop review [91 front placements](service.csv), USB shell tabs and hidden-joint inspection on W. Obtain a second price for the skilled insert work. Leave W.A1, C7, C8, J3, J4, J24 and SW1 for final assembly. Use direct 22 AWG tails at W.J4 despite the connector footprint. Verify the nine A tail interfaces against the wiring and jack drawings. C2337 covers five 40-position strips including stock for the Seed and tails.
-3. Use the [wiring table](wires.csv) and a continuity meter before plugging in any board. Check orientation from the specified side. The [supply](probes.svg), [protection](protection.svg), [relay](../c32/relay.svg) and [gate](../c32/gates.svg) maps identify measurement points. **SW1 leaves parts of W live. Unplug W.J1 to isolate.**
+3. Check [loose harnesses](TEST.md#loose-harness-acceptance) against the [wiring table](wires.csv) before soldering. Check orientation from the specified side. The [supply](probes.svg), [protection](protection.svg), [relay](../c32/relay.svg) and [gate](../c32/gates.svg) maps identify measurement points. **SW1 leaves parts of W live. Unplug W.J1 to isolate.**
 4. The [distributor snapshot](sourcing.csv) covers 106 loose lots and 240 references. Checks match all 163 factory references to the panel assembly BOM and compare 168 resistor and capacitor placements with package or radial dimensions, values and specified electrical requirements. Confirm component drawings and biased capacitance independently. A.C22–27 require 0603 X7R. A.C502 is a Panasonic KS candidate subject to leakage testing. Order estimates include ten 47 µF parts for selection. Two must meet the 0.30 µA output limit. Yield remains unknown.
 
 ## One DIY unit delivered to New Zealand
@@ -41,7 +41,7 @@ Only W.R22, W.R23 and W.U5 values and the revision legend changed on W. All eigh
 
 W.R22 is 12.6 kΩ and W.R23 is 11.3 kΩ, both 0.1% initial and 0.2% total. The predicted trip range is 5.247–5.329 V against 5.170 V maximum steady regulation. At 12 pF the nominal sense time constant rises from 56.7 to 71.5 ns. Include that delay in the 1 µs limit. The independent energy estimate reaches **5.466 V**, only 34 mV below 5.50 V. It fails at 2 µs or with only 30 µF effective. Confirm actual switch cessation, temperature and local capacitance on a separately protected fixture.
 
-[All 288 behavioural trials](transient.csv) include 56 expected healthy cases and 184 expected shutdowns. All 240 met expectations. The other 48 probe limitations. **None of eight running 15 Ω cases tripped.** At 5 V that load can dissipate about 1.7 W. Resolve sustained fault heating, supply margins and load limits before release. See [power calculations and assumptions](protection.md) for the circuit and negative controls.
+[All 288 behavioural trials](transient.csv) include 56 expected healthy cases and 184 expected shutdowns. All 240 met expectations. The other 48 probe limitations. **None of eight running 15 Ω cases tripped.** At 5 V that load can dissipate about 1.7 W. The [R38 calculation](protection.md#why-changing-r38-cannot-cover-a-running-15-ω-fault) rules out a resistor-only fix while retaining startup and full load. Review up to 2.358 W of local heating, supply margins and load limits before release. See [power calculations and assumptions](protection.md) for the circuit and negative controls.
 
 ## Assembly changes
 
@@ -114,6 +114,8 @@ A separate insert-only stress test uses 5.25 V, 50 Ω and two 237 Ω windings at
 Run from the model directory with the repository on PYTHONPATH, KiCad 9 and its system Python bindings. Keep assertions enabled. The default run verifies stored simulations and copper models. Add `--spice` and `--mesh` to regenerate numerical checks with the corresponding dependencies.
 
 ```sh
+python3 c33/harness.py --test
+python3 c33/branch.py
 python3 c33_sourcing_test.py
 python3 verify_c33.py --review /tmp/c33-review
 cmp c33/checks.json /tmp/c33-review/checks.json

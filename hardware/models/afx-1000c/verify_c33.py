@@ -5,6 +5,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from zipfile import ZipFile
@@ -49,11 +50,41 @@ def artwork(old, out):
     return names
 
 
+def preflight(tmp):
+    from c21_dc import HARNESS, resistance
+
+    harness = ROOT / "harness.py"
+
+    def run(*args):
+        return subprocess.check_output([sys.executable, *args], text=True)
+
+    run(harness, "--test")
+    run(harness, "--template", tmp / "harness.csv")
+    assert (tmp / "harness.csv").read_bytes() == (ROOT / "harness.csv").read_bytes()
+    assert run(ROOT / "branch.py") == (ROOT / "branch.json").read_text()
+    form = (ROOT / "harness.html").read_text()
+    assert form.count("<tr>") + form.count("<tr class=") == 58
+    for r in rows(ROOT / "harness.csv"):
+        a = r["plug"]
+        pin = r["contact"]
+        if r["test"] == "path":
+            limit = r["limit"]
+            end = r["other"]
+            assert f"<td>{a}.{pin}</td><td>{end}</td><td>{limit}</td>" in form
+            k = a.split(".")[1]
+            if k in HARNESS["direct"]:
+                assert float(limit) == resistance(HARNESS["direct"][k], 20)
+        else:
+            b = r["other"].split(".")[-1]
+            assert f"<td>{a}</td><td>{pin} – {b}</td>" in form
+
+
 def export(out, old, spice=False):
     assert (old / "checks.json").read_bytes() == (BEFORE / "checks.json").read_bytes()
     history = json.loads((BEFORE / "checks.json").read_text())
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d)
+        preflight(tmp)
         carrier = json.loads(subprocess.check_output(["/usr/bin/python3", BASE / "c33_inspect.py", tmp]))
         inspect_plots(ROOT, c33_design.contract(), carrier, tmp, out)
         previous = rows(old / "power-orientation.csv")
