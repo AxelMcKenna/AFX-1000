@@ -25,7 +25,7 @@ def solids(folder):
     )
 
 
-def insertion(shell, board, boards):
+def insertion(shell, board, boards, s2=False):
     # Check W separately, without plugs, screw heads, flying leads or lid.
     # At entry hold the underside 0.8 above its seats, offset 1.2 toward
     # the case front. Slide back before lowering onto all four posts.
@@ -33,7 +33,21 @@ def insertion(shell, board, boards):
     assert (w["w"], w["h"]) == (94, 58)
     assert {p["face"] for p in w["parts"].values()} == {"F.Cu"}
     parts = w["parts"]
-    assert parts["J1"]["value"] == "USB4125-GF-A"
+    assert parts["J1"]["value"] == ("USB4125-GF-A-0190" if s2 else "USB4125-GF-A")
+    if s2:
+        tabs = [(x, y) for pin, x, y, *_ in parts["J1"]["pads"] if pin == "S1"]
+        assert sorted(tabs) == list(itertools.product((19.18, 27.82), (2.6, 6.4)))
+        # Locate the printed floor beneath each joint. Verify a solid witness
+        # just inside the floor, then clear the full gap under the joint.
+        for x, y in tabs:
+            x += 12 - 63.5
+            y += 2.7
+
+            def witness(bottom, top):
+                return box(x - 1.2, x + 1.2, y - 1.2, y + 1.2, bottom - 10.2, top - 10.2)
+
+            assert overlap(shell, witness(2.3, 2.4)) > 0.57
+            clear(shell, witness(2.401, 6.4), "S2 tab to tray")
     assert (
         min(p[1] for part in boards[2]["parts"].values() if part["face"] == "B.Cu" for p in part["pads"])
         > 145
@@ -113,14 +127,15 @@ def display_capacitor(base, boards):
     )
 
 
-def check(folder):
+def check(folder, s2=False):
     frame, slider, keeper, gauge, coupon = solids(KIT)
     base = tray(folder / "baseL.stl")
     shell = base.translate((-63.5, 0, -10.2))
     # Translation of the actual PCB pad map into local frame coordinates.
-    boards = json.JSONDecoder().raw_decode(
-        (KIT.parent / "assembly.html").read_text().split("const boards=")[1]
-    )[0]
+    model = BASE / "c37" if s2 else KIT.parent
+    boards = json.JSONDecoder().raw_decode((model / "assembly.html").read_text().split("const boards=")[1])[
+        0
+    ]
     switch = boards[1]["parts"]["SW1"]
     assert switch["value"] == "JS202011AQN"
     assert [p[-1] for p in switch["pads"][:3]] == ["PROTECTED", "RUN", "GND"]
@@ -191,7 +206,7 @@ def check(folder):
     masses = {name: round(mesh(KIT / (name + ".stl")).volume() * 0.00124, 3) for name in PARTS}
     return dict(
         status="Unpowered trial only",
-        insertion=insertion(shell, board, boards),
+        insertion=insertion(shell, board, boards, s2),
         cable_fit=display_capacitor(base, boards),
         cases=tests,
         solid_PLA_g=masses,
@@ -220,13 +235,28 @@ def render(folder):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--save", action="store_true")
+    p.add_argument(
+        "--s2", action="store_true", help="Use the C37C S2 pad map and check all four USB stake clearances"
+    )
     a = p.parse_args()
     if not __debug__:
         raise RuntimeError("Enable assertions for the mechanical audit")
     with tempfile.TemporaryDirectory() as d:
         render(Path(d))
-        report = check(Path(d))
+        report = check(Path(d), a.s2)
         path = KIT / "fit.json"
+        if a.s2:
+            assert report == json.loads(path.read_text())
+            path = BASE / "c37/fit.json"
+            report["S2"] = dict(
+                part="USB4125-GF-A-0190",
+                ground_tabs=4,
+                underside_to_floor_mm=4.0,
+                nominal_stake_projection_mm=0.30,
+                maximum_finished_joint_height_mm=2.5,
+                minimum_modelled_gap_mm=1.5,
+                conditions="Nominal PCB and tray. Confirm stake tolerance, solder fillets, cable engagement and retention on hardware.",
+            )
         if a.save:
             path.write_text(json.dumps(report, indent=2) + "\n")
         assert json.loads(path.read_text()) == report

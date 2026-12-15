@@ -40,6 +40,10 @@ def generate(save=False, *, root=ROOT, revision="C36"):
     h1 = revision == "C37"
     parent = BASE / "c34"
     lots = rows(parent / "sourcing.csv")
+    if h1:
+        (jack,) = [lot for lot in lots if lot["sku"] == "C3151650"]
+        assert jack["placements"] == "W.J1"
+        lots.remove(jack)
     additions = {
         "C30926": "W.C36",
         "C49678": "W.C37 W.C38",

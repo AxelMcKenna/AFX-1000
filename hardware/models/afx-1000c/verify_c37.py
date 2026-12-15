@@ -16,6 +16,7 @@ import c36_dc
 import c37_design
 import c37_fault
 import c37_plots
+import c37_shop
 import c37_transfer
 import c37_window
 import verify_c36
@@ -34,9 +35,9 @@ def drawings(save=False):
     }
     cards.update(
         {
-            "monitor.svg": c31_probes.draw(ROOT, "C37C", monitor=True),
-            "probes.svg": c29_probes.guide(False, ROOT).replace("C29", "C37C"),
-            "protection.svg": c29_probes.guide(True, ROOT).replace("C29", "C37C"),
+            "monitor.svg": c31_probes.draw(ROOT, "C37C S2", monitor=True),
+            "probes.svg": c29_probes.guide(False, ROOT).replace("C29", "C37C S2"),
+            "protection.svg": c29_probes.guide(True, ROOT).replace("C29", "C37C S2"),
         }
     )
     for name in ("relay", "gates", "feedback"):
@@ -62,7 +63,17 @@ def boards(out, old, tmp):
         "kicad-cli", "sch", "export", "pdf", "-o", out / "insert-schematic.pdf", insert / "insert.kicad_sch"
     )
     for name, report, changes in [
-        ("power", carrier, {"R39": "0.040R 1%", "R40": "180k 1%", "R41": "3.3k 0.1%", "R42": "6.19k 0.1%"}),
+        (
+            "power",
+            carrier,
+            {
+                "J1": "USB4125-GF-A-0190",
+                "R39": "0.040R 1%",
+                "R40": "180k 1%",
+                "R41": "3.3k 0.1%",
+                "R42": "6.19k 0.1%",
+            },
+        ),
         ("insert", audio, {"K1": "G5V-2-H1 DC5"}),
     ]:
         file = name + "-orientation.csv"
@@ -99,7 +110,7 @@ def export(out, old, spice=False, mesh=False):
         supply = c36_dc.check(h1=True, mesh=mesh)
         result = dict(
             status=parent["status"],
-            assembly=parent["assembly"] | {"power": "C37C", "insert": "C37"},
+            assembly=parent["assembly"] | {"power": "C37C S2", "insert": "C37"},
             baseline="c36/checks.json",
             baseline_sha256=hashlib.sha256(previous.read_bytes()).hexdigest(),
             power=carrier,
@@ -111,6 +122,7 @@ def export(out, old, spice=False, mesh=False):
             fault=c37_fault.check(spice, screened=True),
             screened_window=c37_window.check(spice),
             order=c36_build.generate(root=ROOT, revision="C37"),
+            handoff=c37_shop.generate(out),
             quote_tests_passed=quote_checks(tmp, ROOT),
         )
         assert (ROOT / "trip.svg").read_text() == c37_transfer.chart(result["shunt"])
@@ -132,6 +144,9 @@ if __name__ == "__main__":
     p.add_argument("--review", type=Path, required=True)
     p.add_argument("--spice", action="store_true")
     p.add_argument("--mesh", action="store_true")
+    p.add_argument("--rfq", type=Path, help="Create a new quote-only ZIP for A and W from this review")
     a = p.parse_args()
     a.review.mkdir(exist_ok=True)
     print(verify(a.review, a.spice, a.mesh)["status"])
+    if a.rfq:
+        c37_shop.rfq(a.review, a.rfq)

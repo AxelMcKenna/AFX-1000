@@ -1,20 +1,29 @@
-# AFX-1000C · C37 insert and C37C power board
+# AFX-1000C · C37 insert and C37C S2 power board
 
-**Hold fabrication and powered use.** Use the C37 stereo and C37C power boards together. The new Omron H1 bypass relay cuts coil dissipation from 500 mW to 150 mW nominal. Three resistor changes lower the sustained overload threshold without adding wiring, placements or firmware. The revised limit is **125 mA at the insert**. Require the [C37C trip screen](#c37c-trip-screen) for each assembly. Prove normal operation with the actual mixer and all relays engaged.
+**Hold fabrication and powered use.** Use the C37 stereo and C37C S2 power boards together. The new Omron H1 bypass relay cuts coil dissipation from 500 mW to 150 mW nominal. Three resistor changes lower the sustained overload threshold without adding wiring, placements or firmware. The revised limit is **125 mA at the insert**. Require the [C37C trip screen](#c37c-trip-screen) for each assembly. Prove normal operation with the actual mixer and all relays engaged.
 
 [Release checklist](TEST.md) · [Offline locator](assembly.html) · [21-wire checklist](wiring.html) · [Harness test](harness.html) · [All references](manifest.csv) · [Order lots](orders.csv) · [Quote request](service.md)
 
-## Five changes to check before assembly
+## Six changes to check before assembly
 
 | Location | Required part | Identification |
 | --- | --- | --- |
 | A.K1 | [Omron G5V-2-H1 DC5](https://www.lcsc.com/product-detail/C28066.html) | Check the **H1** marking and 166.7 Ω winding before soldering. The old relay also fits. Use the [inspection card](relay-check.html). |
-| W.R39 | [Vishay WSL0805R0400FEA](https://www.lcsc.com/product-detail/C4203251.html) | 40 mΩ, 1%. Match **C37C POWER** and its stencil using the [inspection card](shunt-check.html). |
+| W.J1 | GCT USB4125-GF-A-0190 | 1.90 mm stakes. Reflow the six contacts and solder four grounded tabs separately. Use the [S2 process](service.md#usb-c-inspection). |
+| W.R39 | [Vishay WSL0805R0400FEA](https://www.lcsc.com/product-detail/C4203251.html) | 40 mΩ, 1%. Match **C37C POWER S2** and its stencil using the [inspection card](shunt-check.html). |
 | W.R40 | 180 kΩ, 1% | Same C22827 lot as W.R27. Keep R28 at 124 kΩ. |
 | W.R41 | 3.30 kΩ, 0.1% | Same C309653 lot as A.R52. |
 | W.R42 | 6.19 kΩ, 0.1% | Same C861530 lot as A.R63. |
 
-**Discard earlier W fabrication files from this build.** C35 through the first C37 power board used oversized shunt lands. C37C keeps the corrected C37B pads and routing. The divider and legend have changed. Reject the old 4.99 kΩ and 10 kΩ combination. The [board checks](checks.json) compare all 140 insert and 107 power placements, track the five substitutions above and check the corrected pin 1 coordinate for R39. The C34 insert copper, paste, masks, outline and drills carry over. Compared with C36, W keeps its back layers, outline and drills. The front copper, mask, paste and legend change. No wire, firmware or audio path changes are needed for C37C.
+**Discard earlier W fabrication files from this build.** C35 through the first C37 power board used oversized shunt lands. C37C keeps the corrected C37B pads and routing. The divider and legend have changed. Reject the old 4.99 kΩ and 10 kΩ combination. The [board checks](checks.json) compare all 140 insert and 107 power placements, track the six substitutions above and check the corrected pin 1 coordinate for R39. The C34 insert copper, paste, masks, outline and drills carry over. Compared with C36, W keeps its back layers, outline and drills. The front copper, mask, paste and legend change. No wire, firmware or audio path changes are needed for C37C.
+
+### Assembly data
+
+Use the [shop brief](service.md) with the [power BOM](shop/power-bom.csv), [power positions](shop/power-positions.csv), [insert BOM](shop/insert-bom.csv), [insert positions](shop/insert-positions.csv), [non-SMT operations](shop/non-smt.csv) and [ten shared purchases](shop/shared-lots.csv). The positions are KiCad origins with a marked pad for orientation review. A uses the upper left and negative Y coordinates. W uses the lower left and positive Y coordinates. The panel is a separate factory job. The verifier compares all 440 markers to copper and checks 1,202 stencil flashes. Supplier pick centres, rotation conventions and stencil process still need approval.
+
+The [S2 USB footprint](power/RMX_C12.pretty/USB4125_GF_A_0190_HandShell.kicad_mod) adapts the KiCad 9 library USB_C_Receptacle_GCT_USB4125-xx-x-0190_6P_TopMnt_Horizontal by KiCad Libraries contributors. It renames the part, updates its description and removes F.Paste from four S1 tabs. The modified footprint retains [CC BY-SA 4.0 with the KiCad library exception](https://www.kicad.org/libraries/license/).
+
+The [tray check](fit.json) sweeps the S2 board and all 26 underside joints through insertion and seating. At each USB stake, the model has 4.0 mm under the PCB. Limiting the complete joint to 2.5 mm leaves **1.5 mm to the printed floor**. Nominal tab projection is 0.30 mm before solder. Check actual joints, tray flatness, board seating and USB retention on the first build.
 
 ## Try the rear switch before ordering boards
 
@@ -27,7 +36,7 @@ The [five-piece fit trial](../c36/mechanical/README.md) uses one loose switch an
 | Board | Source | Assembly |
 | --- | --- | --- |
 | A · C37 stereo | [PCB](audio/insert.kicad_pcb) · [Schematic](audio/insert.kicad_sch) · [BOM](audio/bom.csv) | 100 × 100 mm. Fit **TI SN74LVC1G17DBVR** at A.U35 and **SN74AUP1G17DBVR** at A.U38. Verify the DBV reel. Pin 1 is isolated, upper left at X 66.8625, Y 63.050 mm for U35 and X 70.1625, Y 67.150 mm for U38 from the top left. |
-| W · C37C power | [PCB](power/power.kicad_pcb) · [Schematic](power/power.kicad_sch) · [BOM](power/bom.csv) · [Service scope](service.md) | 94 × 58 mm. Request 100 shop placements and inspection of U1 and U4. Keep the latch-off suffix at W.U15. **Unplug W.J1 before service. SW1 leaves circuitry live.** |
+| W · C37C S2 power | [PCB](power/power.kicad_pcb) · [Schematic](power/power.kicad_sch) · [BOM](power/bom.csv) · [Service scope](service.md) | 94 × 58 mm. Request 100 shop placements and inspection of U1 and U4. Keep the latch-off suffix at W.U15. **Unplug W.J1 before service. SW1 leaves circuitry live.** |
 | P · C21 panel | [PCB](../c21/controller/panel.kicad_pcb) · [Factory list](../c21/controller/assembly-bom.csv) · [Placement](../c21/controller/positions.csv) | 326 × 149 mm. Use 163 factory placements including the touch chip and swing lever sensor. |
 
 Keep all three boards at two layers, 1.6 mm FR-4 and 1 oz copper. Retain the [C20 tray and jack keys](../c20/README.md), [21 connections](../c33/wires.csv), four removable lid plugs, Seed3 65 MB and the [C15 cold hold](../c15/firmware/Timing.h). Select **PROFILE=c33** for the controller. Verify the [application checksum](../c33/firmware/build-check.json) and inspect both relay channels independently.
@@ -37,11 +46,11 @@ Keep all three boards at two layers, 1.6 mm FR-4 and 1 oz copper. Retain the [C2
 1. Open the locator locally, select the board and search by reference. The [manifest](manifest.csv) joins all 440 board references to the [order](orders.csv). A, W and P distinguish repeated names. The eight P electrodes are copper. Count shared A/W lots once and keep the two-panel factory buy separate.
 2. Have the shop review [100 front placements](service.csv), USB shell tabs and hidden-joint inspection on W. Obtain a second price for the skilled insert work. Leave W.A1, C7, C8, J3, J4, J24 and SW1 for final assembly. Use direct 22 AWG tails at W.J4 despite the connector footprint. Verify the nine A tail interfaces against the wiring and jack drawings. C2337 covers five 40-position strips including stock for the Seed and tails.
 3. Check [loose harnesses](TEST.md#loose-harness-acceptance) against the [wiring table](../c33/wires.csv) before fitting the cable capacitor or soldering to a board. Check orientation from the specified side. The [supply](probes.svg), [protection](protection.svg), [relay](relay.svg), [gate](gates.svg), [current monitor](monitor.svg) and [feedback](feedback.svg) maps identify measurement points. **SW1 leaves parts of W live. Unplug W.J1 to isolate.**
-4. The [110 LCSC lots](sourcing.csv) and [three Mouser lots](distributor.csv) cover 255 references. Checks match all 163 factory references to the panel assembly BOM and compare 182 resistor and capacitor placements with package or radial dimensions, values and specified electrical requirements. Confirm component drawings and biased capacitance independently. A.C22–27 require 0603 X7R. A.C502 is a Panasonic KS candidate subject to leakage testing. Order estimates include ten 47 µF parts for selection. Two must meet the 0.30 µA output limit. Yield remains unknown.
+4. The [109 LCSC lots](sourcing.csv) and [three Mouser lots and one element14 lot](distributor.csv) cover 255 references. Checks match all 163 factory references to the panel assembly BOM and compare 182 resistor and capacitor placements with package or radial dimensions, values and specified electrical requirements. Confirm component drawings and biased capacitance independently. A.C22–27 require 0603 X7R. A.C502 is a Panasonic KS candidate subject to leakage testing. Order estimates include ten 47 µF parts for selection. Two must meet the 0.30 µA output limit. Yield remains unknown.
 
 ## One DIY unit delivered to New Zealand
 
-**NZ$839.91** includes 15% GST, minimum buys, five of each PCB, two factory-populated panels, filament and NZ$179.48 delivery allowances. Printing access is free. The NZ$650 target is flexible. The [calculation](cost-check.json) uses NZ$1.856944 per US dollar. NZ$333.20 is provisional, including freight. A 10% rise in allowances gives NZ$873.23. Owner tools and labour are assumed. Paid W and A assembly and X-ray are extra. If service includes the W stencil, start at NZ$833.50 plus service and any additional delivery.
+**NZ$868.87** includes 15% GST, minimum buys, five of each PCB, two factory-populated panels, filament and NZ$209.38 delivery allowances. Printing access is free. The NZ$650 target is flexible. The [calculation](cost-check.json) uses NZ$1.856944 per US dollar. NZ$363.10 is provisional, including freight. A 10% rise in allowances gives NZ$905.18. Owner tools and labour are assumed. Paid W and A assembly and X-ray are extra. If service includes the W stencil, start at NZ$862.46 plus service and any additional delivery.
 
 The H1 relay adds NZ$0.17 over C36. The distributor listed 3,182 at US$1.6039 each with a one-piece minimum. R40, R41 and R42 use existing purchases. The three [capacitor lots](reservoirs.md) cost NZ$4.19. The TI listings for [U16](https://www.ti.com/product/INA190/part-details/INA190A4IDCKR) and [U17](https://www.ti.com/product/TLV9021/part-details/TLV9021DCKR) contribute NZ$3.46 combined. Ten 40 mΩ shunts for selection cost NZ$12.49. The listing showed 104 available, one minimum at US$0.7332 and ten at US$0.5849 each. Ten instead of three adds NZ$7.79 to the C37B estimate. The previous 39 mΩ variant was unavailable in small quantities at the suppliers checked. Verify order code, minimums and screening yield. The other six monitor parts share existing lots. Include any extra freight and shop testing in the quote.
 
@@ -53,7 +62,9 @@ The [NZ cut tape snapshot](distributor.csv) records one piece each, with supplie
 | W.R6 | CRCW25128R20FKEGHP | 2.55 | 8.2 Ω, pulse-rated HP suffix. The supplier SKU ends in H. Verify the full manufacturer code. |
 | W.R14 | RT0805BRD0793K1L | 0.26 | 93.1 kΩ, 0.1%, 25 ppm/°C. Require ≤0.2% total over life. |
 
-These parts and W.R39 replace NZ$28.07 of allowances with NZ$17.46 of listed parts. A separate **NZ$30 Mouser delivery allowance** raises the estimate by NZ$19.39 against the original C37 budget. Check actual shipping, taxes and component loss. If a single supplier covers all three cut tape parts at these prices with no incremental shipping, the estimate falls to NZ$809.91. Stock and price observations are snapshots, without a checkout or reservation.
+The three Mouser parts and W.R39 replace NZ$28.07 of allowances with NZ$17.46 of listed parts. A separate **NZ$30 Mouser delivery allowance** raises the estimate by NZ$19.39 against the original C37 budget. Check actual shipping, taxes and component loss. If another parcel covers all three Mouser parts at these prices with no incremental shipping, the estimate falls to NZ$838.87. Stock and price observations are snapshots, without a checkout or reservation.
+
+For W.J1, [element14 NZ 3777661](https://nz.element14.com/gct-global-connector-technology/usb4125-gf-a-0190/usb-conn-type-c-r-a-rcpt-6pos/dp/3777661) listed the longer connector singly at NZ$1.12 before GST. The model replaces the NZ$2.23 short version with NZ$1.29 and adds [NZ$26 standard freight before GST](https://nz.element14.com/help/delivery-information). The net increase is NZ$28.96. Combining this part with an existing delivery at the same unit price would save NZ$29.90. Check warehouse, freight and tray clearance before committing.
 
 W.U5 alone costs NZ$66.27 in the model. Keep the industrial grade. [element14 NZ 4023698](https://nz.element14.com/analog-devices/ltc6994is6-1-trmpbf/delay-block-1-timer-tsot-23/dp/4023698) showed NZ$12.35 before GST for the industrial non-automotive version but no stock in the search results. LTFCV also appears on commercial parts. Check the reel code and review any substitution. Seek a traceable quote for the same [ADI rising-edge timer](https://www.analog.com/media/en/technical-documentation/data-sheets/699412fb.pdf). The LCSC listings showed eight W.U5 timers, six W.R7 resistors and exactly one minimum buy for the 36.5 kΩ lot. [Mouser also listed W.R7](https://nz.mouser.com/en/ProductDetail/Vishay/CRCW25126R80FKEGHP?qs=h6fGum7Wt975C9uSA%252BSP2g%3D%3D) at NZ$1.47 before GST if the LCSC stock runs out. No stock is reserved. Confirm A.D24 STPS2L40AF, W.R6 CRCW25128R20FKEGHP, W.R14 93.1 kΩ precision, the capacitor selections, leads, factory stock and all freight before relying on the figure. Complete a copy of the [quote sheet](quote.csv) with evidence. Keep W.U15 TPS2553DBVR-1 separate from W.U2 TPS2553DBVR.
 
@@ -181,11 +192,14 @@ Run from the model directory with the repository on PYTHONPATH, KiCad 9, its sys
 
 ```sh
 python3 c37/screen.py --test
-python3 verify_c37.py --review /tmp/c37-review
+python3 verify_c37.py --review /tmp/c37-review --rfq /tmp/C37C-S2-RFQ.zip
 cmp c37/checks.json /tmp/c37-review/checks.json
+python3 c37_shop_test.py /tmp/c37-review
 python3 c37/quote.py /path/to/completed-quote.csv
 ```
 
-For the separate mechanical audit install OpenSCAD, trimesh, manifold3d and NumPy. Run `python3 c36_switch.py` to re-export the prints into a temporary directory, compare volumes and repeat the insertion checks. Run `python3 c36_switch_guide.py` to regenerate the guide.
+Use a fresh review directory and a new ZIP filename. The optional `--rfq` export contains the W and A quote files and a SHA-256 manifest. The handoff test injects nine faults into temporary copies, including a duplicate aperture and incorrect placement data.
+
+For the separate mechanical audit install OpenSCAD, trimesh, manifold3d and NumPy. Run `python3 c36_switch.py --s2` to re-export the prints into a temporary directory, compare volumes and repeat the insertion checks. Run `python3 c36_switch_guide.py` to regenerate the guide.
 
 The output is for review and quotes only. See the [release record](TEST.md).

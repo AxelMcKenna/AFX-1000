@@ -46,7 +46,52 @@ def shunt_lands():
     assert k.ToMM(fitted.GetPosition()) == (46, 41.2)
 
 
+def usb_lands():
+    """GCT USB4125 layout in component view. Tabs are hand soldered after reflow."""
+    pcb = k.LoadBoard(str(design.POWER / "power.kicad_pcb"))
+    fitted = pcb.FindFootprintByReference("J1")
+    lib = k.FootprintLoad(str(design.POWER / "RMX_C12.pretty"), "USB4125_GF_A_0190_HandShell")
+    assert k.ToMM(pcb.GetDesignSettings().GetBoardThickness()) == 1.6
+    assert fitted.GetValue() == "USB4125-GF-A-0190" and fitted.GetLayerName() == "F.Cu"
+    assert k.ToMM(fitted.GetPosition()) == (23.5, 3.4)
+    assert abs(fitted.GetOrientationDegrees()) == 180
+    lib.SetOrientationDegrees(180)
+    contacts = {
+        "A12": (-2.75, 0.8, "GND"),
+        "A9": (-1.52, 0.76, "USB5"),
+        "B5": (-0.5, 0.7, "CC2"),
+        "A5": (0.5, 0.7, "CC1"),
+        "B9": (1.52, 0.76, "USB5"),
+        "B12": (2.75, 0.8, "GND"),
+    }
+    for fp in (lib, fitted):
+        stakes = {(x, y) for x in (-4.32, 4.32) for y in (-0.8, 3)}
+        seen = set()
+        for p in fp.Pads():
+            pin = p.GetNumber()
+            position = k.ToMM(p.GetPosition() - fp.GetPosition())
+            assert p.IsOnLayer(k.F_Cu) and p.IsOnLayer(k.F_Mask) and not p.IsOnLayer(k.B_Paste)
+            if pin == "S1":
+                stakes.remove(position)
+                assert k.ToMM(p.GetSize()) == (1.1, 1.7)
+                assert k.ToMM(p.GetDrillSize()) == (0.6, 1.2)
+                assert p.GetDrillShape() == k.PAD_DRILL_SHAPE_OBLONG
+                assert p.GetAttribute() == k.PAD_ATTRIB_PTH
+                assert not p.IsOnLayer(k.F_Paste) and p.IsOnLayer(k.B_Cu) and p.IsOnLayer(k.B_Mask)
+                net = "GND"
+            else:
+                x, width, net = contacts[pin]
+                assert pin not in seen and position == (x, 3.08)
+                assert k.ToMM(p.GetSize()) == (width, 1.2)
+                assert p.GetAttribute() == k.PAD_ATTRIB_SMD and p.IsOnLayer(k.F_Paste)
+                seen.add(pin)
+            if fp is fitted:
+                assert p.GetNetname() == "/" + net
+        assert not stakes and seen == contacts.keys()
+
+
 if __name__ == "__main__":
+    usb_lands()
     shunt_lands()
     relay_lands()
     with tempfile.TemporaryDirectory() as tmp:

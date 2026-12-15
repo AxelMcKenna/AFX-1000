@@ -17,7 +17,12 @@ AUDIO = ROOT / "audio"
 POWER = ROOT / "power"
 OLD = c36_design.POWER
 
+USB = "USB4125_GF_A_0190_HandShell"
 VALUES = {
+    "J1": (
+        "USB4125-GF-A-0190",
+        "S2. Reflow six contacts. Solder all four 1.90 mm shell stakes to ground separately. Captive 5.1 V 3 A adapter only. No PD or service data.",
+    ),
     "R39": ("0.040R 1%", "Vishay WSL0805R0400FEA. Screen mounted transfer, 39.70 to 40.50 mOhm."),
     "R40": ("180k 1%", "C37 filter. Use W.R27 lot. Include drift and leakage."),
     "R41": ("3.3k 0.1%", "C37C upper divider. Same loose lot as A.R52."),
@@ -30,7 +35,7 @@ def stereo():
     for p in parts:
         if p["ref"] == "K1":
             assert p["part"] == "G5V-2 DC5"
-            p.update(part="G5V-2-H1 DC5", note="High sensitivity, 166.7 ohm coil. C37C power only.")
+            p.update(part="G5V-2-H1 DC5", note="High sensitivity, 166.7 ohm coil. C37C S2 power only.")
         if p.get("source") == "See c34/orders.csv":
             p["source"] = "See c37/orders.csv"
     return parts
@@ -45,6 +50,8 @@ def insert():
 def contract():
     parts = c36_design.contract()
     for p in parts:
+        if p["ref"] == "J1":
+            p["footprint"] = "RMX_C12:" + USB
         if p["ref"] == "R39":
             p["footprint"] = "RMX_C12:WSL0805_40m"
         if p["ref"] in VALUES:
@@ -75,7 +82,7 @@ def refill(path):
 
 
 def pcb():
-    text = (OLD / "power.kicad_pcb").read_text().replace('"C36 POWER"', '"C37C POWER"')
+    text = (OLD / "power.kicad_pcb").read_text().replace('"C36 POWER"', '"C37C POWER S2"')
     for item in c36_design.contract():
         ref = item["ref"]
         if ref in VALUES:
@@ -85,6 +92,16 @@ def pcb():
             assert prior in tail.split('(property "Datasheet"')[0]
             tail = tail.replace(prior, marker + VALUES[ref][0] + '"', 1)
             text = head + f'(property "Reference" "{ref}"' + tail
+    # The stock library pastes all four plated slots. S2 reflows only the
+    # surface contacts and uses a separate solder operation for the stakes.
+    old_usb = "USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal"
+    assert text.count("Connector_USB:" + old_usb) == 1
+    text = text.replace("Connector_USB:" + old_usb, "RMX_C12:" + USB)
+    text = text.replace(old_usb + ".step", old_usb.replace("-x_6P", "-x-0190_6P") + ".step")
+    text = text.replace("1mm stake:", "1.9mm stake, no shell paste:")
+    slots = '(layers "*.Cu" "*.Mask" "F.Paste")'
+    assert text.count(slots) == 4
+    text = text.replace(slots, '(layers "*.Cu" "*.Mask")')
     # Bring the main feed inside pad 1. Keep the two 0.24 mm sense entry points separate.
     for old, new in [
         ("(end 44.7 39.2)", "(end 44.96 38.94)"),
@@ -112,7 +129,7 @@ def build():
         "insert",
         stereo(),
         [
-            (20.32, 17.78, "AFX-1000C C37 / H1 INSERT WITH C37C POWER AND C21 PANEL / REVIEW ONLY"),
+            (20.32, 17.78, "AFX-1000C C37 / H1 INSERT WITH C37C POWER S2 AND C21 PANEL / REVIEW ONLY"),
             (20.32, 25.4, "C33 FIRMWARE / U35 TO Q1 / U38 TO R73 AND D28 / DO NOT JOIN OUTPUTS"),
         ],
         page=(1020, 1750),
@@ -142,7 +159,7 @@ def build():
         "power",
         contract(),
         [
-            (20.32, 17.78, "AFX-1000C C37C POWER / ENGINEERING HOLD / 5.1 V SEALED SUPPLY ONLY"),
+            (20.32, 17.78, "AFX-1000C C37C POWER S2 / ENGINEERING HOLD / 5.1 V SEALED SUPPLY ONLY"),
             (20.32, 25.4, "W.J4 DIRECT TAILS / NO HEADER / J3 FOR INSERT ONLY"),
             (20.32, 482.6, "REG5 / U4 PIN 6 VIA R30 / FORCED PWM / R15 1.30k"),
             (20.32, 675.64, "U5 CODE 6 / U6 CLEAR_N = !ARMED OR FAULT_N / U7 ADJUSTABLE RESET"),

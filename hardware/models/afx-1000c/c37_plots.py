@@ -1,4 +1,4 @@
-"""Check the C37B power Gerbers against the routed C36 board, KiCad 9 metric format."""
+"""Check the C37C S2 power Gerbers against the routed C36 board, KiCad 9 metric format."""
 
 import re
 from zipfile import ZipFile
@@ -47,6 +47,24 @@ def revised(plot, copper):
     return plot
 
 
+def hand_solder_slots(plot):
+    """Remove exactly the old J1 tab flashes, then close the D-code gap."""
+    for token in (
+        "%ADD35O,1.100000X1.700000*%\n",
+        "D35*\nX27820000Y51600000D03*\nX27820000Y55400000D03*\n"
+        "X19180000Y51600000D03*\nX19180000Y55400000D03*\n",
+    ):
+        assert plot.count(token) == 1
+        plot = plot.replace(token, "")
+
+    def renumber(match):
+        code = int(match[2])
+        assert code != 35
+        return match[1] + str(code - 1) if code > 35 else match[0]
+
+    return re.sub(r"(?m)^(%ADD|D)(\d+)", renumber, plot)
+
+
 def check(old, out):
     filename = "power-plots-REVIEW.zip"
     same = []
@@ -82,6 +100,8 @@ def check(old, out):
                     outside = delta.difference(box(43, 15, 49, 21)).area
                     assert outside < 1e-5 and 2.31 < delta.area < 2.32
                 before = revised(before, copper)
+                if n == "power-F_Paste.gbr":
+                    before = hand_solder_slots(before)
                 changed.append(n)
             else:
                 same.append(n)
@@ -89,7 +109,9 @@ def check(old, out):
     assert len(same) == 6 and len(changed) == 3
     return dict(
         unchanged=same,
-        shunt_changes=changed,
+        front_changes=changed,
+        J1_contact_flashes=6,
+        J1_shell_flashes=0,
         land_mm=[1.02, 1.27],
         gap_mm=0.5,
         refill_difference_mm2=round(delta.area, 5),

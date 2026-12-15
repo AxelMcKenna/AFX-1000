@@ -83,18 +83,34 @@ def model_matches(ref, part, lot):
 
 
 def nz_cut_tape(root, parts, by_ref, order):
-    """NZD list prices exclude GST. NZD order lines include GST. One parcel."""
-    required = {"W.R6": "CRCW25128R20FKEGHP", "W.R14": "RT0805BRD0793K1L", "A.D24": "STPS2L40AF"}
+    """NZD list prices exclude GST. NZD order lines include GST. Mouser and element14 parcels."""
+    required = {
+        "W.J1": "USB4125-GF-A-0190",
+        "W.R6": "CRCW25128R20FKEGHP",
+        "W.R14": "RT0805BRD0793K1L",
+        "A.D24": "STPS2L40AF",
+    }
     checked = 0
     for lot in rows(root / "distributor.csv"):
         key = lot["placements"]
         assert key not in by_ref and required.pop(key) == lot["model"]
-        assert lot["sku"].split("-", 1)[1] in lot["model"]
-        assert (
-            lot["url"].startswith("https://nz.mouser.com/en/ProductDetail/") and lot["model"] in lot["url"]
-        )
+        if key == "W.J1":
+            assert (
+                lot["sku"] == "3777661"
+                and lot["url"].startswith("https://nz.element14.com/")
+                and lot["url"].endswith("/3777661")
+            )
+            assert parts[key]["Footprint"] == "RMX_C12:USB4125_GF_A_0190_HandShell"
+        else:
+            assert lot["sku"].split("-", 1)[1] in lot["model"]
+            assert (
+                lot["url"].startswith("https://nz.mouser.com/en/ProductDetail/")
+                and lot["model"] in lot["url"]
+            )
         assert int(lot["minimum_qty"]) == int(lot["buy_qty"]) == 1 <= int(lot["stock_seen"])
-        if key == "A.D24":
+        if key == "W.J1":
+            model_matches(key, parts[key], lot)
+        elif key == "A.D24":
             model_matches(key, parts[key], lot)
             assert parts[key]["Footprint"] == "RMX_C13:STPS2L40AF" and lot["package"] == "SMA Flat"
         else:
@@ -130,6 +146,20 @@ def nz_cut_tape(root, parts, by_ref, order):
             placements="",
         )
     )
+    freight = cents(D("26") * TAX)
+    order.append(
+        dict(
+            group="Delivery",
+            order="element14 NZ standard delivery for W.J1",
+            paid_qty=1,
+            currency="NZD",
+            unit=freight,
+            basis="allowance",
+            nzd_incl_gst=freight,
+            source="https://nz.element14.com/help/delivery-information",
+            placements="",
+        )
+    )
     return checked
 
 
@@ -140,7 +170,7 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
         assert rows(root / name) == [{k: str(v) for k, v in r.items()} for r in records], name
 
     h1 = power_revision == "C37"
-    power_label = "C37C" if h1 else power_revision
+    power_label = "C37C S2" if h1 else power_revision
     insert_revision = "C37" if h1 else "C34"
     parts = {
         label + "." + p["Reference"]: p
@@ -154,12 +184,15 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
     shop = {"W." + r["ref"] for r in rows((root if monitor else ROOT) / "service.csv")}
     old = rows(BEFORE / "orders.csv")
     lots = rows(root / "sourcing.csv")
-    assert len({l["sku"] for l in lots}) == len(lots) == (110 if h1 else 109 if inline_sku else 106)
+    assert len({l["sku"] for l in lots}) == len(lots) == (109 if inline_sku else 106)
     by_ref = {}
     if h1:
         (relay,) = [r for r in old if r["placements"] == "A.K1"]
         assert relay["source"] == LCSC + "C27269.html"
         old.remove(relay)
+        (jack,) = [r for r in old if r["placements"] == "W.J1"]
+        assert jack["source"] == LCSC + "C3151650.html"
+        old.remove(jack)
     prior = {r["source"]: r for r in old if r["source"].startswith(LCSC)}
     assert prior.keys() <= {l["url"] for l in lots}
     order = []
@@ -391,18 +424,18 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
         if h1:
             if r["group"] == "Power":
                 r["include"] += (
-                    " Screen W.R39 installed at 39.70 to 40.50 mOhm. Use R41 3.30k and R42 6.19k at 0.1%."
+                    " Use USB4125-GF-A-0190 and S2 stencil at J1. Screen W.R39 installed at 39.70 to 40.50 mOhm. Use R41 3.30k and R42 6.19k at 0.1%."
                 )
             r["include"] = (
                 r["include"]
                 .replace("and the unpriced R6 and R14.", "and the Mouser cut tape for R6 and R14.")
-                .replace("TI, loose components", "TI, Mouser, loose components")
+                .replace("TI, loose components", "TI, Mouser, element14, loose components")
             )
     table("quote.csv", q)
     return dict(
         estimated_nzd=info["total"],
         allowances_nzd=info["allowances"],
-        loose_lots=len(lots) + (3 if h1 else 0),
+        loose_lots=len(lots) + (4 if h1 else 0),
         loose_refs=len(by_ref),
         passives_checked=checked,
         manifest=len(manifest),
