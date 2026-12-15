@@ -25,6 +25,7 @@ parser.add_argument("--c29", action="store_true")
 parser.add_argument("--c31", action="store_true")
 parser.add_argument("--c32", action="store_true")
 parser.add_argument("--c34", action="store_true")
+parser.add_argument("--contact", action="store_true")
 parser.add_argument("--c37", action="store_true")
 parser.add_argument("--c35", action="store_true")
 parser.add_argument("--logic34", action="store_true")
@@ -72,7 +73,10 @@ board = k.LoadBoard(str(ROOT / (BOARDS[board_id] + ".kicad_pcb")))
 assert __debug__ and board.GetCopperLayerCount() == 2
 layers = [0, 2]
 pitch = args.pitch
-assert pitch in ((8, 10) if net == "GND" else (20, 22))
+if args.contact:
+    assert args.c37 and net in ("LIMITED5", "INSERT5") and pitch in (20, 22, 40, 60)
+else:
+    assert pitch in ((8, 10) if net == "GND" else (20, 22))
 # Crop to occupied extents before rasterisation. Filled ground spans the whole board.
 boxes = [
     t.GetBoundingBox() for t in list(board.GetTracks()) + list(board.GetPads()) if t.GetNetname() == name
@@ -175,6 +179,11 @@ ref = pins[reference]
 live = components == components[ref]
 isolated = [pin for pin, loc in pins.items() if not live[loc]]
 assert not isolated, isolated
+if args.contact:
+    from c37_contact import solve
+
+    print(json.dumps(solve(net, mask, pitch, x0, y0, mat, components, pins)))
+    raise SystemExit(0)
 # Ground the reference by removing its row and column after collecting the diagonal.
 live[ref] = False
 mat = mat + mat.T

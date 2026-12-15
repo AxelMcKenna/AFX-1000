@@ -13,16 +13,19 @@ from c17_design import write
 ROOT = Path(__file__).resolve().parent / "c37"
 
 
-def bounds():
+def bounds(screened=False):
     edges = []
-    for s, r in [(-1, 0.0415), (1, 0.038)]:
-        ref = 2.5 * (1 + s * 0.0025) / (1 + 0.499 * (1 - s * 0.002) / (1 + s * 0.002))
+    shunts = (0.04050, 0.03970) if screened else (0.0415, 0.038)
+    ratio = 3300 / 6190 if screened else 0.499
+    for s, r in zip((-1, 1), shunts, strict=True):
+        ref = 2.5 * (1 + s * 0.0025) / (1 + ratio * (1 - s * 0.002) / (1 + s * 0.002))
         edges.append(((ref + s * 0.012) / (200 * (1 - s * 0.0035)) + s * 50e-6) / r)
-    assert 0.1968 < edges[0] < edges[1] < 0.224
+    assert 0.1968 < edges[0] < edges[1] < (0.210 if screened else 0.224)
     short, long = 0.180 * 0.080 * 0.985, 0.180 * 0.120 * 1.015
     assert 0.01418 < short < long < 0.02193
     peak = 0.456 - (0.456 - 0.12503) * math.exp(-0.003 / short)
-    assert peak < edges[0] and 4.75 / 22 < edges[1] < 4.75 / 20
+    assert peak < edges[0] and edges[1] < 4.75 / 20
+    assert (edges[1] < 4.75 / 22.5) == screened
     return dict(
         trip_mA=[round(x * 1000, 4) for x in edges],
         margin_mA=round(1000 * (edges[0] - 0.12503), 4),
@@ -45,7 +48,12 @@ def settings():
             yield "C37", mode, v, c, 0.420, edge
 
 
-def deck(rev, mode, v, uf, d, corner):
+def inputs(screened):
+    for rev, *args in settings():
+        yield ("C37C" if screened and rev == "C37" else rev), *args
+
+
+def deck(rev, mode, v, uf, d, corner, *, screened=False):
     parent = {
         "hot_20": "remote_20",
         "cross_hot_20": "remote_20",
@@ -54,7 +62,7 @@ def deck(rev, mode, v, uf, d, corner):
         "cross_22": "remote_20",
         "prior_full": "full",
     }.get(mode, mode)
-    s = c36_fault.deck(rev, parent, v, uf, d, corner)
+    s = c36_fault.deck("C37" if rev == "C37C" else rev, parent, v, uf, d, corner)
     if mode in ("full", "cross_full"):
         assert ".125+.085" in s
         s = s.replace(".125+.085", ".025+.100")
@@ -68,7 +76,7 @@ def deck(rev, mode, v, uf, d, corner):
         assert "/20.32" in s
         s = s.replace("/20.32", "/20.50")
     early = (corner == "early") != mode.startswith("cross_")
-    trip = 1.0 if rev == "open_monitor" else 0.1968 if early else 0.224
+    trip = 1.0 if rev == "open_monitor" else 0.1968 if early else 0.210 if screened else 0.224
     tau = 0.01418 if early else 0.02193
     assert "R40 isa avg 124k" in s
     return (
@@ -81,15 +89,17 @@ Rlag17"""
     )
 
 
-def simulate(args):
-    return c29_fault.run(args, deck)
+def simulate(args, *, screened=False):
+    from functools import partial
+
+    return c29_fault.run(args, partial(deck, screened=screened))
 
 
-def check(spice=False, save=False):
-    path = ROOT / "transient.csv"
+def check(spice=False, save=False, *, screened=False):
+    path = ROOT / ("screened.csv" if screened else "transient.csv")
     if spice:
         with ThreadPoolExecutor(4) as pool:
-            live = list(pool.map(simulate, settings()))
+            live = list(pool.map(lambda args: simulate(args, screened=screened), inputs(screened)))
         if save:
             write(path, live)
     with path.open() as f:
@@ -107,6 +117,8 @@ def check(spice=False, save=False):
         "excess_start": 4,
         "excess_cap": 4,
     }
+    if screened:
+        expected.update(remote_22=8, cross_22=8)
     stress = dict.fromkeys(expected, 0)
     times = {
         "run_15": [],
@@ -122,7 +134,7 @@ def check(spice=False, save=False):
         "run_18": [],
     }
     peaks = []
-    for i, (r, args) in enumerate(zip(rows, settings(), strict=True)):
+    for i, (r, args) in enumerate(zip(rows, inputs(screened), strict=True)):
         rev, mode, *_, edge = args
         assert tuple(r[k] for k in c29_fault.FIELDS) == tuple(map(str, args))
         v = {k: float(r[k]) for k in c29_fault.VALUES}
@@ -138,14 +150,19 @@ def check(spice=False, save=False):
             assert v["latched"] < 0.1 and v["final_insert"] > (
                 4.9 if mode in ("remote_22", "cross_22") else 5
             )
-        label = mode if rev == "C37" else rev
+        label = mode if rev in ("C37", "C37C") else rev
         if label in stress:
             stress[label] += int(killed)
             if label in ("brief_15", "remote_22", "cross_22", "prior_full", "old_full", "open_monitor"):
                 assert (
                     v["armed"] > 4
                     and v["steady"] > (4.95 if mode in ("remote_22", "cross_22") else 5)
-                    and (not killed or 0.510 < v["kill_at"] < 0.55)
+                    and (
+                        not killed
+                        or 0.510
+                        < v["kill_at"]
+                        < (0.570 if screened and mode in ("remote_22", "cross_22") else 0.55)
+                    )
                 )
         elif mode in (*c29_fault.HEALTHY, "full", "inrush", "cross_full", "cross_charge"):
             assert not killed and v["recovery"] > 5
@@ -175,7 +192,7 @@ def check(spice=False, save=False):
     assert stress == expected and (healthy, shutdown) == (80, 272)
     assert all(len(values) == 8 for values in times.values())
     results.update(
-        conditional=bounds(),
+        conditional=bounds(screened),
         counts=dict(normal=healthy, trip=shutdown, stress=len(rows) - healthy - shutdown),
         max_regulator_V=max(peaks),
         stress_trips_per_8=stress,
@@ -185,4 +202,4 @@ def check(spice=False, save=False):
 
 
 if __name__ == "__main__":
-    print(check(True, True))
+    print(check(True, True, screened=True))

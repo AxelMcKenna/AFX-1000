@@ -2,7 +2,7 @@
   "status": "HOLD for sequencing, injection current, relay, power, thermal, audio, fit and supplier evidence and independent review.",
   "assembly": {
     "insert": "C37",
-    "power": "C37B",
+    "power": "C37C",
     "panel": "C21",
     "firmware": "c33",
     "tray": "C20",
@@ -227,34 +227,75 @@
       "200": 88.9422,
       "290": 77.6922
     },
-    "max_steady_A": 1.61658,
-    "max_divider_ground_shift_mV": 0.56032,
-    "max_current_A": 1.934576,
-    "breaker_margin_mA": 317.7811,
-    "minimum_margin_mV": 48.7081,
+    "max_steady_A": 1.61668,
+    "max_divider_ground_shift_mV": 0.666535,
+    "max_current_A": 1.934676,
+    "breaker_margin_mA": 317.6808,
+    "minimum_margin_mV": 48.7015,
     "max_switched_path_mV": 7.03307,
-    "max_ground_difference_mV": 0.350683,
+    "max_ground_difference_mV": 0.350668,
     "pickup_mOhm": [
       0.628248,
       0.648969
     ]
   },
   "shunt": {
-    "component_mOhm": [
+    "solder_cases": 100,
+    "centred_mOhm": [
+      0.008495,
+      0.009465
+    ],
+    "added_mOhm": [
+      0.00025,
+      0.236976
+    ],
+    "path_mOhm": [
+      13.638206,
+      14.645609
+    ],
+    "unselected_estimate_mOhm": [
       39.52575,
-      40.47575
+      40.712726
     ],
-    "estimated_with_pickup_mOhm": [
-      40.154,
-      41.12472
+    "target_at_25C_mOhm": [
+      39.9,
+      40.1
     ],
-    "remaining_upper_mOhm": 0.37528,
+    "selected_estimate_mOhm": [
+      39.825187,
+      40.425188
+    ],
     "required_installed_mOhm": [
-      38,
-      41.5
-    ]
+      39.7,
+      40.5
+    ],
+    "required_trip_mA": [
+      196.8,
+      210
+    ],
+    "divider_candidates": 324,
+    "matching_ohm": [
+      [
+        3300.0,
+        6190.0
+      ]
+    ],
+    "corners": 128,
+    "sense_at_trip_uV": [
+      7983.499442,
+      8324.023856
+    ],
+    "C37B_same_transfer_trip_mA": [
+      201.683909,
+      214.36966
+    ],
+    "C37C_trip_mA": [
+      197.123443,
+      209.673145
+    ],
+    "nominal_at_40mOhm_mA": 203.833
   },
-  "fault": {
+  "broad_control": {
     "conditional": {
       "trip_mA": [
         196.8241,
@@ -332,6 +373,84 @@
       ]
     }
   },
+  "fault": {
+    "conditional": {
+      "trip_mA": [
+        197.1234,
+        209.6731
+      ],
+      "margin_mA": 72.0934,
+      "tau_ms": [
+        14.184,
+        21.924
+      ],
+      "from_charge_peak_mA": 188.125,
+      "at_4750mV_20ohm_crossing_ms": 47.009,
+      "conditional_sustained_W": 1.08401
+    },
+    "counts": {
+      "normal": 80,
+      "trip": 272,
+      "stress": 64
+    },
+    "max_regulator_V": 5.396961,
+    "stress_trips_per_8": {
+      "remote_22": 8,
+      "cross_22": 8,
+      "prior_full": 4,
+      "old_full": 8,
+      "brief_15": 0,
+      "open_monitor": 0,
+      "excess_start": 4,
+      "excess_cap": 4
+    },
+    "kill_ms": {
+      "run_15": [
+        7.622,
+        13.965
+      ],
+      "cold_15": [
+        37.1815,
+        167.962
+      ],
+      "remote_15": [
+        8.543,
+        15.725
+      ],
+      "remote_18": [
+        12.545,
+        23.946
+      ],
+      "cross_18": [
+        12.545,
+        23.946
+      ],
+      "remote_20": [
+        16.665,
+        33.506
+      ],
+      "cross_20": [
+        16.665,
+        33.506
+      ],
+      "hot_20": [
+        17.145,
+        34.686
+      ],
+      "cross_hot_20": [
+        17.145,
+        34.686
+      ],
+      "run_16": [
+        8.586,
+        15.904
+      ],
+      "run_18": [
+        11.004,
+        20.806
+      ]
+    }
+  },
   "screened_window": {
     "trip_mA": [
       196.8,
@@ -392,7 +511,7 @@
     }
   },
   "order": {
-    "estimated_nzd": 832.12,
+    "estimated_nzd": 839.91,
     "allowances_nzd": 333.2,
     "loose_lots": 113,
     "loose_refs": 255,

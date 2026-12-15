@@ -44,8 +44,8 @@ def generate(save=False, *, root=ROOT, revision="C36"):
         "C30926": "W.C36",
         "C49678": "W.C37 W.C38",
         ("C22827" if h1 else "C22788"): "W.R40",
-        ("C667000" if h1 else "C705772"): "W.R41",
-        "C309083": "W.R42",
+        ("C309653" if h1 else "C705772"): "W.R41",
+        ("C861530" if h1 else "C309083"): "W.R42",
     }
     for lot in lots:
         if h1 and lot["sku"] == "C27269":
@@ -76,8 +76,8 @@ def generate(save=False, *, root=ROOT, revision="C36"):
                 power="125mW",
                 minimum_qty="1",
                 stock_seen="104",
-                buy_qty="3",
-                usd_unit="0.7332",
+                buy_qty="10",
+                usd_unit="0.5849",
                 placements="W.R39",
                 url=c33_build.LCSC + "C4203251.html",
             )

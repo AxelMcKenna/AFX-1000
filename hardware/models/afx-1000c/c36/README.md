@@ -1,6 +1,6 @@
 # AFX-1000C · C36 build guide
 
-**Superseded power board.** The W.R39 land pattern is oversized. Hold the board and stencil. See the [corrected C37B supply with its matched C37 insert](../c37/README.md). Keep the earlier assembly files separate.
+**Superseded power board.** The W.R39 land pattern is oversized. Hold the board and stencil. See the [corrected C37C supply with its matched C37 insert](../c37/README.md). Keep the earlier assembly files separate.
 
 **Hold fabrication and powered use.** C36 changes four resistor specifications on W. It keeps the C34 stereo board, all three relays, controller, 21 wires and C33 firmware. The new limit is **210 mA sustained at the insert**. Prove it with both channels active before accepting the design. The model trips at the former 300 mA load. Do not mix power board revisions or use a C35 placement list.
 

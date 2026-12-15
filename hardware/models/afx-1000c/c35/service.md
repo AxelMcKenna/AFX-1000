@@ -1,6 +1,6 @@
 # C35 build · C35 power board assembly quote request
 
-**Superseded power board.** The W.R39 land pattern is oversized. Hold the board and stencil. See the [corrected C37B supply with its matched C37 insert](../c37/README.md). Keep the earlier assembly files separate.
+**Superseded power board.** The W.R39 land pattern is oversized. Hold the board and stencil. See the [corrected C37C supply with its matched C37 insert](../c37/README.md). Keep the earlier assembly files separate.
 
 **Quote and design review only. Hold fabrication and procurement.** Please price one inspected 94 × 58 mm C35 board and state the minimum billable quantity, currency, lead time and quote validity. Include all setup, parts minimums, spares, stencil, inspection, packing and freight to New Zealand. Identify GST and any excluded work. Separate the cost of board manufacture if included. Provide an option with customer-supplied parts and one with sourced parts where available.
 

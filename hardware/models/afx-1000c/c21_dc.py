@@ -314,7 +314,7 @@ def solve(
             "U15_to_J3_mV": shunt_drop + post["J3.1"],
         } if averaged else {}),
         **({"divider_ground_shift_mV": (
-            ground["W.U10.1"] + 0.301 / 1.301 * (ground["W.R42.2"] - ground["W.U10.1"])
+            ground["W.U10.1"] + data["W"].get("divider_fraction", 0.301 / 1.301) * (ground["W.R42.2"] - ground["W.U10.1"])
             - ground["W.U16.2"]
         )} if "divider_A" in data["W"] else {}),
         **({"ov_sense_error_mV": error} if retained else {}),

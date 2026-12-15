@@ -1,19 +1,20 @@
-# AFX-1000C · C37 insert and C37B power board
+# AFX-1000C · C37 insert and C37C power board
 
-**Hold fabrication and powered use.** Use the C37 stereo and C37B power boards together. The new Omron H1 bypass relay cuts coil dissipation from 500 mW to 150 mW nominal. Two resistor changes lower the sustained overload threshold without adding wiring, placements or firmware. The revised limit is **125 mA at the insert**. Require the [C37B trip screen](#c37b-trip-screen) for each assembly. Prove normal operation with the actual mixer and all relays engaged.
+**Hold fabrication and powered use.** Use the C37 stereo and C37C power boards together. The new Omron H1 bypass relay cuts coil dissipation from 500 mW to 150 mW nominal. Three resistor changes lower the sustained overload threshold without adding wiring, placements or firmware. The revised limit is **125 mA at the insert**. Require the [C37C trip screen](#c37c-trip-screen) for each assembly. Prove normal operation with the actual mixer and all relays engaged.
 
 [Release checklist](TEST.md) · [Offline locator](assembly.html) · [21-wire checklist](wiring.html) · [Harness test](harness.html) · [All references](manifest.csv) · [Order lots](orders.csv) · [Quote request](service.md)
 
-## Four changes to check before assembly
+## Five changes to check before assembly
 
 | Location | Required part | Identification |
 | --- | --- | --- |
 | A.K1 | [Omron G5V-2-H1 DC5](https://www.lcsc.com/product-detail/C28066.html) | Check the **H1** marking and 166.7 Ω winding before soldering. The old relay also fits. Use the [inspection card](relay-check.html). |
-| W.R39 | [Vishay WSL0805R0400FEA](https://www.lcsc.com/product-detail/C4203251.html) | 40 mΩ, 1%. Match **C37B POWER** and its stencil using the [inspection card](shunt-check.html). |
+| W.R39 | [Vishay WSL0805R0400FEA](https://www.lcsc.com/product-detail/C4203251.html) | 40 mΩ, 1%. Match **C37C POWER** and its stencil using the [inspection card](shunt-check.html). |
 | W.R40 | 180 kΩ, 1% | Same C22827 lot as W.R27. Keep R28 at 124 kΩ. |
-| W.R41 | 4.99 kΩ, 0.1% | Same C667000 lot as A.R57. R42 remains 10 kΩ, 0.1%. |
+| W.R41 | 3.30 kΩ, 0.1% | Same C309653 lot as A.R52. |
+| W.R42 | 6.19 kΩ, 0.1% | Same C861530 lot as A.R63. |
 
-**Discard earlier W fabrication files from this build.** C35 through the first C37 power board used oversized shunt lands. The C37B board corrects both pad dimensions and spacing, moves the two feed endpoints and refills ground. The [board checks](checks.json) compare all 140 insert and 107 power placements, track the four substitutions above and check the corrected pin 1 coordinate for R39. The C34 insert copper, paste, masks, outline and drills carry over. Compared with C36, W keeps its back layers, outline and drills. The front copper, mask, paste and legend change. No wire, firmware or audio path changes are needed for C37B.
+**Discard earlier W fabrication files from this build.** C35 through the first C37 power board used oversized shunt lands. C37C keeps the corrected C37B pads and routing. The divider and legend have changed. Reject the old 4.99 kΩ and 10 kΩ combination. The [board checks](checks.json) compare all 140 insert and 107 power placements, track the five substitutions above and check the corrected pin 1 coordinate for R39. The C34 insert copper, paste, masks, outline and drills carry over. Compared with C36, W keeps its back layers, outline and drills. The front copper, mask, paste and legend change. No wire, firmware or audio path changes are needed for C37C.
 
 ## Try the rear switch before ordering boards
 
@@ -26,7 +27,7 @@ The [five-piece fit trial](../c36/mechanical/README.md) uses one loose switch an
 | Board | Source | Assembly |
 | --- | --- | --- |
 | A · C37 stereo | [PCB](audio/insert.kicad_pcb) · [Schematic](audio/insert.kicad_sch) · [BOM](audio/bom.csv) | 100 × 100 mm. Fit **TI SN74LVC1G17DBVR** at A.U35 and **SN74AUP1G17DBVR** at A.U38. Verify the DBV reel. Pin 1 is isolated, upper left at X 66.8625, Y 63.050 mm for U35 and X 70.1625, Y 67.150 mm for U38 from the top left. |
-| W · C37B power | [PCB](power/power.kicad_pcb) · [Schematic](power/power.kicad_sch) · [BOM](power/bom.csv) · [Service scope](service.md) | 94 × 58 mm. Request 100 shop placements and inspection of U1 and U4. Keep the latch-off suffix at W.U15. **Unplug W.J1 before service. SW1 leaves circuitry live.** |
+| W · C37C power | [PCB](power/power.kicad_pcb) · [Schematic](power/power.kicad_sch) · [BOM](power/bom.csv) · [Service scope](service.md) | 94 × 58 mm. Request 100 shop placements and inspection of U1 and U4. Keep the latch-off suffix at W.U15. **Unplug W.J1 before service. SW1 leaves circuitry live.** |
 | P · C21 panel | [PCB](../c21/controller/panel.kicad_pcb) · [Factory list](../c21/controller/assembly-bom.csv) · [Placement](../c21/controller/positions.csv) | 326 × 149 mm. Use 163 factory placements including the touch chip and swing lever sensor. |
 
 Keep all three boards at two layers, 1.6 mm FR-4 and 1 oz copper. Retain the [C20 tray and jack keys](../c20/README.md), [21 connections](../c33/wires.csv), four removable lid plugs, Seed3 65 MB and the [C15 cold hold](../c15/firmware/Timing.h). Select **PROFILE=c33** for the controller. Verify the [application checksum](../c33/firmware/build-check.json) and inspect both relay channels independently.
@@ -40,9 +41,9 @@ Keep all three boards at two layers, 1.6 mm FR-4 and 1 oz copper. Retain the [C2
 
 ## One DIY unit delivered to New Zealand
 
-**NZ$832.12** includes 15% GST, minimum buys, five of each PCB, two factory-populated panels, filament and NZ$179.48 delivery allowances. Printing access is free. The NZ$650 target is flexible. The [calculation](cost-check.json) uses NZ$1.856944 per US dollar. NZ$333.20 is provisional, including freight. A 10% rise in allowances gives NZ$865.44. Owner tools and labour are assumed. Paid W and A assembly and X-ray are extra. If service includes the W stencil, start at NZ$825.71 plus service and any additional delivery.
+**NZ$839.91** includes 15% GST, minimum buys, five of each PCB, two factory-populated panels, filament and NZ$179.48 delivery allowances. Printing access is free. The NZ$650 target is flexible. The [calculation](cost-check.json) uses NZ$1.856944 per US dollar. NZ$333.20 is provisional, including freight. A 10% rise in allowances gives NZ$873.23. Owner tools and labour are assumed. Paid W and A assembly and X-ray are extra. If service includes the W stencil, start at NZ$833.50 plus service and any additional delivery.
 
-The H1 relay adds NZ$0.17 over C36. The distributor listed 3,182 at US$1.6039 each with a one-piece minimum. R40 and R41 use existing purchases. The three [capacitor lots](reservoirs.md) cost NZ$4.19. The TI listings for [U16](https://www.ti.com/product/INA190/part-details/INA190A4IDCKR) and [U17](https://www.ti.com/product/TLV9021/part-details/TLV9021DCKR) contribute NZ$3.46 combined. Three 40 mΩ shunts for selection cost NZ$4.70. The listing showed 104 available, one minimum, at US$0.7332. The previous 39 mΩ variant was unavailable in small quantities at the suppliers checked. Verify order code, minimums and screening yield. The other six monitor parts share existing lots. Include any extra freight and shop testing in the quote.
+The H1 relay adds NZ$0.17 over C36. The distributor listed 3,182 at US$1.6039 each with a one-piece minimum. R40, R41 and R42 use existing purchases. The three [capacitor lots](reservoirs.md) cost NZ$4.19. The TI listings for [U16](https://www.ti.com/product/INA190/part-details/INA190A4IDCKR) and [U17](https://www.ti.com/product/TLV9021/part-details/TLV9021DCKR) contribute NZ$3.46 combined. Ten 40 mΩ shunts for selection cost NZ$12.49. The listing showed 104 available, one minimum at US$0.7332 and ten at US$0.5849 each. Ten instead of three adds NZ$7.79 to the C37B estimate. The previous 39 mΩ variant was unavailable in small quantities at the suppliers checked. Verify order code, minimums and screening yield. The other six monitor parts share existing lots. Include any extra freight and shop testing in the quote.
 
 The [NZ cut tape snapshot](distributor.csv) records one piece each, with supplier prices before GST. The [order](orders.csv) uses GST-inclusive NZD and pre-tax USD. W.R14 uses the [Yageo RT series](https://www.mouser.com/datasheet/3/203/1/PYU_RT_1_TO_0_01_ROHS_L.pdf) B tolerance and D temperature code. Check the reel specification against the full order code. A short listing description conflicts with the 0.1% specification.
 
@@ -52,7 +53,7 @@ The [NZ cut tape snapshot](distributor.csv) records one piece each, with supplie
 | W.R6 | CRCW25128R20FKEGHP | 2.55 | 8.2 Ω, pulse-rated HP suffix. The supplier SKU ends in H. Verify the full manufacturer code. |
 | W.R14 | RT0805BRD0793K1L | 0.26 | 93.1 kΩ, 0.1%, 25 ppm/°C. Require ≤0.2% total over life. |
 
-These parts and W.R39 replace NZ$28.07 of allowances with NZ$9.67 of listed parts. A separate **NZ$30 Mouser delivery allowance** raises the estimate by NZ$11.60 overall. Check actual shipping, taxes and component loss. If a single supplier covers all three cut tape parts at these prices with no incremental shipping, the estimate falls to NZ$802.12. Stock and price observations are snapshots, without a checkout or reservation.
+These parts and W.R39 replace NZ$28.07 of allowances with NZ$17.46 of listed parts. A separate **NZ$30 Mouser delivery allowance** raises the estimate by NZ$19.39 against the original C37 budget. Check actual shipping, taxes and component loss. If a single supplier covers all three cut tape parts at these prices with no incremental shipping, the estimate falls to NZ$809.91. Stock and price observations are snapshots, without a checkout or reservation.
 
 W.U5 alone costs NZ$66.27 in the model. Keep the industrial grade. [element14 NZ 4023698](https://nz.element14.com/analog-devices/ltc6994is6-1-trmpbf/delay-block-1-timer-tsot-23/dp/4023698) showed NZ$12.35 before GST for the industrial non-automotive version but no stock in the search results. LTFCV also appears on commercial parts. Check the reel code and review any substitution. Seek a traceable quote for the same [ADI rising-edge timer](https://www.analog.com/media/en/technical-documentation/data-sheets/699412fb.pdf). The LCSC listings showed eight W.U5 timers, six W.R7 resistors and exactly one minimum buy for the 36.5 kΩ lot. [Mouser also listed W.R7](https://nz.mouser.com/en/ProductDetail/Vishay/CRCW25126R80FKEGHP?qs=h6fGum7Wt975C9uSA%252BSP2g%3D%3D) at NZ$1.47 before GST if the LCSC stock runs out. No stock is reserved. Confirm A.D24 STPS2L40AF, W.R6 CRCW25128R20FKEGHP, W.R14 93.1 kΩ precision, the capacitor selections, leads, factory stock and all freight before relying on the figure. Complete a copy of the [quote sheet](quote.csv) with evidence. Keep W.U15 TPS2553DBVR-1 separate from W.U2 TPS2553DBVR.
 
@@ -88,28 +89,36 @@ The fast U15 switch has to pass charging current. Its guaranteed limit cannot di
 | U15.6 → LIMITED5 → R39 → INSERT5 → J3.1 | A 40 mΩ shunt feeds the same connector. W.C35 decouples U15 before R39. R24 senses the delivered side. U15 and U2 have different suffixes. |
 | U16.4 and .5 → U16.6 | [INA190A4IDCKR](https://www.ti.com/lit/ds/symlink/ina190.pdf) senses across R39 at gain 200. Pins 1 and 2 are grounded. Check the 1DS marking. |
 | R40 → C38 → U17.4 | 180 kΩ and 100 nF average the measured current. Require effective 80–120 nF and total resistance error ≤1.5%. |
-| REF25 → R41 and R42 → U17.3 | 4.99 kΩ above 10 kΩ gives 1.668 V nominal. Keep both within 0.2% including drift. Check U10 with the divider drawing 167 µA nominally. |
+| REF25 → R41 and R42 → U17.3 | 3.30 kΩ above 6.19 kΩ gives 1.631 V nominal. Keep both within 0.2% including drift. Check U10 with the divider drawing 263.44 µA nominally and up to 266 µA budgeted. |
 | U17.1 → BAD_N → U8.4 | [TLV9021DCKR](https://www.ti.com/lit/ds/symlink/tlv9021.pdf) pulls the shared preset low on overload. Use the open-drain 1OT part. Verify CUT, both shutdown paths and actual current decay. **U16 and U17 remain live when SW1 is off.** |
 
 ### What the numbers mean
 
-The [C37B copper extraction](copper.json) uses the actual two-layer layout. The WSL0805 footprint follows [Vishay 30100](https://www.vishay.com/docs/30100/wsl.pdf), page 2. Each land is 1.02 × 1.27 mm with a 0.50 mm gap. Separate sense tracks approach the inner edges. This is a two-terminal resistor. Current spreading, solder and temperature affect the measurement. At 50 °C the two grid resolutions estimate an extra 0.628–0.649 mΩ using point terminals at the pad centres. The model does not resolve the solder fillets or resistor ends.
+The [C37C copper extraction](copper.json) uses the actual two-layer layout. The WSL0805 footprint follows [Vishay 30100](https://www.vishay.com/docs/30100/wsl.pdf), page 2. Each land is 1.02 × 1.27 mm with a 0.50 mm gap. Separate sense tracks approach the inner edges. This is a two-terminal resistor. Current spreading, solder and temperature affect the measurement. The original mesh injected the whole load current at the centre of each land, giving 0.628–0.649 mΩ of apparent extra resistance at the sense pins. That approach exaggerates current crowding when solder conducts across the full termination.
 
-**Require 38–41.5 mΩ measured across the installed sense points**, including operating temperature, ageing and error. The candidate WSL0805R0400FEA has 1% initial tolerance. At ±75 ppm/°C over 25 °C either side of room temperature, initial tolerance and temperature alone give roughly 39.526–40.476 mΩ before pickup and ageing. Combining these bounds with the two 50 °C pickup estimates gives about 40.154–41.125 mΩ. Only 0.375 mΩ remains at the top before other errors. The estimates do not bound solder variation. Verify the exact lot, body temperature and solder process. Reject a board that falls outside the range. The [bench screen](screen.csv) and [procedure](TEST.md#current-monitor-qualification) also require the complete trip measurement. Confirm yield before ordering any quantity.
+The [distributed contact study](contact.csv) reuses the PCB copper and vias. Each overlapping cell conducts vertically through an assumed solder layer to an equipotential terminal. The two sides are solved separately with a 1 A test current and combined by linearity. Each of four mesh densities covers nine placement offsets and sixteen combinations of body length, width, terminal length and solder thickness. At nominal dimensions the centred estimates are 0.0085–0.0095 mΩ. The 100 cases span 0.00025–0.237 mΩ. **Use one model at a time.** The two contributions must never be added together.
+
+The study assumes 30 µm copper at 50 °C, 0.13 mΩ·mm solder resistivity, 50–120 µm solder thickness, no voids, and no resistance along the terminal. It omits side fillets and actual internal current spreading. Offsets up to 0.10 mm each way apply only to the nominal body. The results help choose components. They cannot certify a joint or predict manufacturing yield.
+
+**Require 39.70–40.50 mΩ installed**, including uncertainty, ageing and temperature. The ±1% shunt, ±75 ppm/°C and a 25 °C excursion from room temperature give about 39.526–40.713 mΩ when combined with the modelled contact spread. Ask the shop to select a loose part near 40 mΩ using a validated four-wire fixture. Target 39.90–40.10 mΩ including uncertainty. With that starting range and an assumed 0–0.25 mΩ contact contribution, the estimate is 39.825–40.425 mΩ. Only 0.075 mΩ remains at the upper end before other errors. Record the [assembled measurements](screen.csv) and verify the [actual trip](TEST.md#current-monitor-qualification).
 
 The [calculation](checks.json) uses ±0.25% reference error, ±0.35% amplifier gain, ±50 µV input-referred error and ±12 mV at the comparator including leakage, offsets, noise and return shifts. TI SBOS863D gives ±15 µV at 1.8 V, up to 5 µV/V supply sensitivity, 80 nV/°C drift and 0.3% gain error with 7 ppm/°C drift. These allocations require verification under the actual common mode, reference connection and loading. A 10 nA leakage at the filter contributes about 1.80 mV. Compare local grounds, especially during switching. Validate U10 stability with the additional divider and routing.
 
 | Conditional limit | Calculation |
 | --- | ---: |
-| Calculated trip range before screening | 196.824–223.960 mA |
-| Lower margin at 125 mA plus 30 µA sensing | 71.794 mA |
+| Calculated trip for 39.70–40.50 mΩ installed | 197.123–209.673 mA |
+| Lower margin at 125 mA plus 30 µA sensing | 72.093 mA |
 | Filter time constant | 14.184–21.924 ms |
-| 456 mA for 3 ms after 125 mA | 188.125 mA filtered peak, 8.70 mA below minimum trip |
-| 20 Ω at 4.75 V, initially discharged filter | Up to 62.81 ms to threshold, plus device and shutdown delays |
+| 456 mA for 3 ms after 125 mA | 188.125 mA filtered peak, 9.00 mA below minimum trip |
+| 20 Ω at 4.75 V, initially discharged filter | Up to 47.01 ms to threshold, plus device and shutdown delays |
 
 ## Simulations and limitations
 
-The [416 ngspice cases](transient.csv) use a behavioural regulator and current monitor. All 80 normal cases ran or restarted. All 272 intended shutdowns latched. The remaining 64 probe the limits. Crossed cases swap the monitor threshold and filter extremes against the switch limit and arming pair. The model includes 50 µs amplifier lag and 60 pF on BAD_N. Times below end at KILL. Current may continue after that edge.
+The [416 C37C simulations](screened.csv) use the 196.8–210 mA acceptance endpoints. All 80 normal cases ran or restarted and all 272 intended shutdowns latched. Among 64 stress cases, all sixteen 22 Ω runs at 5.026 V with the 320 mΩ loop shut down. The worst 20 Ω time with the hot 500 mΩ loop fell from 49.17 ms to 34.69 ms. A 2 ms pulse at 15 Ω still passed without tripping. The [additional source and load tests](#c37c-trip-screen) show where failures return.
+
+### Earlier wide limits for comparison
+
+The [416 original control cases](transient.csv) below retain the earlier wide 196.8–224 mA range for comparison. They use a behavioural regulator and current monitor. All 80 normal cases ran or restarted. All 272 intended shutdowns latched. The remaining 64 probe the limits. Crossed cases swap the monitor threshold and filter extremes against the switch limit and arming pair. The model includes 50 µs amplifier lag and 60 pF on BAD_N. Times below end at KILL. Current may continue after that edge.
 
 | Stimulus | Modelled KILL response |
 | --- | --- |
@@ -126,13 +135,22 @@ The [416 ngspice cases](transient.csv) use a behavioural regulator and current m
 
 Remote faults use a 5.026 V source behind 333 mΩ, a 190 mΩ switched path and a further 320 mΩ loop unless noted. The 500 mΩ test allows 290 mΩ hot fuse, 96 mΩ cable pair and 114 mΩ other resistance. These are test conditions. The source may sag farther. A 22 Ω fault at 4.75 V draws only 216 mA, below the highest calculated trip point. A downstream fault could dissipate up to **1.158 W indefinitely** at 5.17 V within the stated window. Retain the [2.358 W review](../c33/protection.md#where-heat-can-appear) for faults before R39 or monitor failure. Verify local heating, series faults, repeated overloads, threshold tolerances and current decay on an independently reviewed fixture.
 
-## C37B trip screen
+## C37C trip screen
 
-**Require 196.8–210.0 mA measured rising trip current on the finished assembly**, with uncertainty, temperature and drift included. The original calculated upper limit of 223.960 mA is too high to guarantee shutdown of a 22 Ω load. The PCB and component values alone allow this spread. The narrower window adds a selection test. Reject any board outside it even if the shunt measurement passes. Keep the 125 mA load limit. Screening yield, service costs and any rework are unknown.
+**Require 196.8–210.0 mA measured rising trip current on the finished assembly**, with uncertainty, temperature and drift included. The [divider calculation](checks.json) evaluates all 324 ordered pairs of 0603 precision resistor values in the basket, with a 266 µA current budget. Only 3.30 kΩ over 6.19 kΩ met the trip range over all 128 combinations of resistor, shunt, reference, gain, offset and comparator error limits. The result assumes the installed resistance passes its own test.
 
-At a nominal 40.65 mΩ installed, the divider and gain of 200 give a nominal 205.14 mA trip. The margin to the upper test limit is only 4.86 mA. For 22 Ω plus 0.50 Ω beyond J3, **4.75 V at J3 under fault** gives 211.11 mA. That leaves just 1.11 mA at the high trip limit. At 21.93 ms filter time constant an initially discharged filter takes 115.07 ms to cross, before comparator and shutdown delays. The 150 ms modelled fault duration does not establish a safe thermal exposure. The connector voltage under fault needs its own measurement.
+| Divider | Trip range using the same 39.70–40.50 mΩ installed range |
+| --- | ---: |
+| C37B · 4.99 kΩ over 10 kΩ | 201.684–214.370 mA |
+| C37C · 3.30 kΩ over 6.19 kΩ | **197.123–209.673 mA** |
 
-The [144 additional simulations](window.csv) keep the original 416 cases intact. Each row below includes sixteen monitor cases spanning the two timing extremes and both current limit corners, plus eight controls with the monitor disabled. All 48 disabled controls stayed powered. Source voltage here is before the modelled 333 mΩ source impedance and 190 mΩ switched path. It differs from the loaded voltage at J3.
+![Predicted rising trip limits against the acceptance window](trip.svg)
+
+At 40 mΩ installed, the nominal C37C trip is 203.83 mA. The calculated extreme values leave only about 0.32 mA on either side inside the screen. Measure over temperature and include test error. Reject any unit outside either limit. The shop must check the higher reference current and stability on the assembled board. The [measurement checker](screen.py) also tests whether the measured transfer and trip could correspond to the same 7.983–8.325 mV sense threshold, allowing for measurement error.
+
+For 22 Ω plus 0.50 Ω beyond J3, **4.75 V at J3 under fault** gives 211.11 mA. That leaves just 1.11 mA at the high trip limit. At 21.93 ms filter time constant an initially discharged filter takes 115.07 ms to cross, before comparator and shutdown delays. The 150 ms modelled fault duration does not establish a safe thermal exposure. The connector voltage under fault needs its own measurement.
+
+The [144 additional simulations](window.csv) vary the source, loop resistance and load. Each row below includes sixteen monitor cases spanning the two timing extremes and both current limit corners, plus eight controls with the monitor disabled. All 48 disabled controls stayed powered. Source voltage here is before the modelled 333 mΩ source impedance and 190 mΩ switched path. It differs from the loaded voltage at J3.
 
 | Source | Load and additional loop | Latched | KILL delay for trips |
 | --- | --- | ---: | ---: |
@@ -149,7 +167,7 @@ The [144 additional simulations](window.csv) keep the original 416 cases intact.
 
 W.R22 is 12.6 kΩ and W.R23 is 11.3 kΩ, both 0.1% initial and 0.2% total. The predicted trip range is 5.247–5.329 V against 5.170 V maximum steady regulation. At 12 pF the nominal sense time constant rises from 56.7 to 71.5 ns. Include that delay in the 1 µs limit. The independent energy estimate reaches **5.466 V**, only 34 mV below 5.50 V. It fails at 2 µs or with only 30 µF effective. Confirm actual switch cessation, temperature and local capacitance on a separately protected fixture.
 
-Retain the C33 supply sequence and U15 qualifications. Hold charging load to 125 mA and downstream capacitance to 125 µF. Confirm startup with the real ramp. In [1,296 DC cases](checks.json), W.U15 output to J3 costs up to 7.04 mV including tracks and a 41.5 mΩ resistor allowance. The 4.77 V insert screen retains 88.942 mV at 200 mΩ hot A.F1 and 77.692 mV at the new 290 mΩ maximum. Modelled peak input demand during recovery is 1.935 A, 317.8 mA below the assumed breaker floor. The estimated ground shift at the comparator divider relative to U16 reaches 0.561 mV. Recheck the 1 µs shutdown budget with the shared BAD_N line and added U10 load.
+Retain the C33 supply sequence and U15 qualifications. Hold charging load to 125 mA and downstream capacitance to 125 µF. Confirm startup with the real ramp. In [1,296 DC cases](checks.json), W.U15 output to J3 costs up to 7.04 mV including tracks and a conservative 41.5 mΩ DC loss allowance. The 4.77 V insert screen retains 88.942 mV at 200 mΩ hot A.F1 and 77.692 mV at the new 290 mΩ maximum. Modelled peak input demand during recovery is 1.935 A, 317.7 mA below the assumed breaker floor. The estimated ground shift at the comparator divider relative to U16 reaches 0.667 mV. Recheck the 1 µs shutdown budget with the shared BAD_N line and added U10 load.
 
 ## Audio, relay and controller
 

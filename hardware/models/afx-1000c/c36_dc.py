@@ -60,7 +60,9 @@ def check(h1=False, mesh=False):
     currents = (0.039, 0.055) if h1 else (0.129, 0.055)
     running = 0.125 if h1 else 0.210
     if h1:
-        data["W"].update(divider_A=0.000169)
+        # U10 sources both its own quiescent current and the trip divider.
+        assert 2.5 * 1.0025 / (9490 * 0.998) < 0.000266
+        data["W"].update(reference_A=0.00046, divider_A=0.000266, divider_fraction=3300 / 9490)
         assert allocation(True)["total_with_25mA"] < 125
     low, high = c22_dc.feedback()
     floor = 3334 / (R15 * 1.002) * 0.88

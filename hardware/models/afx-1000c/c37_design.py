@@ -18,9 +18,10 @@ POWER = ROOT / "power"
 OLD = c36_design.POWER
 
 VALUES = {
-    "R39": ("0.040R 1%", "Vishay WSL0805R0400FEA. Screen mounted transfer, 38 to 41.5 mOhm."),
+    "R39": ("0.040R 1%", "Vishay WSL0805R0400FEA. Screen mounted transfer, 39.70 to 40.50 mOhm."),
     "R40": ("180k 1%", "C37 filter. Use W.R27 lot. Include drift and leakage."),
-    "R41": ("4.99k 0.1%", "C37 upper divider. Same loose lot as A.R57."),
+    "R41": ("3.3k 0.1%", "C37C upper divider. Same loose lot as A.R52."),
+    "R42": ("6.19k 0.1%", "C37C lower divider. Same loose lot as A.R63."),
 }
 
 
@@ -29,7 +30,7 @@ def stereo():
     for p in parts:
         if p["ref"] == "K1":
             assert p["part"] == "G5V-2 DC5"
-            p.update(part="G5V-2-H1 DC5", note="High sensitivity, 166.7 ohm coil. C37B power only.")
+            p.update(part="G5V-2-H1 DC5", note="High sensitivity, 166.7 ohm coil. C37C power only.")
         if p.get("source") == "See c34/orders.csv":
             p["source"] = "See c37/orders.csv"
     return parts
@@ -74,7 +75,7 @@ def refill(path):
 
 
 def pcb():
-    text = (OLD / "power.kicad_pcb").read_text().replace('"C36 POWER"', '"C37B POWER"')
+    text = (OLD / "power.kicad_pcb").read_text().replace('"C36 POWER"', '"C37C POWER"')
     for item in c36_design.contract():
         ref = item["ref"]
         if ref in VALUES:
@@ -111,7 +112,7 @@ def build():
         "insert",
         stereo(),
         [
-            (20.32, 17.78, "AFX-1000C C37 / H1 INSERT WITH C37B POWER AND C21 PANEL / REVIEW ONLY"),
+            (20.32, 17.78, "AFX-1000C C37 / H1 INSERT WITH C37C POWER AND C21 PANEL / REVIEW ONLY"),
             (20.32, 25.4, "C33 FIRMWARE / U35 TO Q1 / U38 TO R73 AND D28 / DO NOT JOIN OUTPUTS"),
         ],
         page=(1020, 1750),
@@ -141,7 +142,7 @@ def build():
         "power",
         contract(),
         [
-            (20.32, 17.78, "AFX-1000C C37B POWER / ENGINEERING HOLD / 5.1 V SEALED SUPPLY ONLY"),
+            (20.32, 17.78, "AFX-1000C C37C POWER / ENGINEERING HOLD / 5.1 V SEALED SUPPLY ONLY"),
             (20.32, 25.4, "W.J4 DIRECT TAILS / NO HEADER / J3 FOR INSERT ONLY"),
             (20.32, 482.6, "REG5 / U4 PIN 6 VIA R30 / FORCED PWM / R15 1.30k"),
             (20.32, 675.64, "U5 CODE 6 / U6 CLEAR_N = !ARMED OR FAULT_N / U7 ADJUSTABLE RESET"),
@@ -150,7 +151,7 @@ def build():
                 789.94,
                 "REG5 WINDOW / READY FALL TRIP / U15 LATCH / UV ON INSERT5 / UNPLUG TO ISOLATE",
             ),
-            (20.32, 1318.26, "H1 RELAY ONLY / U15 > R39 > J3 / U16 > FILTER > U17 > BAD_N > U8.4"),
+            (20.32, 1318.26, "H1 ONLY / U15 > R39 > J3 / U16 > FILTER > U17 > BAD_N / R41 3k30 / R42 6k19"),
         ],
         page=(550, 1626),
         flags=[],

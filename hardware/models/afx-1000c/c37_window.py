@@ -1,4 +1,4 @@
-"""C37B end-to-end trip screen. Retain all C37 broad tolerance controls."""
+"""C37C end-to-end trip screen. Retain all C37 broad tolerance controls."""
 
 import csv
 import itertools
@@ -25,7 +25,7 @@ def cases():
             (4.55, 5.45), (50, 108), ("early", "late"), (False, True)
         ):
             mode = f"cross_{ohms}" if cross else f"remote_{ohms}"
-            args = ("C37B", mode, v, c, 0.420, edge)
+            args = ("C37C", mode, v, c, 0.420, edge)
             if not cross:
                 yield (
                     dict(

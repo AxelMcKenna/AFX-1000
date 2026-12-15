@@ -1,6 +1,6 @@
 # AFX-1000C · C35 build guide
 
-**Superseded power board.** The W.R39 land pattern is oversized. Hold the board and stencil. See the [corrected C37B supply with its matched C37 insert](../c37/README.md). Keep the earlier assembly files separate.
+**Superseded power board.** The W.R39 land pattern is oversized. Hold the board and stencil. See the [corrected C37C supply with its matched C37 insert](../c37/README.md). Keep the earlier assembly files separate.
 
 **Hold fabrication and powered use.** C35 measures the current going to the stereo insert and can shut down a sustained overload independently of firmware. The [C34 stereo board](../c34/README.md#relay-feedback), C21 controller, four lid plugs, C20 tray and C33 firmware are unchanged. The new circuit passed the 15 Ω simulation. Higher resistance faults can still heat small areas. See the [release checklist](TEST.md) before considering any hardware.
 

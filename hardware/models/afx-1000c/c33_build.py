@@ -140,7 +140,7 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
         assert rows(root / name) == [{k: str(v) for k, v in r.items()} for r in records], name
 
     h1 = power_revision == "C37"
-    power_label = "C37B" if h1 else power_revision
+    power_label = "C37C" if h1 else power_revision
     insert_revision = "C37" if h1 else "C34"
     parts = {
         label + "." + p["Reference"]: p
@@ -389,6 +389,10 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
                         " Quote 100 W placements, four-wire measurements and screening separately."
                     )
         if h1:
+            if r["group"] == "Power":
+                r["include"] += (
+                    " Screen W.R39 installed at 39.70 to 40.50 mOhm. Use R41 3.30k and R42 6.19k at 0.1%."
+                )
             r["include"] = (
                 r["include"]
                 .replace("and the unpriced R6 and R14.", "and the Mouser cut tape for R6 and R14.")
