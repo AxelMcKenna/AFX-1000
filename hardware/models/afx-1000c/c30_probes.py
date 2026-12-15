@@ -1,0 +1,98 @@
+"""C30 relay probe sheet from the front copper pad coordinates."""
+
+import json
+
+from c30_build import ROOT
+
+
+def draw():
+    audio = json.JSONDecoder().raw_decode((ROOT / "assembly.html").read_text().split("const boards=")[1])[0][
+        0
+    ]
+    assert (audio["w"], audio["h"]) == (100, 100)
+    pads = {ref + "." + p[0]: p[1:] for ref, part in audio["parts"].items() for p in part["pads"] if p[0]}
+    groups = [
+        ("U24   /   Permission latch", 49, 77, 42, "U24.14 U24.7 U24.1 U24.3 U24.5 U24.9"),
+        ("U35   /   Relay logic", 67, 62, 25, "U35.14 U35.7 U35.1 U35.2 U35.3 U35.4"),
+        ("U27   /   Reset clamp", 82, 62, 70, "U27.6 U27.2 U27.5 U27.1"),
+        ("Q1   /   Coil switch", 82, 14, 75, "Q1.1 Q1.2 Q1.3"),
+    ]
+    ink = "#182b40"
+    s = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 1414 1000"><title>C30 insert relay probes</title><rect width="1414" height="1000" fill="white"/><g font-family="DejaVu Sans,sans-serif">'
+    ]
+
+    def text(x, y, val, size=18, col=ink, w=400, anchor="start"):
+        s.append(
+            f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{w}" fill="{col}" text-anchor="{anchor}">{val}</text>'
+        )
+
+    def rect(x, y, width, h, col, r=2):
+        s.append(f'<rect x="{x}" y="{y}" width="{width}" height="{h}" fill="{col}" rx="{r}"/>')
+
+    text(38, 51, "AFX-1000C   /   C30 stereo insert", 34, w=700)
+    text(1376, 50, "RELAY PROBES     •     ENGINEERING HOLD", 18, "#ad420c", 700, "end")
+    text(
+        40,
+        88,
+        "Component side. X right and Y down from the upper left of the 100 mm board. Each view has a different scale.",
+        20,
+    )
+    num = 0
+    for i, (title, cx, cy, scale, refs) in enumerate(groups):
+        x = 40 + 680 * (i % 2)
+        y = 156 + 390 * (i // 2)
+        color = "#00716f" if i in (0, 3) else "#a74514"
+        text(x, y - 15, title, 22, color, 700)
+        rect(x, y, 332, 258, ink, 8)
+        for px, py, a, b, _ in pads.values():
+            u = 166 + (px - cx - a / 2) * scale
+            v = 129 + (py - cy - b / 2) * scale
+            if 0 <= u <= 332 - a * scale and 0 <= v <= 258 - b * scale:
+                rect(x + u, y + v, a * scale, b * scale, "#adbed0")
+        for off, label in [(347, "Pad"), (506, "X mm"), (587, "Y mm")]:
+            text(x + off, y + 14, label, 15, color, 700)
+        marks = []
+        for j, ref in enumerate(refs.split()):
+            num += 1
+            px, py, _, _, net = pads[ref]
+            u = x + 166 + (px - cx) * scale
+            v = y + 129 + (py - cy) * scale
+            assert x + 14 <= u <= x + 318 and y + 14 <= v <= y + 244
+            assert all((u - a) ** 2 + (v - b) ** 2 > 26**2 for a, b in marks)
+            marks.append((u, v))
+            s.append(f'<circle cx="{u}" cy="{v}" r="12" fill="{color}" stroke="white" stroke-width="2"/>')
+            text(u, v + 5, num, 14, "white", 700, "middle")
+            ty = y + 38 + 41 * j
+            if j % 2 == 0:
+                rect(x + 343, ty - 17, 310, 40, "#edf3f7")
+            text(x + 347, ty, f"{num:02}   {ref}", 15, color, 700)
+            for off, value in [(506, px), (587, py)]:
+                text(x + off, ty, f"{value:.4f}", 14)
+            text(x + 347, ty + 17, net, 14)
+    text(
+        40,
+        882,
+        "D28 is a readback of U24.9. Verify both K1 poles separately. Measure Q1.1 relative to Q1.2, including switching transients.",
+        18,
+        w=700,
+    )
+    text(
+        40,
+        922,
+        "U26 pin 5 senses the 5 V divider. J_BP2 pin 3 carries permission to P.J6 pin 3. See assembly.html for other pads.",
+        18,
+    )
+    text(
+        40,
+        964,
+        "Disconnect W.J1, USB and audio sources. Verify discharge before attaching insulated leads. Review TEST.md before use.",
+        18,
+        "#a74514",
+        700,
+    )
+    return "\n".join(s + ["</g></svg>"]) + "\n"
+
+
+if __name__ == "__main__":
+    (ROOT / "relay.svg").write_text(draw())

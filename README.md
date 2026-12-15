@@ -1,15 +1,17 @@
-# AFX-1000C · C29 engineering review
+# AFX-1000C · C30 engineering review
 
-**[C29 power and build guide](hardware/models/afx-1000c/c29/README.md)** · [Wiring card](hardware/models/afx-1000c/c29/wiring.html) · [Offline assembly map](hardware/models/afx-1000c/c29/assembly.html) · [Order list](hardware/models/afx-1000c/c29/orders.csv) · [Assembly quote request](hardware/models/afx-1000c/c29/service.md) · [Release record](hardware/models/afx-1000c/c29/TEST.md)
+**[C30 build guide](hardware/models/afx-1000c/c30/README.md)** · [Wiring card](hardware/models/afx-1000c/c29/wiring.html) · [Offline assembly map](hardware/models/afx-1000c/c30/assembly.html) · [Relay probes](hardware/models/afx-1000c/c30/relay.svg) · [Order list](hardware/models/afx-1000c/c30/orders.csv) · [Assembly quote request](hardware/models/afx-1000c/c30/service.md) · [Release record](hardware/models/afx-1000c/c30/TEST.md)
 
-**Hold PCB orders and powered use.** C29 adds a latching current limiter to the stereo insert feed. The board passes KiCad checks. In [simulation](hardware/models/afx-1000c/c29/checks.json), all 184 expected shutdowns and 56 healthy starts or resets succeeded. Separate stress tests exposed two limits. A 15 Ω running fault remained powered, and excessive startup demand caused false trips. Verify heat, startup, backfeed, protection timing, fit and audio performance on hardware. Independent and supplier reviews are open. **SW1 leaves circuitry live. Unplug before service.**
+**Hold PCB orders and powered use.** The C30 insert changes the relay-control IC without changing copper or adding wires. KiCad checks pass. The [brownout analysis](hardware/models/afx-1000c/c30/README.md#brownout-gap) found a 149 mV gap between guaranteed logic operation and the latest supervisor trip. Resolve relay inhibition and check partial power before fabrication. Supply protection, thermal, audio, fit and independent supplier review remain open. **SW1 leaves circuitry live. Unplug before service.**
 
-One DIY unit is estimated at **NZ$758.59 including GST and delivery allowances**. NZ$650 is a flexible target. Confirm availability of U5 and U15. Professional power-board assembly and inspection are recommended and unpriced. C29 keeps the 21 wires, [C21 panel](hardware/models/afx-1000c/c21/README.md), [C19 stereo insert](hardware/models/afx-1000c/c19/README.md) and C20 case. The gallery below illustrates C10.
+One DIY unit is estimated at **NZ$756.67 including GST and delivery allowances**. NZ$650 is a flexible target. Confirm W.U5 and W.U15 supply. Professional power-board assembly and inspection are recommended and unpriced. Use the [C30 stereo insert](hardware/models/afx-1000c/c30/audio/insert.kicad_pcb), [C29 power board](hardware/models/afx-1000c/c29/power/power.kicad_pcb), [C21 panel](hardware/models/afx-1000c/c21/README.md), 21 wires and C20 case. The gallery below illustrates C10.
 
 **[C20 rear jack assembly](hardware/models/afx-1000c/c20/README.md)** · [Fit sample](hardware/models/afx-1000c/c20/mechanical/rcaFit.stl) · [Printed key](hardware/models/afx-1000c/c20/mechanical/jackKey.stl) · [Cutaway guide](hardware/models/afx-1000c/c20/mechanical/guide.svg) · [Fit checks](hardware/models/afx-1000c/c20/TEST.md)
 
 <details>
 <summary>Earlier engineering revisions and review notes</summary>
+
+[C29 insert current protection](hardware/models/afx-1000c/c29/README.md) supplies the C30 insert. Retain its current, thermal and startup checks.
 
 [C28 startup protection](hardware/models/afx-1000c/c28/README.md) retains arming during short switch taps. C29 adds current limiting and moves the low voltage sense to W.J3.
 
