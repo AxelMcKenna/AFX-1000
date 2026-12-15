@@ -24,6 +24,38 @@ MPN = "LTC4411ES5#TRPBF"
 SOURCE = "https://nz.element14.com/analog-devices/ltc4411es5-trpbf/ideal-diode-controller-40-to-125deg/dp/4026045"
 
 
+def positions(pose, paste, parts, lots, revision):
+    mpns = {}
+    for lot in lots:
+        lot["revision"] = revision
+        refs = lot["refs"].split()
+        assert len(refs) == int(lot["qty_per_board"])
+        for ref in refs:
+            assert ref not in mpns and lot["footprint"] == parts[ref]["Footprint"]
+            mpns[ref] = lot["mpn"]
+    assert mpns.keys() == paste.keys()
+    placement = []
+    for ref in sorted(paste, key=natural):
+        r = pose[ref]
+        placement.append(
+            dict(
+                board="A",
+                revision=revision,
+                ref=ref,
+                mpn=mpns[ref],
+                side="Top",
+                origin_x_mm=r["origin_x"],
+                origin_y_mm=r["origin_y"],
+                kicad_deg=r["rotation"],
+                marked_pad=r["marked_pad"],
+                pad_x_mm=r["pad_x"],
+                pad_y_mm=r["pad_y"],
+                paste_flashes=str(len(paste[ref])),
+            )
+        )
+    return placement
+
+
 def shopping(out, save):
     prior = OLD / "shop"
     pose = index(out / "insert-orientation.csv", "ref")
@@ -54,39 +86,12 @@ def shopping(out, save):
                 source=url,
             )
         )
-    mpns = {}
-    for lot in lots:
-        lot["revision"] = "C38"
-        refs = lot["refs"].split()
-        assert len(refs) == int(lot["qty_per_board"])
-        for ref in refs:
-            assert ref not in mpns and lot["footprint"] == parts[ref]["Footprint"]
-            mpns[ref] = lot["mpn"]
-    assert mpns.keys() == paste.keys()
-    placement = []
-    for ref in sorted(paste, key=natural):
-        r = pose[ref]
-        placement.append(
-            dict(
-                board="A",
-                revision="C38",
-                ref=ref,
-                mpn=mpns[ref],
-                side="Top",
-                origin_x_mm=r["origin_x"],
-                origin_y_mm=r["origin_y"],
-                kicad_deg=r["rotation"],
-                marked_pad=r["marked_pad"],
-                pad_x_mm=r["pad_x"],
-                pad_y_mm=r["pad_y"],
-                paste_flashes=str(len(paste[ref])),
-            )
-        )
+    placement = positions(pose, paste, parts, lots, "C38")
     assert [dict(r, revision="C37") for r in placement if r["ref"] not in {"U39", "C504"}] == rows(
         prior / "insert-positions.csv"
     )
     manual = [r for r in rows(prior / "non-smt.csv") if r["board"] == "A"]
-    assert {r["ref"] for r in manual} == parts.keys() - mpns.keys()
+    assert {r["ref"] for r in manual} == parts.keys() - paste.keys()
     for r in manual:
         r.update(revision="C38", note=parts[r["ref"]]["Note"])
         assert r["pad_x_mm"] == pose[r["ref"]]["pad_x"] and r["pad_y_mm"] == pose[r["ref"]]["pad_y"]
@@ -158,44 +163,49 @@ def limits():
     )
 
 
+def audit_insert(out, tmp, design, save):
+    parts, pins = check(design.AUDIO, "insert", design.contract(), tmp)
+    assert pins["U39"] == {
+        "1": "FUSED5",
+        "2": "GND",
+        "3": "GND",
+        "4": "unconnected-(U39-STAT-Pad4)",
+        "5": "+5V",
+    }
+    assert {ref + "." + n for ref, p in pins.items() for n, net in p.items() if net == "FUSED5"} == {
+        "U39.1",
+        "F1.2",
+        "C504.1",
+    }
+    assert pins["F1"] == {"1": "VIN5", "2": "FUSED5"} and pins["C504"]["2"] == "GND"
+    feedback = c34_feedback.check(parts, pins, h1=True)
+    cmd = ["/usr/bin/python3", BASE / (design.ROOT.name + "_inspect.py"), tmp]
+    report = json.loads(subprocess.check_output(cmd + (["--save"] if save else [])))
+    shutil.copy(tmp / "insert-orientation.csv", out)
+    artwork = plots(tmp, out, "insert", design.AUDIO / "insert.kicad_pcb", insert_layers=2)
+    run(
+        "kicad-cli",
+        "sch",
+        "export",
+        "pdf",
+        "-o",
+        out / "insert-schematic.pdf",
+        design.AUDIO / "insert.kicad_sch",
+    )
+    for test in ["drc", "erc"]:
+        r = json.loads((tmp / test).read_text())
+        for k in ("violations", "unconnected_items", "schematic_parity"):
+            assert not r.get(k), k
+    return report, feedback, artwork, pins
+
+
 def verify(out, save, spice, mesh=False):
     subprocess.run(["python3", ROOT / "pickup.py", "--test"], check=True)
     subprocess.run(["python3", ROOT / "ranges.py", "--test"], check=True)
     out.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as temp:
         tmp = Path(temp)
-        parts, pins = check(AUDIO, "insert", c38_design.contract(), tmp)
-        assert pins["U39"] == {
-            "1": "FUSED5",
-            "2": "GND",
-            "3": "GND",
-            "4": "unconnected-(U39-STAT-Pad4)",
-            "5": "+5V",
-        }
-        assert {ref + "." + n for ref, p in pins.items() for n, net in p.items() if net == "FUSED5"} == {
-            "U39.1",
-            "F1.2",
-            "C504.1",
-        }
-        assert pins["F1"] == {"1": "VIN5", "2": "FUSED5"} and pins["C504"]["2"] == "GND"
-        feedback = c34_feedback.check(parts, pins, h1=True)
-        cmd = ["/usr/bin/python3", BASE / "c38_inspect.py", tmp]
-        report = json.loads(subprocess.check_output(cmd + (["--save"] if save else [])))
-        shutil.copy(tmp / "insert-orientation.csv", out)
-        artwork = plots(tmp, out, "insert", AUDIO / "insert.kicad_pcb", insert_layers=2)
-        run(
-            "kicad-cli",
-            "sch",
-            "export",
-            "pdf",
-            "-o",
-            out / "insert-schematic.pdf",
-            AUDIO / "insert.kicad_sch",
-        )
-        for test in ["drc", "erc"]:
-            r = json.loads((tmp / test).read_text())
-            for k in ("violations", "unconnected_items", "schematic_parity"):
-                assert not r.get(k), k
+        report, feedback, artwork, pins = audit_insert(out, tmp, c38_design, save)
         result = dict(
             status="HOLD. C38 insert evaluation only. Unverified turn-off and restart.",
             insert=report,

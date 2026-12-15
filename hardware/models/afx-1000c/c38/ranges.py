@@ -19,8 +19,8 @@ KEYS = [(*pair, state) for pair in PAIRS for state in STATES]
 TOL = 0.25  # dB, provisional diagnostic band including measurement uncertainty
 
 
-def expected():
-    parts = {p["ref"]: p for p in json.loads((ROOT / "audio/components.json").read_text())}
+def expected(root=ROOT):
+    parts = {p["ref"]: p for p in json.loads((root / "audio/components.json").read_text())}
 
     def check(ref, value, nets):
         part = parts[ref]
@@ -29,8 +29,16 @@ def expected():
             assert part["part"].split()[0] == value, ref
 
     check("J_AUD1", None, ["ADC_L", "ADC_R", "DAC_L", "DAC_R", "GND"])
-    check("K2", None, ["+5V", "IP_L", "PAD_L", None, None, "PAD_R", "IP_R", "GAIN_LOW"])
-    check("K3", None, ["+5V", None, "FB_L", "OP_L", "OP_R", "FB_R", None, "GAIN_LOW"])
+    te = root.name == "c39"
+    value = "IM21GR" if te else "G6K-2F-Y"
+    check(
+        "K2",
+        value,
+        ["+5V", "IP_L", "PAD_L", None, None, "PAD_R", "IP_R", "K2_RETURN" if te else "GAIN_LOW"],
+    )
+    check(
+        "K3", value, ["+5V", None, "FB_L", "OP_L", "OP_R", "FB_R", None, "K3_RETURN" if te else "GAIN_LOW"]
+    )
     for channel, offset, n in (("L", 0, 1), ("R", 20, 2)):
         check(f"J_IN{n}", None, ["IN_" + channel, "GND"])
         check(f"J_OUT{n}", None, ["OUT_" + channel, "GND"])
@@ -62,7 +70,7 @@ def template():
     return f.getvalue()
 
 
-def review(stream):
+def review(stream, *, root=ROOT):
     rows = csv.DictReader(stream, strict=True)
     if rows.fieldnames != FIELDS:
         raise ValueError("Use ranges.csv columns in order")
@@ -86,7 +94,7 @@ def review(stream):
         )
     if len(serials) != 1 or set(points) != set(KEYS):
         raise ValueError("Require all 12 states for one serial")
-    targets = expected()
+    targets = expected(root)
     flags = []
     comparisons = {}
     for pair in PAIRS:
@@ -112,9 +120,9 @@ def review(stream):
     )
 
 
-def tests():
+def tests(root=ROOT):
     assert template() == (ROOT / "ranges.csv").read_text()
-    k2, k3 = expected()
+    k2, k3 = expected(root)
     assert 6.02 < k2 < 6.021 and -6.021 < k3 < -6.02 and abs(k2 + k3) < 0.001
 
     def batch(states):
@@ -132,7 +140,7 @@ def tests():
         writer.writerow(FIELDS)
         writer.writerows(rows)
         f.seek(0)
-        return review(f)
+        return review(f, root=root)
 
     good = ((0, 0), (1, 1), (0, 0))
     for states in itertools.product(tuple(itertools.product((0, 1), repeat=2)), repeat=3):

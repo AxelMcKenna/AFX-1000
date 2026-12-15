@@ -27,7 +27,7 @@ def template():
     return f.getvalue()
 
 
-def review(stream):
+def review(stream, *, te=False):
     rows = csv.DictReader(stream, strict=True)
     if rows.fieldnames != FIELDS:
         raise ValueError("Use the pickup.csv columns in order")
@@ -60,7 +60,10 @@ def review(stream):
         gaps[tag] = round(gap, 3)
         if gap <= 0:
             flags.append(tag + " has no positive pickup margin including uncertainty")
-        if key[0] == "room" and pickup + error > (3750 if key[1] == "K1" else 4000):
+        gain_te = te and key[1] != "K1"
+        if gain_te and coil + error > 4000:
+            flags.append(tag + " check ballast and 3 V winding measurement")
+        if key[0] == "room" and pickup + error > (3750 if key[1] == "K1" else (2550 if gain_te else 4000)):
             flags.append(tag + " exceeds the room pickup screen")
         if drop + error > 50 or out - error < 4770 or min(u27, u28) - error < 4750:
             flags.append(tag + " exceeds the diode loss or local voltage budget")

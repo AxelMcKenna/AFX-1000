@@ -15,7 +15,7 @@ ROOT = BASE / "c38"
 OLD = BASE / "c37"
 
 
-def relay_land_patterns(b):
+def relay_land_patterns(b, *, te=False):
     # Omron K046-E1 p4 is a bottom view. K106-E1 p6 is a top view.
     # Compare each pin independently of the shared C37 footprints and symbols.
     for ref, part, x, nets in (
@@ -23,16 +23,22 @@ def relay_land_patterns(b):
         ("K2", "G6K-2F-Y DC5", 24.5, "+5V IP_L PAD_L - - PAD_R IP_R GAIN_LOW"),
         ("K3", "G6K-2F-Y DC5", 51.5, "+5V - FB_L OP_L OP_R FB_R - GAIN_LOW"),
     ):
+        if te and ref != "K1":
+            # TE IM relay Rev 0117 pp. 2–3, SMT gull wings, top view.
+            part, x = "IM21GR", x + 0.5
+            nets = nets.replace("GAIN_LOW", ref + "_RETURN")
         fp = b.FindFootprintByReference(ref)
         assert fp.GetValue() == part and fp.GetLayer() == k.F_Cu and len(list(fp.Pads())) == 8
         tht = ref == "K1"
         pins = (1, 4, 6, 8, 9, 11, 13, 16) if tht else range(1, 9)
         ys = (32, 39.62, 44.7, 49.78) if tht else (38.2, 41.4, 43.6, 45.8)
         size = (1.5, 1.5) if tht else (1.8, 0.8)
+        if te and not tht:
+            size = (2, 0.7)
         drill = (1, 1) if tht else (0, 0)
         for i, (pin, net) in enumerate(zip(pins, nets.split(), strict=True)):
             pad = fp.FindPadByNumber(str(pin))
-            px = x if i < 4 else x + (7.62 if tht else 7)
+            px = x if i < 4 else x + (7.62 if tht else (6 if te else 7))
             assert k.ToMM(pad.GetPosition()) == (px, ys[min(i, 7 - i)])
             assert k.ToMM(pad.GetSize()) == size and k.ToMM(pad.GetDrillSize()) == drill
             assert pad.IsOnLayer(k.F_Mask) and pad.IsOnLayer(k.F_Paste) != tht

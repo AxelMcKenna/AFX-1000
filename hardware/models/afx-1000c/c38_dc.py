@@ -29,32 +29,32 @@ PROFILES = {
 PICKUP = {"K1": 3750, "K2": 4000, "K3": 4000}
 
 
-def fingerprint():
-    return hashlib.sha256((ROOT / "audio/insert.kicad_pcb").read_bytes()).hexdigest()
+def fingerprint(root=ROOT):
+    return hashlib.sha256((root / "audio/insert.kicad_pcb").read_bytes()).hexdigest()
 
 
-def extract():
-    digest = fingerprint()
+def extract(root=ROOT, ports=c38_ports, option="--c38"):
+    digest = fingerprint(root)
     nets = {}
-    for key in c38_ports.NETS:
+    for key in ports.NETS:
         nets[key[2:]] = [
             json.loads(
-                subprocess.check_output(["/usr/bin/python3", BASE / "c21_mesh.py", "--c38", key, str(p)])
+                subprocess.check_output(["/usr/bin/python3", BASE / "c21_mesh.py", option, key, str(p)])
             )
             for p in ((8, 10) if key == "A.GND" else (20, 22))
         ]
-    assert fingerprint() == digest
+    assert fingerprint(root) == digest
     return dict(sha256=digest, nets=nets)
 
 
-def inputs(mesh):
-    db = json.loads(COPPER.read_text())
+def inputs(mesh, root=ROOT, spec=c38_ports, option="--c38"):
+    db = json.loads((root / "copper.json").read_text())
     if mesh:
-        assert db == extract()
-    assert db["sha256"] == fingerprint()
-    assert set(db["nets"]) == {n[2:] for n in c38_ports.NETS}
+        assert db == extract(root, spec, option)
+    assert db["sha256"] == fingerprint(root)
+    assert set(db["nets"]) == {n[2:] for n in spec.NETS}
     for name, entries in db["nets"].items():
-        ports = c38_ports.NETS["A." + name].split()
+        ports = spec.NETS["A." + name].split()
         for r, pitch in zip(entries, (8, 10) if name == "GND" else (20, 22), strict=True):
             z = np.array(r["mOhm"])
             assert r["pitch"] == pitch and r["ports"] == ports
