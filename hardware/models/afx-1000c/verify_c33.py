@@ -53,6 +53,29 @@ def artwork(old, out):
 def preflight(tmp):
     from c21_dc import HARNESS, resistance
 
+    fw = ROOT / "firmware"
+    subprocess.run(
+        [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-DAFX_C07",
+            "-DAFX_C08",
+            "-DAFX_C09",
+            "-DAFX_C15",
+            "-DAFX_C33",
+            "-I",
+            ROOT.parents[2] / "firmware",
+            fw / "permission_test.cpp",
+            "-o",
+            tmp / "permission",
+        ],
+        check=True,
+    )
+    subprocess.run([tmp / "permission"], check=True)
     harness = ROOT / "harness.py"
 
     def run(*args):
@@ -109,7 +132,10 @@ def export(out, old, spice=False):
         assert window["max_divider_uA"] < 300
         report = dict(
             status=history["status"],
-            assembly=history["assembly"] | {"power": "C33"},
+            assembly=history["assembly"] | {"power": "C33", "firmware": "c33"},
+            application_reference=json.loads((ROOT / "firmware/build-check.json").read_text())[
+                "afx_1000c_c33"
+            ],
             baseline="c32/checks.json",
             baseline_sha256=hashlib.sha256((BEFORE / "checks.json").read_bytes()).hexdigest(),
             power=carrier,

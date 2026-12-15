@@ -13,6 +13,9 @@ static_assert(!rmx::embedded::externalConverter);
 #include "ControlRecovery.h"
 #include "ControlReset.h"
 #include "RelayFeedback.h"
+#ifdef AFX_C33
+#include "../../models/afx-1000c/c33/firmware/Permission.h"
+#endif
 #ifdef AFX_C15
 #include "../../models/afx-1000c/c15/firmware/Timing.h"
 #endif
@@ -51,7 +54,12 @@ rmx::hardware::Debouncer debounce;
 rmx::embedded::BoardIO io;
 rmx::embedded::Calibration calibration(hw.qspi);
 rmx::embedded::ConnectionMode connection;
+#ifdef AFX_C33
+afx::c33::Permission relayFeedback;
+afx::c33::PermitOutput permitOutput;
+#else
 rmx::embedded::RelayFeedback relayFeedback;
+#endif
 rmx::embedded::RearmDelay rearmDelay;
 rmx::embedded::ControlRecovery recovery;
 std::atomic<bool> fault{}, requestProcessing{};
@@ -67,10 +75,18 @@ rmx::embedded::ConverterSession<rmx::embedded::BoardIO> converter(io);
 rmx::embedded::InputQualification inputQualification;
 #endif
 
+inline void clearPermit() {
+#ifdef AFX_C33
+    permitOutput.clear(io);
+#else
+    io.relayPermit(false);
+#endif
+}
+
 void audioFault() {
     fault.store(true, std::memory_order_relaxed);
     requestProcessing.store(false, std::memory_order_relaxed);
-    io.relayPermit(false);
+    clearPermit();
 #if RMX_EXTERNAL_CONVERTER
     externalAudio.audible(false);
     externalAudio.inputQualified(false);
@@ -126,8 +142,20 @@ void audio(daisy::AudioHandle::InputBuffer input, daisy::AudioHandle::OutputBuff
     const bool stillFresh = static_cast<uint32_t>(daisy::System::GetNow() -
                                                   lastHealthyControls.load(std::memory_order_relaxed)) <= 20;
     controlReset.observeFreshness(stillFresh);
+#ifdef AFX_C33
+    const bool enable = healthy && stillFresh && !reset.reset && !controlReset.pending() &&
+                        requestProcessing.load(std::memory_order_relaxed);
+    if (!permitOutput.drive(io, enable)) {
+        audioFault();
+        std::fill_n(output[0], frames, 0.f);
+        std::fill_n(output[1], frames, 0.f);
+        controlReset.complete(reset);
+        return;
+    }
+#else
     io.relayPermit(healthy && stillFresh && !reset.reset && !controlReset.pending() &&
                    requestProcessing.load(std::memory_order_relaxed));
+#endif
     controlReset.complete(reset);
     if (healthy)
         io.audioHeartbeat();
@@ -250,7 +278,7 @@ int main() {
 #endif
     auto inhibitControls = [&] {
         requestProcessing.store(false, std::memory_order_relaxed);
-        io.relayPermit(false);
+        clearPermit();
         controls->release(0, false);
         engine->params.set(rmx::Param::XHold, 0);
         engine->params.set(rmx::Param::Overdub, 0);
@@ -266,7 +294,12 @@ int main() {
         controlReset.request();
         chordDown = chordFired = false;
         rearmDelay.update(false, at);
+#ifdef AFX_C33
+        if (relayFeedback.update(false, io.hardwareArmed(), false, at).fault)
+            audioFault();
+#else
         relayFeedback.update(false, io.hardwareArmed(), at);
+#endif
     };
     for (;;) {
         const uint32_t now = daisy::System::GetNow();
@@ -297,7 +330,7 @@ int main() {
         const auto gain = connection.update(io.sendReturn(), now);
         if (!gain.ready) {
             requestProcessing.store(false, std::memory_order_relaxed);
-            io.relayPermit(false);
+            clearPermit();
 #if RMX_EXTERNAL_CONVERTER
             externalAudio.inputQualified(false);
             externalAudio.audible(false);
@@ -314,7 +347,7 @@ int main() {
         bool inputReady = inputState.ready;
         if (!inputReady) {
             requestProcessing.store(false, std::memory_order_relaxed);
-            io.relayPermit(false);
+            clearPermit();
             externalAudio.inputQualified(false);
             externalAudio.audible(false);
         }
@@ -471,13 +504,18 @@ int main() {
                               && blocks.load(std::memory_order_relaxed) > 128 &&
                               !fault.load(std::memory_order_relaxed);
         const bool desired = rearmDelay.update(eligible, now);
+#ifdef AFX_C33
+        const bool permission = io.hardwareArmed();
+        const auto relay = relayFeedback.update(desired, permission, permitOutput.asserted(), now);
+#else
         const auto relay = relayFeedback.update(desired, io.hardwareArmed(), now);
+#endif
         if (relay.fault)
             fault.store(true, std::memory_order_relaxed);
         requestProcessing.store(relay.allowPermit && !fault.load(std::memory_order_relaxed),
                                 std::memory_order_relaxed);
         if (!relay.allowPermit)
-            io.relayPermit(false);
+            clearPermit();
 #ifdef AFX_C09
         // One row per foreground poll keeps the full LED upload out of the audio callback.
         if (!io.serviceDisplay())

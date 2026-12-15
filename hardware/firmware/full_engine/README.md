@@ -1,5 +1,7 @@
 # F06 maintained-engine standalone candidate
 
+For the AFX-1000C C33 assembly, select `PROFILE=c33` and follow the [permission tests and ARM image checks](../../models/afx-1000c/c33/firmware/README.md). The default target is for a different board. Hold flashing and powered use.
+
 This separate candidate builds the maintained DSP sources directly for the standalone Daisy hardware. It replaces the F05 runtime snapshot only when explicitly built here; the F05 firmware, historical B1 adapter and previous review archives remain available. This is a build/host-validation candidate, not a hardware release.
 
 The current engine exposes 152 parameters. Its 122 advanced User settings use the same `CardSettings` reader as the desktop engine, while physical gains, selectors and momentary controls stay under hardware control. The boot loader supports the project boot/User formats and bounded WAV loading described in the [F05 storage notes](../STORAGE.md). Each file remains limited to 96,000 decoded frames and two seconds. It does not implement original RMX RSD files, card writing, live reload or complete desktop/RMX media compatibility.

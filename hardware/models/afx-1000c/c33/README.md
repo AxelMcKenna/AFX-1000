@@ -1,6 +1,6 @@
 # AFX-1000C · C33 build guide
 
-**Hold fabrication and powered use.** The power board now uses a stocked divider pair and a specified industrial timer. The audio PCB, control surface, firmware and case are unchanged from the C32 set. The physical protection tests, supplier review, assembly trial, audio measurements and independent sign-off are outstanding.
+**Hold fabrication and powered use.** The power board now uses a stocked divider pair and a specified industrial timer. The [C33 firmware](firmware/README.md) rejects stale relay permission and blocks a retry when feedback bounces. The audio PCB, control surface and case are unchanged. The physical protection tests, supplier review, assembly trial, audio measurements and independent sign-off are outstanding.
 
 [Release checklist](TEST.md) · [Offline locator](assembly.html) · [21-wire checklist](wiring.html) · [Harness test](harness.html) · [All references](manifest.csv) · [Order lots](orders.csv) · [Quote request](service.md)
 
@@ -12,7 +12,7 @@
 | W · C33 power | [PCB](power/power.kicad_pcb) · [Schematic](power/power.kicad_sch) · [BOM](power/bom.csv) · [Service scope](service.md) | 94 × 58 mm. Request 91 shop placements and inspection of U1 and U4. Keep the latch-off suffix at W.U15. **Unplug W.J1 before service. SW1 leaves circuitry live.** |
 | P · C21 panel | [PCB](../c21/controller/panel.kicad_pcb) · [Factory list](../c21/controller/assembly-bom.csv) · [Placement](../c21/controller/positions.csv) | 326 × 149 mm. Use 163 factory placements including the touch chip and swing lever sensor. |
 
-Keep all three boards at two layers, 1.6 mm FR-4 and 1 oz copper. Retain the [C20 tray and jack keys](../c20/README.md), [21 connections](wires.csv), four removable lid plugs, Seed3 65 MB and [C15 timing](../c15/firmware/Timing.h).
+Keep all three boards at two layers, 1.6 mm FR-4 and 1 oz copper. Retain the [C20 tray and jack keys](../c20/README.md), [21 connections](wires.csv), four removable lid plugs, Seed3 65 MB and the [C15 cold hold](../c15/firmware/Timing.h). Select **PROFILE=c33** for the controller. Verify the [application checksum](firmware/build-check.json) and inspect both relay channels independently.
 
 ### Assembly and sourcing
 
@@ -111,7 +111,7 @@ A separate insert-only stress test uses 5.25 V, 50 Ω and two 237 Ω windings at
 
 ## Reproduce the review
 
-Run from the model directory with the repository on PYTHONPATH, KiCad 9 and its system Python bindings. Keep assertions enabled. The default run verifies stored simulations and copper models. Add `--spice` and `--mesh` to regenerate numerical checks with the corresponding dependencies.
+Run from the model directory with the repository on PYTHONPATH, KiCad 9 and its system Python bindings. Keep assertions enabled. The default run tests the C33 relay guard and verifies stored simulations and copper models. The [ARM image check](firmware/README.md#reproduction) runs separately. Add `--spice` and `--mesh` to regenerate numerical checks with the corresponding dependencies.
 
 ```sh
 python3 c33/harness.py --test
