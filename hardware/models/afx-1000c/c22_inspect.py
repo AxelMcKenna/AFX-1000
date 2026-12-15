@@ -31,7 +31,7 @@ def service(fp, out, save, root, count):
             "U4": "Inspect hidden joints",
             "C11": "Verify effective capacitance",
         }.get(r, "SMT")
-        if "U8" in fp and r in {"C14","C15","C16","C23","C24",*(f"C{i}" for i in range(25,31))}:
+        if "U8" in fp and r in {"C14","C15","C16","C23","C24","C34",*(f"C{i}" for i in range(25,31))}:
             process = "Check effective capacitance"
         service_rows.append(
             dict(

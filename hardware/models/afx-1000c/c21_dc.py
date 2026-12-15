@@ -104,6 +104,9 @@ def solve(
             "invert": ("U13.5", "U13.3", 0.00005),
         }
         monitor["supervisor"] = ("U7.6", "U7.2", 0.0006)
+        if "U13.2" in network("W", "GND")[0]:
+            # C27 dual inverter. Include a provisional slow-transition current budget.
+            retained["invert"] = ("U13.5", "U13.2", 0.002)
         sense = {"R22.1": 0.00030, "R24.1": 0.00003}
     total = seed + led + branch_input + boost + logic + (0.0001 if comparator else 0)
     total += sum(current for _, _, current in monitor.values())
