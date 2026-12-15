@@ -75,6 +75,11 @@ def check():
     assert p["R34"] == "6.81k 1%" and p["R35"] == "68.1k 1%" and p["C34"] == "10u 25V X5R"
     assert p["U14"] == "TLV803EA29DCKR"
     assert p["R37"] == "33k 1%"
+    return supervisor_budget(2.93)
+
+
+def supervisor_budget(threshold):
+    """Evaluate the same RUN filter with a specified U14 falling threshold in volts."""
     # Rising Schmitt threshold 0.70 VCC, 2 uA total pin and board leakage.
     keep_margin = 4.5 - 2e-6 * max(pair(33000)) - 0.70 * 5.5
     assert keep_margin > 0.5
@@ -85,7 +90,7 @@ def check():
     for v, r, g, c, ith, hys in itertools.product(
         (4.5, 5.5), pair(6810), pair(68100), (5e-6, 12e-6), (0.98, 1.02), (0.009, 0.015)
     ):
-        vt = 2.93 * ith
+        vt = threshold * ith
         # Fastest possible release budget takes no credit for the input RC.
         # For late release include 10% overdrive and 2 uA supply current.
         z = r * g / (r + g)

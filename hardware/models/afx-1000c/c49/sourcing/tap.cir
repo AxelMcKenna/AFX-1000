@@ -1,0 +1,39 @@
+Three U14 thresholds on matched 5 V RUN filter fixtures, nominal delay
+Vrun run 0 PWL(0 0 1u 5 220m 5 220.001m 0 250m 0 250.001m 5)
+.subckt supervisor run filt deadline timer params: vt=2.93
+R34 run filt 6810
+C34 filt 0 10u
+Iidle filt 0 2u
+R35 filt deadline 68100
+Cload deadline 0 10p
+Vhigh high 0 5
+Sgood high good filt 0 sense
+.model sense sw(ron=1 roff=1e12 vt={vt*1.006} vh={vt*.006})
+Rgood good 0 1Meg
+Btime 0 timer I=1u*u(v(good)-2)
+Ctime timer 0 1u
+Rtime timer 0 1e12
+Breset reset 0 V=5*u(2-v(good))
+Szero timer 0 reset 0 zero
+.model zero sw(ron=1 roff=1e12 vt=2 vh=.1)
+Bwait pending 0 V=5*u(.2-v(timer))
+Sod deadline 0 pending 0 sink
+.model sink sw(ron=40 roff=1e12 vt=.5 vh=.01)
+.ends supervisor
+Xorig run oldv oldout oldt supervisor vt=2.93
+Xalt run newv newout newt supervisor vt=2.64
+Xhigh run hiv hiout hit supervisor vt=3.08
+.tran 5u .51 0 5u
+.meas tran lowold find v(oldv) at=.25
+.meas tran lownew find v(newv) at=.25
+.meas tran told find v(oldt) at=.25
+.meas tran tnew find v(newt) at=.25
+.meas tran oldearly when v(oldout)=2 rise=1
+.meas tran newearly when v(newout)=2 rise=1
+.meas tran oldlate when v(oldout)=3.45 rise=1
+.meas tran newlate when v(newout)=3.45 rise=1
+.meas tran lowhi find v(hiv) at=.25
+.meas tran thi find v(hit) at=.25
+.meas tran hiearly when v(hiout)=2 rise=1
+.meas tran hilate when v(hiout)=3.45 rise=1
+.end

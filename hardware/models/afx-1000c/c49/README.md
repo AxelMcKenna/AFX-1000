@@ -57,7 +57,9 @@ The screen counts positive excess at the larger endpoint of each interval, retai
 
 ## Delivered cost
 
-**NZ$792.03 for one DIY unit including GST and delivery allowances**, subject to a qualifying combined NZ order. The 16 [element14 lines](element14.csv) total NZ$68.58 before GST, NZ$2.58 over the [free delivery threshold](https://nz.element14.com/help/delivery-information). Confirm UK stock, single eligible delivery, AU/NZ SC0523 supply and checkout charges. The same basket with NZ$29.90 freight is NZ$821.93. The [listing snapshot](offers.csv) is dated 16 December 2026 NZDT. The order includes paid minimums and filament with free printer access. Owner labour, tools, professional inspection and rework are extra.
+**[Stock and price update](sourcing/README.md)** · Refreshing the eleven TI prices raises the reference estimate to **NZ$796.33**. Two of the original ordering codes lack confirmed supply across TI and Mouser. NZ$769.90 requires three Mouser restocks. The estimates below and the workbook retain the original C49 basket.
+
+**Reference basket of NZ$792.03 for one DIY unit including GST and delivery allowances**, subject to a qualifying combined NZ order. The 16 [element14 lines](element14.csv) total NZ$68.58 before GST, NZ$2.58 over the [free delivery threshold](https://nz.element14.com/help/delivery-information). Confirm UK stock, single eligible delivery, AU/NZ SC0523 supply and checkout charges. The same basket with NZ$29.90 freight is NZ$821.93. The [listing snapshot](offers.csv) is dated 16 December 2026 NZDT. The order includes paid minimums and filament with free printer access. Owner labour, tools, professional inspection and rework are extra.
 
 Compared with C10 at NZ$637.62, power adds NZ$71.19, delivery NZ$62.03 and audio NZ$34.00. PCB lots and stencil save NZ$12.81. The net increase is **NZ$154.41**. The C49 pair itself saves eight cents. The R38 cut tape costs NZ$1.81 in place of NZ$1.89 and the C500 substitution needs no extra pack.
 

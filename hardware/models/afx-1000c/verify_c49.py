@@ -12,6 +12,7 @@ from zipfile import ZipFile
 
 import c46_loss
 import c48_source
+import c49_alt
 import c49_costs
 import c49_display
 import c49_fault
@@ -26,6 +27,7 @@ from c48_package import assemble
 from c48_supply_card import drawing
 from c49 import lever, screen
 from c49.sequence.regulator import check as regulator
+from c49.sourcing import compare as sourcing
 from c49_fault import CHARGE, MAX_MA, MIN_MA, ROOT
 from home_c48 import ORIGINAL, PART
 from nz_c48 import FREE, FREIGHT, HOME, NZ, SHOP, choose, priced
@@ -204,6 +206,8 @@ def evaluate(save=False, spice=False, mesh=False):
         status="C49 engineering hold. No orders, fabrication, flashing or powered use.",
         firmware=firmware(),
         combined_order=orders(save),
+        sourcing_study=sourcing.verify(spice),
+        u14_alternatives=c49_alt.verify(spice,save),
         insert=limits(),
         input_supply=supply,
         cold_start=c49_ramp.verify(save),
@@ -325,6 +329,8 @@ def package(review, archive, report):
             files["review/" + output.name] = output.read_bytes()
     for name in ("README.md", "demand.csv", "timing.csv", "parts.csv", "enable.cir", "sense.cir"):
         files[f"c49/sequence/{name}"] = (ROOT / "sequence" / name).read_bytes()
+    for name in sourcing.FILES:
+        files[f"c49/sourcing/{name}"] = (sourcing.HERE / name).read_bytes()
     for name in regulator.FILES:
         files[f"c49/sequence/regulator/{name}"] = (regulator.HERE / name).read_bytes()
     files["c49/lever.py"] = (ROOT / "lever.py").read_bytes()
@@ -376,6 +382,7 @@ def package(review, archive, report):
     files["START-HERE.txt"] += (
         b"\nUse PROFILE=c49 for review builds. See c49/firmware/README.md. C44 has a timer rollover fault.\n"
     )
+    files["START-HERE.txt"] += b"\nSee c49/sourcing/README.md for updated prices and missing stock. No substitutes approved.\n"
     files["START-HERE.txt"] += b"\nCold RUN fixture review / review/cold-probes.pdf and c49/COLD.md\n"
     files["c48/service.md"] = ("**" + msg + "**\n\n").encode() + files["c48/service.md"]
     files["c48/assembly.html"] = (
