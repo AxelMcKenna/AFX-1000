@@ -14,6 +14,7 @@ import c46_loss
 import c48_source
 import c49_display
 import c49_fault
+import c49_probes
 import c49_ramp
 from c37_shop import table
 from c40_package import checked_zip
@@ -146,7 +147,7 @@ def orders(save):
     )
 
 
-def evaluate(save=False, spice=False):
+def evaluate(save=False, spice=False, mesh=False):
     screen.test()
     supply = c48_source.check(save, root=ROOT, limits=(MIN_MA, MAX_MA))
     fault = c49_fault.verify(spice, save)
@@ -157,6 +158,7 @@ def evaluate(save=False, spice=False):
         insert=limits(),
         input_supply=supply,
         cold_start=c49_ramp.verify(save),
+        probe_review=c49_probes.verify(save, mesh),
         display_feed=c49_display.verify(save, spice),
         fault=fault,
         loss=decay,
@@ -261,8 +263,11 @@ def package(review, archive, report):
             files = {k: z.read(k) for k in z.namelist() if k != "SHA256SUMS"}
         assert files["c48/orders.csv"] == (NZ / "orders.csv").read_bytes()
         populate(files, temp)
-        subprocess.run(["inkscape", ROOT / "supply.svg", "-o", temp / "supply.pdf"], check=True)
-        files["review/supply.pdf"] = (temp / "supply.pdf").read_bytes()
+        c49_probes.locations(files["c48/assembly.html"].decode(), temp / "power/power.kicad_pcb")
+        for stem in ("supply", "cold-probes"):
+            output = temp / (stem + ".pdf")
+            subprocess.run(["inkscape", ROOT / (stem + ".svg"), "-o", output], check=True)
+            files["review/" + output.name] = output.read_bytes()
     # Keep the parent filenames for inherited board, schematic and bench links.
     for dest, names in [
         ("c48", "orders.csv non-smt.csv supply.svg source.csv startup.csv overlap.csv"),
@@ -271,7 +276,7 @@ def package(review, archive, report):
         ("c48h/nz", "offers.csv element14.csv"),
         (
             "c49",
-            "README.md COLD.md cold.py cold-demand.csv DISPLAY.md display-peaks.csv display-spice.csv recharge.py checks.json crossings.csv release.csv trip.csv fine.csv",
+            "README.md COLD.md cold.py cold-demand.csv cold-probes.svg probe-offsets.csv probe-copper.json DISPLAY.md display-peaks.csv display-spice.csv recharge.py checks.json crossings.csv release.csv trip.csv fine.csv",
         ),
     ]:
         for name in names.split():
@@ -286,6 +291,7 @@ def package(review, archive, report):
     files["START-HERE.txt"] = (msg + "\n").encode() + files["START-HERE.txt"].replace(
         b"C48B HOME NZ.", b"C49 HOME NZ."
     )
+    files["START-HERE.txt"] += b"\nCold RUN fixture review / review/cold-probes.pdf and c49/COLD.md\n"
     files["c48/service.md"] = ("**" + msg + "**\n\n").encode() + files["c48/service.md"]
     files["c48/assembly.html"] = (
         files["c48/assembly.html"]
@@ -398,10 +404,11 @@ if __name__ == "__main__":
     p.add_argument("--archive", type=Path)
     p.add_argument("--save", action="store_true")
     p.add_argument("--spice", action="store_true")
+    p.add_argument("--mesh", action="store_true")
     args = p.parse_args()
     if not __debug__ or bool(args.review) != bool(args.archive):
         p.error("Enable assertions and use --review with --archive")
-    result = evaluate(args.save, args.spice)
+    result = evaluate(args.save, args.spice, args.mesh)
     if args.review:
         package(args.review.resolve(), args.archive.resolve(), result)
     print(result["status"], result["combined_order"])

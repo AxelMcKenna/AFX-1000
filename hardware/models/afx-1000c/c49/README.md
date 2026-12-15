@@ -2,7 +2,7 @@
 
 **Engineering hold. No orders, fabrication, flashing or powered use.** C49 changes two fitted parts together. It keeps the C48B controller, C47B insert and C45B S2 power PCB layouts, C44 firmware, display allowance and signal path. Confirm the pair by inspecting the parts and records. The silk alone cannot distinguish this version.
 
-[One-unit order](orders.csv) · [Power SMT](power-bom.csv) · [Positions](power-positions.csv) · [Hand assembly](non-smt.csv) · [Calculation report](checks.json) · [Display current and audio checks](DISPLAY.md) · [Cold-start check](COLD.md) · [Supply card](supply.svg)
+[One-unit order](orders.csv) · [Power SMT](power-bom.csv) · [Positions](power-positions.csv) · [Hand assembly](non-smt.csv) · [Calculation report](checks.json) · [Display current and audio checks](DISPLAY.md) · [Cold-start check](COLD.md) · [Probe locator](cold-probes.svg) · [Supply card](supply.svg)
 
 ## Fit as a pair
 
@@ -67,5 +67,5 @@ From the repository model directory with the repository root on PYTHONPATH and t
 
 ```sh
 python3 verify_c48.py --review /tmp/afx-c48 --mesh
-python3 verify_c49.py --spice --review /tmp/afx-c48 --archive /tmp/AFX-1000C-C49-HOME-NZ.zip
+python3 verify_c49.py --mesh --spice --review /tmp/afx-c48 --archive /tmp/AFX-1000C-C49-HOME-NZ.zip
 ```

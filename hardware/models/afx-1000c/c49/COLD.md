@@ -30,15 +30,43 @@ Each group varies STAR5 target (4.55 or 5.355 V), STAR5 duration (10, 21 or 58.4
 - Convert REG5 output power to input current at the instantaneous local input voltage and assumed efficiency. Each interval has constant output current and a monotonic voltage ratio. Evaluate both sides of every change in slope or current, including the end of STAR5 charging.
 - The imposed trajectories omit regulator feedback, current-limit dynamics, contact losses, adapter response, thermal shutdown and partial charge. The current comparison conservatively includes upstream bias. The check applies to a cold start with the relays released. Retain the independent [insert recharge](README.md#check-repeated-recharge), [adapter](../c48/SUPPLY.md) and [loss tests](../c48/LOSS.md).
 
+## Where to sense the rails
+
+[Top view and pad coordinates](cold-probes.svg) · [DC pad pairs](probe-offsets.csv) · [Terminal matrices](probe-copper.json)
+
+Use the component-side view of W. The fitted switch and connector can cover their pads. Match pin numbers on the reverse side and check continuity with power removed. Identify each local return separately. The coordinates give pad centres. Check fixture clearance separately. Check available solder fillets, insulation, lead strain and probe clearance on the actual assembly. Attach leads unpowered. Avoid the two 0.30 mm wide central lands beneath U1.
+
+C2 and C4 approximate the input and output of U1. C12 and C14 approximate the input and output of U4. **C4 and C12 share a net but must be captured separately.** Refer measurements back to the indicated chip pins. Include the return-path difference even when subtracting two channels. A shared earth clip can bypass part of the return.
+
+The table gives the modelled DC resistance between each accessible land and the reference pin, with one ampere forced between them. For example, the C2.1 to U1.5 pair gives 9.11–9.55 mΩ on two grids. Forcing 2.25 A between those points would give 20.5–21.5 mV before accounting for the return. The current through C2 is different in operation. **Do not subtract this example from a trace.** For an actual injection pattern use the terminal matrices or measure the transfer. Include all simultaneous return currents.
+
+The 50 °C model uses 30 µm copper, 20 µm barrel plating and idealised lands. Each mesh omits its first port from the matrix as the zero reference. The two resolutions test sensitivity to discretisation. They cannot bound fabrication variation, contact resistance, loop inductance or switching pickup.
+
+### Why current needs a separate check
+
+W.J1 includes input charging and upstream loads. W.R15 sets the U1 current limit as well as developing its monitor voltage. Keep it clear during the rail test. [TI TPS25947 §§6.5, 7.3.6 and layout guidance](https://www.ti.com/lit/ds/symlink/tps25947.pdf) recommends less than 50 pF total parasitic capacitance at ILM. A 10 MΩ input alone reduces the effective 1.30 kΩ resistance by 0.013%. Check capacitance, bias and noise separately.
+
+Equation 9 gives 236.6 mV/A nominally. Combining 165–200 µA/A with the ±0.2% resistor allowance gives 214.071–260.520 mV/A. Even that illustrative range turns 500 mV into 1.919–2.336 A, spanning the provisional 2.252 A comparison. TI specifies those gains for 0.5–5.5 A below the limit, with default 12 V and 549 Ω test conditions. They do not establish accuracy here during startup or limiting.
+
+Only use the full format with a separately calibrated, signed U1 output measurement. Demonstrate bandwidth, loading, alignment, low-current response and behaviour through limiting against an independent reference. Record how any added current path affects startup. A nominal conversion of ILM or substitution of adapter current cannot qualify this trace.
+
 ## Read a trace from a separately cleared fixture
 
 Start with the adapter settled, RUN off for at least 2.5 s and all four downstream voltages below 200 mV. Confirm actual discharge independently. Capture from at least 1 ms before RUN through 135 ms after it, including timing error. Use a common timebase. Keep full-bandwidth originals. For this offline screen export unaveraged samples at intervals no greater than 5 µs including clock error.
+
+For **timing only**, omit the current column entirely. Use this exact header and run `python3 c49/cold.py --trace rails.csv --voltage-error 5 50 2`. Replace the sample limits with voltage error in mV, clock error in ppm and trigger error in µs. Current and dissipation fields remain null. Even a clean timing trace exits 1 pending current review.
+
+```csv
+time_us,protected_mV,star5_mV,vin4_mV,reg5_mV,insert_mV
+```
+
+For **timing and current**, use the following header.
 
 ```csv
 time_us,protected_mV,star5_mV,vin4_mV,reg5_mV,insert_mV,u1_out_mA
 ```
 
-Zero time on the physical RUN rise. Measure W.U1 pins 5 and 6 relative to pin 8, W.U4 input at pin 5 and output at pin 1 relative to local power ground, and INSERT5 at W.J3.1 relative to W.J3.2. Measure signed total current leaving W.U1.6, positive into STAR5. A W.J1 reading includes other loads. Use isolated differential sensing and account for fixture loading. Retain serial, temperature, trigger definition and calibration with each trace.
+Zero time on the physical RUN rise. Reference W.U1 pins 5 and 6 relative to pin 8, W.U4 input at pin 5 and output at pin 1 relative to local power ground, and INSERT5 at W.J3.1 relative to W.J3.2. For the full format measure signed total current leaving W.U1.6, positive into STAR5. A W.J1 reading includes other loads. Use isolated differential sensing and account for fixture loading. Retain serial, temperature, trigger definition and calibration with each trace.
 
 Run `python3 c49/cold.py --trace run.csv --error 5 2 50 2` from the model or archive root. Replace the four illustrative errors with conservative absolute limits for each voltage channel in mV, current in mA, clock in ppm and RUN alignment in µs. Include offset, sample skew and intersample excursions. Use the largest voltage uncertainty across channels.
 

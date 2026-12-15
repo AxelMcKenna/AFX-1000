@@ -29,6 +29,7 @@ parser.add_argument("--contact", action="store_true")
 parser.add_argument("--c37", action="store_true")
 parser.add_argument("--c39", action="store_true")
 parser.add_argument("--c48", action="store_true")
+parser.add_argument("--c49", action="store_true")
 parser.add_argument("--c47", action="store_true")
 parser.add_argument("--c46", action="store_true")
 parser.add_argument("--c38", action="store_true")
@@ -46,6 +47,8 @@ elif options.c31 or options.c32 or options.c34:
     revision = "c34" if options.c34 else "c32" if options.c32 else "c31"
     BOARDS = {"A": revision + "/audio/insert"}
     NETS = {k: v for k, v in all_nets.items() if k.startswith("A.")}
+elif options.c49:
+    from c49_ports import BOARDS, NETS
 elif options.c48:
     from c48_ports import BOARDS, NETS
 elif options.c47:
