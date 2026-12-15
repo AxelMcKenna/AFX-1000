@@ -2,6 +2,8 @@
 
 A standalone stereo DJ effector with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever.
 
+**[C53 Home 129k · easier assembly](hardware/models/afx-1000c/c53/precision/README.md) · NZ$801.52 for one DIY unit including GST and delivery allowances.** This uses a specified precision resistor at W.R43 for an extra NZ$0.78. The board layout, audio and controls stay unchanged. Hold fabrication and powered use pending startup, thermal and audio tests. [Assembly map](hardware/models/afx-1000c/c53/precision/assembly.html) · [One-unit estimate](hardware/models/afx-1000c/c53/precision/estimate.csv) · [Startup results](hardware/models/afx-1000c/c53/precision/results.json) · [Verification](hardware/models/afx-1000c/c53/precision/kit.json)
+
 **[C53 Home · matched three-board review](hardware/models/afx-1000c/c53/README.md) · NZ$800.74 for one DIY unit including GST and delivery allowances.** The revised power board adds a startup delay with hysteresis for NZ$2.95. Audio, controls, case and cabling stay unchanged. Hold fabrication and powered use pending physical checks. [Assembly map](hardware/models/afx-1000c/c53/assembly.html) · [One-unit estimate](hardware/models/afx-1000c/c53/estimate.csv) · [Cost comparison](hardware/models/afx-1000c/c53/README.md#cost-for-one-delivered-diy-unit) · [Verification results](hardware/models/afx-1000c/c53/kit.json)
 
 ## Previous engineering reviews

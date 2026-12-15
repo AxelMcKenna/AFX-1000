@@ -103,11 +103,11 @@ def check_xy(actual, x, y):
     assert abs(actual[0] - float(x)) < 0.00011 and abs(actual[1] - float(y)) < 0.00011, (actual, x, y)
 
 
-def populate(tmp, power_root=ROOT):
+def populate(tmp, power_root=ROOT, *, estimate=None):
     c53 = power_root.name == "c53"
     boards = json.loads(subprocess.check_output(["/usr/bin/python3", BASE / "c52_locator.py", tmp]))
     cart = {}
-    for line in rows(power_root / "estimate.csv"):
+    for line in rows(estimate or power_root / "estimate.csv"):
         for code in line["placements"].split():
             assert code not in cart, code
             cart[code] = line

@@ -17,19 +17,19 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 
 
-def corners(tolerance, selected=False):
+def corners(tolerance, selected=False, *, nominal=130, legs=0.002, extra_mV=0):
     # V, mA and kOhm. Each input current is positive into its pin.
-    def ends(x, t=0.002):
+    def ends(x, t=legs):
         return (x * (1 - t), x * (1 + t))
 
     rows = []
     for a, b, f, d, p, v, i, j, low in itertools.product(
-        (128.05, 130.0) if selected else ends(130, tolerance),
+        (128.05, 130.0) if selected else ends(nominal, tolerance),
         ends(499),
         ends(309),
         ends(309),
         ends(68.1, 0.015),
-        (2.48175, 2.51825),
+        (2.48175 - extra_mV / 1000, 2.51825 + extra_mV / 1000),
         (-0.00005, 0.00005),
         (-0.012, 0.012),
         (0, 0.175),

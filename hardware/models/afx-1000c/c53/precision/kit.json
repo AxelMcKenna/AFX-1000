@@ -1,0 +1,184 @@
+{
+  "status": "Engineering review only. Hold orders, fabrication, flashing and powered use.",
+  "assembly": "C53 Home 129k",
+  "R43": "RN73H2ATTD1293B25",
+  "delivered_estimate_NZD": "801.52",
+  "projects": {
+    "A": {
+      "references": 142,
+      "checks": "ERC, DRC, schematic parity, connectivity, values, footprints and netlist passed"
+    },
+    "W": {
+      "references": 113,
+      "checks": "ERC, DRC, schematic parity, connectivity, values, footprints and netlist passed"
+    },
+    "P": {
+      "references": 194,
+      "checks": "ERC, DRC, schematic parity, connectivity, values, footprints and netlist passed"
+    }
+  },
+  "leads": 21,
+  "copper_change": false,
+  "model": {
+    "installed_percent": 0.5,
+    "reference_extra_mV": 5,
+    "static": {
+      "rise_V": [
+        4.055607,
+        4.252574
+      ],
+      "reset_V": [
+        2.901497,
+        3.353399
+      ],
+      "high_at_reset_V": [
+        2.06896,
+        3.024244
+      ],
+      "hold_uA": [
+        91.108589,
+        93.695918
+      ],
+      "loose_uA": [
+        98.313033,
+        100.914807
+      ],
+      "resistive_uA": [
+        95.286096,
+        97.857449
+      ],
+      "sense_box_margin_nA": [
+        93.39339,
+        274.226204
+      ],
+      "en_box_margin_nA": [
+        166.255073,
+        524.711386
+      ]
+    },
+    "static_low_at_10mV_V": 4.04726,
+    "copper_bound_mV": 2.26511,
+    "spice": {
+      "fixtures": 64,
+      "envelope": {
+        "on_STAR_V": [
+          4.066498,
+          4.277867
+        ],
+        "on_VANA_V": [
+          4.05641,
+          4.254249
+        ],
+        "off_STAR_V": [
+          2.898493,
+          3.359514
+        ],
+        "off_VANA_V": [
+          2.901438,
+          3.353008
+        ],
+        "held_mV": [
+          97.557702,
+          97.660088
+        ],
+        "held_uA": [
+          88.942547,
+          91.502206
+        ],
+        "override_ns": [
+          9.133307,
+          120.750047
+        ],
+        "rearm_us": [
+          0.127047,
+          1.76426
+        ]
+      },
+      "step_delta": {
+        "on_STAR_V": 3.9e-05,
+        "on_VANA_V": 5.2e-05,
+        "off_STAR_V": 4e-06,
+        "off_VANA_V": 5e-06,
+        "held_mV": 4.7e-05,
+        "held_uA": 0.001181,
+        "override_ns": 2.837183,
+        "rearm_us": 0.087838
+      },
+      "sag_min_after_50us_V": 2.336929,
+      "sag_min_vana_V": 3.564388
+    },
+    "fast_min_margin_mV": {
+      "5": 18.3342,
+      "10": 9.9754
+    }
+  },
+  "power_pcb_sha256": "3449bf865ac6c1ab9bb93a8ade644f22eab9dabe7eff4ab8bb23cff51249e0a0",
+  "physical": {
+    "models": 37,
+    "mounts": 34,
+    "lever": {
+      "fit": {
+        "centered_counts": 437.963,
+        "contact_degrees": [
+          19.2464,
+          19.2464
+        ],
+        "seat_spread_counts": 12.771,
+        "legacy_home_counts": 6.569
+      },
+      "lidR": {
+        "centered_counts": 437.959,
+        "contact_degrees": [
+          19.2462,
+          19.2462
+        ],
+        "seat_spread_counts": 12.771,
+        "legacy_home_counts": 6.569
+      }
+    },
+    "mesh_set_sha256": "78cdc55b52f73914f2000020a29ecafa4b6190ff9af3305493f3b483f85e689d"
+  },
+  "firmware": {
+    "profile": "c49",
+    "host_tests": {
+      "rollover": [
+        "200 MHz, 16200000 synthetic blocks, C44 false flags 754, C49 none",
+        "240 MHz, 16200000 synthetic blocks, C44 false flags 904, C49 none"
+      ],
+      "audio": [
+        "Checked 24768 stereo frames, bounds, HI and linked limiter"
+      ],
+      "permission": [
+        "1048576 dropout histories, 2560 heartbeat cases, 40 manual transitions and edge tests passed"
+      ],
+      "knob_scan": [
+        "480 scan gaps and six callback, held-control and rearm scenarios passed"
+      ],
+      "calibration": [
+        "1002 lever sweeps across zero, home play, hysteresis and reset passed",
+        "Dry repair gates, held boot chord, invalid angle and shifted magnet passed",
+        "64 audio states, 4097 erase cuts, 40 short writes, 160 bit flips, readback and rollover passed"
+      ]
+    },
+    "arm_reference": {
+      "bytes": 832900,
+      "checked_bytes_by_section": {
+        ".ARM.extab": 1044,
+        ".c09_boot": 177540,
+        ".c09_live": 120832,
+        ".data": 1216,
+        ".exidx": 1232,
+        ".fini_array": 4,
+        ".init_array": 64,
+        ".isr_vector": 664,
+        ".text": 400600
+      },
+      "sha256": "4e1fd3b1a0cca28e68b6b0f212fdde81fc78586e9cdd5ecbc57edb68b8975743"
+    },
+    "comparison": {
+      "application_sha256": "4e1fd3b1a0cca28e68b6b0f212fdde81fc78586e9cdd5ecbc57edb68b8975743",
+      "same_data_bytes": 308612,
+      "data_sha256": "5c9279f5e94428226f7e3bd39c16e2fb318ba1c94d3b3ab0d2ecca9aaad3c6f9"
+    }
+  }
+}

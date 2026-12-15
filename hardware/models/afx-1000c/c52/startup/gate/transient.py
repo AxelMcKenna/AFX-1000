@@ -28,14 +28,14 @@ def simulate(deck):
         return values
 
 
-def fixture(args):
+def fixture(args, *, r43=(128.05, 131.95), legs=0.002, extra_mV=0):
     bound, cap, leak, step = args
     early = bound == "early"
     params = dict(
-        a=128.05 if early else 131.95,
-        b=499 * (1.002 if early else 0.998),
-        f=309 * (1.002 if early else 0.998),
-        d=309 * (1.002 if early else 0.998),
+        a=r43[0 if early else 1],
+        b=499 * (1 + legs if early else 1 - legs),
+        f=309 * (1 + legs if early else 1 - legs),
+        d=309 * (1 + legs if early else 1 - legs),
         p=68.1 * (0.985 if early else 1.015),
     )
     lines = (HERE / "gate.cir").read_text().splitlines()
@@ -44,7 +44,7 @@ def fixture(args):
             lines[idx] = ".param " + " ".join(f"{k}={v}k" for k, v in params.items())
         elif line.startswith(".param bias="):
             lines[idx] = (
-                f".param bias={-50 if early else 50}n leak={leak}u trip={2.48175 if early else 2.51825} clamp={0.171 if early else 0} load={0 if early else 100}u"
+                f".param bias={-50 if early else 50}n leak={leak}u trip={2.48175 - extra_mV / 1000 if early else 2.51825 + extra_mV / 1000} clamp={0.171 if early else 0} load={0 if early else 100}u"
             )
         elif line.startswith(".param cen="):
             lines[idx] = (
@@ -55,9 +55,9 @@ def fixture(args):
     return lines
 
 
-def run(args):
+def run(args, **kwargs):
     bound, cap, leak, step = args
-    lines = fixture(args)
+    lines = fixture(args, **kwargs)
     t, v, a, s, e, k, i, u = simulate("\n".join(lines) + "\n")
     assert t[-1] >= 0.012099
     rises = np.where((e[:-1] < 1.2) & (e[1:] >= 1.2))[0] + 1
@@ -114,14 +114,18 @@ def sweep():
         return list(pool.map(run, cases))
 
 
-def fast_case(args):
+def fast_case(args, *, r43=None, legs=0.002):
     bound, tol, extra, leak = args
     early = bound == "early"
     step = 25
-    lines = fixture((bound, 100, leak, step))
-    resistance = {"standard": (128.05, 131.95), "centered": (129.025, 130.975), "selected": (128.05, 130.0)}[
-        tol
-    ][int(not early)]
+    lines = fixture((bound, 100, leak, step), legs=legs)
+    resistance = (
+        r43[int(not early)]
+        if r43 is not None
+        else {"standard": (128.05, 131.95), "centered": (129.025, 130.975), "selected": (128.05, 130.0)}[tol][
+            int(not early)
+        ]
+    )
     trip = (2.48175 - extra / 1000) if early else (2.51825 + extra / 1000)
     # Exact 5.355 V in 10 ms slope on the rising section alone.
     for idx, line in enumerate(lines):
