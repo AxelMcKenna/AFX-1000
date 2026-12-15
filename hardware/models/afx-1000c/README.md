@@ -2,9 +2,11 @@
 
 A standalone stereo DJ effector with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever.
 
-**[C49 Home NZ engineering review](c49/README.md) · NZ$792.03 estimated for one DIY unit including GST and delivery allowances. Hold orders, fabrication, flashing and powered use.** C49 changes W.R38 and A.C500 together to reduce peak demand during a restart. It keeps the three PCB layouts and full display allowance. The calculated boost margin is only 14 mV in the worst simultaneous load case. Confirm adapter performance, startup, fault recovery and audio on hardware before release.
+**[C49 Home NZ engineering review](c49/README.md) · NZ$796.33 estimated for one DIY unit including GST and delivery allowances after the TI price update. Hold orders, fabrication, flashing and powered use.** C49 changes W.R38 and A.C500 together to reduce peak demand during a restart. It keeps the three PCB layouts and full display allowance. The calculated boost margin is only 14 mV in the worst simultaneous load case. Confirm adapter performance, startup, fault recovery and audio on hardware before release.
 
 [C49 one-unit order](c49/orders.csv) · [Display current and audio checks](c49/DISPLAY.md) · [Cost since C10](c49/README.md#delivered-cost) · [Cold-start check](c49/COLD.md) · [Supply card](c49/supply.svg) · [Verification results](c49/checks.json) · [Restart test](c49/README.md#check-repeated-recharge)
+
+**[C51 routed power board](c51/README.md) · NZ$797.79 estimated for one DIY unit including GST and delivery allowances.** A shared switch signal replaces C50’s matched timing filters. The new power PCB and stencil need their own [placement guide](c51/inspect.svg). Startup current and sustained fault heating remain open. **Hold fabrication.**
 
 ### Previous C48B assembly
 

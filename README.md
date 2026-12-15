@@ -8,6 +8,8 @@ A standalone stereo DJ effector with three-band isolation, ten scene effects, an
 
 **[C50 power review](hardware/models/afx-1000c/c50/README.md)** tests a different RUN filter and two available chip variants on the same PCB. The estimated one-unit cost is NZ$798.01. Capacitor selection and physical restart checks are outstanding. Keep this trial separate from C49.
 
+**[C51 routed power board](hardware/models/afx-1000c/c51/README.md) · NZ$797.79 estimated for one DIY unit including GST and delivery allowances.** A shared switch signal replaces C50’s matched timing filters. The new power PCB and stencil need their own [placement guide](hardware/models/afx-1000c/c51/inspect.svg). Startup current and sustained fault heating remain open. **Hold fabrication.**
+
 ### Previous C48B assembly
 
 Use the following files for the original component values. Keep these assembly and order sheets separate from C49.

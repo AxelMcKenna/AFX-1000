@@ -110,6 +110,10 @@ def solve(
         if "U14.1" in network("W", "GND")[0]:
             # C28. Model a full charging allowance from the switch input.
             retained["run_feed"] = ("SW1.1", "U14.1", 0.001)
+        elif "U14.6" in network("W", "PROTECTED")[0]:
+            # C51. Retain the switch budget and allow 0.1 mA for the powered G18 and pull-up.
+            retained["run_feed"] = ("SW1.1", "U12.3", 0.001)
+            retained["deadline"] = ("U14.6", "U14.2", 0.0001)
         sense = {"R22.1": 0.00030, "R24.1": 0.00003}
     averaged = "LIMITED5" in data["W"]["nets"]
     if averaged:

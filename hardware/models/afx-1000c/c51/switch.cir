@@ -1,0 +1,31 @@
+C51. Repeat C49 interruption at worst falling threshold. Stable PROTECTED.
+Vprot prot 0 5.35
+Vrun run 0 PWL(0 0 1u 5.35 295m 5.35 295.001m 0 331m 0 331.001m 5.35)
+R3 run on 60.4k
+R4 on 0 150k
+C1 on 0 .8u
+R36 on main 365k
+Cpin main 0 20p
+Bon on 0 I=4.3u*min(1,max(0,v(on)*10))
+Ben main 0 I=.2u*min(1,max(0,v(main)*10))
+* TPS3808G18. Minimum falling threshold and maximum hysteresis.
+Sgood prot good on 0 sense
+.model sense sw(ron=1 roff=1e12 vt={1.67*.985*1.0125} vh={1.67*.985*.0125})
+Rgood good 0 1Meg
+Btime 0 timer I=1u*u(v(good)-2)
+Ctime timer 0 1u
+Rtime timer 0 1e12
+Breset reset 0 V=5*u(2-v(good))
+Szero timer 0 reset 0 zero
+.model zero sw(ron=1 roff=1e12 vt=2 vh=.1)
+Bwait pending 0 V=5*u(.300-v(timer))
+Sod deadline 0 pending 0 sink
+.model sink sw(ron=40 roff=1e12 vt=.5 vh=.01)
+R35 prot deadline 68100
+Cload deadline 0 50p
+.tran 5u 900m 0 5u
+.meas tran main find v(main) at=331m
+.meas tran sense find v(on) at=331m
+.meas tran timer find v(timer) at=331m
+.meas tran arm when v(deadline)=3.75 rise=last
+.end
