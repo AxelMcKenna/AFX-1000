@@ -59,15 +59,17 @@ def cold_summary(rows):
     )
 
 
-def simulate():
+def simulate(transform=bias, leakage=network, reference="vmid"):
     template = (ROOT.parent / "c08/startup.cir").read_text()
     assert template.count("R54 sense 0 10k") == 1
-    template = bias(template)
+    template = transform(template)
     # Add a dominant pole (approx 53 MHz gain bandwidth) for convergence
     # through clipping during the dry interval. No overload recovery claim.
     template = template.replace(
         "Bop line", "Gamp 0 stage vmid fb 1\nRp stage 0 100k\nCp stage 0 3n\nBop line"
-    ).replace("1e5*(v(vmid)-v(fb))", "v(stage)")
+    ).replace(f"1e5*(v({reference})-v(fb))", "v(stage)")
+    template = template.replace("Gamp 0 stage vmid fb", f"Gamp 0 stage {reference} fb")
+    assert "max(0.3,v(stage))" in template
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
         for params in itertools.product(
@@ -75,7 +77,7 @@ def simulate():
         ):
             # Maximum positive leakage does not necessarily give the largest absolute step.
             cases = [
-                previous.run(Path(tmp), template, *params, previous.MIN_HOLD, network(-2, i), EARLY_LIMIT)
+                previous.run(Path(tmp), template, *params, previous.MIN_HOLD, leakage(-2, i), EARLY_LIMIT)
                 for i in (0, 0.30, 1)
             ]
             row = dict(
@@ -111,8 +113,8 @@ def summarize(rows):
     )
 
 
-def save(name, rows):
-    with (ROOT / name).open("w") as f:
+def save(name, rows, folder=ROOT):
+    with (folder / name).open("w") as f:
         writer = csv.DictWriter(f, fieldnames=rows[0], lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)

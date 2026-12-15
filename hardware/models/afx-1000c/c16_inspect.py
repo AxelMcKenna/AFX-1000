@@ -13,10 +13,36 @@ from c16_design import prior as old
 
 
 def inspect(out):
-    path = AUDIO / "insert"
+    changed = {
+        "/VREF_2V5",
+        "/REF_SENSE",
+        "/A24",
+        "/VMID",
+        "/GND",
+        "/+3V3",
+        "/SHUNT",
+        "/SHUNT_FB",
+        "/MID_SENSE",
+        "/V24_SENSE",
+        "/MID_OK",
+        "/SEND",
+    }
+
+    return compare(
+        out,
+        AUDIO,
+        old.AUDIO,
+        changed,
+        {"R51", "R52", "R54", "R60", "R61", "R62", "R63", "R64", "U34", "U36", "C56"},
+        {("U33", "3"), ("U32", "5"), ("R501", "1"), ("R53", "2")},
+    )
+
+
+def compare(out, audio, previous, changed, replaced, rewired):
+    path = audio / "insert"
     report = audit(path, (0, 0), 4, out)
     b = k.LoadBoard(str(path.with_suffix(".kicad_pcb")))
-    prior = k.LoadBoard(str(old.ROOT / "audio/insert.kicad_pcb"))
+    prior = k.LoadBoard(str(previous / "insert.kicad_pcb"))
 
     def pads(board):
         return sorted(
@@ -27,14 +53,10 @@ def inspect(out):
                 k.ToMM(p.GetSize()),
                 k.ToMM(p.GetDrillSize()),
                 f.GetLayerName(),
-                None
-                if (f.GetReference(), p.GetNumber())
-                in {("U33", "3"), ("U32", "5"), ("R501", "1"), ("R53", "2")}
-                else p.GetNetname(),
+                None if (f.GetReference(), p.GetNumber()) in rewired else p.GetNetname(),
             )
             for f in board.GetFootprints()
-            if f.GetReference()
-            not in {"R51", "R52", "R54", "R60", "R61", "R62", "R63", "R64", "U34", "U36", "C56"}
+            if f.GetReference() not in replaced
             for p in f.Pads()
         )
 
@@ -51,20 +73,6 @@ def inspect(out):
         ]
 
     assert pads(b) == pads(prior)
-    changed = {
-        "/VREF_2V5",
-        "/REF_SENSE",
-        "/A24",
-        "/VMID",
-        "/GND",
-        "/+3V3",
-        "/SHUNT",
-        "/SHUNT_FB",
-        "/MID_SENSE",
-        "/V24_SENSE",
-        "/MID_OK",
-        "/SEND",
-    }
 
     def preserved(board):
         return sorted(t for t in traces(board) if t[0] not in changed)

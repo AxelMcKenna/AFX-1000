@@ -2,7 +2,11 @@
 
 **[C10 render gallery](c10/GALLERY.md)** · [Design and pricing](c10/README.md) · [Assembly guide](c10/ASSEMBLY.md) · [Plug map](c10/underside.svg) · [Controller](c10/controller/panel.kicad_pro)
 
-**[C16 insert review](c16/README.md)** · [Independent findings and corrections](c16/REVIEW.md) · [Checks](c16/checks.json) · [Bench tests](c16/TEST.md). **Hold fabrication.** With effects active, the revised reference kept the worst simulated power-loss transient to 3.80 mV against a 5 mV target. Hardware tests and delivered pricing remain open. One DIY unit is estimated at NZ$642.12 including GST and delivery with U16 fitted by hand.
+**[C17 engineering review](c17/README.md)** · [PCB](c17/audio/insert.kicad_pcb) · [Checks](c17/checks.json) · [Purchases](c17/orders.csv) · [Bench tests](c17/TEST.md)
+
+**Hold fabrication.** One DIY unit is estimated at **NZ$658.93** including GST and delivery, NZ$8.93 above target. The revised circuit kept simulated open and short reference faults below 2.23 mV. The physical build, audio performance, lever sensor supply and delivered price remain unverified. The gallery below illustrates the earlier C10 model.
+
+[Previous C16 insert](c16/README.md) · [Earlier independent review](c16/REVIEW.md). C17 adds high reference detection and a timer supply reserve. Keep earlier board sets separate.
 
 [Earlier C15 recovery design](c15/README.md) · Superseded. Its recovery tests started in bypass and missed the transient while effects were active. Do not order the earlier inserts.
 

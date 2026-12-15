@@ -2,7 +2,11 @@
 
 [Design and cost](hardware/models/afx-1000c/c10/README.md) · [Assembly guide](hardware/models/afx-1000c/c10/ASSEMBLY.md) · [Exploded view](#exploded-assembly) · [Mac app and plugins](#run-it) · **[Original AFX-1000 design](AFX-1000.md)**
 
-**[C16 insert review](hardware/models/afx-1000c/c16/README.md)** · [Independent findings and corrections](hardware/models/afx-1000c/c16/REVIEW.md) · [Checks](hardware/models/afx-1000c/c16/checks.json) · [Bench tests](hardware/models/afx-1000c/c16/TEST.md). **Hold fabrication.** With effects active, the revised reference kept the worst simulated power-loss transient to 3.80 mV against a 5 mV target. Hardware tests and delivered pricing remain open. One DIY unit is estimated at NZ$642.12 including GST and delivery with U16 fitted by hand.
+**[C17 engineering review](hardware/models/afx-1000c/c17/README.md)** · [PCB](hardware/models/afx-1000c/c17/audio/insert.kicad_pcb) · [Checks](hardware/models/afx-1000c/c17/checks.json) · [Purchases](hardware/models/afx-1000c/c17/orders.csv) · [Bench tests](hardware/models/afx-1000c/c17/TEST.md)
+
+**Hold fabrication.** One DIY unit is estimated at **NZ$658.93** including GST and delivery, NZ$8.93 above target. The revised circuit kept simulated open and short reference faults below 2.23 mV. The physical build, audio performance, lever sensor supply and delivered price remain unverified. The gallery below illustrates the earlier C10 model.
+
+[Previous C16 insert](hardware/models/afx-1000c/c16/README.md) · [Earlier independent review](hardware/models/afx-1000c/c16/REVIEW.md). C17 adds high reference detection and a timer supply reserve. Keep earlier board sets separate.
 
 [Earlier C15 recovery design](hardware/models/afx-1000c/c15/README.md) · Superseded. Its recovery tests started in bypass and missed the transient while effects were active. Do not order the earlier inserts.
 

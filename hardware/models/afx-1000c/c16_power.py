@@ -12,7 +12,7 @@ HIGH = 1.67 * 1.015 * 1.025
 SENSE = 2e-6
 
 
-def limits(parts):
+def limits(parts, window=False):
     def v(ref):
         return number(parts[ref].findtext("value"))
 
@@ -53,26 +53,47 @@ def limits(parts):
 
     # A24 and VMID each have their own supervisor. U34 holds MR low on U33.
     u33 = [switch(a, b) for a, b in corners("R59 R54")]
-    u34 = [switch(a, b) for a, b in corners("R53 R63")]
+    if window:
+        # C17 has equal arms from SHUNT and VMID. With the inputs tied
+        # together each threshold sees their parallel equivalent.
+        assert v("R53") == v("R71") and v("R51") == v("R72")
+        u34 = [
+            (divider(a / 2, b, -25e-9, 0.387), divider(a / 2, b, 25e-9, 0.404)) for a, b in corners("R53 R63")
+        ]
+    else:
+        u34 = [switch(a, b) for a, b in corners("R53 R63")]
     line = rounded(min_trip_V=min(t for t, r in u33), max_rising_V=max(r for t, r in u33))
     mid = rounded(min_trip_V=min(t for t, r in u34), max_rising_V=max(r for t, r in u34))
     assert line["max_rising_V"] < 22.0 and line["min_trip_V"] > 20
     # TI SLVS543S 6.12. Budget 34 mV temperature deviation, 27 mV
     # VKA effect to 12.5 V, 6.5 uA reference and 25 mV load variation.
+    input_limit = 25e-9 if window else SENSE
+    high_divider = 0.998 * (v("R65") + v("R66")) if window else math.inf
     cases = []
     for a, b, c, d, m, g in corners("R51 R52 R61 R62 R53 R63"):
+        if window:
+            a /= 2  # Equal parallel feed resistors at their common extremes.
         for lo in (True, False):
             shunt = ((2.483 - 0.034 - 0.027) if lo else (2.507 + 0.034)) * (1 + c / d)
             shunt += -0.025 if lo else 0.025 + c * 6.5e-6
             assert shunt < 12.5 and 0.5 * (1 + c / d) < 2.4
-            mid_load = (35e-6 if lo else 0) + (SENSE if lo else -SENSE) * g / (m + g)
+            mid_load = (35e-6 if lo else 0) + (input_limit if lo else -input_limit) * g / (m + g)
             vm = (shunt - b * mid_load) / (1 + b / (m + g))
+            if window:
+                # Bound MID_SENSE by 0..0.5 V under normal regulation. Use
+                # 20 nA for the downstream filter insulation and input load.
+                vm = (shunt + b * ((0 if lo else 0.5) / m - (35.02e-6 if lo else -20e-9))) / (1 + b / m)
             # Hold the highest reference and the greatest steady midpoint load
             # until the assumed end of transfer. Includes divider current.
             last = line["min_trip_V"] - 0.026 * 0.005 / (0.8 * v("C54"))
             ik = (last - shunt) / a - shunt / (c + d) - 6.5e-6 - shunt / (m + g) - 35e-6 - SENSE
+            if window:
+                ik -= shunt / high_divider + 15e-9 + shunt / (v("R71") * 0.998)
+                ik -= shunt / m - shunt / (m + g) + 20e-9
             # Upper bound on R51 dissipation charging a discharged C51.
-            z = 1 / (1 / b + 1 / (c + d))
+            z = 1 / (1 / b + 1 / (c + d) + 1 / high_divider)
+            if window:
+                z = 1 / (1 / z + 1 / (v("R71") * 0.998))
             watts = ((24.96 + z * 6.5e-6) / (a + z)) ** 2 * a
             cases.append((vm, shunt, ik, watts, (24.96 - shunt) / a))
     low = min(r[0] for r in cases)
@@ -100,8 +121,8 @@ def limits(parts):
     return dict(sense_limit_uA=SENSE * 1e6, U26=v5, U32=ref, U33=line, U34=mid, U36=reference)
 
 
-def update(power, parts):
-    power["supervisor"] = limits(parts)
+def update(power, parts, window=False):
+    power["supervisor"] = limits(parts, window)
 
     # Recompute the load estimate for the new resistor network. The power
     # screen already includes the 26 mA acceptance limit at D24.

@@ -22,7 +22,7 @@ R54 sense 0 6.19k"""
     return recovery.BIAS
 
 
-def deck(variant, mode, rail, load, leak, ramp, delay, scale):
+def deck(variant, mode, rail, load, leak, ramp, delay, scale, network=bias):
     output = (recovery.ROOT.parent / "c08/startup.cir").read_text().split("Rdac dac")[1].split("Vrelay")[0]
     if mode == "send":
         output = output.replace("36.5k", "18.25k")
@@ -45,7 +45,7 @@ Iload rail 0 {load}m"""
     circuit = f"""Zero-input wet transfer, logic present, ideal muted DAC
 .param cout=47u
 {source}
-{bias(variant)}
+{network(variant)}
 C51 vmid 0 {100 * scale}u
 C52 vmid 0 100n
 Rdac dac{output}
@@ -73,7 +73,7 @@ Rload out 0 10k
     return circuit
 
 
-def simulate():
+def simulate(network=bias, transform=lambda text: text):
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "wet.cir"
@@ -88,7 +88,7 @@ def simulate():
         ):
             if variant == "late_trip" and delay != 5:
                 continue
-            path.write_text(deck(variant, mode, rail, load, leak, ramp, delay, scale))
+            path.write_text(transform(deck(variant, mode, rail, load, leak, ramp, delay, scale, network)))
             proc = subprocess.run(["ngspice", "-n", "-b", path], text=True, capture_output=True)
             log = proc.stdout + proc.stderr
             res = {

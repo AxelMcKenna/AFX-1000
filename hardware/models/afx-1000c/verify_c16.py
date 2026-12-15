@@ -20,9 +20,10 @@ from verify_c12 import flashes, plots, run
 from hardware.electronics.common.netlists import number
 
 
-def sweep(name, simulate, rerun):
+def sweep(name, simulate, rerun, folder=ROOT):
     data = [
-        {k: v if k in ("mode", "profile") else float(v) for k, v in row.items()} for row in rows(ROOT / name)
+        {k: v if k in ("mode", "profile") else float(v) for k, v in row.items()}
+        for row in rows(folder / name)
     ]
     if rerun:
         for live, saved in zip(simulate(), data, strict=True):

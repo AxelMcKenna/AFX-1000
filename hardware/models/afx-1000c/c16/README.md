@@ -1,5 +1,7 @@
 # AFX-1000C · C16 engineering review
 
+**Superseded by [C17](../c17/README.md).** C16 lacks high reference detection and local timer hold-up. Retain these files for comparison only.
+
 **Hold fabrication.** The revised insert passes the simulated loss test that the earlier bias circuit failed. No prototype has validated the reference, switching, audio or mechanical fit. The delivered cost is an estimate. Start with the [acceptance checklist](TEST.md) before committing to boards.
 
 [Independent findings and corrections](REVIEW.md) · [Checks](checks.json) · [Order quantities](orders.csv) · [One-unit cost](cost-check.json) · [Quote form](quote.csv)
