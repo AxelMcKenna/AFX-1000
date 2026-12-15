@@ -25,11 +25,11 @@ Install no trial pieces on a PCB. No manufacturing release or firmware binary en
 """
 
 
-def assemble(out, archive):
+def assemble(out, archive, *, home=False):
     files = tracked(
         [
             "c48/",
-            "c48*.py",
+            ":(glob)c48_*.py",
             "verify_c48.py",
             "c47/audio/",
             "c47/insert-*.csv",
@@ -68,6 +68,7 @@ def assemble(out, archive):
             "c32/dropout.py",
         ]
     )
+    assert not any(name.startswith("c48h/") for name in files)
     check(out)
     assert files["c48/checks.json"] == (out / "checks.json").read_bytes()
     for name, source, old, new in [
@@ -112,9 +113,10 @@ def assemble(out, archive):
     resolve_links(files, "c48/service.md")
 
     files["START-HERE.txt"] = START
-    checked_zip(
-        archive,
-        files,
-        ("c47/bench.py", "c45/screen.py", "c46/scan.py", "c32/dropout.py", "c48/loss_test.py"),
-        "c45",
-    )
+    tests = ("c47/bench.py", "c45/screen.py", "c46/scan.py", "c32/dropout.py", "c48/loss_test.py")
+    if home:
+        from home_c48 import apply_home
+
+        apply_home(files)
+        tests += ("c48h/qualify.py",)
+    checked_zip(archive, files, tests, "c45")

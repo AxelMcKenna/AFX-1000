@@ -6,7 +6,7 @@ A standalone stereo DJ effector with three-band isolation, ten scene effects, an
 
 [First prototype checks](c48/README.md#first-prototype) · [Pushbutton trial](c48/KEYS.md) · [Rotary caps](c48/ROTARY.md) · [Switch trial](c48/SELECTORS.md) · [Quote brief](c48/service.md) · [Assembly map](c48/assembly.html) · [Capacitor polarity](c48/polarity.svg) · [Unpowered cord trial](c48/bundle.svg) · [Display power review](c48/POWER.md) · [One-unit order list](c48/orders.csv) · [Verification results](c48/checks.json) · [Previous C47B and C21 set](c47/README.md)
 
-**NZ$873.85 estimated for one DIY unit** includes minimum quantities, filament, GST and delivery allowances. This assumes free printer access. Labour, tools, professional assembly, inspection and rework are extra. [Why the estimate rose NZ$236.23 since C10](c48/README.md#cost-since-c10).
+**[NZ$820.14 home option](c48h/README.md)** with the 0–70 °C startup timer, or **NZ$873.85** with the industrial timer. Both estimates include minimum quantities for one DIY unit, filament, GST and delivery allowances. This assumes free printer access. Labour, tools, professional assembly, inspection and rework are extra. [Why the estimate rose NZ$236.23 since C10](c48/README.md#cost-since-c10).
 
 ## Historical C24 engineering review
 
