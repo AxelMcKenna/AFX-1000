@@ -30,6 +30,13 @@ def check(files):
         ]:
             assert callback.count(f"<daisy::System::{name}()>") == count, (profile, name)
         if profile == "c49":
+            # The HAL defaults to a weak no-op. Verify the actual linked DMA
+            # half-transfer path and a strong replacement from the application.
+            hook = "HAL_ADC_ConvHalfCpltCallback"
+            obj = subprocess.check_output(["arm-none-eabi-nm", elf], text=True)
+            assert any(line.endswith(" T " + hook) for line in obj.splitlines())
+            dma = asm.split("<ADC_DMAHalfConvCplt>:\n")[1].split("\n\n", 1)[0]
+            assert dma.count(f"<{hook}>") == 1
             main = asm.split("<main>:\n")[1].split("\n\n", 1)[0]
             assert main.count("<daisy::System::GetTickFreq()>") == 1
         images.append(elf.with_suffix(".bin").read_bytes())

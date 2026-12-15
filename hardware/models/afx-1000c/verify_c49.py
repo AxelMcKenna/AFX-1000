@@ -155,6 +155,7 @@ def firmware():
             ("rollover", "c49/firmware/test.cpp"),
             ("audio", "c44/firmware/test.cpp"),
             ("permission", "c33/firmware/permission_test.cpp"),
+            ("knob_scan", "c49/firmware/scan_test.cpp"),
         ]:
             exe = Path(folder) / key
             subprocess.run(
@@ -169,6 +170,8 @@ def firmware():
                     "-DAFX_C09",
                     "-I",
                     BASE.parents[1] / "firmware",
+                    "-I",
+                    BASE.parents[1] / "firmware/full_engine",
                     BASE / name,
                     "-o",
                     exe,
@@ -320,7 +323,7 @@ def package(review, archive, report):
         ("c45", "screen.csv screen.py"),
         (
             "c49",
-            "firmware/README.md firmware/CallbackClock.h firmware/test.cpp firmware/check_image.py firmware/build-check.json",
+            "firmware/README.md firmware/CallbackClock.h firmware/KnobScan.h firmware/scan_test.cpp firmware/test.cpp firmware/check_image.py firmware/build-check.json",
         ),
         ("c48h/nz", "offers.csv element14.csv"),
         (
@@ -330,7 +333,10 @@ def package(review, archive, report):
     ]:
         for name in names.split():
             files[dest + "/" + name] = (ROOT / name).read_bytes()
-    files["c09/firmware/check_image.py"] = (BASE / "c09/firmware/check_image.py").read_bytes()
+    for name in ("c09/firmware/check_image.py", "c33/firmware/Permission.h"):
+        files[name] = (BASE / name).read_bytes()
+    for name in ("RelayFeedback.h", "full_engine/ControlReset.h", "full_engine/ControlRecovery.h"):
+        files["review/controls/" + Path(name).name] = (BASE.parents[1] / "firmware" / name).read_bytes()
     files["c47/orders.csv"] = files["c48/orders.csv"]
     meta = json.loads(files["c48/checks.json"])
     meta.update(report, estimated_NZD=report["combined_order"]["estimated_NZD"])

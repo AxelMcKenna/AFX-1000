@@ -1,6 +1,8 @@
 #include "BoardIO.h"
 #ifdef AFX_C49
 #include "../../models/afx-1000c/c49/firmware/CallbackClock.h"
+#include "../../models/afx-1000c/c49/firmware/KnobScan.h"
+#include <stm32h7xx_hal.h>
 #endif
 #ifdef AFX_C43
 #include "../../models/afx-1000c/c43/firmware/Polarity.h"
@@ -51,6 +53,9 @@ using Controls = rmx::hardware::Controls;
 daisy::DaisySeed hw;
 #ifdef AFX_C49
 afx::c49::CallbackClock callbackClock;
+afx::c49::ScanCount knobScans;
+afx::c49::ScanProgress audioScans, foregroundScans;
+static_assert(afx::c49::ScanProgress::maxAgeMs == rmx::embedded::ControlRecovery::touchFreshMs);
 #endif
 #ifdef AFX_C07
 afx::c07::Insert insert;
@@ -109,15 +114,24 @@ void audioFault() {
 #endif
 }
 
+#ifdef AFX_C49
+bool controlsLive() {
+    const uint32_t now = daisy::System::GetNow();
+    return audioScans.update(knobScans.read(), now) &&
+           static_cast<uint32_t>(now - lastHealthyControls.load(std::memory_order_relaxed)) <= 20;
+}
+#endif
+
 void audio(daisy::AudioHandle::InputBuffer input, daisy::AudioHandle::OutputBuffer output, size_t frames) {
 #ifdef AFX_C49
     const uint32_t start = daisy::System::GetTick();
+    const bool controlsFresh = controlsLive();
 #else
     const uint32_t start = daisy::System::GetUs();
-#endif
     const bool controlsFresh =
         static_cast<uint32_t>(daisy::System::GetNow() -
                               lastHealthyControls.load(std::memory_order_relaxed)) <= 20;
+#endif
     // A direct event runs after queued events and before sample zero. It cannot
     // be lost when the foreground event queue is full. Never clear large delay
     // buffers in the callback. Stalled controls also revoke held DSP gestures.
@@ -183,8 +197,12 @@ void audio(daisy::AudioHandle::InputBuffer input, daisy::AudioHandle::OutputBuff
     }
     // Callback owns the running relay permit. A stalled foreground loop cannot
     // keep it enabled with a stale request. Physical bypass also gates it in HW.
+#ifdef AFX_C49
+    const bool stillFresh = controlsLive() && controlsFresh;
+#else
     const bool stillFresh = static_cast<uint32_t>(daisy::System::GetNow() -
                                                   lastHealthyControls.load(std::memory_order_relaxed)) <= 20;
+#endif
     controlReset.observeFreshness(stillFresh);
 #ifdef AFX_C33
     const bool enable = healthy && stillFresh && !reset.reset && !controlReset.pending() &&
@@ -237,6 +255,15 @@ bool stopAudio() {
     }
 }
 } // namespace
+
+#ifdef AFX_C49
+// Override only the HAL weak half-transfer hook. Leave libDaisy in charge
+// of the IRQ, full-transfer and error handlers.
+extern "C" void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef* adc) {
+    if (adc->Instance == ADC1 && adc->ErrorCode == HAL_ADC_ERROR_NONE)
+        knobScans.mark();
+}
+#endif
 
 int main() {
     hw.Init(true);
@@ -418,7 +445,13 @@ int main() {
         const bool callbackAlive = callbackProgress.update(blocks.load(std::memory_order_relaxed), now);
         const bool frameTimedOut = static_cast<uint32_t>(daisy::System::GetNow() - now) > 20;
         const uint32_t frameGeneration = controlReset.generation();
+#ifdef AFX_C49
+        const bool knobsLive = foregroundScans.update(knobScans.read(), now);
+#endif
         const bool otherValid = rearHealthy && !loopDelayed && !frameTimedOut && angleValid && gain.ready &&
+#ifdef AFX_C49
+                                knobsLive &&
+#endif
                                 callbackAlive && !callbackStale && !controlReset.pending() &&
                                 (!calibration.ready() || calibrating || calibration.plausible(angle)) &&
                                 !fault.load(std::memory_order_relaxed)
