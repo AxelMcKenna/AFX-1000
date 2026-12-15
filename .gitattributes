@@ -5,3 +5,7 @@ hardware/**/generated/**/*.svg -whitespace
 
 # Preserve byte offsets in the generated ESS package drawing.
 hardware/cad/ess9292_trial/*.pdf binary
+
+# Frozen KiCad trees must keep their original bytes, including exporter spacing.
+hardware/libraries/**/*.kicad_mod -text
+hardware/libraries/**/*.kicad_sym -text whitespace=-blank-at-eol
