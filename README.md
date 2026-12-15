@@ -1,12 +1,13 @@
-# AFX-1000C · C10
+# AFX-1000C · C21 engineering review
 
-[Design and cost](hardware/models/afx-1000c/c10/README.md) · [Assembly guide](hardware/models/afx-1000c/c10/ASSEMBLY.md) · [Exploded view](#exploded-assembly) · [Mac app and plugins](#run-it) · **[Original AFX-1000 design](AFX-1000.md)**
+**[C21 controller and wiring](hardware/models/afx-1000c/c21/README.md)** · [Printable wiring card](hardware/models/afx-1000c/c21/wiring.html) · [Offline assembly map](hardware/models/afx-1000c/c21/assembly.html) · [Order list](hardware/models/afx-1000c/c21/orders.csv) · [Release record](hardware/models/afx-1000c/c21/TEST.md)
+
+**Hold PCB orders.** C21 widens the two panel power feeds and keeps all four removable lid plugs. It uses the [C19 stereo insert](hardware/models/afx-1000c/c19/README.md) and C20 case. Check the actual supply under load before ordering. One DIY unit is estimated at **NZ$643.05** including GST and delivery. Quotes, independent review and bench tests remain open. The gallery below illustrates C10.
 
 **[C20 rear jack assembly](hardware/models/afx-1000c/c20/README.md)** · [Fit sample](hardware/models/afx-1000c/c20/mechanical/rcaFit.stl) · [Printed key](hardware/models/afx-1000c/c20/mechanical/jackKey.stl) · [Cutaway guide](hardware/models/afx-1000c/c20/mechanical/guide.svg) · [Fit checks](hardware/models/afx-1000c/c20/TEST.md)
 
-**Hold PCB orders.** Start with the two small printed parts and one AV-5 jack. C20 replaces the fixed rear stops with sliding keys. It retains [C19 electronics](hardware/models/afx-1000c/c19/README.md) and the factory-installed panel sensors. One DIY unit is estimated at **NZ$643.05** including GST and delivery. Physical tests and supplier quotes remain open. The gallery below illustrates C10.
-
-[Offline assembly map](hardware/models/afx-1000c/c19/assembly.html) · [Order list](hardware/models/afx-1000c/c19/orders.csv) · [Electronics checks](hardware/models/afx-1000c/c19/checks.json) · [Release record](hardware/models/afx-1000c/c19/TEST.md)
+<details>
+<summary>Earlier engineering revisions and review notes</summary>
 
 [Earlier C18 assembly](hardware/models/afx-1000c/c18/README.md) · [C17 four-layer electronics](hardware/models/afx-1000c/c17/README.md). C19 keeps the C17 circuit and uses the full 163-placement panel. Keep the earlier 162-placement variants separate.
 
@@ -21,6 +22,10 @@
 **[C12 fabrication corrections](hardware/models/afx-1000c/c12/README.md)** · [Fit tests and assembly](hardware/models/afx-1000c/c12/ASSEMBLY.md) · [Verification](hardware/models/afx-1000c/c12/checks.json). The three C12 boards are routed. Hold orders pending sample checks, power qualification, supplier review and delivered pricing. Earlier boards share issues documented in the [C11 audit](hardware/models/afx-1000c/c11/audit/README.md).
 
 **[C11 engineering review](hardware/models/afx-1000c/c11/README.md)** · [Fit check and wiring](hardware/models/afx-1000c/c11/ASSEMBLY.md) · [Test plan](hardware/models/afx-1000c/c11/TEST.md). C11 adds a routed power board and revises the case and button fit. Fabrication and powered testing remain on hold.
+
+</details>
+
+[C10 design and cost](hardware/models/afx-1000c/c10/README.md) · [C10 assembly guide](hardware/models/afx-1000c/c10/ASSEMBLY.md) · [Exploded view](#exploded-assembly) · [Mac app and plugins](#run-it) · **[Original AFX-1000 design](AFX-1000.md)**
 
 **C10** is a standalone stereo DJ effects processor with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever. The controls and processor lift out together on one board. Four keyed plugs connect the lid to the base.
 

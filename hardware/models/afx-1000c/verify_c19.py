@@ -18,9 +18,9 @@ from verify_c10 import rows
 from verify_c12 import flashes, plots, run
 
 
-def quote_checks(tmp):
-    assert (ROOT / "quote.py").read_bytes() == (base.ROOT / "quote.py").read_bytes()
-    template = rows(ROOT / "quote.csv")
+def quote_checks(tmp, root=ROOT):
+    assert (root / "quote.py").read_bytes() == (base.ROOT / "quote.py").read_bytes()
+    template = rows(root / "quote.csv")
     path = tmp / "synthetic.csv"
     for value, code in [(None, 2), ("649.99", 0), ("650.00", 1), ("650.01", 1)]:
         if value:
@@ -31,7 +31,7 @@ def quote_checks(tmp):
                     all_lots_verified="yes",
                 )
         base.write(path, template)
-        assert subprocess.run(["python3", ROOT / "quote.py", path], capture_output=True).returncode == code
+        assert subprocess.run(["python3", root / "quote.py", path], capture_output=True).returncode == code
 
 
 def verify(out, spice=False, mesh=False):

@@ -81,7 +81,7 @@ def flashes(file):
     return sorted((int(x), int(y)) for x, y in re.findall(r"X(-?\d+)Y(-?\d+)D03", s))
 
 
-def plots(tmp, out, name, board, *, insert_layers=4):
+def plots(tmp, out, name, board, *, insert_layers=4, factory_only=False):
     layers = ["F.Cu", "B.Cu", "F.Silkscreen", "B.Silkscreen", "F.Mask", "B.Mask", "F.Paste", "Edge.Cuts"]
     if name == "insert":
         assert insert_layers in (2, 4)
@@ -137,14 +137,17 @@ def plots(tmp, out, name, board, *, insert_layers=4):
         assert report["routed_plated"] == 20
         npth = (dest / "panel-NPTH.drl").read_text()
         assert npth.count("M15") == 6
-        gerber(tmp / "owner.kicad_pcb", ["F.Paste"], tmp)
-        reduced = tmp / "owner-F_Paste.gbr"
         sensor = near(paste, 288, 75, 4)
-        assert len(sensor) == 8 and flashes(reduced) == [p for p in paste if p not in sensor]
-        report.update(
-            touch_perimeter_flashes=20, touch_center_flashes=0, unplated_slots=6, owner_paste_omissions=8
-        )
-        for option, suffix in [("owner-162", "-owner"), ("factory-163", "")]:
+        assert len(sensor) == 8
+        report.update(touch_perimeter_flashes=20, touch_center_flashes=0, unplated_slots=6)
+        options = [("factory-163", "")]
+        if not factory_only:
+            gerber(tmp / "owner.kicad_pcb", ["F.Paste"], tmp)
+            reduced = tmp / "owner-F_Paste.gbr"
+            assert flashes(reduced) == [p for p in paste if p not in sensor]
+            report["owner_paste_omissions"] = 8
+            options.insert(0, ("owner-162", "-owner"))
+        for option, suffix in options:
             d = out / option
             d.mkdir()
             for file in ("positions", "assembly-bom"):
@@ -164,7 +167,7 @@ def plots(tmp, out, name, board, *, insert_layers=4):
                     z.read("panel-F_Paste.gbr")
                     == (reduced if suffix else dest / "panel-F_Paste.gbr").read_bytes()
                 )
-        # Only keep the two complete options with matching placement files.
+        # Only keep complete options with matching placement files.
         (out / "panel-plots-REVIEW.zip").unlink()
     if name == "power":
         u1 = [(x, y) for x, y in paste if abs(x / 1e6 - 40) < 1.25 and abs(y / 1e6 - 43) < 1.25]
