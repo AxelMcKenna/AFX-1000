@@ -2,9 +2,11 @@
 
 **[C10 render gallery](c10/GALLERY.md)** · [Design and pricing](c10/README.md) · [Assembly guide](c10/ASSEMBLY.md) · [Plug map](c10/underside.svg) · [Controller](c10/controller/panel.kicad_pro)
 
-**[C19 two-layer insert review](c19/README.md)** · [Assembly map](c19/assembly.html) · [Order list](c19/orders.csv) · [Checks](c19/checks.json) · [Release record](c19/TEST.md)
+**[C20 rear jack assembly](c20/README.md)** · [Fit sample](c20/mechanical/rcaFit.stl) · [Printed key](c20/mechanical/jackKey.stl) · [Cutaway guide](c20/mechanical/guide.svg) · [Fit checks](c20/TEST.md)
 
-**Hold fabrication.** One complete DIY build is estimated at **NZ$643.05** including GST and delivery. Both panel sensors are factory fitted. The insert and power board require skilled assembly. Delivered quotes, supplier review and physical tests remain open. Download the assembly map and open it locally to locate parts. The gallery below illustrates C10.
+**Hold PCB orders.** Start with the two small printed parts and one AV-5 jack. C20 replaces the fixed rear stops with sliding keys. It retains [C19 electronics](c19/README.md) and the factory-installed panel sensors. One DIY unit is estimated at **NZ$643.05** including GST and delivery. Physical tests and supplier quotes remain open. The gallery below illustrates C10.
+
+[Offline assembly map](c19/assembly.html) · [Order list](c19/orders.csv) · [Electronics checks](c19/checks.json) · [Release record](c19/TEST.md)
 
 [Earlier C18 assembly](c18/README.md) · [C17 four-layer electronics](c17/README.md). C19 keeps the C17 circuit and uses the full 163-placement panel. Keep the earlier 162-placement variants separate.
 

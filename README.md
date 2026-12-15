@@ -2,9 +2,11 @@
 
 [Design and cost](hardware/models/afx-1000c/c10/README.md) · [Assembly guide](hardware/models/afx-1000c/c10/ASSEMBLY.md) · [Exploded view](#exploded-assembly) · [Mac app and plugins](#run-it) · **[Original AFX-1000 design](AFX-1000.md)**
 
-**[C19 two-layer insert review](hardware/models/afx-1000c/c19/README.md)** · [Assembly map](hardware/models/afx-1000c/c19/assembly.html) · [Order list](hardware/models/afx-1000c/c19/orders.csv) · [Checks](hardware/models/afx-1000c/c19/checks.json) · [Release record](hardware/models/afx-1000c/c19/TEST.md)
+**[C20 rear jack assembly](hardware/models/afx-1000c/c20/README.md)** · [Fit sample](hardware/models/afx-1000c/c20/mechanical/rcaFit.stl) · [Printed key](hardware/models/afx-1000c/c20/mechanical/jackKey.stl) · [Cutaway guide](hardware/models/afx-1000c/c20/mechanical/guide.svg) · [Fit checks](hardware/models/afx-1000c/c20/TEST.md)
 
-**Hold fabrication.** One complete DIY build is estimated at **NZ$643.05** including GST and delivery. Both panel sensors are factory fitted. The insert and power board require skilled assembly. Delivered quotes, supplier review and physical tests remain open. Download the assembly map and open it locally to locate parts. The gallery below illustrates C10.
+**Hold PCB orders.** Start with the two small printed parts and one AV-5 jack. C20 replaces the fixed rear stops with sliding keys. It retains [C19 electronics](hardware/models/afx-1000c/c19/README.md) and the factory-installed panel sensors. One DIY unit is estimated at **NZ$643.05** including GST and delivery. Physical tests and supplier quotes remain open. The gallery below illustrates C10.
+
+[Offline assembly map](hardware/models/afx-1000c/c19/assembly.html) · [Order list](hardware/models/afx-1000c/c19/orders.csv) · [Electronics checks](hardware/models/afx-1000c/c19/checks.json) · [Release record](hardware/models/afx-1000c/c19/TEST.md)
 
 [Earlier C18 assembly](hardware/models/afx-1000c/c18/README.md) · [C17 four-layer electronics](hardware/models/afx-1000c/c17/README.md). C19 keeps the C17 circuit and uses the full 163-placement panel. Keep the earlier 162-placement variants separate.
 
