@@ -9,7 +9,7 @@ from c31_build import BASE, NEW, PREV, rows
 from hardware.electronics.common.netlists import number
 
 
-def check(parts, pins, *, filtered=False):
+def check(parts, pins, *, filtered=False, buffered=False):
     def value(ref):
         return number(parts[ref].findtext("value"))
 
@@ -34,12 +34,13 @@ def check(parts, pins, *, filtered=False):
     nets("R57", "+5V SENSE5")
     nets("R58", "SENSE5 GND")
     nets("Q1", "RELAY_GATE GND COIL_LOW")
-    nets("J_BP2", "HEARTBEAT DSP_READY RELAY_PERMISSION SEND +3V3 GND")
+    feedback = "D28" if buffered else "RELAY_PERMISSION"
+    nets("J_BP2", f"HEARTBEAT DSP_READY {feedback} SEND +3V3 GND")
     assert {(r, n) for r in parts for n, v in pins[r].items() if v == "RELAY_PERMISSION"} == {
         ("U24", "9"),
         ("R29", "1"),
         ("U35", "2"),
-        ("J_BP2", "3"),
+        ("U38", "2") if buffered else ("J_BP2", "3"),
     }
     panel = json.loads((BASE / "c21/controller/components.json").read_text())
     assert {(p["ref"], pin["number"]) for p in panel for pin in p["pins"] if pin["net"] == "D28"} == {
@@ -79,9 +80,9 @@ def check(parts, pins, *, filtered=False):
     hi = 2.70 - 0.10 - 1.92
     lo = 0.89 - 0.10 - 0.20
     r = value("R29") * 1.015
-    floor = r * 15e-6
-    fall = r * 150e-6 * math.log((3.6 - floor) / (0.4 - floor))
-    assert floor < 0.16 and fall < 5
+    floor = r * (25e-6 if buffered else 15e-6)
+    fall = r * (100e-6 if buffered else 150e-6) * math.log((3.6 - floor) / (0.4 - floor))
+    assert floor < (0.26 if buffered else 0.16) and fall < 5
     # Use 11 uA total gate-node leakage both ways. 100 uA output test
     # condition applies to settled operation with the reset clamp released.
     # C32 allows 1 uA when actively driven, 11 uA when floating.
@@ -138,7 +139,7 @@ def check(parts, pins, *, filtered=False):
     assert remaining["100"] > 0 > remaining["200"]
     return dict(
         driver="A.U24.9",
-        loads=["A.R29.1", "A.U35.2", "P.A1.35 via J6.3"],
+        loads=["A.R29.1", "A.U35.2", "A.U38.2" if buffered else "P.A1.35 via J6.3"],
         buffer_datasheet_sha256="008258178704e94bd61b81ca2bf082cc16c0ba765e1afaab6a1019812e1b27b9",
         input_margin_at_3V_V=[round(lo, 3), round(hi, 3)],
         permission_floating_V=round(floor, 5),

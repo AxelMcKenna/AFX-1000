@@ -22,7 +22,7 @@ def parallels(board):
         (
             "DSP_HEALTHY DSP_READY HEARTBEAT HEARTBEAT_SEEN GAIN_LOW CLEAR_N GATE COIL_LOW "
             "RELAY_PERMISSION RELAY_GATE MANUAL_N CONTACTS_DRIVE SEND PERMISSION_N MID_OK CRST WD_OK "
-            "RAILS_OK EXT_RAILS_OK PG_OK"
+            "RAILS_OK EXT_RAILS_OK PG_OK D28 D28_DRIVE"
         ).split()
     )
     audio, control = [], []

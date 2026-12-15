@@ -78,20 +78,24 @@ def model_matches(ref, part, lot):
     assert lot["model"] == model, (ref, model, lot)
 
 
-def generate(save=False):
+def generate(save=False, *, root=ROOT, buffered=False):
     def table(name, records):
         if save:
-            write(ROOT / name, records)
-        assert rows(ROOT / name) == [{k: str(v) for k, v in r.items()} for r in records], name
+            write(root / name, records)
+        assert rows(root / name) == [{k: str(v) for k, v in r.items()} for r in records], name
 
     parts = {
         label + "." + p["Reference"]: p
-        for label, folder in (("A", "c32/audio"), ("W", "c33/power"), ("P", "c21/controller"))
+        for label, folder in (
+            ("A", "c34/audio" if buffered else "c32/audio"),
+            ("W", "c33/power"),
+            ("P", "c21/controller"),
+        )
         for p in rows(BASE / folder / "bom.csv")
     }
     shop = {"W." + r["ref"] for r in rows(ROOT / "service.csv")}
     old = rows(BEFORE / "orders.csv")
-    lots = rows(ROOT / "sourcing.csv")
+    lots = rows(root / "sourcing.csv")
     assert len({l["sku"] for l in lots}) == len(lots) == 106
     by_ref = {}
     prior = {r["source"]: r for r in old if r["source"].startswith(LCSC)}
@@ -160,10 +164,32 @@ def generate(save=False):
             assert r["basis"] == "allowance"
         r["order"] = r["order"].replace("C29 94", "C33 94").replace("W.U13-U15", "W.U13-U14")
         r["nzd_incl_gst"] = D(r["nzd_incl_gst"])
+        if buffered:
+            r["order"] = r["order"].replace("C32 100 x", "C34 100 x").replace("and A.U35", "and A.U35/A.U38")
+            if r["placements"] == "A.U35":
+                assert (
+                    r["order"] == "SN74LVC1G17DBVR" and parts["A.U38"]["Part_or_value"] == "SN74AUP1G17DBVR"
+                )
+                order.append(
+                    dict(
+                        r,
+                        order="SN74AUP1G17DBVR",
+                        placements="A.U38",
+                        paid_qty=1,
+                        unit="0.119",
+                        source="https://www.ti.com/product/SN74AUP1G17/part-details/SN74AUP1G17DBVR",
+                        nzd_incl_gst=cents(FX * TAX * D("0.119")),
+                    )
+                )
         order.append(r)
     order.sort(key=lambda r: r["group"])
     paid = {k: r for r in order for k in r["placements"].split()}
-    assert len(parts) == len(paid) == sum(len(r["placements"].split()) for r in order) == 427
+    assert (
+        len(parts)
+        == len(paid)
+        == sum(len(r["placements"].split()) for r in order)
+        == (431 if buffered else 427)
+    )
     manifest = []
     for key, p in parts.items():
         r = paid[key]
@@ -193,7 +219,7 @@ def generate(save=False):
             )
         )
     assert Counter(m["operation"] for m in manifest) == {
-        "Owner": 155,
+        "Owner": 159 if buffered else 155,
         "Power service": 91,
         "Panel factory": 163,
         "Copper only": 8,
@@ -210,8 +236,8 @@ def generate(save=False):
     table("orders.csv", order)
     cost = estimate(order)
     if save:
-        (ROOT / "cost-check.json").write_text(cost)
-    assert (ROOT / "cost-check.json").read_text() == cost
+        (root / "cost-check.json").write_text(cost)
+    assert (root / "cost-check.json").read_text() == cost
     info = json.loads(cost)
     q = rows(BEFORE / "quote.csv")
     for r in q:
@@ -234,6 +260,15 @@ def generate(save=False):
             r["include"] += (
                 " Confirm W.R22 12.6k, R23 11.3k and the unpriced R6, R14, C7/C8 and inline capacitor lots."
             )
+        if buffered:
+            r["include"] = (
+                r["include"]
+                .replace("136 C32", "140 C34")
+                .replace("C32 100x", "C34 100x")
+                .replace("at U35,", "at U35 and SN74AUP1G17DBVR at U38,")
+            )
+            if r["group"] == "Audio":
+                r["include"] += " Confirm R73 and C36 from the R55 and C22 lots respectively."
     table("quote.csv", q)
     return dict(
         estimated_nzd=info["total"],

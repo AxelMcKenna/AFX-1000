@@ -5,7 +5,7 @@ import json
 from c31_build import ROOT
 
 
-def draw(root=ROOT, revision="C31", gain=False):
+def draw(root=ROOT, revision="C31", gain=False, feedback=False):
     audio = json.JSONDecoder().raw_decode((root / "assembly.html").read_text().split("const boards=")[1])[0][
         0
     ]
@@ -23,6 +23,13 @@ def draw(root=ROOT, revision="C31", gain=False):
             ("Q2   /   Range relays", 44, 43, 33, "Q2.1 Q2.2 Q2.3 C35.1 C35.2"),
             ("R30   /   Bypass drive", 76, 44, 33, "R30.1 R30.2 R31.1 R31.2"),
             ("R55   /   Range drive", 39, 46, 46, "R55.1 R55.2 R56.1 R56.2"),
+        ]
+    if feedback:
+        groups = [
+            ("U24   /   Local latch", 49, 77, 42, "U24.14 U24.7 U24.1 U24.9"),
+            ("U38   /   D28 driver", 71.3, 67.3, 56, "U38.2 U38.3 U38.4 U38.5 C36.1 C36.2"),
+            ("R73, R74   /   Feedback network", 79.9, 70.4, 24, "R73.1 R73.2 R74.1 R74.2"),
+            ("J_BP2   /   Cable end", 89, 80.62, 21, "J_BP2.2 J_BP2.3 J_BP2.4 J_BP2.5 J_BP2.6"),
         ]
     ink = "#182b40"
     s = [
@@ -108,6 +115,16 @@ def draw(root=ROOT, revision="C31", gain=False):
         svg = svg.replace(
             "U26 pin 5 senses the 5 V divider. J_BP2 pin 3 carries permission to P.J6 pin 3. See assembly.html for other pads.",
             "Use AO3400A at Q1 and Q2. R30 3.9 kΩ, R55 1.5 kΩ, R31 and R56 34 kΩ. C34 and C35 both 10 nF.",
+        )
+    if feedback:
+        svg = svg.replace("RELAY PROBES", "FEEDBACK PROBES").replace("relay probes", "feedback probes")
+        svg = svg.replace(
+            "D28 is a readback of U24.9. Verify both K1 poles separately. Measure Q1.1 relative to Q1.2, including switching transients.",
+            "U24.9 feeds U35.2 and U38.2. D28 is downstream of U38.4 and R73. Verify K1 contacts separately.",
+        )
+        svg = svg.replace(
+            "U26 pin 5 senses the 5 V divider. J_BP2 pin 3 carries permission to P.J6 pin 3. See assembly.html for other pads.",
+            "J_BP2 pin 3 goes to P.J6.3. Compare both ends relative to their own returns. Do not force an active output.",
         )
     return svg.replace("C31", revision)
 

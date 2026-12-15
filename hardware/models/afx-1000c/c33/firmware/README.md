@@ -1,6 +1,6 @@
 # C33 controller firmware
 
-**Engineering review only. No flashing or power approval.** Select `PROFILE=c33` for the C21 panel, C32 insert and C33 supply. This profile retains the C15 12.5 s cold hold, the 550 ms rearm time and the existing effect processing. It changes how the Seed qualifies the permission signal from the insert.
+**Engineering review only. No flashing or power approval.** Select `PROFILE=c33` for the C21 panel, C34 or legacy C32 insert and C33 supply. This profile retains the C15 12.5 s cold hold, the 550 ms rearm time and the existing effect processing. It changes how the Seed qualifies the permission signal from the insert.
 
 ## Relay signals
 
@@ -11,7 +11,7 @@
 | D28 | Input with pull-down | Permission from U24.9, also driving U35.2 |
 | D14 | Output | Range selection, unchanged |
 
-D28 reports the state of the hardware permission latch. Only an independent measurement at K1 can show which audio path the contacts selected. A short to 3.3 V at D28 could also drive U35 directly. Software can withdraw its request and stop the heartbeat but cannot force that node low against a short. Review this as a separate hardware fault.
+D28 reports the state of the hardware permission latch. Only an independent measurement at K1 can show which audio path the contacts selected. The [C34 insert](../../c34/README.md#relay-feedback) adds U38 and R73 in the feedback path plus an external R74 pull-down. Use its [physical checks](../../c34/TEST.md#controller-permission-tests). On the earlier C32 insert, a short to 3.3 V at D28 could also drive U35 directly. Software can withdraw its request and stop the heartbeat but cannot force that node low against a short. Review this as a separate hardware fault.
 
 ### Failure cases
 
@@ -26,7 +26,7 @@ The C15 monitor accepted high feedback on the first request. It also accepted a 
 | The other manual switch pole requests dry during the 20 ms grace period | Cancel the request. A new request requires another full 550 ms of eligibility. |
 | Processing stays requested through the grace period | Latch a fault until restart |
 
-The timer uses unsigned milliseconds and observes samples in the foreground. A sampling gap can hide a short excursion. The full hardware watchdog and rail checks still apply. The stored assertion state reflects a command, without independent verification of the D26 pad. Use the [release record](../TEST.md#controller-permission-tests) for physical checks.
+The timer uses unsigned milliseconds and observes samples in the foreground. A sampling gap can hide a short excursion. The full hardware watchdog and rail checks still apply. The stored assertion state reflects a command, without independent verification of the D26 pad. For the C32 insert use the [release record](../TEST.md#controller-permission-tests) for physical checks.
 
 ## Evidence
 

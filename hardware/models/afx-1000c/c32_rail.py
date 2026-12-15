@@ -40,15 +40,15 @@ if __name__ == "__main__":
     (ROOT / "rail.json").write_text(json.dumps(extract(), indent=2, sort_keys=True) + "\n")
 
 
-def check(mesh=False):
-    results = json.loads((ROOT / "rail.json").read_text())
+def check(mesh=False, *, root=ROOT, ports=NETS, calculate=extract, identify=fingerprint):
+    results = json.loads((root / "rail.json").read_text())
     if mesh:
-        assert results == extract()
-    assert results["sha"] == fingerprint()
+        assert results == calculate()
+    assert results["sha"] == identify()
     for key, runs in results["data"].items():
         assert [r["pitch"] for r in runs] == [20, 22]
         for r in runs:
-            assert r["ports"] == NETS[key].split()
+            assert r["ports"] == ports[key].split()
             z = r["mOhm"]
             assert all(len(row) == len(z) == len(r["ports"]) - 1 for row in z)
             assert all(
@@ -69,7 +69,7 @@ def check(mesh=False):
             local = {
                 pin: round(common + insert * max(row), 5)
                 for pin, row in zip(a["ports"][1:], a["mOhm"], strict=True)
-                if pin in ("U25.5", "U27.5", "U37.5", "U35.5")
+                if pin in ("U25.5", "U27.5", "U37.5", "U35.5", "U38.5")
             }
             losses[f"{round(panel * 1000)}mA_{round(insert * 1000)}mA_{p['pitch']}"] = local
     worst = max(max(v.values()) for k, v in losses.items() if k.startswith("50mA"))
