@@ -40,6 +40,31 @@ Run `python3 c49/sequence/regulator/check.py` from the model directory or extrac
 
 Before committing to a layout, obtain a guaranteed or independently qualified input-current range at the real rails and temperature. Review an isolated fixture for a 2 ms interruption and shorter pulses. The TPS3808 SENSE timing specifies a 20 µs pulse under stated conditions. Verify actual QUAL low duration, CT discharge, U4 soft-start residual, U15 enable and latching, all rail waveforms, simultaneous loads, connector temperature and relay dropout. The 2 ms passive-delay counterexample is still relevant whenever a timer reset is missed.
 
+## Can a dip restart U4 while boost is still running?
+
+**Yes, the thresholds allow it.** U7 watches STAR5 through R14 and R21. Its calculated falling threshold spans 4.073–4.279 V with ±2% reference, ±0.2% resistor variation and ±50 nA total leakage. U18 watches VANA with a 4.116–4.284 V falling threshold. Consider a 2 ms excursion where both rails settle at **4.20 V**. At opposite tolerance limits, U18 can disable U4 while READY stays high. The opposite ordering is also possible. This is a threshold counterexample. Actual filter delay, supervisor response to small overdrive, U9 and stored energy determine whether it happens on a board.
+
+With STAR5 settled again and the display drawing 350 mA, the available boost current at an assumed U4 input of 630 or 900 mA is just under **400 or 130 mA** respectively. U2 can allow 545 mA. Neither case includes additional STAR5 charging, ripple or margin for measurement uncertainty. Capture actual current even when BOOST_EN has gone low.
+
+### Optional interlock using U7
+
+This variant changes one connection and one resistor value from [the proposal](proposal.csv). It is mutually exclusive with the diagnostic-only PG4 option above. The base C49 board lacks this U4 output.
+
+| W location | Alternative | Reason |
+| --- | --- | --- |
+| U7 pin 3, active-low manual reset | Disconnect from STAR5 and connect to PG4 at U4 pin 8. Leave U7 pin 6 on STAR5, pin 5 on UV and pin 4 on CT. | A low PG4 requests inhibition of boost even if the STAR5 divider misses the event. |
+| R47 from STAR5 to PG4 | Fit CR0603FA3653G, 365 kΩ, from the existing R36 and R40 pack instead of 100 kΩ. | The internal MR pull-up adds current. An external 100 kΩ pull-up can exceed the PG sink rating. |
+
+No extra placements, cable, purchase line or estimated parcel cost. Rerouting is required. Keep PG4 off U15. A normal startup holds READY low until STAR5 and PG4 are both valid continuously for the U7 delay. If READY **was already high**, a recognized fall clocks the existing U8 shutdown latch through U13. With valid latch power and reset released, expect CUT and KILL to inhibit U4 until deliberate reset. An interruption may end the set in dry bypass. A brief PG4 pulse during ordinary current limiting could do the same. Reject nuisance trips. Do not depend on retained state through loss of PROTECTED.
+
+The [offline checks](check.py) read the existing U7 wiring and calculate the following [bounds](report.json).
+
+- Use 5.355 V maximum STAR5, 70 kΩ minimum internal pull-up, ±1.5% external resistance and 1 µA extra source leakage. The low-state demand rises to 131.9 µA with 100 kΩ versus **92.4 µA** with 365 kΩ. PG is rated for 100 µA at 0.30 V. Verify the pull-up rail always stays below the stated 5.5 V PG limit.
+- Ignoring the internal pull-up for release, 1.1 µA total sink leakage and 50 pF load give 3.592 V high at 4.0 V STAR5 and under 28 µs from zero to 70%. Check leakage at operating voltage, capacitance and noise on the actual trace. If PG releases and STAR5 qualifies by 116 ms, the MR rise, 420 ms maximum U7 delay and 50 ms command allowance yield **586.03 ms** to boost ramp against 630 ms. The 116 ms premise needs measurement.
+- [TPS63050 §8.3.1](https://www.ti.com/lit/ds/symlink/tps63050.pdf) describes disabled PG with ILIM1 high, as wired internally on RMW, but also limits PG validity to enabled operation with VIN present. Do not credit PG when disabled without testing. [TPS3808 §§6.6 and 7.3](https://www.ti.com/lit/ds/symlink/tps3808.pdf) give typical MR timing. The 150 ns typical propagation time cannot guarantee shutdown ahead of a restart.
+
+For independent review, capture STAR5, VANA, EN4, PG4 at MR, READY, CUT, KILL, BOOST_EN, U2 and U4 currents, REG5 and INSERT5 on synchronized channels. Include hot and cold starts, a dip after READY, a dip just before READY, short pulses, a bouncing input, an open or stuck PG4, current limiting during normal insert recharge and a loss of latch power. Check U7 delay from the **later** valid input. Reject a missed inhibit, a restart into boost load beyond the current budget, nuisance shutdown, a lost latched fault or an unstable rail. Check relay timing and audio separately. This option cannot cure excessive cold-start current.
+
 ## One-unit cost sensitivity
 
 The conditional total is **NZ$797.26**, up **NZ$5.23** from C49, with the same parcels, PCB and stencil allowances, owner assembly and GST assumptions. The calculation removes U4, R18 and C18 packs worth NZ$3.84. R17 is also used on A. Other changed resistors and the extra bypass fit existing pack counts.

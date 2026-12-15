@@ -5,6 +5,7 @@ import csv
 import io
 import itertools
 import json
+import math
 import re
 import subprocess
 import tempfile
@@ -46,6 +47,10 @@ def cost():
     }
     assert pins["U15"] == {"1": "REG5", "3": "INSERT_EN"} and pins["U11"] == {"4": "QUAL"}
     assert not any("PG4" in nodes.values() for part, nodes in pins.items() if part not in ("U4", "R47"))
+    assert pins["R47"] == {"1": "STAR5", "2": "PG4"} and ref["R47"]["mpn"] == "0603WAF1003T5E"
+    # In the MR option, move U7.3 and exchange R47 for one unused 365k resistor.
+    spare = next(r for r in cart if r["order"] == "CR0603FA3653G")
+    assert int(spare["paid_qty"]) > len(spare["placements"].split())
     rate = D("1.856944") * D("1.15")
 
     def nzd(usd):
@@ -109,6 +114,65 @@ def window():
         enable_lowest_high_V=round(min(hi), 5),
         enable_highest_low_V=round(max(lo), 5),
         regulation_V=[round(f(levels), 5) for f in (min, max)],
+    )
+
+
+def interlock():
+    """Check a second, mutually exclusive PG4-to-MR wiring option, never the fitted board."""
+    parts = json.loads((HERE.parents[2] / "c46/power/components.json").read_text())
+    board = {p["ref"]: p for p in parts}
+    pins = {ref: {p["number"]: p["net"] for p in row["pins"]} for ref, row in board.items()}
+    assert pins["U7"] == {"1": "READY", "2": "GND", "3": "STAR5", "4": "CT", "5": "UV", "6": "STAR5"}
+    assert board["U7"]["part"] == "TPS3808G01DBVR"
+    assert pins["R14"] == {"1": "STAR5", "2": "UV"} and pins["R21"] == {"1": "UV", "2": "GND"}
+    assert board["R14"]["part"].startswith("93.1k ") and board["R21"]["part"].startswith("10k ")
+    assert pins["R13"] == {"1": "STAR5", "2": "CT"} and board["R13"]["part"].startswith("100k ")
+    assert pins["U8"]["3"] == "READY_N" and pins["U13"]["6"] == "READY_N"
+    assert pins["U11"]["2"] == "KILL" and pins["U2"]["3"] == "BOOST_EN"
+
+    # Thresholds, not predictions of a transient response. Allow 25 nA on
+    # the board in addition to the adjustable SENSE input leakage.
+    falls = [
+        0.405 * t * (1 + a / b) + i * a
+        for t, a, b, i in itertools.product(
+            (0.98, 1.02), (93100 * 0.998, 93100 * 1.002), (10000 * 0.998, 10000 * 1.002), (-50e-9, 50e-9)
+        )
+    ]
+    dip = 4.2
+    # U7 can miss a dip that resets the local supervisor, or vice versa.
+    assert min(falls) < dip < 4.2 * 1.02 and 4.2 * 0.98 < dip < max(falls)
+
+    # U7 MR has a 70k minimum pull-up, 90k typical, no maximum.
+    # Use the strongest pull-ups for sink current and ignore the internal
+    # pull-up for worst release time. Units here are V, uA, kohm, pF, us.
+    def sink(external):
+        return 5.355 * 1000 * (1 / 70 + 1 / (external * 0.985)) + 1.0
+
+    assert sink(100) > 100 > sink(365)
+    r = 365 * 1.015
+    source = 4.0
+    high = source - r * 1.1 / 1000
+    assert high > source * 0.7 and 0.3 < 0.3 * source
+    t_high = -r * 50 / 1000 * math.log(1 - 0.7 * source / high)
+    assert 0 < t_high < 30
+    # Assumed deadline for the later of valid PG and valid STAR sense.
+    # Include MR rise, U7 delay and boost command-to-ramp separately.
+    latest = 116 + t_high / 1000 + 420 + 50
+    assert latest < 630
+
+    # After a settled STAR5 recovery. No credit for U2 disconnect until
+    # current actually falls. True only while this rail is not recharging.
+    floor = 3334 / (1.3 * 1.002) * 0.88
+    lit = 851.36 + 350 + 20 + 1
+    remaining = [floor - lit - i for i in (630, 900)]
+    assert all(0 < i < 545 for i in remaining)
+    return dict(
+        u7_falling_V=[round(f(falls), 5) for f in (min, max)],
+        pg_sink_uA=[round(sink(r), 3) for r in (100, 365)],
+        mr_high_V=round(high, 4),
+        mr_release_us=round(t_high, 3),
+        conditional_ramp_ms=round(latest, 4),
+        boost_budget_mA=[round(i, 3) for i in remaining],
     )
 
 
@@ -193,6 +257,7 @@ def verify(save=False, rerun=False):
         clear_timed_cases=sum(int(r["cases"]) for r in clean),
         cold_available_mA=round(floor - cold - 624.12 * 5.355 / 10, 3),
         lit_with_boost_available_mA=round(floor - cold - 320 - 545, 3),
+        interlock_option=interlock(),
         **window(),
     )
     file = HERE / "report.json"
