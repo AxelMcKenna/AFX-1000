@@ -105,6 +105,8 @@ Retain the C33 supply sequence and U15 qualifications. Hold charging load to 125
 
 ## Audio, relay and controller
 
+[Match MAIN and SEND levels](audio/README.md) with the intended mixer and load. The host engine reproduced neutral stereo exactly after 32 samples, excluding hardware delay. Depending on the codec scale, the analogue model predicts a 0.10 or 2.20 dB drop at 1 kHz for a 100 Ω source and 10 kΩ load. Use real measurements before changing any gain. The shared image remains at unity.
+
 The [C34 relay design](../c34/README.md#relay-feedback), [gate timing](../c34/README.md#power-loss-and-restart), [3.3 V distribution](../c34/README.md#logic-supply-distribution) and [C33 firmware](../c33/firmware/README.md) still apply. Use C36 for all power, assembly and price decisions. Verify audio noise, switching transients, dropout, headroom, latency and both relay channels with the final power board.
 
 ## Reproduce the review

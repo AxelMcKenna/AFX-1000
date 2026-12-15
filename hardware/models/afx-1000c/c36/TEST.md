@@ -214,6 +214,11 @@ python3 c33/capture.py --test
 python3 c33/capture.py --recordings bench/start.csv bench/held.csv bench/armed.csv --volts 0.005 --ms 0.05
 ```
 
+## Stereo gain and headroom
+
+- [ ] Use the [C36 measurement sequence](audio/README.md) with C33 firmware. Ignore the older C12 profile and trim instructions. Record actual source and load impedances, nominal dry levels, converter full scales, both channels in both ranges, timing, clipping curves and uncertainty. Confirm dry and neutral FX against the intended mixer. Check the input and output centre positions and transitions at nominal and high levels.
+- [ ] Keep the original binary and audit. For any unit-specific correction check ARM image placement, stack, tables, callback timing, stereo limiting, HI response and all recovery paths independently. Repeat the six recordings and four meter measurements. Keep release on hold for unexplained noise, clicks, clipped peaks, timing changes, gain mismatch or loss of headroom.
+
 ## Listen and measure for new supply noise
 
 Use the [bench protocol](../c12/TEST.md) and [analyser](../c12/bench.py). Match gains, sync markers, fixture, cable routing, loads and temperature across captures. Compare the same insert on a low-noise reference rail and on the C36 supply with the C34 insert. For the reference use an isolated, current-limited fixture with W.J3 disconnected and no backfeed path. Check both ranges, channels, dry and processed, display dark, lit and animated, idle and busy. Repeat at low and high supply. Inspect the high-frequency switching spectrum and audio band for mixing and aliases.
