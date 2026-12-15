@@ -14,7 +14,8 @@ A - C47B insert. The review schematic includes the C48 pairing caption.
 Use c48/orders.csv for the whole unit. c47/orders.csv is the identical file for legacy
 part links in the insert schematic. Count those quantities only once.
 W - C45B S2 power. Use the C47B captioned schematic included with its PCB.
-Use only the revised knob.stl and dial.stl in this kit. See c48/ROTARY.md.
+Use the revised keycap.stl, knob.stl and dial.stl. Read c48/KEYS.md and c48/ROTARY.md.
+Check two buttons in the loose fixture with review/keys.pdf.
 Try the four loose selectors with review/selectors.pdf and the two switch gauges.
 Use review/polarity.pdf and review/bundle.pdf with the loose gauges in review/trial/stl.
 See c48/service.md and review/foil.pdf before a prototype quotation.
@@ -80,7 +81,7 @@ def assemble(out, archive):
     # Satisfy them with the same C48 quantities, never the inline capacitor list.
     assert files["c47/audio/insert.kicad_sch"].count(b"See c47/orders.csv") == 3
     files["c47/orders.csv"] = files["c48/orders.csv"]
-    for stem in ["polarity", "bundle", "power", "loss", "foil", "selectors", "rotary"]:
+    for stem in ["polarity", "bundle", "power", "loss", "foil", "selectors", "rotary", "keys"]:
         subprocess.run(["inkscape", ROOT / (stem + ".svg"), "-o", out / (stem + ".pdf")], check=True)
     for item in out.rglob("*"):
         if item.is_file():
@@ -94,7 +95,10 @@ def assemble(out, archive):
     for part in ("knob.stl", "dial.stl"):
         assert files.pop("c48/rotary/" + part) == files["review/trial/stl/" + part]
     files["c48/ROTARY.md"] = files["c48/ROTARY.md"].replace(b"](rotary/", b"](../review/trial/stl/")
-    assert len([n for n in files if n.endswith(".stl")]) == 35
+    for part in ("keycap.stl", "keyPlate.stl", "keyDeck.stl"):
+        assert files.pop("c48/key-fit/" + part) == files["review/trial/stl/" + part]
+    files["c48/KEYS.md"] = files["c48/KEYS.md"].replace(b"](key-fit/", b"](../review/trial/stl/")
+    assert len([n for n in files if n.endswith(".stl")]) == 37
     assert b"Cable capacitor" not in files["c48/assembly.html"]
     for name in ["positions.csv", "assembly-bom.csv"]:
         assert files["c48/controller/" + name] == files["review/factory-163/" + name]

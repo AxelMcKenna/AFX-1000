@@ -1,6 +1,6 @@
 # C48 · Rotary controls
 
-**Unpowered trial only.** Replace both earlier C48 and C47B knob and dial files. The other C47B trial pieces remain usable. The new caps keep the original grip and pointer groove. The D socket turns a quarter turn relative to the groove and now has a depth stop and a printed spring. No glue, screws or electronics changes are needed.
+**Unpowered trial only.** Replace both earlier C48 and C47B knob and dial files. The C48 pushbuttons also have new flat-backed caps. The new caps keep the original grip and pointer groove. The D socket turns a quarter turn relative to the groove and now has a depth stop and a printed spring. No glue, screws or electronics changes are needed.
 
 | Print at 100% in mm | Positions | Diameter × height | First trial | More if accepted |
 | --- | --- | --- | ---: | ---: |

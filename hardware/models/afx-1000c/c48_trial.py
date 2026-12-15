@@ -5,6 +5,7 @@ from zipfile import ZipFile
 
 import c47_plug_card
 import c47_plugs
+import c48_keys
 import c48_rotary
 import c48_selectors
 from c37_shop import table
@@ -50,6 +51,14 @@ def check(kit, folder, save):
     )
     knobs = c48_rotary.check(folder, parts, save)
     switches = c48_selectors.check(folder, parts)
+    keys = c48_keys.check(folder, parts)
+    for name in c48_keys.PRINTS:
+        item = ROOT / "key-fit" / (name + ".stl")
+        generated = (folder / item.name).read_bytes()
+        if save:
+            item.parent.mkdir(exist_ok=True)
+            item.write_bytes(generated)
+        assert item.read_bytes() == generated, name
     for name in ("switchPlate", "switchDeck", "slide", "dry"):
         item = ROOT / "selector-fit" / (name + ".stl")
         generated = (folder / item.name).read_bytes()
@@ -77,6 +86,7 @@ def check(kit, folder, save):
         models=len(parts),
         selectors=switches,
         rotary=knobs,
+        pushbuttons=keys,
         solid_g=round(grams, 1),
         with_allowance_g=round(grams * 1.2, 1),
     )

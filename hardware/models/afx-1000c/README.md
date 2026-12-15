@@ -2,9 +2,9 @@
 
 A standalone stereo DJ effector with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever.
 
-**[C48 engineering review](c48/README.md) · Hold orders, fabrication, flashing and powered use.** The display capacitor now mounts on the controller. All four power wires run straight from their crimps to the power board without splices. C48 keeps the C47B stereo insert, C45B S2 power board and C44 firmware profile. Omit the earlier C21 cable capacitor. Use the revised C48 knob and dial files for correct pointer alignment.
+**[C48 engineering review](c48/README.md) · Hold orders, fabrication, flashing and powered use.** The display capacitor now mounts on the controller. All four power wires run straight from their crimps to the power board without splices. C48 keeps the C47B stereo insert, C45B S2 power board and C44 firmware profile. Omit the earlier C21 cable capacitor. Use the flat-backed C48 keycaps and the revised knobs and dials.
 
-[First prototype checks](c48/README.md#first-prototype) · [Rotary caps](c48/ROTARY.md) · [Switch trial](c48/SELECTORS.md) · [Quote brief](c48/service.md) · [Assembly map](c48/assembly.html) · [Capacitor polarity](c48/polarity.svg) · [Unpowered cord trial](c48/bundle.svg) · [Display power review](c48/POWER.md) · [One-unit order list](c48/orders.csv) · [Verification results](c48/checks.json) · [Previous C47B and C21 set](c47/README.md)
+[First prototype checks](c48/README.md#first-prototype) · [Pushbutton trial](c48/KEYS.md) · [Rotary caps](c48/ROTARY.md) · [Switch trial](c48/SELECTORS.md) · [Quote brief](c48/service.md) · [Assembly map](c48/assembly.html) · [Capacitor polarity](c48/polarity.svg) · [Unpowered cord trial](c48/bundle.svg) · [Display power review](c48/POWER.md) · [One-unit order list](c48/orders.csv) · [Verification results](c48/checks.json) · [Previous C47B and C21 set](c47/README.md)
 
 **NZ$873.85 estimated for one DIY unit** includes minimum quantities, filament, GST and delivery allowances. This assumes free printer access. Labour, tools, professional assembly, inspection and rework are extra. NZ$650 remains a flexible target.
 

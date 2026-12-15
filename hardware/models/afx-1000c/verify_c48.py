@@ -14,6 +14,7 @@ import c46_drills
 import c48_card
 import c48_dc
 import c48_foil
+import c48_keys
 import c48_loss_card
 import c48_power
 import c48_rotary
@@ -184,6 +185,7 @@ def verify(parent, out, save=False, mesh=False):
     author(ROOT / "foil.svg", c48_foil.drawing(out, report["fabrication"]), save)
     author(ROOT / "loss.svg", c48_loss_card.drawing(), save)
     author(ROOT / "rotary.svg", c48_rotary.drawing(), save)
+    author(ROOT / "keys.svg", c48_keys.drawing(), save)
     subprocess.run(["python3", "-I", ROOT / "loss_test.py", "--test"], check=True)
     text = json.dumps(report, indent=2) + "\n"
     author(ROOT / "checks.json", text, save)
