@@ -1,11 +1,21 @@
-# Standalone fabrication preparation
+# Fabrication records
+
+[Board projects under review](active/README.md) · [Tool index](TOOLS.md) · [Saved candidates](experiments/INDEX.md) · [Restore historical files](../archive/README.md)
+
+**Hold fabrication and power-up.** The [C10 controller and insert](../models/afx-1000c/c10/README.md) have their own sources, wiring and parts list. The inventory below covers the original AFX-1000 only.
+
+The original [S07 signal and P06 power projects](../cad/engineering-07/README.md) have zero open connections in KiCad. The routed ES9292QPRO footprint still needs manufacturer confirmation. See the [S7R and T4 trials](../cad/engineering-07/preflight/README.md) for later changes.
+
+## Earlier fabrication inventory
+
+The following reports describe their named checkpoints. Open counts, component placement and release decisions apply to those revisions.
 
 [Signal S06 and power P06 review](../cad/engineering-06/README.md) · [Copper and clock comparison](../cad/engineering-06/review.html) · [Searchable component and pin map](../cad/engineering-06/bench.html)
 
 **The complete unit is not ready for fabrication.** This inventory targets the
 first prototype of the full 12 V higher-headroom standalone design. B1 is separate.
 
-KiCad reports **zero open connections** on the ten-layer power option and **zero among placed parts** on the eight-layer signal board. The signal board still needs the ES9292QPRO footprint and routing. Both projects require electrical, manufacturing and mechanical review. [Current project index](active/README.md) · [Power routing review](../cad/power_completion/kelvin-01/README.md) · [Signal routing review](../cad/signal_completion/codec-support-01/README.md)
+KiCad reports **zero open connections** on the ten-layer power option and **zero among placed parts** on the eight-layer signal board. S06 predates the provisional ES9292QPRO routing on S07. Both projects require electrical, manufacturing and mechanical review. [Current project index](active/README.md) · [Power routing review](../cad/power_completion/kelvin-01/README.md) · [Signal routing review](../cad/signal_completion/codec-support-01/README.md)
 
 The [TBP73 review](staging/two-board-power-aux-local-distribution-native-03/README.md), [AUX distribution survey](staging/two-board-aux-distribution-survey-07/inventory.json) and [signal DAC-r46 review](../cad/two_board_sensor_05/signal_dac/README.md) retain the measurements for those earlier boards. Full-board routing, analog performance, power distribution, startup and thermal qualification remain open.
 

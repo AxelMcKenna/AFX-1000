@@ -4,8 +4,9 @@
 | --- | --- | --- |
 | C++/Python/OpenSCAD sources and editable KiCad designs | `include/`, `src/`, `tools/`, `hardware/` | Track |
 | Small generated coordinates, board drawings, exported netlists and verification records | The owning hardware directory's `generated/` or `validation/` | Track for review; regenerate with the documented tool |
-| Selected documentation previews | `docs/assets/hardware/` | Track reviewed snapshots; update deliberately |
+| Selected documentation previews | `docs/assets/hardware/` and `hardware/models/afx-1000c/c10/renders/` | Track reviewed snapshots |
 | Mechanical meshes, DXF exports and render PNGs | `build/artifacts/cad/` | Ignore; regenerate |
+| Fabrication archive | `build/artifacts/releases/fabrication-v1.bundle` | Ignore the bundle and track its [source tree ID](../hardware/archive/fabrication-v1.json) |
 | Historical review ZIPs and packaged firmware | `build/artifacts/releases/` | Ignore; retain checksums and recovery information in `hardware/releases/` |
 | Large research measurements and experiment output | `build/artifacts/research/` | Ignore; link checksums/summaries from the research note |
 | SDKs, compiler output and caches | Existing ignored `build*/` and cache directories | Ignore |
@@ -15,6 +16,12 @@ The [release artifact catalog](../hardware/releases/README.md) records exact fil
 Future distributable review bundles belong on versioned releases with checksum manifests. The source tree keeps their small manifest and instructions. Moving existing bundles out of the current tree does not rewrite their Git history.
 
 Historical verification JSON and archived ZIP contents retain their original snapshot paths and hashes. Fresh verification tools fingerprint the current layout. Generated evidence describes its recorded check scope; moving a file does not turn an old result into a new validation.
+
+## Model sources and historical libraries
+
+The [C10 model](../hardware/models/README.md) keeps its selected renders alongside its editable sources. Other renders and print exports belong under ignored build directories.
+
+Historical fabrication trials use [shared KiCad libraries](../hardware/libraries/README.md). Treat those snapshots as immutable. The [archive guide](../hardware/archive/README.md) covers exact restoration and independent verification of the original tree.
 
 ## Local cleanup
 

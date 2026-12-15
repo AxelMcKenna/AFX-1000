@@ -13,6 +13,10 @@ jobs:
           version: '0.11.26'
           enable-cache: true
       - run: uv sync --locked
+      - name: Check documentation, shared libraries and hardware indexes
+        run: |
+          uv run --locked python -m tools.artifacts.check_repository
+          uv run --locked python -m tools.artifacts.catalog_hardware --check
       - run: uv run --locked cmake -S hardware/runtime -B build/standalone-runtime -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build/standalone-runtime --parallel 3
       - run: ctest --test-dir build/standalone-runtime --output-on-failure

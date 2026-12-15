@@ -13,18 +13,20 @@
 
 [![Assembled C10 with three isolator knobs, a recessed beat strip, ten scene selectors and the orange swing release](hardware/models/afx-1000c/c10/renders/complete.jpg)](hardware/models/afx-1000c/c10/renders/complete.jpg)
 
-[Design and cost](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/README.md) · [Assembly guide](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/ASSEMBLY.md) · [Exploded view](hardware/README.md#exploded-assembly) · [Panel lighting](hardware/README.md#controls-and-lighting) · [Circuit boards](hardware/README.md#circuit-boards) · **[Original AFX-1000 design](AFX-1000.md)**
+[Design and cost](hardware/models/afx-1000c/c10/README.md) · [Assembly guide](hardware/models/afx-1000c/c10/ASSEMBLY.md) · [Exploded view](hardware/README.md#exploded-assembly) · [Panel lighting](hardware/README.md#controls-and-lighting) · [Circuit boards](hardware/README.md#circuit-boards) · **[Original AFX-1000 design](AFX-1000.md)**
 
 **Prototype · 334 × 157 mm · 48 kHz.** The estimated DIY cost for one unit is **NZ$637.62** including GST, delivery and filament, assuming free printer access.
 
 > [!WARNING]
 > **Hold fabrication and power-up pending review.** Pricing, physical fit and audio performance still need confirmation.
 
+[Repository guide](docs/README.md) · [Hardware models](hardware/models/README.md) · [Verification and archives](hardware/archive/README.md)
+
 ## Project status
 
 | Area | Verified so far | What still needs checking |
 | --- | --- | --- |
-| [Hardware](hardware/README.md) | The C10 controller and stereo insert have PCB layouts and assembly renders. | Physical fit, electrical safety and audio performance. |
+| [Hardware](hardware/README.md) | The [C10 verifier](hardware/models/README.md#check-c10) passed the board, control matrix and wiring checks. | Physical fit, electrical safety and audio performance. |
 | [Firmware](firmware/README.md) | The original AFX-1000 firmware (F06) passed 16 host test groups and built for both audio profiles. | Timing on the original processor, converter operation, controls and card I/O. |
 | [Software](docs/software.md) | The Mac app has processed live rekordbox audio. AU and VST3 build locally. | DAW compatibility, physical controller routing and round-trip latency. |
 

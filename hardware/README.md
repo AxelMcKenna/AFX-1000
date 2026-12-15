@@ -9,15 +9,17 @@
   </tr>
 </table>
 
+[Model index](models/README.md) · [Original AFX-1000](../AFX-1000.md) · [Engineering archive](archive/README.md)
+
 ## AFX-1000C · C10
 
-[Design and cost](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/README.md) · [Assembly guide](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/ASSEMBLY.md) · [Exploded view](#exploded-assembly) · [Lighting](#controls-and-lighting) · [Circuit boards](#circuit-boards) · **[Original AFX-1000 design](../AFX-1000.md)**
+[Design and cost](models/afx-1000c/c10/README.md) · [Assembly guide](models/afx-1000c/c10/ASSEMBLY.md) · [Exploded view](#exploded-assembly) · [Lighting](#controls-and-lighting) · [Circuit boards](#circuit-boards) · **[Original AFX-1000 design](../AFX-1000.md)**
 
 **C10** is a standalone stereo DJ effects processor with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever. The controls and processor lift out together on one board. Four keyed plugs connect the lid to the base.
 
 **Prototype · 334 × 157 mm · 48 kHz.** The estimated DIY cost for one unit is **NZ$637.62** including GST, delivery and filament, assuming free printer access. Pricing, physical fit and audio performance still need confirmation. Hold fabrication and power-up pending review.
 
-Select any render for full resolution. The finishes, lighting and component bodies are illustrative. [Gallery and rendering instructions](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/GALLERY.md) · [Panel PCB](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/controller/panel.kicad_pro) · [Print list](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/mechanical/print.csv) · [Parts and order quantities](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/orders.csv)
+Select any render for full resolution. The finishes, lighting and component bodies are illustrative. [Gallery and rendering instructions](models/afx-1000c/c10/GALLERY.md) · [Panel PCB](models/afx-1000c/c10/controller/panel.kicad_pro) · [Print list](models/afx-1000c/c10/mechanical/print.csv) · [Parts and order quantities](models/afx-1000c/c10/orders.csv)
 
 ## Controls and lighting
 
@@ -29,7 +31,7 @@ Select any render for full resolution. The finishes, lighting and component bodi
 
 The eight beat divisions sit on a continuous film over the touch electrodes. On the right, select Back Spin, Echo or Vinyl Brake with the slide, then pull the orange lever to vary the effect. The return post partly hides the **SPIN** label from the angle shown in the close-up. The overhead view shows all three labels.
 
-[Panel layout](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/mechanical/assembly.svg) · [Full-size overlay](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/mechanical/legends.svg) · [Keycap markings](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/mechanical/caps.svg)
+[Panel layout](models/afx-1000c/c10/mechanical/assembly.svg) · [Full-size overlay](models/afx-1000c/c10/mechanical/legends.svg) · [Keycap markings](models/afx-1000c/c10/mechanical/caps.svg)
 
 ## Exploded assembly
 
@@ -56,7 +58,7 @@ With the lid turned over and the rear edge at the top, the two-pin bypass header
 | J5 | 5 | Stereo audio in and out, with ground |
 | J6 | 6 | Relay control and supply |
 
-[Connector locations](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/underside.svg) · [All 17 conductors](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/loom.csv) · [Assembly sequence](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/ASSEMBLY.md)
+[Connector locations](models/afx-1000c/c10/underside.svg) · [All 17 conductors](models/afx-1000c/c10/loom.csv) · [Assembly sequence](models/afx-1000c/c10/ASSEMBLY.md)
 
 ## Inside the base
 
@@ -74,13 +76,13 @@ The eight rectangular electrodes are part of the controller PCB. Solder mask cov
 
 [![Close-up of the C08 stereo insert with the analogue stages, capacitors and relays](models/afx-1000c/c10/renders/audio.jpg)](models/afx-1000c/c10/renders/audio.jpg)
 
-[Controller PCB](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/controller/panel.kicad_pcb) · [Stereo insert PCB](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c08/audio/insert.kicad_pcb) · [Base connections](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/base.csv)
+[Controller PCB](models/afx-1000c/c10/controller/panel.kicad_pcb) · [Stereo insert PCB](models/afx-1000c/c08/audio/insert.kicad_pcb) · [Base connections](models/afx-1000c/c10/base.csv)
 
 ## Other designs
 
 - **[Original AFX-1000](../AFX-1000.md)** · Separate signal and power boards, enclosure renders, PCB layouts and engineering checks.
-- **[AFX-1000C C09](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c09/GALLERY.md)** · Earlier hand-wired panel with an [interactive lighting preview](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c09/viewer.html) and [DIY build estimate](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c09/README.md).
-- [Compare AFX-1000C revisions](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/README.md)
+- **[AFX-1000C C09](models/afx-1000c/c09/GALLERY.md)** · Earlier hand-wired panel with an [interactive lighting preview](models/afx-1000c/c09/viewer.html) and [DIY build estimate](models/afx-1000c/c09/README.md).
+- [Compare AFX-1000C revisions](models/afx-1000c/README.md)
 
 ## Original AFX-1000 engineering guides
 

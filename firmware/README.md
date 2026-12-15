@@ -9,9 +9,17 @@
   </tr>
 </table>
 
-[Build and test](#build-and-test) · [Controls and wiring](#controls-and-wiring) · [Card export](#card-export) · [Verification](#verification)
+[C10 panel](#c10-panel-and-controls) · [F06 build and test](#build-and-test) · [Controls and wiring](#controls-and-wiring) · [Card export](#card-export) · [Verification](#verification)
 
-This guide covers the [original AFX-1000](../AFX-1000.md). **C10 uses internal drum banks and has no card-based sample or preset import.**
+## C10 panel and controls
+
+The [C10 controller](../hardware/models/afx-1000c/c10/README.md) uses the [C09 control matrix and protocol](../hardware/models/afx-1000c/c09/firmware/). The [C10 verifier](../hardware/models/afx-1000c/verify_c10.py) builds the panel tests and checks all 96 switch and indicator positions against the routed board. See the [verification commands](../hardware/models/README.md#check-c10).
+
+C10 uses internal drum banks and has no card-based sample or preset import. Hold flashing and power-up pending hardware review.
+
+## Original AFX-1000 · F06
+
+The following build and card instructions apply to the [original AFX-1000](../AFX-1000.md).
 
 **F06** runs the shared C++20 audio engine on the Daisy Seed 3 target. It has two build profiles, one for onboard audio and one for the [external converter](../hardware/firmware/EXTERNAL-CONVERTER.md).
 

@@ -19,6 +19,8 @@ The native Mac app and the AU, VST3 and JUCE standalone builds share the same C+
 
 Requires macOS 12+, Xcode Command Line Tools and CMake 3.24+. The default native app needs no third-party SDK. Ableton Link is optional and disabled by default.
 
+For app work, use the [smaller desktop checkout](README.md#desktop-app-and-engine) to skip historical hardware data. For the complete repository and all test inputs, use the following commands.
+
 ```sh
 git clone git@github.com:AxelMcKenna/afx-1000.git
 cd afx-1000
