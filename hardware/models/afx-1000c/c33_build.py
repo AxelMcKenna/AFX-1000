@@ -78,7 +78,7 @@ def model_matches(ref, part, lot):
     assert lot["model"] == model, (ref, model, lot)
 
 
-def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revision="C35"):
+def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revision="C35", inline_sku=None):
     def table(name, records):
         if save:
             write(root / name, records)
@@ -96,7 +96,7 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
     shop = {"W." + r["ref"] for r in rows((root if monitor else ROOT) / "service.csv")}
     old = rows(BEFORE / "orders.csv")
     lots = rows(root / "sourcing.csv")
-    assert len({l["sku"] for l in lots}) == len(lots) == 106
+    assert len({l["sku"] for l in lots}) == len(lots) == (109 if inline_sku else 106)
     by_ref = {}
     prior = {r["source"]: r for r in old if r["source"].startswith(LCSC)}
     assert prior.keys() <= {l["url"] for l in lots}
@@ -106,7 +106,10 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
         sku = lot["sku"]
         assert lot["url"] == LCSC + sku + ".html"
         refs = lot["placements"].split()
-        assert refs or (sku == "C18080" and lot["model"] == "AV-5")
+        inline = inline_sku and sku == inline_sku
+        if inline:
+            assert not refs and monitor and lot["url"] not in prior
+        assert refs or inline or (sku == "C18080" and lot["model"] == "AV-5")
         assert D(lot["usd_unit"]) > 0
         count = int(lot["buy_qty"])
         assert int(lot["minimum_qty"]) <= count <= int(lot["stock_seen"])
@@ -128,8 +131,8 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
             group = before["group"]
             item = before["order"]
         else:
-            group = "Audio" if refs[0].startswith("A.") else "Power"
-            item = lot["model"]
+            group = "Audio" if refs and refs[0].startswith("A.") else "Power"
+            item = lot["model"] + (" inline at P.J4 pins 3 (+) and 4 (-)" if inline else "")
         order.append(
             dict(
                 group=group,
@@ -184,6 +187,10 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
         order.append(r)
     if monitor:
         assert buffered
+        if inline_sku:
+            assert {inline_sku, by_ref["W.C7"]["sku"], by_ref["W.C8"]["sku"]} <= {l["sku"] for l in lots}
+            assert sum("inline" in r["order"] for r in order) == 1
+            assert not any("47u 10V, 220u" in r["order"] for r in order)
         order.extend(monitor)
         for row in order:
             row["order"] = (
@@ -285,6 +292,12 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
                 .replace("C33 power", f"{power_revision} power")
             )
             if r["group"] == "Power":
+                if inline_sku:
+                    r["include"] = r["include"].replace(
+                        "R6, R14, C7/C8 and inline capacitor lots.",
+                        f"R6 and R14. Verify {by_ref['W.C7']['sku']} and {by_ref['W.C8']['sku']} on W "
+                        f"and {inline_sku} on the P.J4 cable. Include insulated taps and strain relief.",
+                    )
                 r["include"] += (
                     f" Confirm U16 and U17 order codes and R39 {paid['W.R39']['order']} minimum and freight."
                 )

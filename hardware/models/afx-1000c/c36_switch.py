@@ -87,9 +87,36 @@ def insertion(shell, board, boards):
     )
 
 
+def display_capacitor(base, boards):
+    """Room for a dressed P.J4 cable, in assembled case coordinates."""
+    panel = boards[2]["parts"]
+    rear = {k: p for k, p in panel.items() if p["face"] == "B.Cu"}
+    assert set(rear) == {"A1", "J2", "J4", "J5", "J6"}
+    # Bound every rear connector and module by an additional 5 mm from the
+    # leftmost pad centre. Panel position is (4, 4) in the assembled case.
+    left = min(p[1] + 4 for part in rear.values() for p in part["pads"]) - 5
+    assert left == 151
+    # Include 2 mm displacement on all six faces. Panel solder tails extend
+    # up to 2.5 mm into the cavity. W ends at X 106 and A starts at X 222.
+    pocket = box(115, 147, 34, 57, 6, 25)
+    clear(base, sweep(pocket, (0, 0, 45)), "lower lid with cable")
+    clear(box(0, 334, 0, 157, 26.9, 31), pocket, "panel tails")
+    clear(box(left, 334, 0, 157, 0, 31), pocket, "panel rear components")
+    clear(box(12, 106, 2.7, 60.7, 2.4, 26), pocket, "W")
+    assert overlap(base, pocket.translate((0, 0, -5))) > 100
+    assert overlap(box(0, 334, 0, 157, 26.9, 31), pocket.translate((0, 0, 3))) > 100
+    return dict(
+        P_J4_bundle_xyz_limits_mm=[[117, 145], [36, 55], [8, 23]],
+        extra_motion_allowance_mm=2,
+        remaining_panel_tail_gap_mm=1.9,
+        exclusions="Flexible leads, splices and ties require physical fit and strain checks.",
+    )
+
+
 def check(folder):
     frame, slider, keeper, gauge, coupon = solids(KIT)
-    shell = tray(folder / "baseL.stl").translate((-63.5, 0, -10.2))
+    base = tray(folder / "baseL.stl")
+    shell = base.translate((-63.5, 0, -10.2))
     # Translation of the actual PCB pad map into local frame coordinates.
     boards = json.JSONDecoder().raw_decode(
         (KIT.parent / "assembly.html").read_text().split("const boards=")[1]
@@ -165,6 +192,7 @@ def check(folder):
     return dict(
         status="Unpowered trial only",
         insertion=insertion(shell, board, boards),
+        cable_fit=display_capacitor(base, boards),
         cases=tests,
         solid_PLA_g=masses,
         full_kit_g=round(sum(masses.values()), 2),

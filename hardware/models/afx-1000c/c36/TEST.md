@@ -11,12 +11,13 @@
 
 - [ ] Reconcile [every reference](manifest.csv) with the released drawings, reel labels and approved lot quantities. Confirm 100 shop placements, USB shell tabs, setup and hidden-joint inspection. Record the tape orientation for W.U5 LTC6994IS6-1#WTRMPBF (LTFCV). Verify W.U15 latch-off and W.U2 current limit by full order code and controlled functional test.
 - [ ] Measure W.R22 12.6 kΩ and W.R23 11.3 kΩ on separate labelled strips before placement. Match lots and retain 0.2% total error including temperature, ageing and soldering. Keep W.R21 at 10 kΩ. Record actual OV_IN loading, delay and probe capacitance. Include sense delay in the 1 µs shutdown test.
-- [ ] Resolve A.D24, W.R6, W.R14, W.C7, W.C8 and the panel reservoir with supplier part numbers, fit, leakage, pulse, thermal and working voltage checks as applicable. Verify A.C22–27 as 0603 X7R. Confirm pitch and polarity on all radials. Screen A.C502 to ≤10 µA. Screen A.C414 and A.C434 individually at operating bias and temperature to ≤0.30 µA. Record leakage versus time, measurement floor and rejection count. Reject insufficient yield and repeat recovery measurements with the fitted pair.
-- [ ] Recheck minimums, stock and freight including each extra parcel. Reject any substitution until reviewed. The 106 distributor lots are a snapshot. Factory parts require separate confirmation even for identical part numbers.
+- [ ] Resolve A.D24, W.R6 and W.R14 with supplier part numbers, fit, leakage, pulse, thermal and working voltage checks as applicable. Verify A.C22–27 as 0603 X7R. Confirm pitch and polarity on all radials. Screen A.C502 to ≤10 µA. Screen A.C414 and A.C434 individually at operating bias and temperature to ≤0.30 µA. Record leakage versus time, measurement floor and rejection count. Reject insufficient yield and repeat recovery measurements with the fitted pair.
+- [ ] Recheck minimums, stock and freight including each extra parcel. Reject any substitution until reviewed. The 109 distributor lots are a snapshot. Factory parts require separate confirmation even for identical part numbers.
+- [ ] Check the [capacitor drawings and fit](reservoirs.md). Record supplier codes, lead and hole dimensions, installed heights, ≥0.5 mm at A1/C7 and ≥0.75 mm at C8/J24 with the plug and wires installed. Obtain ripple, heat and inrush evidence on an approved fixture.
 
 ## Loose harness acceptance
 
-Use the [two-page meter sheet](harness.html) alongside the [wiring card](wiring.html). The screen applies to **six separate unconnected harnesses** with both ends clear of all boards. It covers 21 paths and 34 within-plug pairs. Keep them physically separate until checked. Verify labels and pin 1 against the connector drawings. Keep W.J24 cavity 2 empty and inspect for loose strands. Never apply a high-voltage insulation tester to assembled electronics.
+Use the [two-page meter sheet](harness.html) alongside the [wiring card](wiring.html). Perform these tests **before adding the P.J4 capacitor**. The screen applies to **six separate unconnected harnesses** with both ends clear of all boards. It covers 21 paths and 34 within-plug pairs. Keep them physically separate until checked. Verify labels and pin 1 against the connector drawings. Keep W.J24 cavity 2 empty and inspect for loose strands. Never apply a high-voltage insulation tester to assembled electronics.
 
 - [ ] Confirm each pin reaches its labelled end, including the separate P.J4 returns. A continuity check catches gross miswiring. For resistance qualification use a calibrated four-wire measurement from a mated test header to the exposed tail. Subtract only fixture resistance outside the intended path. Record temperature, range and uncertainty. Include a gentle flex and reject intermittent contacts. Verify installed warm drops separately.
 - [ ] Each upper limit in **mΩ** uses 60, 96 or 154 mΩ/m for 22, 24 or 26 AWG, a 20 mΩ mated contact and 4 mΩ for terminations. This is a preliminary path budget. The same method is extended to the P.J2 signal lead. A room-temperature pass cannot guarantee warm resistance.
@@ -28,6 +29,7 @@ python3 c33/harness.py --template /path/to/new-unit.csv
 python3 c33/harness.py --check /path/to/new-unit.csv
 ```
 
+- [ ] After the loose tests, follow the [P.J4 cable procedure](reservoirs.md#fit-the-display-reservoir-last-on-the-loose-cable). Use the [fit record](fit-record.html) for the four repeat path readings, five remaining isolation pairs, polarity photo, measured capacitance, restraint and closed-lid fit. Do not use the 1 MΩ screen across the capacitor.
 - [ ] Attach the [local heating assessment](../c33/protection.md#where-heat-can-appear) for each plausible site. Retain the 2.358 W steady branch envelope and separate series-contact review. Record actual limits, margins and uncertainty. Escalate any local hot spot or missing evidence for redesign before use.
 
 ## Controller permission tests

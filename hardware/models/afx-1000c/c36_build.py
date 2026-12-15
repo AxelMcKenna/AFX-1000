@@ -7,6 +7,35 @@ from c22_build import FX, TAX, D, cents, rows, write
 from c36_design import BASE, ROOT
 
 
+def reservoirs():
+    # Distributor USD at the first break, with full minimum purchases.
+    # The cable capacitor has no PCB placement. P.J4 itself remains a separate header.
+    for sku, model, maker, size, pitch, uf, volts, qty, stock, price, ref in [
+        ("C442859", "LKMB0901V470MF", "Ymin", "D5xL9", "2", 47, 35, 10, 960, "0.0753", "W.C7"),
+        ("C88723", "50PX220MEFC10X12.5", "Rubycon", "D10xL12.5", "5", 220, 50, 5, 13300, "0.1219", "W.C8"),
+        ("C109066", "16ZLH470MEFC8X11.5", "Rubycon", "D8xL11.5", "3.5", 470, 16, 5, 75850, "0.1201", ""),
+    ]:
+        yield dict(
+            sku=sku,
+            model=model,
+            maker=maker,
+            package=f"Through Hole,{size}mm",
+            description=f"CAP ALUM {uf}uF ±20% {volts}V TH",
+            value=f"{uf}uF",
+            tolerance="±20%",
+            tempco="",
+            voltage=f"{volts}V",
+            pitch=pitch + "mm",
+            power="",
+            minimum_qty=str(qty),
+            stock_seen=str(stock),
+            buy_qty=str(qty),
+            usd_unit=price,
+            placements=ref,
+            url=c33_build.LCSC + sku + ".html",
+        )
+
+
 def generate(save=False):
     parent = BASE / "c34"
     lots = rows(parent / "sourcing.csv")
@@ -20,6 +49,7 @@ def generate(save=False):
     for lot in lots:
         if lot["sku"] in additions:
             lot["placements"] += " " + additions[lot["sku"]]
+    lots.extend(reservoirs())
     if save:
         write(ROOT / "sourcing.csv", lots)
         for source in [parent / "quote.py", BASE / "c33/tones.py"]:
@@ -50,7 +80,9 @@ def generate(save=False):
                 placements="W." + ref,
             )
         )
-    return c33_build.generate(save, root=ROOT, buffered=True, monitor=monitor, power_revision="C36")
+    return c33_build.generate(
+        save, root=ROOT, buffered=True, monitor=monitor, power_revision="C36", inline_sku="C109066"
+    )
 
 
 if __name__ == "__main__":

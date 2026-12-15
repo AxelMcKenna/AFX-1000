@@ -23,6 +23,10 @@ Use the [PCB](power/power.kicad_pcb), [schematic](power/power.kicad_sch), [parts
 - Check W.U16 INA190A4IDCKR (1DS, gain 200) and U17 TLV9021DCKR (1OT, open drain) separately. Verify both pin 1 locations. Confirm R41 3.01 kΩ and R42 10 kΩ at 0.1%, R40 124 kΩ at 1%, C36 0603 and C37/C38 0805. Confirm 80–120 nF effective for C38. Include cleaning and leakage inspection.
 - Leave A1, C7, C8, J3, J4, J24 and SW1 for owner completion. Keep all holes open. J4 takes wires directly. Supply the assembly unpowered with traceability and inspection records.
 
+## Optional harness work
+
+Quote four 170 mm, 22 AWG conductors with XHP-4 at P.J4 and bare W.J4 ends. Record the loose paths and isolation before fitting the Rubycon 16ZLH470MEFC8X11.5 to conductors 3 (+) and 4 (−). Use separate insulated taps on intact wires, keep one wire per terminal and provide mechanical support. Return the [post-fit record](fit-record.html) for section 01 and a polarity photo. Leave section 02 for the owner. Include price and freight separately.
+
 ## Separate insert offer
 
 The [C34 insert](../c34/audio/bom.csv) also requires skilled assembly. Specify TI SN74LVC1G17DBVR at A.U35 and SN74AUP1G17DBVR at A.U38, verify DBV SOT-23-5, correct reel and isolated upper left pin 1. Check C33 on 3.3 V, R29 10 kΩ, R30 3.9 kΩ, R31 and R56 34 kΩ, R55 1.5 kΩ. Verify AO3400A at Q1 and Q2, 10 nF at C34 and C35, and all 140 placements. Retain the TI parcel allowance when this part is ordered separately. Check A.C36 100 nF X7R 0603 at U38 and A.R73 1.5 kΩ 0.1% 0603 in series with D28. Check 22.1 kΩ ±0.1% at A.R74 to ground. Separate H17 and C17 markings. Review the insert origin separately from W and confirm all rotations.
@@ -31,4 +35,4 @@ The [C34 insert](../c34/audio/bom.csv) also requires skilled assembly. Specify T
 
 In the [quote sheet](quote.csv), use **Board service** for the paid work. Count every minimum lot once. For a bundled price, remove only charges actually displaced from Fabrication, Power and Delivery. Preserve all shared lots still required by the stereo insert. Document bundled or owner-provided work even if the entry is zero.
 
-The DIY estimate is NZ$820.00 including GST and delivery allowances. With a service-supplied stencil and otherwise unchanged purchases, start at **NZ$813.59 plus service and any extra freight**. Remove the NZ$32.03 TI parcel only when fully displaced. Retain shared lots for other boards. Service work remains unpriced.
+The DIY estimate is NZ$820.35 including GST and delivery allowances. With a service-supplied stencil and otherwise unchanged purchases, start at **NZ$813.94 plus service and any extra freight**. Remove the NZ$32.03 TI parcel only when fully displaced. Retain shared lots for other boards. Service work remains unpriced.

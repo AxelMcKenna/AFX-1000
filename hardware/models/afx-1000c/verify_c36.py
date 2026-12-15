@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -21,12 +22,49 @@ from verify_c22 import inspect_plots, quote_checks
 from verify_c33 import artwork
 
 
+def check_fit_record():
+    """Preserve all four paths and replace only the loaded isolation pair."""
+    card = (ROOT / "reservoirs.svg").read_text()
+    for lot in c36_build.reservoirs():
+        assert lot["model"] in card
+        assert f"{lot['value'].removesuffix('uF')} µF" in card
+    cable = [r for r in rows(BASE / "c33/wires.csv") if r["from"] == "P.J4"]
+    assert [r["signal"] for r in cable] == ["VIN5", "GND", "+5V", "GND"]
+    assert all(r["pin"] == r["target_pin"] == str(i) and r["to"] == "W.J4" for i, r in enumerate(cable, 1))
+    wanted = []
+    for row in rows(BASE / "c33/harness.csv"):
+        if row["plug"] != "P.J4":
+            continue
+        a, b = "P.J4." + row["contact"], row["other"]
+        if row["test"] == "path":
+            wanted.append(["Path", a, b + " tail", "≤" + row["limit"] + " mΩ"])
+        elif (a, b) == ("P.J4.3", "P.J4.4"):
+            wanted.append(["Capacitance", a + " (+)", b + " (−)", "376–564 µF"])
+        else:
+            wanted.append(["Isolation", a, b, "≥" + row["limit"] + " MΩ"])
+    table = (ROOT / "fit-record.html").read_text().split("</table>")[0]
+    entries = [re.findall(r"<td>(.*?)</td>", line) for line in table.splitlines() if "<td>" in line]
+    assert len(entries) == 10 and entries == [r + ["", ""] for r in wanted]
+
+
 def drawings(save=False):
+    check_fit_record()
     for name, s in {
         "monitor.svg": c31_probes.draw(ROOT, "C36", monitor=True),
         "probes.svg": c29_probes.guide(False, ROOT).replace("C29", "C36"),
         "protection.svg": c29_probes.guide(True, ROOT).replace("C29", "C36"),
-        **{n: (BASE / "c33" / n).read_text().replace("C33", "C36") for n in ("wiring.html", "harness.html")},
+        "wiring.html": (BASE / "c33/wiring.html")
+        .read_text()
+        .replace("C33", "C36")
+        .replace("470 µF 10 V capacitor", "470 µF 16 V capacitor after loose tests")
+        .replace("Use pad numbers,", "Keep capacitor leads out of crimps. Use pad numbers,"),
+        "harness.html": (BASE / "c33/harness.html")
+        .read_text()
+        .replace("C33", "C36")
+        .replace(
+            "Keep cables separate and disconnected from every PCB.",
+            "Test before fitting the P.J4 capacitor. Keep all cables separate and off boards.",
+        ),
     }.items():
         if save:
             (ROOT / name).write_text(s)
