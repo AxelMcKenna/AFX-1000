@@ -274,16 +274,13 @@ def pack(folder, archive, *, doc=DOC, revision="C42", extras=None):
                 capture_output=True,
             )
         subprocess.run(["pdfunite", "left.pdf", "right.pdf", "registration.pdf"], cwd=work, check=True)
-        if "leads.svg" in files:
-            subprocess.run(
-                ["inkscape", doc / "leads.svg", "-o", "leads.pdf"], cwd=work, check=True, capture_output=True
-            )
-            files["leads.pdf"] = (Path(work) / "leads.pdf").read_bytes()
-        if "plugs.svg" in files:
-            subprocess.run(
-                ["inkscape", doc / "plugs.svg", "-o", "plugs.pdf"], cwd=work, check=True, capture_output=True
-            )
-            files["plugs.pdf"] = (Path(work) / "plugs.pdf").read_bytes()
+        for stem in ("leads", "plugs", "bundle"):
+            if stem + ".svg" in files:
+                pdf = stem + ".pdf"
+                subprocess.run(
+                    ["inkscape", doc / (stem + ".svg"), "-o", pdf], cwd=work, check=True, capture_output=True
+                )
+                files[pdf] = (Path(work) / pdf).read_bytes()
         files["registration.pdf"] = (Path(work) / "registration.pdf").read_bytes()
     files["START-HERE.txt"] = b"""AFX-1000C C42 mechanical trial only. No PCB order or powered use.
 Read README.md. Check print.csv and print the trial column first.
@@ -299,6 +296,10 @@ Run sha256sum -c SHA256SUMS in the extracted folder.
     if "plugs.pdf" in files:
         files["START-HERE.txt"] += (
             b"Use plugs.pdf with all six plug gauges. Check lid motion with dummy cord first.\n"
+        )
+    if "bundle.pdf" in files:
+        files["START-HERE.txt"] += (
+            b"Use bundle.pdf for the separate J4 cord experiment only. Never cut real wires from this sheet.\n"
         )
     files["SHA256SUMS"] = "".join(
         f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in sorted(files.items())

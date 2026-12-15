@@ -12,10 +12,10 @@ PALE = "#edf4f7"
 AMBER = "#ac460f"
 
 
-def drawing(entries, turns, service):
+def sheet(title):
     s = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">',
-        "<title>C47B six plug gauges and J4.1 service check</title>",
+        f"<title>{escape(title)}</title>",
         '<rect width="210" height="297" fill="white"/><g font-family="DejaVu Sans,sans-serif" stroke-linejoin="round">',
     ]
 
@@ -39,6 +39,12 @@ def drawing(entries, turns, service):
         s.append(
             f'<circle cx="{x:g}" cy="{y:g}" r="{1 if first else 0.7}" fill="{AMBER if first else INK}"/>'
         )
+
+    return s, text, line, rect, dot
+
+
+def drawing(entries, turns, service):
+    s, text, line, rect, dot = sheet("C47B six plug gauges and J4.1 service check")
 
     def block(i, x, y):
         e = entries[i]
@@ -144,4 +150,99 @@ def drawing(entries, turns, service):
         line([(11 + 10 * i, 280), (11 + 10 * i, 276 if i % 5 == 0 else 278)])
     text(116, 281, "100 mm", 3.4, INK, True)
     text(199, 281, "ENGINEERING HOLD", 3.3, AMBER, True, "end")
+    return "\n".join(s + ["</g></svg>"]) + "\n"
+
+
+def bundle_drawing(rows):
+    from c47_bundle import ENDS, MAX_LIFT, STEP, TAPS, measure
+
+    s, text, line, rect, dot = sheet("C47B J4 alternative four-cord trial only")
+    colours = [GREEN, BLUE, AMBER, "#803c82"]
+    text(11, 14, "AFX-1000C   /   C47B    •    J4", 3.6, GREEN, True)
+    text(199, 14, "SOFT CORD ONLY", 3.6, AMBER, True, "end")
+    text(11, 25, "Four fixed lengths through the lift", 6.6, INK, True)
+    text(
+        11, 33, "Trial B   /   Mark the free spans below. Leave both ends long. Do not cut real wires.", 3.55
+    )
+    text(11, 44, "P.J4", 3.4, INK, True)
+    text(30, 44, "Plug exit", 3.3, INK, True)
+    text(199, 44, "W.J4 board surface", 3.3, INK, True, "end")
+    for i, col in enumerate(colours):
+        length = 170 - i * STEP - ENDS
+        y = 52 + 9 * i
+        x = 30 + length
+        text(12, y + 1.1, f"{i + 1}", 3.7, col, True)
+        line([(30, y), (x, y)], col, 0.55)
+        for xx in [30, x]:
+            line([(xx, y - 2.7), (xx, y + 2.7)], col, 0.55)
+        rect(92, y - 3.5, 27, 7, "white")
+        text(105.5, y + 1.15, f"{length:.1f} mm", 3.35, col, True, "middle")
+    text(11, 89, "Seat the two marks at the indicated faces. Keep the same marks at every height.", 3.4)
+    for lift, base in [(0, 108), (MAX_LIFT, 169)]:
+        paths, ys, _ = measure(lift)
+        text(11, base - 6, "Closed" if not lift else f"Lid raised {MAX_LIFT} mm", 4.3, INK, True)
+        text(199, base - 6, "Top view   /   Rear at top   /   1:1", 3.3, INK, False, "end")
+        ox, oy = -26, base - 31
+        rect(11, base, 95 - 26, 29.7, PALE)
+        rect(120 + ox, 39.75 + oy, 13, 8.5, "#f2d699", AMBER)
+        text(126.5 + ox, 45 + oy, "470 µF", 2.7, INK, True, "middle")
+        rect(156 - 3 + ox, 42 + oy, 13.5, 8, PALE, INK)
+        rect(60.5 + ox, 40 + oy, 7, 6, PALE, INK)
+        rect(99 + ox, 42.2 + oy, 6, 9, PALE, INK)
+        text(49 + ox, 36 + oy, "W.J4", 3.2, INK, True)
+        text(159.75 + ox, 39 + oy, "P.J4", 3.2, INK, True, "middle")
+        for i, (path, col) in enumerate(zip(paths, colours, strict=True)):
+            assert abs(ys[i] - rows[lift][f"w{i + 1}_corner_y_mm"]) < 0.001
+            line([(ox + x, oy + y) for x, y, z in path], col, 1.2)
+            for x, y, z in [path[0], path[-1]]:
+                s.append(f'<circle cx="{ox + x}" cy="{oy + y}" r=".95" fill="{col}"/>')
+            if i + 1 in TAPS:
+                a, b = TAPS[i + 1]
+                rect(ox + a, oy + 64 - 3 * i - 1.6, b - a, 3.2, "none", INK)
+        for i, msg in enumerate(
+            (
+                [
+                    "From W, aim 30° right",
+                    "of straight toward you.",
+                    "From P, aim 30° left.",
+                    "Keep pin 1 outside.",
+                    "Boxes show mock taps.",
+                ]
+                if not lift
+                else [
+                    "Support the lid.",
+                    "Keep it parallel.",
+                    "Check at each step.",
+                    "Stop at any tension.",
+                    "Never pull on a joint.",
+                ]
+            )
+        ):
+            text(149, base + 5 + i * 6, msg, 3.25, INK, i == 0)
+    rect(11, 218, 188, 25, PALE)
+    text(16, 226, "Check the actual fit", 3.85, GREEN, True)
+    text(16, 233, "Try four cords together with the dummy capacitor and two insulated joint gauges.", 3.4)
+    text(16, 239, "Check wire diameter, bend limits, plug access and clearance to the other cables.", 3.4)
+    text(
+        11,
+        253,
+        "This experiment uses staggered marks. It does not change the 170 mm wire order.",
+        3.45,
+        AMBER,
+        True,
+    )
+    text(
+        11,
+        261,
+        "Disconnect both USB leads. Use trial plates only. Print A4 at actual size. Verify both scales.",
+        3.28,
+    )
+    for i in range(11):
+        line([(11 + 10 * i, 280), (11 + 10 * i, 276 if i % 5 == 0 else 278)])
+    line([(11, 280), (111, 280)])
+    text(115, 281, "100 mm", 3.4, INK, True)
+    line([(191, 270), (191, 290)])
+    for i in (270, 280, 290):
+        line([(189, i), (193, i)])
+    text(186, 281, "20 mm", 3.4, INK, True, "end")
     return "\n".join(s + ["</g></svg>"]) + "\n"

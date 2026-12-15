@@ -27,7 +27,15 @@ def audit(folder):
     files["leads.svg"] = c47_leads.drawing()
     files["display.md"] = (trial.DOC / "display.md").read_text()
     report = json.loads(files["fit.json"])
-    blocks, turns, service = c47_plugs.check(folder, files)
+    blocks, turns, service, bundle = c47_plugs.check(folder, files)
+    files["bundle.csv"] = trial.base.table(bundle)
+    files["bundle.svg"] = c47_plug_card.bundle_drawing(bundle)
+    report["cord_study"] = dict(
+        poses=len(bundle),
+        length_offsets_mm=[-0.5, 0, 0.5],
+        min_sampled_gap_lower_mm=min(r["min_sampled_gap_lower_mm"] for r in bundle),
+        scope="Alternative J4 cord lengths only. No change to wire order. No proof of flex or tap clearance on hardware.",
+    )
     files["exits.csv"] = trial.base.table(turns)
     files["service.csv"] = trial.base.table(service)
     files["plugs.svg"] = c47_plug_card.drawing(blocks, turns, service)
@@ -96,6 +104,8 @@ def verify(archive=None, save=False):
                     "exits.csv",
                     "service.csv",
                     "plugs.svg",
+                    "bundle.svg",
+                    "bundle.csv",
                     "leads.csv",
                     "leads.svg",
                 )

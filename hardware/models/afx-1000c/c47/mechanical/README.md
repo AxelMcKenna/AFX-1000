@@ -2,7 +2,7 @@
 
 **Hold PCB orders, fabrication, flashing and power.** Start with samples, loose parts and dummy boards. Disconnect both USB leads and verify discharge before handling hardware. The RUN switch leaves circuitry live. This guide covers the [C47B insert, C45B S2 power and C21 panel](../README.md) with the C20 tray and C36 slider. It supersedes older case wiring instructions.
 
-[Plug gauges and lid lift](plugs.svg) · [Rear audio guide](leads.svg) · [Four trial cords](leads.csv) · [Print list](print.csv) · [Left sheet](left.svg) · [Right sheet](right.svg) · [Fastener locations](mounts.csv) · [Cable reach](reach.csv) · [Model results](fit.json)
+[Plug gauges and lid lift](plugs.svg) · [Four-cord trial](bundle.svg) · [Rear audio guide](leads.svg) · [Four trial cords](leads.csv) · [Print list](print.csv) · [Left sheet](left.svg) · [Right sheet](right.svg) · [Fastener locations](mounts.csv) · [Cable reach](reach.csv) · [Model results](fit.json)
 
 ![Orientation map of the four disposable plates and pin 1 recesses](trial.svg)
 
@@ -78,7 +78,7 @@ The model subtracts the straight 3D pad-to-pad span from each wire length with P
 
 **P.J4 has one XH plug at the lid.** The other end solders directly to W.J4. Keep 1/2 together for the Seed and 3/4 together for the display. Follow the [display capacitor procedure](display.md) for the 470 µF capacitor, positive to 3 and negative to 4. Reserve X 117–145, Y 36–55, Z 8–23 mm for the restrained assembly with the vent left. Leave 2 mm extra around it during closing. Keep power clear of the shielded audio cable. W.J24 uses cavities 1 and 3 to A.J24 pins 1 and 2. Leave its middle cavity empty.
 
-### Try the plugs before cutting wire
+### Trial A · Try the plugs before cutting wire
 
 ![Pin 1 and cable exits viewed from above, with the critical J4 lead in plan and elevation](plugs.svg)
 
@@ -91,6 +91,30 @@ The model subtracts the straight 3D pad-to-pad span from each wire length with P
 The [XH](https://datasheet.lcsc.com/datasheet/pdf/51bbcb0476af7caf7f697437212da775.pdf) and [PH](https://datasheet.lcsc.com/datasheet/pdf/6324c8615b21464c92f0a46fe6f6545c.pdf) gauges allow 10 and 8.2 mm of mated height against catalogue heights of 9.8 and 8 mm. These symmetric blocks omit keying, pin offsets and latches. Repeat with real housings. The [first-bend check](exits.csv) models up to 1.9 mm wire OD at XH and 1.5 mm at PH. It sweeps the lid plugs and first bends against the tray, trial boards, jack bodies and keys, rear jackets, screw heads, display pocket, assumed Seed envelope and other exits. It charges a mated height, the first turn, a straight free span, 5 mm above the target and 4.1 mm for the board and tail. That leaves just **19.87 mm** at P.J4 pin 1 at full lift.
 
 The [longer route check](service.csv) follows **only J4 pin 1** at nine separate positions. A square turn via Y 58.1 needs 173.29 mm at full lift, **3.29 mm too long**. The angled line needs 161.81 mm closed and 165.67 mm raised, leaving **4.33 mm** at full lift. A fixed 170 mm wire must store the surplus without pinching at every height. These poses cannot prove continuous flex, clearance of all four runs, splice fit or strain relief. Check with real wire before cutting or soldering.
+
+### Trial B · Check all four power cords together
+
+**Leave the real wires uncut.** The first trial checks how far pin 1 can reach. Its 4.33 mm remainder says nothing about the space to store the other three wires. This second trial uses all four cords at fixed lengths. Use it separately from the pin 1 drawing. Keep the order for four 170 mm leads and the 34.2 mΩ limit per path.
+
+![Four graduated spans from the plug face to W and their proposed routes with the lid shut and raised](bundle.svg)
+
+1. Use the dummy plates and plugPJ4. Print `bundle.pdf` at actual size and check **both rulers**. Mark each length on soft cord. Leave spare cord beyond the marks for handling. Hold the marks at the wire exit of the plug block and the upper surface of W. Check both marks again after each movement. The free spans already exclude the 10 mm plug and 4.1 mm board and tail allowances.
+2. Keep pin 1 on the outside of the curve and pin 4 closest to the rear. Looking down, start all four toward you. Aim 30° right at W and 30° left at P. Allow 5 mm straight up at W and **2 mm straight down at P on all four**, then 6 mm centreline bends. Keep the two supply and return pairs side by side.
+3. Place a dummy can as in the first trial. Mock up the two staggered **7 × 3.2 × 3.2 mm** insulated joints on the straight runs at Z 11.4 mm with the lid closed. Use X 131–138 at Y 58 on pin 3 and X 139–146 at Y 55 on pin 4. These trial positions extend beyond the existing display pocket. Use loose dummy legs to check how the positive connection crosses the return with insulation, support and vent clearance. **Do not move the real joints based on this drawing.**
+4. Support the lid independently. **Stop at 30 mm for Trial B.** Check that you can grip and release the housing at this height. If you cannot, reject the route. Raise the lid slowly, watch for the bend over W to move slightly toward you and then back toward the sockets and stop at the first sign of strain. Check the two PH leads, screw heads, nearby parts and the rest of the harness as you close it. Repeat with flexible samples of the intended wire diameter between the marks. Only pass thin cord through the gauge holes. Record actual free spans, maximum free lift, tap dimensions and photographs at both ends of travel.
+
+| J4 pin | Function | Free span on the card | Model including ends |
+| --- | --- | ---: | ---: |
+| 1 | Seed supply | 155.9 mm | 170 mm |
+| 2 | Seed return | 146.9 mm | 161 mm |
+| 3 | Display supply | 137.9 mm | 152 mm |
+| 4 | Display return | 128.9 mm | 143 mm |
+
+**Why try a 9 mm step?** In this routing pattern four 170 mm wires cross. A 7.5 mm step also gives overlap. An 8 mm step worked at nominal lengths, but shortening the first mark by 0.2 mm and lengthening the second by 0.2 mm produced overlap at 10 mm lift. The 9 mm step trades 10 mm of opening for more tolerance to marking errors. At 40 mm lift the model needs more length on pin 4 even with the W corner pulled back to Y 50.
+
+At [31 positions from closed to 30 mm](bundle.csv), the smallest calculated gap between 1.9 mm insulation surfaces is at least **0.239 mm**, after subtracting the arc approximation error. Each pair was checked at all nine combinations of −0.5, 0 and +0.5 mm free-span error. These offsets test sensitivity to the end allowances and marking process. They are not a manufacturing tolerance. The CSV gives the Y coordinates of the virtual corners before rounding, measured from the back of the tray. Each position solves for the same four lengths while the tap section stays fixed relative to the lid.
+
+This small gap leaves little allowance for real tolerances. The [calculation](../../c47_bundle.py) checks pairs of wires, the dummy joints, capacitor body with a 2 mm margin, trial boards, tray, screw heads and PH exits at 1 mm lift increments. It does not model cable stiffness, continuous motion, the capacitor legs, restraints, all component bodies or the full remaining harness. A failed path here rules out only that routing pattern. Before changing the harness, verify actual crimp and solder lengths, strain relief, electrical drop, noise and the revised tap space in the assembly.
 
 ## 4 · Route the four rear audio pairs
 

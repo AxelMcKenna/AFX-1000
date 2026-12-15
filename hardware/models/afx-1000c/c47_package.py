@@ -8,6 +8,7 @@ from c46_package import resolve_links
 
 START = b"""AFX-1000C C47B evaluation. HOLD fabrication, ordering, firmware and powered use.
 Read c47/README.md. Extract review/C47B-TRIAL.zip separately for the unpowered fit trial.
+Use bundle.pdf with soft cord only. Keep all four J4 wires uncut.
 Use plugs.pdf for the six connectors and leads.pdf for the four RCA pairs. Use c47/assembly.html and review/probes.pdf for A.
 A - C47B stereo insert. All four 82 ohm parts are required. Use c47/insert-*.csv.
 W - C45B S2 power. C47B pairing captions. Use c46/power-*.csv and c45/service.csv.
@@ -70,6 +71,8 @@ def assemble(out, archive):
             "exits.csv",
             "service.csv",
             "plugs.svg",
+            "bundle.svg",
+            "bundle.csv",
             "leads.svg",
             "leads.csv",
             "fit.json",
@@ -84,6 +87,7 @@ def assemble(out, archive):
             "display.md",
         ):
             assert trial.read(name) == files["c47/mechanical/" + name]
+        assert trial.read("bundle.pdf").startswith(b"%PDF")
         assert trial.read("plugs.pdf").startswith(b"%PDF")
         assert trial.read("leads.pdf").startswith(b"%PDF")
     assert b"C46 with" not in files["c47/assembly.html"] and b"C47B with C45B S2" in files["c47/non-smt.csv"]

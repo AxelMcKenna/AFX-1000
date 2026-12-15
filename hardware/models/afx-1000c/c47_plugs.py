@@ -6,6 +6,7 @@ import json
 import math
 from itertools import pairwise
 
+import c47_bundle
 import numpy as np
 from c20_fit import CENTRES, M, box, clear, jack, mesh, overlap, sweep, tray
 from c46_blanks import cyl, export
@@ -195,7 +196,7 @@ def check(folder, files):
                 for b in more:
                     obj = sweep(a, (0, 0, LIFT)) if ref[0] != other[0] else a
                     clear(obj, b, (ref, other))
-    return entries, limits, service_check(wires, paths, fixed)
+    return entries, limits, service_check(wires, paths, fixed), c47_bundle.check(wires, paths, fixed, panel)
 
 
 def supply_trial(lift, diagonal=True):
