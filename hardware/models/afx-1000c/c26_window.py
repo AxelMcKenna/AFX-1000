@@ -13,15 +13,19 @@ RING = 0.015
 CAP_UF = 50
 
 
-def check():
+def check(divider=None):
     parts = {p["ref"]: p for p in contract()}
+
+    if divider:
+        for i, value in enumerate(divider, 22):
+            parts[f"R{i}"]["part"] = f"{value / 1000:g}k 0.1%"
 
     def resist(i):
         value = parts[f"R{i}"]["part"].split()[0]
         return float(value[:-1]) * {"k": 1000, "M": 1e6}[value[-1]]
 
     assert all(parts["C" + str(i)]["part"] == "10u 25V X5R" for i in (14, 15, 16, *range(25, 31)))
-    assert (resist(22), resist(23)) == (10000, 8960)
+    assert (resist(22), resist(23)) == (divider or (10000, 8960))
     assert parts["U9"]["part"] == "TLV9022PWR"
 
     # Includes tolerance, service temperature, solder shift and ageing.

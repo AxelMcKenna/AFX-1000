@@ -35,9 +35,9 @@ def pair(x):
     return x * 0.985, x * 1.015
 
 
-def window():
+def window(divider=None):
     # Comparator, discharge through R31, C1 and reset network retained.
-    result = c26_window.check()
+    result = c26_window.check(divider)
     parts = {p["ref"]: p["part"] for p in contract()}
     assert parts["R3"] == "60.4k 1%" and parts["R4"] == "150k 1%" and parts["R36"] == "365k 1%"
     high, off, enable = [], [], []

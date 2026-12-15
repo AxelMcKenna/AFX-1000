@@ -267,7 +267,8 @@ def solve(
                 local[name] = bus + (total - before_switch) * 45 + upstream[pin] - ground["W." + ret]
             # Local mismatch projected to the comparator input. Measure
             # dynamic error independently during shutdown.
-            beta = 8.96 / (10 + 8.96)
+            upper, lower = data["W"].get("ov_pair_ohm", (10000, 8960))
+            beta = lower / (upper + lower)
             error = (
                 beta * (out["R17.1"] - out["R22.1"] + ground["W.R18.2"])
                 + (1-beta) * ground["W.R23.2"] - ground["W.U10.1"]

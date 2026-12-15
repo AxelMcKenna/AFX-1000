@@ -34,8 +34,9 @@ def quote_checks(tmp, root=ROOT):
     service = next(r for r in template if r["group"] == "Board service")
     # Normalise this fixture even if the new estimate is over target.
     delivery = next(r for r in template if r["group"] == "Delivery")
-    delta = sum(c22_build.D(r["estimated_nzd"]) for r in template) - c22_build.D("648.06")
-    delivery["actual_nzd_incl_gst"] = str(c22_build.D(delivery["estimated_nzd"]) - delta)
+    # Isolate the boundary tests from changing estimates and freight.
+    for row in template:
+        row["actual_nzd_incl_gst"] = "648.06" if row is delivery else "0.00"
     for fee, expected in [
         ("1.93", "NZ$649.99 including GST, NZ$0.01 below"),
         ("1.94", "NZ$650.00 including GST, at"),

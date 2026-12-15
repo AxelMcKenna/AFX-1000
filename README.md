@@ -1,21 +1,23 @@
-# AFX-1000C · C32 engineering review
+# AFX-1000C · C33 engineering review
 
-**[C32 build guide](hardware/models/afx-1000c/c32/README.md)** · [Wiring card](hardware/models/afx-1000c/c29/wiring.html) · [Offline assembly map](hardware/models/afx-1000c/c32/assembly.html) · [Relay probes](hardware/models/afx-1000c/c32/relay.svg) · [Gate probes](hardware/models/afx-1000c/c32/gates.svg) · [Order list](hardware/models/afx-1000c/c32/orders.csv) · [Assembly quote request](hardware/models/afx-1000c/c32/service.md) · [Release record](hardware/models/afx-1000c/c32/TEST.md)
+**[C33 build guide](hardware/models/afx-1000c/c33/README.md)** · [Wiring card](hardware/models/afx-1000c/c33/wiring.html) · [Assembly map](hardware/models/afx-1000c/c33/assembly.html) · [Parts by reference](hardware/models/afx-1000c/c33/manifest.csv) · [Order list](hardware/models/afx-1000c/c33/orders.csv) · [Shop quote request](hardware/models/afx-1000c/c33/service.md) · [Release record](hardware/models/afx-1000c/c33/TEST.md)
 
-**Hold PCB orders and powered use.** C32 adds two local capacitors and changes both relay drivers to reduce unwanted switching. KiCad checks pass. The [restart calculation](hardware/models/afx-1000c/c32/README.md#logic-supply-distribution) calls for a minimum 3.260 V at the Seed under the stated assumptions. Verify actual rail margins, relay behaviour, power protection, temperature, audio and fit before release. **SW1 leaves circuitry live. Unplug before service.**
+**Hold PCB orders and powered use.** C33 changes the power board’s overvoltage divider and timer order code. The [power review](hardware/models/afx-1000c/c33/protection.md) identifies a sustained partial fault that can heat the assembly. Check actual shutdown speed, heat, supply margins, audio, fit and supplier evidence before release. **SW1 leaves circuitry live. Unplug before service.**
 
-One DIY unit is estimated at **NZ$757.85 including GST and delivery allowances**. NZ$650 is a flexible target. Confirm W.U5 and W.U15 supply. Professional power-board assembly and inspection are recommended and unpriced. Use the [C32 stereo insert](hardware/models/afx-1000c/c32/audio/insert.kicad_pcb), [C29 power board](hardware/models/afx-1000c/c29/power/power.kicad_pcb), [C21 panel](hardware/models/afx-1000c/c21/README.md), 21 wires and C20 case. The gallery below illustrates C10.
+One DIY unit is estimated at **NZ$805.61 including GST and delivery allowances**. NZ$650 is a flexible target. Professional board assembly and hidden-joint inspection are recommended and unpriced. Use the [C32 stereo insert](hardware/models/afx-1000c/c32/audio/insert.kicad_pcb), [C33 power board](hardware/models/afx-1000c/c33/power/power.kicad_pcb), [C21 panel](hardware/models/afx-1000c/c21/README.md), 21 wires and C20 case. The gallery below illustrates C10.
 
 **[C20 rear jack assembly](hardware/models/afx-1000c/c20/README.md)** · [Fit sample](hardware/models/afx-1000c/c20/mechanical/rcaFit.stl) · [Printed key](hardware/models/afx-1000c/c20/mechanical/jackKey.stl) · [Cutaway guide](hardware/models/afx-1000c/c20/mechanical/guide.svg) · [Fit checks](hardware/models/afx-1000c/c20/TEST.md)
 
 <details>
 <summary>Earlier engineering revisions and review notes</summary>
 
+[C32 stereo insert](hardware/models/afx-1000c/c32/README.md) remains current. Use C33 for the power board, order and release criteria.
+
 [C31 relay buffer](hardware/models/afx-1000c/c31/README.md) introduced 3.3 V drive. Use the C32 resistor, MOSFET and capacitor list for the current board.
 
 [C30 five-volt relay logic](hardware/models/afx-1000c/c30/README.md) is archived. Keep its board, component list and probe positions separate.
 
-[C29 insert current protection](hardware/models/afx-1000c/c29/README.md) supplies the C32 insert. Retain its current, thermal and startup checks.
+[C29 insert current protection](hardware/models/afx-1000c/c29/README.md) introduced the branch cutoff retained in C33.
 
 [C28 startup protection](hardware/models/afx-1000c/c28/README.md) retains arming during short switch taps. C29 adds current limiting and moves the low voltage sense to W.J3.
 

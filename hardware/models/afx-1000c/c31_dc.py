@@ -39,7 +39,7 @@ if __name__ == "__main__":
     (ROOT / "copper.json").write_text(json.dumps(extract(), indent=2, sort_keys=True) + "\n")
 
 
-def check(history, mesh, root=ROOT):
+def check(history, mesh, root=ROOT, *, power=POWER, ov_pair=None):
     db = json.loads((root / "copper.json").read_text())
     if mesh:
         assert db == extract(root)
@@ -49,8 +49,10 @@ def check(history, mesh, root=ROOT):
         assert [r["pitch"] for r in runs] == ([8, 10] if net == "GND" else [20, 22])
         assert all(r["ports"] == c21_dc.NETS["A." + net].split() for r in runs)
     data["A"] = db["A"]
+    if ov_pair:
+        data["W"]["ov_pair_ohm"] = ov_pair
     dc = c23_power.evaluate(
-        data, POWER / "power.kicad_pcb", "C29", history["dc"]["timing"], fuse_pair=(100, 200)
+        data, power / "power.kicad_pcb", "C29", history["dc"]["timing"], fuse_pair=(100, 200)
     )
     # Same harness model and total load allocation as C29. Additionally
     # superpose cold coil currents on the board-only mesh (copper at 50 C).

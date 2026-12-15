@@ -89,10 +89,10 @@ Bamps amps 0 V=u(v(reg)-2.5)*u(.5-v(tripped))*min({limit},max(0,(v(reg)-v(post))
     )
 
 
-def run(args):
+def run(args, make_deck=deck):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "case.cir"
-        path.write_text(deck(*args))
+        path.write_text(make_deck(*args))
         p = subprocess.run(["ngspice", "-b", path], text=True, capture_output=True)
         log = p.stdout + p.stderr
         row = dict(zip(FIELDS, args, strict=True))
@@ -104,13 +104,13 @@ def run(args):
         return row
 
 
-def check(spice=False, save=False):
-    path = ROOT / "transient.csv"
+def check(spice=False, save=False, *, root=ROOT, cases=settings, simulate=run):
+    path = root / "transient.csv"
     if spice:
         from concurrent.futures import ThreadPoolExecutor
 
         with ThreadPoolExecutor(4) as pool:
-            live = list(pool.map(run, settings()))
+            live = list(pool.map(simulate, cases()))
         if save:
             write(path, live)
     with path.open() as f:
@@ -121,7 +121,7 @@ def check(spice=False, save=False):
     peaks = []
     cold = []
     charge = []
-    for i, (raw, args) in enumerate(zip(rows, settings(), strict=True)):
+    for i, (raw, args) in enumerate(zip(rows, cases(), strict=True)):
         assert tuple(raw[k] for k in FIELDS) == tuple(map(str, args))
         if spice:
             assert all(abs(live[i][k] - float(raw[k])) < 1e-6 for k in VALUES)

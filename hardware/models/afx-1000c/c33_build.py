@@ -1,0 +1,249 @@
+"""One-unit order and full C33 reference reconciliation against a frozen distributor snapshot."""
+
+import json
+import re
+from collections import Counter
+
+from c22_build import FX, TAX, D, cents, estimate, rows, write
+from c33_design import ROOT
+
+BASE = ROOT.parent
+BEFORE = BASE / "c32"
+LCSC = "https://www.lcsc.com/product-detail/"
+
+
+def passive(part, lot):
+    footprint = part["Footprint"]
+    spec = part["Part_or_value"]
+    qty = spec.split()[0]
+    if footprint.startswith(("Resistor_SMD:", "Capacitor_SMD:")):
+        assert footprint.split("_")[2] == lot["package"], lot
+    if footprint.startswith("Capacitor_THT:"):
+        dia, pitch = re.search(r"D([\d.]+)mm_P([\d.]+)mm", footprint).groups()
+        assert float(pitch) == float(lot["pitch"].removesuffix("mm"))
+        assert float(dia) == float(re.search(r"D([\d.]+)x", lot["package"])[1])
+    if footprint.startswith("Resistor"):
+
+        def ohms(text):
+            value, scale = re.fullmatch(r"([\d.]+)([RkM]?)Ω?", text).groups()
+            return D(value) * {"": 1, "R": 1, "k": 1000, "M": 1000000}[scale]
+
+        assert ohms(qty) == ohms(lot["value"]), lot
+        if "0.1%" in spec:
+            assert float(lot["tempco"].split("ppm")[0].lstrip("±")) <= 25, lot
+        if "0.25W" in spec:
+            assert lot["power"] == "250mW"
+        if "1.5W" in spec:
+            assert lot["power"] == "1.5W" and lot["model"].endswith("HP")
+    elif footprint.startswith("Capacitor"):
+        assert qty.rstrip("F") == lot["value"].rstrip("F"), lot
+        for material in ("X7R", "X5R", "C0G"):
+            if material in spec:
+                assert material == lot["tempco"], lot
+        if m := re.search(r"(\d+)V", spec):
+            assert float(m[1]) <= float(lot["voltage"].rstrip("V")), lot
+    else:
+        return False
+    if m := re.search(r"([\d.]+)%", spec):
+        assert float(lot["tolerance"].strip("±%")) <= float(m[1]), lot
+    return True
+
+
+def model_matches(ref, part, lot):
+    """Package, voltage and shipment suffixes that are absent from the schematic label."""
+    variants = {
+        "A.F1": "1206L075/16WR",
+        "A.K1": "G5V-2-DC5",
+        "A.K2": "G6K-2F-Y DC5 BY OMZ/C",
+        "A.K3": "G6K-2F-Y DC5 BY OMZ/C",
+        "A.D1": "SMAJ12A",
+        "A.D2": "SS16-E3/61T",
+        "A.U22": "74LVC2G08DP,125",
+        "A.U23": "74LVC1G08GV,125",
+        "A.U24": "74LVC74APW,118",
+        "P.S30": "SS12D07VG4 087",
+        "P.S31": "SS12D07VG4 087",
+        "W.J3": "B2B-PH-K-S(LF)(SN)",
+        "W.J24": "B3B-PH-K-S(LF)(SN)",
+    }
+    model = variants.get(ref, part["Part_or_value"])
+    if ref.startswith("P.J"):
+        model = f"B{ref[-1]}B-XH-A(LF)(SN)"
+        assert model.split("(")[0] in part["Footprint"]
+    if ref.startswith("A.J"):
+        model = "2.54-1*40P"
+        assert "P2.54mm" in part["Footprint"]
+    if ref in ("A.Q1", "A.Q2", "A.D1"):
+        assert lot["maker"] == ("Littelfuse" if ref == "A.D1" else "AOS")
+    assert lot["model"] == model, (ref, model, lot)
+
+
+def generate(save=False):
+    def table(name, records):
+        if save:
+            write(ROOT / name, records)
+        assert rows(ROOT / name) == [{k: str(v) for k, v in r.items()} for r in records], name
+
+    parts = {
+        label + "." + p["Reference"]: p
+        for label, folder in (("A", "c32/audio"), ("W", "c33/power"), ("P", "c21/controller"))
+        for p in rows(BASE / folder / "bom.csv")
+    }
+    shop = {"W." + r["ref"] for r in rows(ROOT / "service.csv")}
+    old = rows(BEFORE / "orders.csv")
+    lots = rows(ROOT / "sourcing.csv")
+    assert len({l["sku"] for l in lots}) == len(lots) == 106
+    by_ref = {}
+    prior = {r["source"]: r for r in old if r["source"].startswith(LCSC)}
+    assert prior.keys() <= {l["url"] for l in lots}
+    order = []
+    checked = 0
+    for lot in lots:
+        sku = lot["sku"]
+        assert lot["url"] == LCSC + sku + ".html"
+        refs = lot["placements"].split()
+        assert refs or (sku == "C18080" and lot["model"] == "AV-5")
+        assert D(lot["usd_unit"]) > 0
+        count = int(lot["buy_qty"])
+        assert int(lot["minimum_qty"]) <= count <= int(lot["stock_seen"])
+        if sku == "C2337":
+            assert lot["model"] == "2.54-1*40P" and count * 40 >= 25 + 40
+        else:
+            assert len(refs) <= count, lot
+        for key in refs:
+            assert key not in by_ref
+            by_ref[key] = lot
+            if passive(parts[key], lot):
+                checked += 1
+            else:
+                model_matches(key, parts[key], lot)
+        before = prior.get(lot["url"])
+        if before:
+            assert set(before["placements"].split()) <= set(refs)
+            assert count >= int(before["paid_qty"])
+            group = before["group"]
+            item = before["order"]
+        else:
+            group = "Audio" if refs[0].startswith("A.") else "Power"
+            item = lot["model"]
+        order.append(
+            dict(
+                group=group,
+                order=item,
+                paid_qty=count,
+                currency="USD",
+                unit=lot["usd_unit"],
+                basis="list",
+                nzd_incl_gst=cents(FX * TAX * D(lot["usd_unit"]) * count),
+                source=lot["url"],
+                placements=lot["placements"],
+            )
+        )
+    assert by_ref["W.U5"]["model"] == "LTC6994IS6-1#WTRMPBF"
+    assert by_ref["W.U2"]["model"] + "-1" == by_ref["W.U15"]["model"] == "TPS2553DBVR-1"
+    assert by_ref["A.U21"]["model"] == "TPS3435AFACADDFRQ1"
+    assert by_ref["A.C434"]["buy_qty"] == "10"
+    for r in old:
+        if r["source"] in prior or r["order"] == "Timer cut tape parcel":
+            continue
+        refs = r["placements"].split()
+        rest = [k for k in refs if k not in by_ref or r["group"] == "Panel SMT"]
+        if refs and not rest:
+            continue
+        if rest != refs:
+            r["order"] = {
+                ("W.R6",): "CRCW25128R20FKEGHP pulse-rated lot",
+                ("W.R14",): "93.1k 0805 0.1% 25ppm lot for U7",
+                ("A.D24",): "STPS2L40AF lot, confirm exact suffix",
+            }[tuple(rest)]
+            r["placements"] = " ".join(rest)
+            assert r["basis"] == "allowance"
+        r["order"] = r["order"].replace("C29 94", "C33 94").replace("W.U13-U15", "W.U13-U14")
+        r["nzd_incl_gst"] = D(r["nzd_incl_gst"])
+        order.append(r)
+    order.sort(key=lambda r: r["group"])
+    paid = {k: r for r in order for k in r["placements"].split()}
+    assert len(parts) == len(paid) == sum(len(r["placements"].split()) for r in order) == 427
+    manifest = []
+    for key, p in parts.items():
+        r = paid[key]
+        lot = by_ref.get(key, {})
+        task = "Owner"
+        if key in shop:
+            task = "Power service"
+        if r["group"] == "Panel SMT":
+            task = "Panel factory"
+        if key.startswith("P.E"):
+            task = "Copper only"
+        if key == "W.J4":
+            task = "Direct tails"
+        if key.startswith("A.J"):
+            task = "Insert tails"
+        manifest.append(
+            dict(
+                ref=key,
+                operation=task,
+                design=p["Part_or_value"],
+                footprint=p["Footprint"],
+                lot=lot.get("sku", r["source"].split("/")[-1] if task == "Panel factory" else ""),
+                item=lot.get("model", r["order"]),
+                group=r["group"],
+                basis=r["basis"],
+                source=r["source"],
+            )
+        )
+    assert Counter(m["operation"] for m in manifest) == {
+        "Owner": 155,
+        "Power service": 91,
+        "Panel factory": 163,
+        "Copper only": 8,
+        "Direct tails": 1,
+        "Insert tails": 9,
+    }
+    factory = {
+        "P." + ref: (r["LCSC Part #"], r["Comment"])
+        for r in rows(BASE / "c21/controller/assembly-bom.csv")
+        for ref in r["Designator"].split(",")
+    }
+    assert factory == {r["ref"]: (r["lot"], r["item"]) for r in manifest if r["operation"] == "Panel factory"}
+    table("manifest.csv", manifest)
+    table("orders.csv", order)
+    cost = estimate(order)
+    if save:
+        (ROOT / "cost-check.json").write_text(cost)
+    assert (ROOT / "cost-check.json").read_text() == cost
+    info = json.loads(cost)
+    q = rows(BEFORE / "quote.csv")
+    for r in q:
+        r["estimated_nzd"] = f"{info['by_group'][r['group']]:.2f}"
+        r["include"] = (
+            r["include"]
+            .replace("C29", "C33")
+            .replace(
+                "Verify both new parcels",
+                "Verify TI, loose components, factory, local and any additional parcels",
+            )
+            .replace("U5 LTC6994IS6-1,", "U5 LTC6994IS6-1#WTRMPBF,")
+        )
+        if r["group"] == "Audio":
+            r["include"] = (
+                r["include"].split("Include the shared")[0]
+                + "Use manifest.csv for shared W lots. Include leakage screening and spares."
+            )
+        if r["group"] == "Power":
+            r["include"] += (
+                " Confirm W.R22 12.6k, R23 11.3k and the unpriced R6, R14, C7/C8 and inline capacitor lots."
+            )
+    table("quote.csv", q)
+    return dict(
+        estimated_nzd=info["total"],
+        allowances_nzd=info["allowances"],
+        loose_lots=len(lots),
+        loose_refs=len(by_ref),
+        passives_checked=checked,
+        manifest=len(manifest),
+    )
+
+
+if __name__ == "__main__":
+    print(generate(True))

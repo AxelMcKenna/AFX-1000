@@ -1,0 +1,112 @@
+"""Check the C33 distributor lots, PCB, protection and matched C32 insert."""
+
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+from zipfile import ZipFile
+
+import c28_timing
+import c31_dc
+import c33_build
+import c33_design
+import c33_fault
+import verify_c32
+from c33_build import BASE, BEFORE, ROOT
+from verify_c10 import rows
+from verify_c22 import inspect_plots, quote_checks
+
+
+def artwork(old, out):
+    def features(blob):
+        # Ignore only the timestamp lines generated independently by KiCad.
+        return [
+            line
+            for line in blob.splitlines()
+            if not line.startswith(
+                (
+                    b"%TF.CreationDate,",
+                    b"G04 Created by KiCad",
+                    b"; DRILL file {KiCad",
+                    b"; #@! TF.CreationDate,",
+                )
+            )
+        ]
+
+    names = []
+    name = "power-plots-REVIEW.zip"
+    with ZipFile(old / name) as a, ZipFile(out / name) as b:
+        assert sorted(a.namelist()) == sorted(b.namelist())
+        for n in sorted(a.namelist()):
+            if n.endswith(("_Silkscreen.gbr", ".gbrjob")):
+                continue
+            assert features(a.read(n)) == features(b.read(n)), n
+            names.append(n)
+    assert len(names) == 8
+    return names
+
+
+def export(out, old, spice=False):
+    assert (old / "checks.json").read_bytes() == (BEFORE / "checks.json").read_bytes()
+    history = json.loads((BEFORE / "checks.json").read_text())
+    with tempfile.TemporaryDirectory() as d:
+        tmp = Path(d)
+        carrier = json.loads(subprocess.check_output(["/usr/bin/python3", BASE / "c33_inspect.py", tmp]))
+        inspect_plots(ROOT, c33_design.contract(), carrier, tmp, out)
+        previous = rows(old / "power-orientation.csv")
+        for r in previous:
+            r["value"] = c33_design.VALUES.get(r["ref"], r["value"])
+        assert previous == rows(out / "power-orientation.csv")
+        carrier["same_artwork"] = artwork(old, out)
+        assert (ROOT / "capture.py").read_text() == (BASE / "c29/capture.py").read_text().replace(
+            "C29 scope", "C33 scope"
+        )
+        for name in ("tones.py", "wires.csv"):
+            assert (ROOT / name).read_bytes() == (BASE / "c29" / name).read_bytes()
+        for f in old.iterdir():
+            if f.name == "factory-163":
+                shutil.copytree(f, out / f.name)
+            elif f.is_file() and f.name.startswith(("panel-", "insert-")):
+                shutil.copy(f, out)
+        pair = c33_fault.DIVIDER
+        window = c28_timing.window(pair)
+        window["nominal_12pF_ns"] = round(0.012 / (1 / pair[0] + 1 / pair[1]), 4)
+        window["max_divider_uA"] = round(5.5e6 / (sum(pair) * 0.998), 4)
+        assert window["max_divider_uA"] < 300
+        report = dict(
+            status=history["status"],
+            assembly=history["assembly"] | {"power": "C33"},
+            baseline="c32/checks.json",
+            baseline_sha256=hashlib.sha256((BEFORE / "checks.json").read_bytes()).hexdigest(),
+            power=carrier,
+            window=window,
+            supply=c31_dc.check(history["supply"], False, BEFORE, power=c33_design.POWER, ov_pair=pair),
+            fault=c33_fault.check(spice),
+            wire_count=history["wire_count"],
+            order=c33_build.generate(),
+            quote_tests_passed=quote_checks(tmp, ROOT),
+        )
+        (out / "checks.json").write_text(json.dumps(report, indent=2) + "\n")
+        return report
+
+
+def verify(out, spice=False, mesh=False):
+    if not __debug__ or any(out.iterdir()):
+        raise ValueError("Use a new output directory with assertions enabled")
+    with tempfile.TemporaryDirectory() as d:
+        old = Path(d)
+        verify_c32.verify(old, spice, mesh)
+        return export(out, old, spice)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--review", type=Path, required=True)
+    p.add_argument("--spice", action="store_true")
+    p.add_argument("--mesh", action="store_true")
+    a = p.parse_args()
+    a.review.mkdir(exist_ok=True)
+    print(verify(a.review, a.spice, a.mesh)["status"])
