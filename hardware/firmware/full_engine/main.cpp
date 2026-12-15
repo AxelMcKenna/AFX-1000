@@ -1,7 +1,10 @@
 #include "BoardIO.h"
 #ifdef AFX_C49
+#include "../../models/afx-1000c/c49/firmware/AudioTransfer.h"
+#include "../../models/afx-1000c/c49/firmware/CalibrationGate.h"
 #include "../../models/afx-1000c/c49/firmware/CallbackClock.h"
 #include "../../models/afx-1000c/c49/firmware/KnobScan.h"
+#include "../../models/afx-1000c/c49/firmware/LeverGate.h"
 #include <stm32h7xx_hal.h>
 #endif
 #ifdef AFX_C43
@@ -228,12 +231,33 @@ void displayWord(std::array<uint16_t, 96>& led, std::array<uint8_t, 3> word) {
         for (size_t bit = 0; bit < 8; ++bit)
             led[69 + 8 * digit + bit] = word[digit] & (1 << bit) ? 4095 : 0;
 }
+#ifdef AFX_C49
+static_assert(afx::c49::CalibrationGate::chord == ((1u << unsigned(rmx::hardware::Button::Tap)) |
+                                                 (1u << unsigned(rmx::hardware::Button::Bank))));
+afx::c49::CalibrationGate calibrationGate() {
+    return {io.manualBypass(), permitOutput.asserted(), io.hardwareArmed(),
+            fault.load(std::memory_order_relaxed)};
+}
+
+afx::c49::AudioTransfer audioTransfer() {
+    // Pinned libDaisy maps SAI1 A/B to DMA1 streams 0/1, independent of direction.
+    const uint32_t a = SAI1_Block_A->CR1;
+    const uint32_t b = SAI1_Block_B->CR1;
+    return {bool(a & SAI_xCR1_SAIEN), bool(b & SAI_xCR1_SAIEN),
+            bool(a & SAI_xCR1_DMAEN), bool(b & SAI_xCR1_DMAEN),
+            bool(DMA1_Stream0->CR & DMA_SxCR_EN), bool(DMA1_Stream1->CR & DMA_SxCR_EN)};
+}
+#endif
 bool startAudio() {
 #if RMX_EXTERNAL_CONVERTER
     return externalAudio.start(audio, audioFault);
 #else
     hw.StartAudio(audio);
+#ifdef AFX_C49
+    return audioTransfer().running();
+#else
     return true;
+#endif
 #endif
 }
 bool stopAudio() {
@@ -241,7 +265,11 @@ bool stopAudio() {
     return externalAudio.stop();
 #else
     hw.StopAudio();
+#ifdef AFX_C49
+    return audioTransfer().stopped();
+#else
     return true;
+#endif
 #endif
 }
 [[noreturn]] void initializationFailed() {
@@ -345,6 +373,12 @@ int main() {
         initializationFailed();
     uint32_t lastPoll = 0, lastTouch = 0, lastLed = 0, chordAt = 0;
     bool chordDown = false, chordFired = false, calibrating = false, haveHome = false;
+#ifdef AFX_C49
+    // ControlRecovery blocks held keys until released. Processing stays
+    // inhibited until a fresh home and endpoint are saved or power is cycled.
+    calibrating = calibrationGate().repairAtBoot(keys);
+    afx::c49::LeverGate lever;
+#endif
     bool primePending = true;
     rmx::embedded::CallbackProgress callbackProgress;
     uint16_t homeRaw = 0;
@@ -354,6 +388,9 @@ int main() {
     auto inhibitControls = [&] {
         requestProcessing.store(false, std::memory_order_relaxed);
         clearPermit();
+#ifdef AFX_C49
+        lever.reset();
+#endif
         controls->release(0, false);
         engine->params.set(rmx::Param::XHold, 0);
         engine->params.set(rmx::Param::Overdub, 0);
@@ -459,9 +496,17 @@ int main() {
                                 && converter.ready() && io.analogQualified()
 #endif
             ;
+#ifdef AFX_C49
+        const int displacement = calibration.displacement(angle);
+        const bool leverHome = angleValid && lever.home(displacement);
+#endif
         const auto state = recovery.update(
             {now, keys, buttonsValid, otherValid, touchSampled, touchValid, touch.active, touch.position,
+#ifdef AFX_C49
+             leverHome});
+#else
              angleValid && (!calibration.ready() || calibration.position(angle) < .015f)});
+#endif
         bool healthy = state.healthy;
         if (!healthy || state.clearGestures)
             inhibitControls();
@@ -522,7 +567,12 @@ int main() {
                         audioFault();
                         continue;
                     }
+#ifdef AFX_C49
+                    // The chord predates the shutdown delay. Confirm dry again.
+                    if (calibrationGate().dryRequested() && calibration.save(homeRaw, angle)) {
+#else
                     if (calibration.save(homeRaw, angle)) {
+#endif
                         haveHome = false;
                         calibrating = false;
                         controls->release(0);
@@ -546,11 +596,19 @@ int main() {
                 filtered[i] += .25f * (hw.adc.GetFloat(i) - filtered[i]);
                 controls->knob(static_cast<rmx::hardware::Knob>(i), filtered[i]);
             }
+#ifdef AFX_C49
+            const bool allowLever = calibration.ready() && !calibrating && state.releaseAllowed;
+            controls->release(lever.update(displacement, calibration.travelCounts(), allowLever), allowLever);
+#else
             controls->release(calibration.position(angle), calibration.ready() && state.releaseAllowed);
+#endif
             if (state.touchUpdated)
                 controls->touch(state.touchPosition, state.touchActive);
             controls->tick(now);
         } else {
+#ifdef AFX_C49
+            lever.reset();
+#endif
             controls->release(0, false);
         }
         // A callback may have detected stale controls while preempting this

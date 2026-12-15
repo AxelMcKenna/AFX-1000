@@ -23,7 +23,7 @@ from c45_limits import FAST, LOW, SLOW
 from c48_cost import breakdown
 from c48_package import assemble
 from c48_supply_card import drawing
-from c49 import screen
+from c49 import lever, screen
 from c49_fault import CHARGE, MAX_MA, MIN_MA, ROOT
 from home_c48 import ORIGINAL, PART
 from nz_c48 import FREE, FREIGHT, HOME, NZ, SHOP, choose, priced
@@ -156,8 +156,10 @@ def firmware():
             ("audio", "c44/firmware/test.cpp"),
             ("permission", "c33/firmware/permission_test.cpp"),
             ("knob_scan", "c49/firmware/scan_test.cpp"),
+            ("calibration", "c49/firmware/calibration_test.cpp"),
         ]:
             exe = Path(folder) / key
+            extra = ["-DAFX_C49", "-I", ROOT / "firmware/host"] if key == "calibration" else []
             subprocess.run(
                 [
                     "g++",
@@ -168,6 +170,7 @@ def firmware():
                     "-O2",
                     "-DAFX_C08",
                     "-DAFX_C09",
+                    *extra,
                     "-I",
                     BASE.parents[1] / "firmware",
                     "-I",
@@ -316,6 +319,10 @@ def package(review, archive, report):
             output = temp / (stem + ".pdf")
             subprocess.run(["inkscape", ROOT / (stem + ".svg"), "-o", output], check=True)
             files["review/" + output.name] = output.read_bytes()
+    files["c49/lever.py"] = (ROOT / "lever.py").read_bytes()
+    stops = lever.inspect(files.__getitem__)
+    assert all(item["seat_spread_counts"] < 16 for item in stops.values())
+    files["c49/lever.json"] = (json.dumps(stops, indent=2) + "\n").encode()
     # Keep the parent filenames for inherited board, schematic and bench links.
     for dest, names in [
         ("c48", "orders.csv non-smt.csv supply.svg source.csv startup.csv overlap.csv"),
@@ -323,7 +330,7 @@ def package(review, archive, report):
         ("c45", "screen.csv screen.py"),
         (
             "c49",
-            "firmware/README.md firmware/CallbackClock.h firmware/KnobScan.h firmware/scan_test.cpp firmware/test.cpp firmware/check_image.py firmware/build-check.json",
+            "firmware/README.md firmware/AudioTransfer.h firmware/CalibrationGate.h firmware/LeverGate.h firmware/host/daisy.h firmware/calibration_test.cpp firmware/CallbackClock.h firmware/KnobScan.h firmware/scan_test.cpp firmware/test.cpp firmware/check_image.py firmware/build-check.json",
         ),
         ("c48h/nz", "offers.csv element14.csv"),
         (
@@ -335,7 +342,13 @@ def package(review, archive, report):
             files[dest + "/" + name] = (ROOT / name).read_bytes()
     for name in ("c09/firmware/check_image.py", "c33/firmware/Permission.h"):
         files[name] = (BASE / name).read_bytes()
-    for name in ("RelayFeedback.h", "full_engine/ControlReset.h", "full_engine/ControlRecovery.h"):
+    for name in (
+        "Calibration.h",
+        "WireFormat.h",
+        "RelayFeedback.h",
+        "full_engine/ControlReset.h",
+        "full_engine/ControlRecovery.h",
+    ):
         files["review/controls/" + Path(name).name] = (BASE.parents[1] / "firmware" / name).read_bytes()
     files["c47/orders.csv"] = files["c48/orders.csv"]
     meta = json.loads(files["c48/checks.json"])

@@ -37,6 +37,12 @@ def check(files):
             assert any(line.endswith(" T " + hook) for line in obj.splitlines())
             dma = asm.split("<ADC_DMAHalfConvCplt>:\n")[1].split("\n\n", 1)[0]
             assert dma.count(f"<{hook}>") == 1
+            save = asm.split("<rmx::embedded::Calibration::save(unsigned short, unsigned short)>:\n")[
+                1
+            ].split("\n\n", 1)[0]
+            assert save.count("<daisy::QSPIHandle::EraseSector(") == 1
+            assert save.count("<daisy::QSPIHandle::WritePage(") == 1
+            assert "<daisy::QSPIHandle::Write(" not in save
             main = asm.split("<main>:\n")[1].split("\n\n", 1)[0]
             assert main.count("<daisy::System::GetTickFreq()>") == 1
         images.append(elf.with_suffix(".bin").read_bytes())

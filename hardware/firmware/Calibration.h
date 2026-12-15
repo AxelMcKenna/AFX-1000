@@ -30,6 +30,11 @@ class Calibration {
     }
     // Only call with relay disabled, dry bypass selected and audio stopped.
     bool save(uint16_t home, uint16_t end) {
+#ifdef AFX_C49
+        // Do not alias a malformed 12-bit endpoint through angleDifference.
+        if (end >= 4096)
+            return false;
+#endif
         Record next;
         next.home = home;
         next.travel = angleDifference(end, home);
@@ -38,6 +43,18 @@ class Calibration {
         if (!valid(next))
             return false;
         const uint32_t target = slot ^ 1, offset = address(target);
+#ifdef AFX_C49
+        // One sector per slot. A record fits in the first aligned page.
+        // The SDK's bulk Write() discards the individual WritePage result.
+        if (qspi.EraseSector(offset) != daisy::QSPIHandle::Result::OK)
+            return false;
+        if (qspi.WritePage(offset, sizeof(next), reinterpret_cast<uint8_t*>(&next)) !=
+            daisy::QSPIHandle::Result::OK)
+            return false;
+        const auto written = read(target);
+        if (!valid(written) || std::memcmp(&written, &next, sizeof(next)) != 0)
+            return false;
+#else
         if (qspi.Erase(offset, offset + 4096) != daisy::QSPIHandle::Result::OK)
             return false;
         if (qspi.Write(offset, sizeof(next), reinterpret_cast<uint8_t*>(&next)) !=
@@ -46,6 +63,7 @@ class Calibration {
         const auto written = read(target);
         if (!valid(written) || written.sequence != next.sequence)
             return false;
+#endif
         current = written;
         slot = target;
         calibrated = true;
@@ -54,6 +72,15 @@ class Calibration {
     bool ready() const {
         return calibrated;
     }
+#ifdef AFX_C49
+    int travelCounts() const { return calibrated ? std::abs(int(current.travel)) : 0; }
+    int displacement(uint16_t raw) const {
+        if (!calibrated)
+            return 0;
+        const int delta = angleDifference(raw, current.home);
+        return current.travel < 0 ? -delta : delta;
+    }
+#endif
     float position(uint16_t raw) const {
         return calibrated ? leverPosition(raw, current.home, current.travel) : 0;
     }
