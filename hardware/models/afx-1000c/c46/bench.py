@@ -28,13 +28,13 @@ def verify(pads, coils, ranges):
     return powered
 
 
-def unit(directory, with_thermal=False):
+def unit(directory, with_thermal=False, *, root=ROOT):
     files = {
         name: (directory / (name + ".csv")).read_text(encoding="utf-8-sig")
         for name in ("screen", "pads", "pickup", "ranges", "operating")
     }
     static = bench.pads(io.StringIO(files["pads"]))
-    result = bench.check(io.StringIO(files["pickup"]), io.StringIO(files["ranges"]), root=ROOT)
+    result = bench.check(io.StringIO(files["pickup"]), io.StringIO(files["ranges"]), root=root)
     screen.check(io.StringIO(files["screen"]))
     serials = {row["serial"].strip() for row in csv.DictReader(io.StringIO(files["screen"]))}
     limits = {
@@ -52,7 +52,9 @@ def unit(directory, with_thermal=False):
             if row["condition"] == "hot"
         }
         with (directory / "thermal.csv").open(encoding="utf-8-sig", newline="") as f:
-            readings, flags = thermal.review(f, loads["serial"], loads["windings"], temps)
+            readings, flags = thermal.review(
+                f, loads["serial"], loads["windings"], temps, bank=root.name == "c47"
+            )
         result["thermal"] = readings
         result["flags"] += flags
     result["current"] = loads["states"]

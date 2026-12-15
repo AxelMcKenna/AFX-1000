@@ -20,26 +20,24 @@ ROOT = BASE / "c46"
 COPPER = ROOT / "copper.json"
 
 
-def identity(board):
-    return hashlib.sha256((BASE / (ports.BOARDS[board] + ".kicad_pcb")).read_bytes()).hexdigest()
+def identity(board, layout=ports):
+    return hashlib.sha256((BASE / (layout.BOARDS[board] + ".kicad_pcb")).read_bytes()).hexdigest()
 
 
 def pitches(net):
     return (8, 10) if net == "GND" else (20, 22)
 
 
-def extract():
-    data = {k: dict(sha256=identity(k), nets={}) for k in ports.BOARDS}
-    for key in ports.NETS:
+def extract(layout=ports, flag="--c46"):
+    data = {k: dict(sha256=identity(k, layout), nets={}) for k in layout.BOARDS}
+    for key in layout.NETS:
         k, n = key.split(".")
         print(key, flush=True)
         data[k]["nets"][n] = [
-            json.loads(
-                subprocess.check_output(["/usr/bin/python3", BASE / "c21_mesh.py", "--c46", key, str(p)])
-            )
+            json.loads(subprocess.check_output(["/usr/bin/python3", BASE / "c21_mesh.py", flag, key, str(p)]))
             for p in pitches(n)
         ]
-    assert all(identity(k) == r["sha256"] for k, r in data.items())
+    assert all(identity(k, layout) == r["sha256"] for k, r in data.items())
     return data
 
 
@@ -64,14 +62,15 @@ PASSIVE = ENTRY + LOCAL + 2 * DIV
 PROFILES = {"dry": (0, 0), "main": (K1_MAX, 0), "send_dry": (0, K3_MAX), "send": (K1_MAX, K3_MAX)}
 
 
-def circuits():
-    data = json.loads(COPPER.read_text())
+def circuits(root=ROOT, layout=ports):
+    data = json.loads((root / "copper.json").read_text())
+    assert set(data) == set(layout.BOARDS)
     for key, b in data.items():
-        assert identity(key) == b["sha256"]
-        assert set(b["nets"]) == {n[2:] for n in ports.NETS if n.startswith(key + ".")}
+        assert identity(key, layout) == b["sha256"]
+        assert set(b["nets"]) == {n[2:] for n in layout.NETS if n.startswith(key + ".")}
         for n, meshes in b["nets"].items():
             for p, r in zip(pitches(n), meshes, strict=True):
-                assert r["pitch"] == p and r["ports"] == ports.NETS[key + "." + n].split()
+                assert r["pitch"] == p and r["ports"] == layout.NETS[key + "." + n].split()
                 z = np.array(r["mOhm"])
                 assert z.shape == (len(r["ports"]) - 1,) * 2
                 assert np.allclose(z, z.T) and min(np.linalg.eigvalsh(z)) > 0
@@ -152,8 +151,22 @@ def solve(data, case, k1, k3, other=OTHER, led=0.35):
     loss = drops("+5V", supply)
     # Hot 100 mOhm per driver. K3 voltage here includes the series resistor.
     bypass = drops("COIL_LOW", {"K1.16": k1})["K1.16"]
-    gain = drops("GAIN_LOW", {"R541.2": k3, "D2.2": clamp})["R541.2"]
-    gain += drops("K3_RETURN", {"K3.8": k3})["K3.8"]
+    if "BALLAST_A" in data["A"]["nets"]:
+        # Upper bound on copper loss regardless of current sharing. For each
+        # complete branch evaluate both endpoints of the current split. The
+        # resistive network is linear, so all intermediate splits are bounded.
+        gain = 0.0
+        for ia, ib in ((k3, 0), (0, k3)):
+            out = drops("GAIN_LOW", {"R543.2": ia, "R545.2": ib, "D2.2": clamp})
+            top = drops("K3_RETURN", {"R541.1": ia, "R544.1": ib})
+            gain = max(
+                gain,
+                top["R541.1"] + drops("BALLAST_A", {"R543.1": ia})["R543.1"] + out["R543.2"],
+                top["R544.1"] + drops("BALLAST_B", {"R545.1": ib})["R545.1"] + out["R545.2"],
+            )
+    else:
+        gain = drops("GAIN_LOW", {"R541.2": k3, "D2.2": clamp})["R541.2"]
+        gain += drops("K3_RETURN", {"K3.8": k3})["K3.8"]
     return dict(
         current_mA=total,
         source_margin_mV=result["margin_mV"],
@@ -202,14 +215,14 @@ def coupled(data, case, t1, t3):
     raise ValueError("No DC convergence")
 
 
-def check(save=False):
-    data = circuits()
+def check(save=False, root=ROOT, layout=ports):
+    data = circuits(root, layout)
     # Tie the current budget to the actual sources. No 24 V or panel load
     # belongs in the 5 V insert envelope.
-    parts = json.loads((ROOT / "audio/components.json").read_text())
+    parts = json.loads((root / "audio/components.json").read_text())
     terminals = {p["ref"] + "." + pin["number"]: pin["net"] for p in parts for pin in p["pins"]}
     for n in ("VIN5", "FUSED5", "+5V"):
-        expected = set(ports.NETS["A." + n].split())
+        expected = set(layout.NETS["A." + n].split())
         if n == "+5V":
             expected.update({"C501.1", "C30.1"})
         if n == "FUSED5":
@@ -283,8 +296,8 @@ def check(save=False):
                         )
                     )
     assert len(pickup) == 60
-    table(ROOT / "current.csv", limits, save)
-    table(ROOT / "hot.csv", pickup, save)
+    table(root / "current.csv", limits, save)
+    table(root / "hot.csv", pickup, save)
     display = []
     for grid in (0, 1):
         c = (5100, sum(c22_dc.feedback()) / 2, 20, 20, 290, None, grid, "U27")
@@ -301,7 +314,7 @@ def check(save=False):
                     bright_return_mA=round(bright["audio_return_mA"], 3),
                 )
             )
-    table(ROOT / "display.csv", display, save)
+    table(root / "display.csv", display, save)
     return dict(
         cases=1152 * len(PROFILES),
         passive_mA=round(PASSIVE, 4),

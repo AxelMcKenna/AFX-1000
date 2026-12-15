@@ -48,7 +48,7 @@ def review(stream, pickup):
         if not (
             80.36 <= rb[0] <= rb[1] <= 83.64 and 166.7 * 0.9 * 0.908 <= r1[0] <= r1[1] <= 166.7 * 1.1 * 1.248
         ):
-            raise ValueError(f"Check R541 or K1 resistance and winding range on line {i}")
+            raise ValueError(f"Check ballast or K1 resistance and winding range on line {i}")
 
         def flag(message):
             flags.append(tag + " " + message)
@@ -73,7 +73,7 @@ def review(stream, pickup):
             if not b[0] or v3[0] > b[1] * (180 * 1.1 * 1.248) or v3[1] < b[0] * (180 * 0.9 * 0.908):
                 flag("K3 current inconsistent with its voltage")
         elif vb[1] >= 300:
-            flag("unexpected R541 drop with K3 off")
+            flag("unexpected ballast drop with K3 off")
         if k1:
             windings[tag, "K1"] = r1
         if k3 and b[0] > 0:

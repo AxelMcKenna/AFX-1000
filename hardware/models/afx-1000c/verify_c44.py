@@ -42,11 +42,15 @@ def reconcile(
     power_revision=None,
 ):
     revision = getattr(model, "PCB_REVISION", model.ROOT.name.upper())
+    prior_revision = getattr(model, "PRIOR_REVISION", prior.upper())
     old = BASE / prior
     purchases = BASE / order_set
     pose = index(out / "insert-orientation.csv", "ref")
     paste = c37_shop.artwork(
-        out / "insert-plots-REVIEW.zip", "A", pose, layout=("insert", 100, 100, -100, placements, 122, 323)
+        out / "insert-plots-REVIEW.zip",
+        "A",
+        pose,
+        layout=("insert", 100, 100, -100, placements, *getattr(model, "INSERT_LANDS", (122, 323))),
     )
     parts = index(model.AUDIO / "bom.csv", "Reference")
     assert pose.keys() == parts.keys()
@@ -64,7 +68,7 @@ def reconcile(
     prior_map = index(old / "insert-positions.csv", "ref")
     for r in placement:
         if r["ref"] not in changes:
-            assert dict(r, revision=prior.upper()) == prior_map[r["ref"]]
+            assert dict(r, revision=prior_revision) == prior_map[r["ref"]]
     manual = []
     for row in rows(purchases / "non-smt.csv"):
         if row["board"] == "A":
@@ -94,7 +98,7 @@ def reconcile(
             continue
         row.update(
             placements=" ".join(remaining),
-            order=row["order"].replace(prior.upper() + " 100 x", revision + " 100 x"),
+            order=row["order"].replace(prior_revision + " 100 x", revision + " 100 x"),
         )
         if revision == "C44" and row["order"] == "IM21GR":
             assert remaining == ["A.K3"] and row["unit"] == "11.18950"

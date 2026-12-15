@@ -24,10 +24,14 @@ FIELDS = [
 ]
 
 
-def template():
+def fields(bank):
+    return [name.replace("R541", "bank") if bank else name for name in FIELDS]
+
+
+def template(bank=False):
     f = io.StringIO()
     w = csv.writer(f, lineterminator="\n")
-    w.writerow(FIELDS)
+    w.writerow(fields(bank))
     for ref in SPECS:
         w.writerow(["", ref] + [""] * 8 + (["na", "na"] if ref == "K1" else ["", ""]) + [""])
     return f.getvalue()
@@ -45,9 +49,10 @@ def estimate(tref, rref, r):
     return min(temps), max(temps)
 
 
-def review(stream, serial, windings, temps):
+def review(stream, serial, windings, temps, *, bank=False):
     reader = csv.DictReader(stream, strict=True)
-    if reader.fieldnames != FIELDS:
+    names = fields(bank)
+    if reader.fieldnames != names:
         raise ValueError("Use thermal.csv columns in order")
     flags = []
     results = {}
@@ -84,11 +89,11 @@ def review(stream, serial, windings, temps):
         if positive("soak_min") < 120:
             flags.append(ref + " incomplete closed-case soak")
         if ref == "K3":
-            terminal = span("max_R541_terminal_C", "terminal_error_C")
+            terminal = span(names[10], "terminal_error_C")
             if terminal[1] > 105:
-                flags.append("Check R541 terminal temperature")
-        elif [row[f] for f in FIELDS[10:12]] != ["na", "na"]:
-            raise ValueError("R541 readings belong only on K3")
+                flags.append("Check ballast terminal temperature")
+        elif [row[f] for f in names[10:12]] != ["na", "na"]:
+            raise ValueError("Ballast readings belong only on K3")
         err = positive("pickup_temp_error_C")
         lower = temps[ref] - err
         if temps[ref] + err > 85:
