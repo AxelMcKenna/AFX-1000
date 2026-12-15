@@ -2,6 +2,8 @@
 
 **[C10 render gallery](c10/GALLERY.md)** · [Design and pricing](c10/README.md) · [Assembly guide](c10/ASSEMBLY.md) · [Plug map](c10/underside.svg) · [Controller](c10/controller/panel.kicad_pro)
 
+**[C13 line supply revision](c13/README.md)** · [Revised insert](c13/audio/insert.kicad_pcb) · [Checks](c13/checks.json) · [Bench plan](c13/TEST.md). Pair the C13 insert with C12 controls and power. The calculated 22 V margin is 108 mV after allowances. Hold PCB orders until sample, power and supplier checks are complete.
+
 **[C12 fabrication corrections](c12/README.md)** · [Fit tests and assembly](c12/ASSEMBLY.md) · [Verification](c12/checks.json). The three C12 boards are routed. Hold orders pending sample checks, power qualification, supplier review and delivered pricing. Earlier boards share issues documented in the [C11 audit](c11/audit/README.md).
 
 **[C11 engineering review](c11/README.md)** · [Fit check and wiring](c11/ASSEMBLY.md) · [Test plan](c11/TEST.md). C11 adds a routed power board and revises the case and button fit. Fabrication and powered testing remain on hold.
