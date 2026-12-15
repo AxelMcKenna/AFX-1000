@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-NZ">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFX-1000C · C53 Home 129k | NZ parts review</title>
+<style>
+*{box-sizing:border-box}body{background:#10222b;color:#f5faf9;font:16px/1.5 system-ui,sans-serif;max-width:1100px;margin:auto;padding:3vw}
+h1,h2,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,42px);line-height:1.15}h2{font-size:21px}small,p{color:#c0d5d7}small{display:block;font-size:13px}strong,output,a{color:#75e4cd}em{font-style:normal;color:#ffd395}
+header,section,fieldset{margin:18px 0}section,fieldset{background:#19343e;border:1px solid #36515c;border-radius:12px;padding:18px;min-width:0}
+form,fieldset{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+form{grid-template-columns:2fr 1fr}legend{font-weight:bold}input,button{font:inherit;border:1px solid #587983;border-radius:6px;background:#10222b;color:white;padding:9px}
+input[type=number]{width:100%;margin-top:5px}input[type=checkbox]{width:20px;height:20px;accent-color:#75e4cd;vertical-align:middle}
+button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffc76b}output{font-size:30px;font-weight:700;display:block}
+.row{border-top:1px solid #38535b;display:grid;grid-template-columns:40px 2fr 2fr 1fr .9fr;align-items:center;gap:8px;padding:12px 0;break-inside:avoid}
+.row>*{min-width:0;overflow-wrap:anywhere}code{font-size:14px}.right{text-align:right}nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+@media(max-width:710px){form,fieldset{grid-template-columns:1fr}fieldset{margin-bottom:0}.row{grid-template-columns:28px 1fr 72px}.row .item{grid-column:2/4}.row .qty{grid-column:2}.row .right{text-align:left}section{padding:12px}}
+@media print{body,fieldset,section,input{background:white;color:black}p,small,em,a,output,strong{color:black}button{display:none}.row{font-size:11px}section{border:none}a{text-decoration:none}}
+</style>
+<header><small>AFX-1000C  /  C53 HOME 129k  /  NEW ZEALAND</small>
+<h1>Parts and freight review</h1>
+<p>One DIY unit including GST. <em>Engineering hold.</em> This offline sheet compares estimates. It cannot place an order. Changes reset on reload.</p></header>
+<form id="cost">
+<fieldset><legend>Delivery in NZ$ including GST</legend>
+<label>Mouser<input type="number" id="m" required min="0" max="9999" step=".01" value="30.00"></label>
+<label>element14<input type="number" id="e" required min="0" max="9999" step=".01" value="0.00"></label>
+<label>All other parcels<input type="number" id="o" required min="0" max="9999" step=".01" value="117.45"></label>
+</fieldset>
+<section><small>Estimated build total</small><output id="total" for="m e o"></output><small id="diff"></small></section>
+</form>
+<p>Replace the allowances with quoted totals. The NZ$801.52 reference stays fixed. If the element14 free delivery discount falls through, try NZ$29.90. Parts and other costs stay at NZ$627.06.</p>
+<section><h2>Check these before committing</h2>
+<p>Check stock and pack sizes again. Five rows marked in amber use earlier C49 listings. Match the complete ordering code on each bag, especially W.U6 (E4), W.U13 (G4), W.R43 (129 kΩ) and the two TLV9021 comparators. The supplier links go online.</p>
+<nav><strong id="status"></strong><button id="filter" type="button" aria-pressed="false">Show earlier listings</button><button id="reset" type="button">Reset review</button></nav></section>
+<div id="lists"></div>
+<script>
+const parts=/*DATA*/null;
+const find=id=>document.getElementById(id),cost=find('cost');
+function update(){
+ const values=[...cost.querySelectorAll("input")];
+ const valid=values.every(e=>e.validity.valid);
+ const cents=62706+values.reduce((sum,e)=>sum+Math.round(100*Number(e.value)),0);
+ find('total').textContent=valid?'NZ$'+(cents/100).toFixed(2):'Check charges';
+ find('diff').textContent=valid?'NZ$'+(Math.abs(80152-cents)/100).toFixed(2)+(cents>80152?' above':' below')+' the reference':'Enter non-negative NZ$ amounts to cents.';
+ find('status').textContent=document.querySelectorAll('.row input:checked').length+' of 30 lines reviewed';
+}
+cost.oninput=update;
+cost.onsubmit=e=>e.preventDefault();
+for(const [name,rows] of Object.entries(parts)){
+ const s=document.createElement('section');
+ const subtotal=rows.reduce((a,r)=>a+r.quantity*Number(r.unit_nzd_ex_gst),0);
+ s.innerHTML='<h2>'+name+' · NZ$'+subtotal.toFixed(3)+' before GST</h2><p>'+rows.length+' lines. Row totals include GST. Unit prices exclude GST.</p>';
+ for(const r of rows){
+  const d=document.createElement('div');
+  const old=r.evidence==='C49 record';
+  d.className='row'+(old?' earlier':'');
+  d.innerHTML='<input type="checkbox" aria-label="Reviewed '+r.sku+'"><div class="item"><a target="_blank" rel="noreferrer" href="'+r.source+'"><code>'+r.sku+'</code></a><small>'+r.order_mpn+'</small></div><div class="item">'+r.placements+(old?'<small><em>Earlier listing · recheck</em></small>':'')+(r.design_mpn!==r.order_mpn?'<small><em>TI alias for '+r.design_mpn+'</em></small>':'')+'</div><div class="qty">'+r.quantity+' × $'+r.unit_nzd_ex_gst+'</div><b class="right">$'+r.line_nzd_incl_gst+'</b>';
+  d.querySelector('input').onchange=update;
+  s.append(d);
+ }
+ find('lists').append(s);
+}
+function filter(on){
+ find('filter').setAttribute('aria-pressed',String(on));
+ find('filter').textContent=on?'Show all lines':'Show earlier listings';
+ document.querySelectorAll('#lists section').forEach(s=>s.hidden=on&&!s.querySelector('.earlier'));
+ document.querySelectorAll('.row').forEach(d=>d.style.display=on&&!d.classList.contains('earlier')?'none':'');
+}
+find('filter').onclick=()=>filter(find('filter').getAttribute('aria-pressed')!=='true');
+find('reset').onclick=()=>{cost.reset();document.querySelectorAll('.row input').forEach(e=>e.checked=false);filter(false);update()};
+update();
+</script></html>

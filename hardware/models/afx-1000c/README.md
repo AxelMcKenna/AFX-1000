@@ -2,7 +2,9 @@
 
 A standalone stereo DJ effector with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever.
 
-**[C53 Home 129k · easier assembly](c53/precision/README.md) · NZ$801.52 for one DIY unit including GST and delivery allowances.** This uses a specified precision resistor at W.R43 for an extra NZ$0.78. The board layout, audio and controls stay unchanged. Hold fabrication and powered use pending startup, thermal and audio tests. [Assembly map](c53/precision/assembly.html) · [One-unit estimate](c53/precision/estimate.csv) · [Controller startup study](c53/startup/README.md) · [Gate results](c53/precision/results.json) · [Verification](c53/precision/kit.json)
+**[C53 Home 129k](c53/precision/README.md) · [NZ$774.51 combined estimate](c53/purchasing/README.md)** for one DIY unit including GST and delivery allowances, subject to inventory and shipping. [Offline freight checklist](c53/purchasing/review.html) · [NZ$801.52 reference estimate](c53/precision/estimate.csv)
+
+Both estimates include the NZ$0.78 precision resistor at W.R43. The board layout, audio and controls stay unchanged. Hold fabrication and powered use pending startup, thermal and audio tests. [Assembly map](c53/precision/assembly.html) · [Controller startup study](c53/startup/README.md) · [Gate results](c53/precision/results.json) · [Verification](c53/precision/kit.json)
 
 **[C53 Home · matched three-board review](c53/README.md) · NZ$800.74 for one DIY unit including GST and delivery allowances.** The revised power board adds a startup delay with hysteresis for NZ$2.95. Audio, controls, case and cabling stay unchanged. Hold fabrication and powered use pending physical checks. [Assembly map](c53/assembly.html) · [One-unit estimate](c53/estimate.csv) · [Cost comparison](c53/README.md#cost-for-one-delivered-diy-unit) · [Verification results](c53/kit.json)
 
