@@ -1,15 +1,17 @@
-# AFX-1000C · C27 engineering review
+# AFX-1000C · C28 engineering review
 
-**[C27 power and build guide](hardware/models/afx-1000c/c27/README.md)** · [Wiring card](hardware/models/afx-1000c/c27/wiring.html) · [Offline assembly map](hardware/models/afx-1000c/c27/assembly.html) · [Order list](hardware/models/afx-1000c/c27/orders.csv) · [Assembly quote request](hardware/models/afx-1000c/c27/service.md) · [Release record](hardware/models/afx-1000c/c27/TEST.md)
+**[C28 power and build guide](hardware/models/afx-1000c/c28/README.md)** · [Wiring card](hardware/models/afx-1000c/c28/wiring.html) · [Offline assembly map](hardware/models/afx-1000c/c28/assembly.html) · [Order list](hardware/models/afx-1000c/c28/orders.csv) · [Assembly quote request](hardware/models/afx-1000c/c28/service.md) · [Release record](hardware/models/afx-1000c/c28/TEST.md)
 
-**Hold PCB orders.** C27 adds an independent timer for detecting a short during startup. Loss of the READY signal after startup now requests a full shutdown. The board passes KiCad checks. In [simulation](hardware/models/afx-1000c/c27/checks.json), 128 fault cases latched off and 32 healthy starts and resets recovered. A brief brownout may require a manual restart. Confirm the U13 pinout, real startup and shutdown margins, thermal behaviour, fit, audio performance and supplier review. **SW1 leaves protection circuitry live. Unplug before service.**
+**Hold PCB orders.** C28 gives the converter more time to start and keeps fault detection armed through brief switch taps. The board passes KiCad checks. In [simulation](hardware/models/afx-1000c/c28/checks.json), all 152 fault trials latched off and all 48 healthy starts and resets succeeded. These counts include repeated trials. Use the [protection probe map](hardware/models/afx-1000c/c28/protection.svg) to check the timing on hardware. Real power, thermal, fit and audio tests, independent review and supplier confirmation remain open. **SW1 leaves protection circuitry live. Unplug before service.**
 
-One DIY unit is estimated at **NZ$750.80 including GST and delivery allowances**. NZ$650 is a flexible target. Timer availability needs confirmation. Professional power-board assembly and inspection are recommended and unpriced. C27 keeps the 21 wires, [C21 panel](hardware/models/afx-1000c/c21/README.md), [C19 stereo insert](hardware/models/afx-1000c/c19/README.md) and C20 case. The gallery below illustrates C10.
+One DIY unit is estimated at **NZ$753.25 including GST and delivery allowances**. NZ$650 is a flexible target. Timer availability needs confirmation. Professional power-board assembly and inspection are recommended and unpriced. C28 keeps the 21 wires, [C21 panel](hardware/models/afx-1000c/c21/README.md), [C19 stereo insert](hardware/models/afx-1000c/c19/README.md) and C20 case. The gallery below illustrates C10.
 
 **[C20 rear jack assembly](hardware/models/afx-1000c/c20/README.md)** · [Fit sample](hardware/models/afx-1000c/c20/mechanical/rcaFit.stl) · [Printed key](hardware/models/afx-1000c/c20/mechanical/jackKey.stl) · [Cutaway guide](hardware/models/afx-1000c/c20/mechanical/guide.svg) · [Fit checks](hardware/models/afx-1000c/c20/TEST.md)
 
 <details>
 <summary>Earlier engineering revisions and review notes</summary>
+
+[C27 independent arming](hardware/models/afx-1000c/c27/README.md) was sensitive to slow startup. C28 adds a fixed-delay supervisor and retains arming through short switch taps.
 
 [C26 insert shutdown](hardware/models/afx-1000c/c26/README.md) left undervoltage detection disarmed if READY never arrived. C27 adds an independent startup timer.
 

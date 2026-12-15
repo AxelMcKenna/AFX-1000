@@ -107,6 +107,9 @@ def solve(
         if "U13.2" in network("W", "GND")[0]:
             # C27 dual inverter. Include a provisional slow-transition current budget.
             retained["invert"] = ("U13.5", "U13.2", 0.002)
+        if "U14.1" in network("W", "GND")[0]:
+            # C28. Model a full charging allowance from the switch input.
+            retained["run_feed"] = ("SW1.1", "U14.1", 0.001)
         sense = {"R22.1": 0.00030, "R24.1": 0.00003}
     total = seed + led + branch_input + boost + logic + (0.0001 if comparator else 0)
     total += sum(current for _, _, current in monitor.values())

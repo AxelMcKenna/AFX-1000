@@ -92,6 +92,8 @@ def scenario(
         raise RuntimeError("Regulator input did not converge")
     # Explicit operating screens, separate from DC targets at the audio board.
     floor = dict(Seed=4250, VLED=4350, VCC=4350, F1_out=4770, boost=4450, latch=4500, regulator=4450)
+    if "run_feed" in v:
+        floor["run_feed"] = 4500
     if "memory" in v:
         floor.update(memory=4500, window=4500, reference=4500, inhibit=4500, discharge=4500, invert=4500)
     if "supervisor" in v:
