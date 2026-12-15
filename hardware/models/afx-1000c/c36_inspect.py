@@ -61,16 +61,16 @@ def radial_fit(fp, boards):
     )
 
 
-def run(out, save):
-    data = audit(POWER / "power", (0, 58), 2, out)
-    pcb = k.LoadBoard(str(POWER / "power.kicad_pcb"))
+def run(out, save, revision="C36", source=ROOT, power=POWER, values=VALUES, expected=expected_pcb):
+    data = audit(power / "power", (0, 58), 2, out)
+    pcb = k.LoadBoard(str(power / "power.kicad_pcb"))
     fp = {f.GetReference(): f for f in pcb.GetFootprints()}
-    data["service_placements"] = service(fp, out, save, ROOT, 100)
+    data["service_placements"] = service(fp, out, save, source, 100)
     prefix, body = (ROOT.parent / "c35/assembly.html").read_text().split("const boards=")
     boards, n = json.JSONDecoder().raw_decode(body)
-    candidate = board("c36/power/power", 94, 58)
-    assert (POWER / "power.kicad_pcb").read_text() == expected_pcb()
-    for ref, (value, _) in VALUES.items():
+    candidate = board(revision.lower() + "/power/power", 94, 58)
+    assert (power / "power.kicad_pcb").read_text() == expected()
+    for ref, (value, _) in values.items():
         assert fp[ref].GetValue() == value
     assert set(candidate["parts"]) == set(boards[1]["parts"])
     boards[1] = candidate
@@ -87,13 +87,20 @@ def run(out, save):
     )
     from c11.inspect_pcb import rows
 
-    for row in rows(ROOT / "service.csv"):
+    for row in rows(source / "service.csv"):
         part = boards[1]["parts"][row["ref"]]
         part["mode"] = "Factory"
         if row["process"] != "SMT":
             part["note"] = row["process"] + ". " + part["note"]
     assert sum(p["mode"] == "Owner" for p in boards[1]["parts"].values()) == 7
-    prefix = prefix.replace("C35", "C36")
+    prefix = prefix.replace("C35", revision)
+    if revision == "C37":
+        import c37_design
+
+        assert (source / "audio/insert.kicad_pcb").read_text() == c37_design.insert()
+        data["insert"] = audit(source / "audio/insert", (0, 0), 2, out)
+        boards[0] = board("c37/audio/insert", 100, 100)
+        prefix = prefix.replace("C34 audio", "C37 audio")
     page = (
         prefix
         + "const boards="
@@ -101,12 +108,12 @@ def run(out, save):
         + body[n:]
     )
     if save:
-        (ROOT / "assembly.html").write_text(page)
-    assert (ROOT / "assembly.html").read_text() == page
-    print(json.dumps(data))
+        (source / "assembly.html").write_text(page)
+    assert (source / "assembly.html").read_text() == page
+    return data
 
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         save = sys.argv[1:] == ["--save"]
-        run(Path(tmp if save else sys.argv[1]), save)
+        print(json.dumps(run(Path(tmp if save else sys.argv[1]), save)))

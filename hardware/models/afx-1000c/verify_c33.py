@@ -21,7 +21,7 @@ from verify_c10 import rows
 from verify_c22 import inspect_plots, quote_checks
 
 
-def artwork(old, out):
+def artwork(old, out, board="power"):
     def features(blob):
         # Ignore only the timestamp lines generated independently by KiCad.
         return [
@@ -38,7 +38,7 @@ def artwork(old, out):
         ]
 
     names = []
-    name = "power-plots-REVIEW.zip"
+    name = f"{board}-plots-REVIEW.zip"
     with ZipFile(old / name) as a, ZipFile(out / name) as b:
         assert sorted(a.namelist()) == sorted(b.namelist())
         for n in sorted(a.namelist()):
@@ -46,7 +46,7 @@ def artwork(old, out):
                 continue
             assert features(a.read(n)) == features(b.read(n)), n
             names.append(n)
-    assert len(names) == 8
+    assert len(names) == (9 if board == "insert" else 8)
     return names
 
 

@@ -36,28 +36,38 @@ def reservoirs():
         )
 
 
-def generate(save=False):
+def generate(save=False, *, root=ROOT, revision="C36"):
+    h1 = revision == "C37"
     parent = BASE / "c34"
     lots = rows(parent / "sourcing.csv")
     additions = {
         "C30926": "W.C36",
         "C49678": "W.C37 W.C38",
-        "C22788": "W.R40",
-        "C705772": "W.R41",
+        ("C22827" if h1 else "C22788"): "W.R40",
+        ("C667000" if h1 else "C705772"): "W.R41",
         "C309083": "W.R42",
     }
     for lot in lots:
+        if h1 and lot["sku"] == "C27269":
+            assert lot["placements"] == "A.K1" and lot["buy_qty"] == lot["minimum_qty"] == "1"
+            lot.update(
+                sku="C28066",
+                model="G5V-2-H1 DC5",
+                stock_seen="3182",
+                usd_unit="1.6039",
+                url=c33_build.LCSC + "C28066.html",
+            )
         if lot["sku"] in additions:
             lot["placements"] += " " + additions[lot["sku"]]
     lots.extend(reservoirs())
     if save:
-        write(ROOT / "sourcing.csv", lots)
+        write(root / "sourcing.csv", lots)
         for source in [parent / "quote.py", BASE / "c33/tones.py"]:
-            shutil.copy(source, ROOT)
-    assert lots == rows(ROOT / "sourcing.csv")
-    assert (ROOT / "quote.py").read_bytes() == (parent / "quote.py").read_bytes()
-    assert (ROOT / "tones.py").read_bytes() == (BASE / "c33/tones.py").read_bytes()
-    parts = {r["Reference"]: r["Part_or_value"] for r in rows(ROOT / "power/bom.csv")}
+            shutil.copy(source, root)
+    assert lots == rows(root / "sourcing.csv")
+    assert (root / "quote.py").read_bytes() == (parent / "quote.py").read_bytes()
+    assert (root / "tones.py").read_bytes() == (BASE / "c33/tones.py").read_bytes()
+    parts = {r["Reference"]: r["Part_or_value"] for r in rows(root / "power/bom.csv")}
     monitor = []
     for ref, item, qty, price, product in [
         ("U16", "INA190A4IDCKR", 1, "1.002", "INA190"),
@@ -81,7 +91,7 @@ def generate(save=False):
             )
         )
     return c33_build.generate(
-        save, root=ROOT, buffered=True, monitor=monitor, power_revision="C36", inline_sku="C109066"
+        save, root=root, buffered=True, monitor=monitor, power_revision=revision, inline_sku="C109066"
     )
 
 

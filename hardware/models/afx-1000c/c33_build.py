@@ -53,7 +53,7 @@ def model_matches(ref, part, lot):
     """Package, voltage and shipment suffixes that are absent from the schematic label."""
     variants = {
         "A.F1": "1206L075/16WR",
-        "A.K1": "G5V-2-DC5",
+        "A.K1": "G5V-2-H1 DC5" if part["Part_or_value"] == "G5V-2-H1 DC5" else "G5V-2-DC5",
         "A.K2": "G6K-2F-Y DC5 BY OMZ/C",
         "A.K3": "G6K-2F-Y DC5 BY OMZ/C",
         "A.D1": "SMAJ12A",
@@ -84,10 +84,12 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
             write(root / name, records)
         assert rows(root / name) == [{k: str(v) for k, v in r.items()} for r in records], name
 
+    h1 = power_revision == "C37"
+    insert_revision = "C37" if h1 else "C34"
     parts = {
         label + "." + p["Reference"]: p
         for label, folder in (
-            ("A", "c34/audio" if buffered else "c32/audio"),
+            ("A", (root / "audio" if h1 else "c34/audio") if buffered else "c32/audio"),
             ("W", root / "power" if monitor else "c33/power"),
             ("P", "c21/controller"),
         )
@@ -98,6 +100,10 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
     lots = rows(root / "sourcing.csv")
     assert len({l["sku"] for l in lots}) == len(lots) == (109 if inline_sku else 106)
     by_ref = {}
+    if h1:
+        (relay,) = [r for r in old if r["placements"] == "A.K1"]
+        assert relay["source"] == LCSC + "C27269.html"
+        old.remove(relay)
     prior = {r["source"]: r for r in old if r["source"].startswith(LCSC)}
     assert prior.keys() <= {l["url"] for l in lots}
     order = []
@@ -168,7 +174,11 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
         r["order"] = r["order"].replace("C29 94", "C33 94").replace("W.U13-U15", "W.U13-U14")
         r["nzd_incl_gst"] = D(r["nzd_incl_gst"])
         if buffered:
-            r["order"] = r["order"].replace("C32 100 x", "C34 100 x").replace("and A.U35", "and A.U35/A.U38")
+            r["order"] = (
+                r["order"]
+                .replace("C32 100 x", f"{insert_revision} 100 x")
+                .replace("and A.U35", "and A.U35/A.U38")
+            )
             if r["placements"] == "A.U35":
                 assert (
                     r["order"] == "SN74LVC1G17DBVR" and parts["A.U38"]["Part_or_value"] == "SN74AUP1G17DBVR"
@@ -247,7 +257,9 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
         for r in rows(BASE / "c21/controller/assembly-bom.csv")
         for ref in r["Designator"].split(",")
     }
-    assert factory == {r["ref"]: (r["lot"], r["item"]) for r in manifest if r["operation"] == "Panel factory"}
+    assert factory == {
+        r["ref"]: (r["lot"], r["item"]) for r in manifest if r["operation"] == "Panel factory"
+    }
     table("manifest.csv", manifest)
     table("orders.csv", order)
     cost = estimate(order)
@@ -279,12 +291,14 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
         if buffered:
             r["include"] = (
                 r["include"]
-                .replace("136 C32", "140 C34")
-                .replace("C32 100x", "C34 100x")
+                .replace("136 C32", f"140 {insert_revision}")
+                .replace("C32 100x", f"{insert_revision} 100x")
                 .replace("at U35,", "at U35 and SN74AUP1G17DBVR at U38,")
             )
             if r["group"] == "Audio":
                 r["include"] += " Confirm R73 and C36 from the R55 and C22 lots respectively."
+        if h1 and r["group"] == "Audio":
+            r["include"] += " Require G5V-2-H1 DC5 at K1. Verify 166.7 ohm winding."
         if monitor:
             r["include"] = (
                 r["include"]
@@ -302,7 +316,20 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
                     f" Confirm U16 and U17 order codes and R39 {paid['W.R39']['order']} minimum and freight."
                 )
             if r["group"] == "Board service":
-                r["include"] += " Quote 100 W placements, four-wire measurements and screening separately."
+                if h1:
+                    r["include"] = (
+                        r["include"]
+                        .replace("91 W placements", "100 W placements")
+                        .replace(
+                            "through U15 orientation.",
+                            "through U17 orientation. Quote four-wire measurements and screening separately.",
+                        )
+                    )
+                    assert "100 W placements" in r["include"] and "91 W" not in r["include"]
+                else:
+                    r["include"] += (
+                        " Quote 100 W placements, four-wire measurements and screening separately."
+                    )
     table("quote.csv", q)
     return dict(
         estimated_nzd=info["total"],

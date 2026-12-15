@@ -16,8 +16,8 @@ def probes(save=False):
         assert path.read_text() == s
 
 
-def check(parts, pins):
-    result = c32_gate.check(parts, pins, buffered=True)
+def check(parts, pins, *, h1=False):
+    result = c32_gate.check(parts, pins, buffered=True, h1=h1)
     assert parts["U38"].findtext("value") == "SN74AUP1G17DBVR"
     assert parts["U38"].findtext("footprint") == parts["U35"].findtext("footprint")
     assert pins["U38"]["1"].startswith("unconnected-")

@@ -1,0 +1,115 @@
+"""Matched C37 boards. H1 relay on A, reduced threshold and slower filter on W."""
+
+import shutil
+
+import c34_design
+import c36_design
+
+from hardware.electronics.common.flat_schematic import generate
+
+BASE = c36_design.BASE
+ROOT = BASE / "c37"
+AUDIO = ROOT / "audio"
+POWER = ROOT / "power"
+OLD = c36_design.POWER
+
+VALUES = {
+    "R40": ("180k 1%", "C37 filter. Use W.R27 lot. Include drift and leakage."),
+    "R41": ("4.99k 0.1%", "C37 upper divider. Same loose lot as A.R57."),
+}
+
+
+def stereo():
+    parts = c34_design.contract()
+    for p in parts:
+        if p["ref"] == "K1":
+            assert p["part"] == "G5V-2 DC5"
+            p.update(part="G5V-2-H1 DC5", note="High sensitivity, 166.7 ohm coil. C37 power only.")
+        if p.get("source") == "See c34/orders.csv":
+            p["source"] = "See c37/orders.csv"
+    return parts
+
+
+def insert():
+    text = (c34_design.AUDIO / "insert.kicad_pcb").read_text()
+    assert text.count('"G5V-2 DC5"') == text.count("C34    DUAL RANGE") == 1
+    return text.replace('"G5V-2 DC5"', '"G5V-2-H1 DC5"').replace("C34    DUAL RANGE", "C37    DUAL RANGE")
+
+
+def contract():
+    parts = c36_design.contract()
+    for p in parts:
+        if p["ref"] in VALUES:
+            p["part"], p["note"] = VALUES[p["ref"]]
+    return parts
+
+
+def pcb():
+    text = (OLD / "power.kicad_pcb").read_text().replace('"C36 POWER"', '"C37 POWER"')
+    for item in c36_design.contract():
+        ref = item["ref"]
+        if ref in VALUES:
+            head, tail = text.split(f'(property "Reference" "{ref}"')
+            marker = '(property "Value" "'
+            prior = marker + item["part"] + '"'
+            assert prior in tail.split('(property "Datasheet"')[0]
+            tail = tail.replace(prior, marker + VALUES[ref][0] + '"', 1)
+            text = head + f'(property "Reference" "{ref}"' + tail
+    return text
+
+
+def build():
+    AUDIO.mkdir(exist_ok=True, parents=True)
+    shutil.copy(c34_design.AUDIO / "insert.kicad_pro", AUDIO)
+    shutil.copytree(c34_design.AUDIO / "RMX_C13.pretty", AUDIO / "RMX_C13.pretty", dirs_exist_ok=True)
+    generate(
+        AUDIO,
+        "C37A",
+        "insert",
+        stereo(),
+        [
+            (20.32, 17.78, "AFX-1000C C37 / H1 INSERT WITH C37 POWER AND C21 PANEL / REVIEW ONLY"),
+            (20.32, 25.4, "C33 FIRMWARE / U35 TO Q1 / U38 TO R73 AND D28 / DO NOT JOIN OUTPUTS"),
+        ],
+        page=(1020, 1750),
+        flags=[
+            (v, 76.2 + 127 * i, 1676.4) for i, v in enumerate(["GND", "+5V", "+3V3", "A24", "TIMER_VDD"])
+        ],
+    )
+    f = AUDIO / "fp-lib-table"
+    f.write_text(f.read_text().replace("KICAD10_", "KICAD9_"))
+
+    bom = AUDIO / "bom.csv"
+    bom.write_text(bom.read_text())
+    (AUDIO / "insert.kicad_pcb").write_text(insert())
+    POWER.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(OLD / "RMX_C12.pretty", POWER / "RMX_C12.pretty", dirs_exist_ok=True)
+    shutil.copy(OLD / "power.kicad_pro", POWER)
+    (POWER / "power.kicad_pcb").write_text(pcb())
+    generate(
+        POWER,
+        "C37W",
+        "power",
+        contract(),
+        [
+            (20.32, 17.78, "AFX-1000C C37 POWER / ENGINEERING HOLD / 5.1 V SEALED SUPPLY ONLY"),
+            (20.32, 25.4, "W.J4 DIRECT TAILS / NO HEADER / J3 FOR INSERT ONLY"),
+            (20.32, 482.6, "REG5 / U4 PIN 6 VIA R30 / FORCED PWM / R15 1.30k"),
+            (20.32, 675.64, "U5 CODE 6 / U6 CLEAR_N = !ARMED OR FAULT_N / U7 ADJUSTABLE RESET"),
+            (
+                20.32,
+                789.94,
+                "REG5 WINDOW / READY FALL TRIP / U15 LATCH / UV ON INSERT5 / UNPLUG TO ISOLATE",
+            ),
+            (20.32, 1318.26, "H1 RELAY ONLY / U15 > R39 > J3 / U16 > FILTER > U17 > BAD_N > U8.4"),
+        ],
+        page=(550, 1626),
+        flags=[],
+    )
+    for filename in ("fp-lib-table", "bom.csv"):
+        path = POWER / filename
+        path.write_text(path.read_text().replace("KICAD10_", "KICAD9_"))
+
+
+if __name__ == "__main__":
+    build()

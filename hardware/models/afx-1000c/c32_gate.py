@@ -14,8 +14,8 @@ def settle(initial, target, limit, ohms, nf):
     return ohms * nf / 1000 * math.log((initial - target) / (limit - target))
 
 
-def check(parts, pins, *, buffered=False):
-    logic = c31_logic.check(parts, pins, filtered=True, buffered=buffered)
+def check(parts, pins, *, buffered=False, h1=False):
+    logic = c31_logic.check(parts, pins, filtered=True, buffered=buffered, h1=h1)
     for ref, nets in {
         "Q2": "GATE GND GAIN_LOW",
         "C34": "RELAY_GATE GND",

@@ -9,15 +9,20 @@ from c23_power import LIMIT_HIGH, LIMIT_LOW, R15
 from c36_design import BASE, OLD, POWER, pcb
 
 
-def allocation():
+def allocation(h1=False):
     # Check every 5 V consumer, including clamps which may inject current.
-    parts = json.loads((BASE / "c34/audio/components.json").read_text())
+    parts = json.loads(
+        (BASE / ("c37/audio/components.json" if h1 else "c34/audio/components.json")).read_text()
+    )
     names = {p["ref"]: p["part"] for p in parts if any(pin["net"] == "+5V" for pin in p["pins"])}
     assert set(names) == set("F1 C500 C501 R500 U28 C400 D410 D412 K1 U27 C30 K2 K3 D2 R57".split())
-    assert names["K1"] == "G5V-2 DC5" and names["K2"] == names["K3"] == "G6K-2F-Y DC5"
+    assert (
+        names["K1"] == ("G5V-2-H1 DC5" if h1 else "G5V-2 DC5")
+        and names["K2"] == names["K3"] == "G6K-2F-Y DC5"
+    )
     factor = 0.9 * (1 - 0.00393 * 23)
-    relays = [5.25 / (r * factor) for r in (50, 237 / 2)]
-    assert relays[0] < 0.129 and relays[1] < 0.055
+    relays = [5.25 / (r * factor) for r in (166.7 if h1 else 50, 237 / 2)]
+    assert relays[0] < (0.039 if h1 else 0.129) and relays[1] < 0.055
     # Qualification allocations for the steady state only, not IC guarantees.
     # Allow a full rail across each feedback branch. Bound both Seed inputs
     # separately incl AC coupling, R413/R433 and capacitive currents.
@@ -40,7 +45,7 @@ def allocation():
     )
 
 
-def check():
+def check(h1=False):
     # The plot audit independently compares C35 and C36 Gerber / drill features.
     assert pcb() == (POWER / "power.kicad_pcb").read_text()
     data = c22_dc.copper(False, root=OLD.parent, nets=c35_ports.NETS)
@@ -48,6 +53,11 @@ def check():
     from c33_fault import DIVIDER
 
     data["W"].update(ov_pair_ohm=DIVIDER, reference_A=0.00036, divider_A=0.000195, shunt_mOhm=41.5)
+    currents = (0.039, 0.055) if h1 else (0.129, 0.055)
+    running = 0.125 if h1 else 0.210
+    if h1:
+        data["W"].update(divider_A=0.000169)
+        assert allocation(True)["total_with_25mA"] < 125
     low, high = c22_dc.feedback()
     floor = 3334 / (R15 * 1.002) * 0.88
     grid = itertools.product(
@@ -61,7 +71,7 @@ def check():
     )
     runs = []
     for source, target, fuse, g, contact, extra, limit in grid:
-        for load, split in ((0.21, (0.129, 0.055)), (0.125, None), (0.010, None)):
+        for load, split in ((running, currents), (0.125, None), (0.010, None)):
             data["W"]["coil_A"] = split
             row = c22_dc.scenario(
                 data,
@@ -80,18 +90,26 @@ def check():
             assert min(row["local_mV"][k] for k in ("amplifier", "overload")) > 4500
             runs.append(dict(row, fuse=fuse))
     margins = {
-        str(f): round(min(r["insert_margin_mV"] for r in runs if r["fuse"] == f), 4) for f in (100, 200, 290)
+        str(f): round(min(r["insert_margin_mV"] for r in runs if r["fuse"] == f), 4)
+        for f in (100, 200, 290)
     }
     assert max(abs(r["divider_ground_shift_mV"]) for r in runs) < 2
     worst = max(r["input_A"] for r in runs)
     assert 0 < min(r["pickup_mOhm"] for r in runs) < max(r["pickup_mOhm"] for r in runs) < 1
     assert max(abs(r["amplifier_reference_ground_mV"]) for r in runs) < 2
-    data["W"]["coil_A"] = (0.129, 0.055)
-    assert c22_dc.scenario(data, 4700, low, insert=0.210)["margin_mV"] < 0
-    assert c22_dc.scenario(data, 4845, low, fuse=600, insert=0.210)["insert_margin_mV"] < 0
-    assert c22_dc.scenario(data, 4845, high, limit=LIMIT_HIGH, insert=0.210, seed=1.10)["input_A"] > floor
+    data["W"]["coil_A"] = currents
+    assert c22_dc.scenario(data, 4700, low, insert=running)["margin_mV"] < 0
+    assert (
+        c22_dc.scenario(data, 4845, low, fuse=1200 if h1 else 600, insert=running)["insert_margin_mV"] < 0
+    )
+    assert (
+        c22_dc.scenario(data, 4845, high, limit=LIMIT_HIGH, insert=running, seed=1.25 if h1 else 1.10)[
+            "input_A"
+        ]
+        > floor
+    )
     return dict(
-        allocation=allocation(),
+        allocation=allocation(h1),
         cases=len(runs),
         insert_margin_mV=margins,
         max_steady_A=round(max(r["input_A"] for r in runs if r["boost_A"] < LIMIT_LOW), 6),

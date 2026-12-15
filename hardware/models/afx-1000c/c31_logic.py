@@ -9,7 +9,7 @@ from c31_build import BASE, NEW, PREV, rows
 from hardware.electronics.common.netlists import number
 
 
-def check(parts, pins, *, filtered=False, buffered=False):
+def check(parts, pins, *, filtered=False, buffered=False, h1=False):
     def value(ref):
         return number(parts[ref].findtext("value"))
 
@@ -72,7 +72,7 @@ def check(parts, pins, *, filtered=False, buffered=False):
     nets("D1", "COIL_LOW GND")
     nets("C500", "+5V GND")
     assert parts["Q1"].findtext("value") == ("AO3400A" if filtered else "DMN3023L-7")
-    assert parts["K1"].findtext("value") == "G5V-2 DC5"
+    assert parts["K1"].findtext("value") == ("G5V-2-H1 DC5" if h1 else "G5V-2 DC5")
     assert [value(x) for x in ("R29", "R30", "R31")] == (
         [10000, 3900, 34000] if filtered else [10000, 4700, 47000]
     )
@@ -127,16 +127,16 @@ def check(parts, pins, *, filtered=False, buffered=False):
     # No relay L specification assumed. Sweep candidate values in mH and
     # use 12 V drain plateau as a conditional lower bound, supply held up.
     # Constant L, R and clamp. L/R * ln(1+R*I0/(Vclamp-Vrail)).
-    coil_r = 50 * 0.90
+    coil_r = (166.7 * (1 - 0.00393 * 23) if h1 else 50) * 0.90
     peak = 5.25 / coil_r
     decay = {
         str(L): round(1000 * L / coil_r * math.log1p(peak * coil_r / (12 - 5.25)), 2)
-        for L in (10, 50, 100, 200)
+        for L in ((50, 100, 200, 400, 500, 800) if h1 else (10, 50, 100, 200))
     }
     # Design allocation for 5 ms to stable dry, in microseconds.
     delay = 250 if filtered else 50
     remaining = {k: round(5000 - 20 - delay - v - 3000, 2) for k, v in decay.items()}
-    assert remaining["100"] > 0 > remaining["200"]
+    assert remaining["100"] > 0 > remaining["500" if h1 else "200"]
     return dict(
         driver="A.U24.9",
         loads=["A.R29.1", "A.U35.2", "A.U38.2" if buffered else "P.A1.35 via J6.3"],

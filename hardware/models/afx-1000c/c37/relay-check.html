@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>C37 · K1 inspection</title>
+<style>
+@page{size:A4;margin:13mm}
+*{box-sizing:border-box}body{font:10.5pt/1.38 Arial,sans-serif;color:#15293c;margin:0 auto;max-width:184mm}
+header{display:flex;align-items:center;justify-content:space-between;border-top:5px solid #137975}
+strong{color:#973418}h1{font-size:18pt;margin:12px 0}h2{font-size:13pt;margin:16px 0 6px}
+p{margin:6px 0 9px}.flex{display:grid;grid-template-columns:43% 1fr;gap:15px}
+table{width:100%;font-size:10pt;border-collapse:collapse}th{background:#20374a;color:white;text-align:left;padding:5px 7px}
+td{padding:7px;border:1px solid #c3d0da}td:first-child{background:#ecf4f5;font-weight:bold}
+footer{border-top:2px solid #137975;margin-top:15px;padding-top:10px}
+svg{width:100%;display:block}text{font:bold 14px Arial,sans-serif;fill:#173546;text-anchor:middle}
+form{background:#edf4f4;padding:10px 14px}input{font:inherit;width:85px;border:1px solid #829eac;background:white;padding:4px}
+output{display:block;font-weight:bold;margin:7px 0 0}button{float:right;padding:5px 12px}
+@media print{button{display:none}}
+</style>
+<header><h1>AFX-1000C &nbsp; / &nbsp; C37 bypass relay</h1><strong>BEFORE SOLDERING</strong></header>
+<p>Serial ______________ &nbsp; Lot ______________ &nbsp; Photo ID ______________ &nbsp; Date ____________</p>
+<p>Use a loose, unpowered part. Verify Omron <b>G5V-2-H1 DC5</b> on the label and 5 VDC on the case. Both variants fit. <strong>The standard 50 Ω relay can overload this build.</strong> Keep the other two relays separate.</p>
+<h2>01 &nbsp; Orient the loose relay</h2>
+<div class="flex">
+<svg viewBox="0 0 290 276" role="img" aria-label="K1 viewed from the component side. Pin 1 upper left and 16 upper right at the rear.">
+<rect width="290" height="276" rx="7" fill="#edf4f4"/>
+<text x="145" y="23">REAR  ↑</text>
+<rect x="91" y="34" width="108" height="211" rx="6" fill="white" stroke="#4e6a78" stroke-width="2"/>
+<path d="M130 34h30" stroke="#b34023" stroke-width="6"/>
+<g fill="#f7e0d5" stroke="#b34023"><rect x="94" y="37" width="26" height="26"/><circle cx="183" cy="50" r="13"/></g>
+<g fill="#d5ebe6" stroke="#157a75"><circle cx="107" cy="126.2" r="13"/><circle cx="183" cy="126.2" r="13"/>
+<circle cx="107" cy="177" r="13"/><circle cx="183" cy="177" r="13"/>
+<circle cx="107" cy="227.8" r="13"/><circle cx="183" cy="227.8" r="13"/></g>
+<text x="107" y="55">1</text><text x="183" y="55">16</text><text x="145" y="87">Coil</text>
+<text x="107" y="131">4</text><text x="183" y="131">13</text>
+<text x="107" y="182">6</text><text x="183" y="182">11</text>
+<text x="107" y="233">8</text><text x="183" y="233">9</text>
+<text x="45" y="131">OUT L</text><text x="244" y="131">OUT R</text>
+<text x="45" y="182">IN L</text><text x="244" y="182">IN R</text>
+<text x="45" y="233">WET L</text><text x="244" y="233">WET R</text>
+<text x="145" y="265">A · COMPONENT SIDE</text>
+</svg>
+<div><p>The drawing looks down on the top of the insert. The isolated pair at the marked end points toward the rear jacks. Pin 1 is the square PCB pad at X 80, Y 32 mm.</p>
+<p>Turn the loose part over left to right to see its leads. With the coil end still up, pin 1 is now on your right. The coil has no polarity.</p>
+<p>Check the loose part in the dry state with a low-energy meter. Keep the coil unpowered. Inspect straight leads and a flush fit in eight 1 mm holes without force.</p>
+<p>□ Marking &nbsp; □ 8 leads &nbsp; □ Orientation</p></div></div>
+<h2>02 &nbsp; Measure the loose winding between pins 1 and 16</h2>
+<p>Let the part stabilise at 23 °C. Zero the leads. Include temperature, instrument and lead error in the positive absolute uncertainty. Values stay on this page. Print to keep a record.</p>
+<form id="screen"><button type="reset">Clear</button>
+<label>Reading <input id="r" type="number" step="any" min="0"> Ω</label> &nbsp; &nbsp;
+<label>Uncertainty ± <input id="e" type="number" step="any" min="0"> Ω</label>
+<output id="status" aria-live="polite">HOLD · Require the entire interval within 150.03–183.37 Ω at 23 °C.</output>
+</form>
+<h2>03 &nbsp; Check the dry contacts without coil power</h2>
+<table><thead><tr><th>Path</th><th>Left</th><th>Right</th><th>Expected</th><th>Left result</th><th>Right result</th></tr></thead><tbody>
+<tr><td>Bypass</td><td>4 to 6</td><td>13 to 11</td><td>Closed</td><td></td><td></td></tr>
+<tr><td>Wet</td><td>4 to 8</td><td>13 to 9</td><td>Open</td><td></td><td></td></tr>
+</tbody></table>
+<p>Record any reversed or intermittent path. A continuity beep cannot establish audio contact quality. Hold any mismatch for review. Confirm both channels at low level before higher-current testing.</p>
+<footer>Technician ____________________ &nbsp; Meter ID _____________________ &nbsp; Evidence _____________________<br>
+<strong>HOLD fabrication and power.</strong> File with the C37 release record. This checks part identity only.</footer>
+<script>
+const form=document.getElementById('screen'), result=document.getElementById('status');
+const empty=result.textContent;
+form.onsubmit=ev=>ev.preventDefault();
+form.onreset=()=>result.textContent=empty;
+form.oninput=()=>{
+ const r=form.querySelector('#r').valueAsNumber, e=form.querySelector('#e').valueAsNumber;
+ if(!Number.isFinite(r)||!Number.isFinite(e)||r<=0||e<=0){result.textContent=empty;return}
+ result.textContent=(r-e>=150.03&&r+e<=183.37)
+ ? 'Winding in range · Verify markings and contacts. Hold power.'
+ : 'HOLD · Outside 150.03–183.37 Ω including uncertainty. Set aside.';
+};
+</script>
+</html>

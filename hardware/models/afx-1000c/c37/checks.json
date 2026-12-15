@@ -1,0 +1,317 @@
+{
+  "status": "HOLD for sequencing, injection current, relay, power, thermal, audio, fit and supplier evidence and independent review.",
+  "assembly": {
+    "insert": "C37",
+    "power": "C37",
+    "panel": "C21",
+    "firmware": "c33",
+    "tray": "C20",
+    "W.J4": "direct leads"
+  },
+  "baseline": "c36/checks.json",
+  "baseline_sha256": "d018bbdf765727317d7310fb61a6578e2b2aa833253afaf6e5aa333caba20451",
+  "power": {
+    "layers": 2,
+    "via_count": 145,
+    "aux_origin_mm": [
+      0,
+      58
+    ],
+    "placements": 107,
+    "service_placements": 100,
+    "radial_fit": {
+      "C7_C8_holes_mm": [
+        0.8,
+        1
+      ],
+      "C7_C8_max_body_mm": [
+        [
+          5.5,
+          10
+        ],
+        [
+          10.5,
+          14
+        ]
+      ],
+      "C7_to_A1_conditional_gap_mm": 0.5,
+      "C8_to_PH_nominal_header_mm": 1.8,
+      "C8_to_J24_conditional_gap_mm": 0.75,
+      "cable_capacitor": "P.J4.3 (+) to P.J4.4 (-) after loose harness tests"
+    },
+    "plots": {
+      "round_plated": 167,
+      "routed_plated": 4,
+      "RPW_paste_flashes": 16,
+      "DRC0010J_paste_flashes": 16
+    },
+    "same_artwork": [
+      "power-B_Cu.gbr",
+      "power-B_Mask.gbr",
+      "power-Edge_Cuts.gbr",
+      "power-F_Cu.gbr",
+      "power-F_Mask.gbr",
+      "power-F_Paste.gbr",
+      "power-NPTH.drl",
+      "power-PTH.drl"
+    ]
+  },
+  "insert": {
+    "layers": 2,
+    "via_count": 323,
+    "aux_origin_mm": [
+      0,
+      0
+    ],
+    "placements": 140,
+    "feedback": {
+      "driver": "A.U24.9",
+      "loads": [
+        "A.R29.1",
+        "A.U35.2",
+        "A.U38.2"
+      ],
+      "buffer_datasheet_sha256": "008258178704e94bd61b81ca2bf082cc16c0ba765e1afaab6a1019812e1b27b9",
+      "input_margin_at_3V_V": [
+        0.59,
+        0.68
+      ],
+      "permission_floating_V": 0.25375,
+      "permission_to_400mV_us": 3.177,
+      "high_Z_gate_11uA_V": 0.37475,
+      "leakage_for_400mV_uA": 11.7412,
+      "gate_min_on_V": 2.5935,
+      "gate_max_settled_off_V": 0.0933,
+      "U27_max_clamp_load_mA": 0.9381,
+      "U35_settled_load_uA": 96.203,
+      "U26_trip_envelope_V": [
+        4.35111,
+        4.63929
+      ],
+      "G33_trip_envelope_V": [
+        3.02395,
+        3.19395
+      ],
+      "G33_start_spare_at_3V2_mV": 6.049,
+      "insert_to_1V8_us": 680.3,
+      "illustrative_coil_decay_us_by_mH": {
+        "50": 210.8,
+        "100": 421.61,
+        "200": 843.22,
+        "400": 1686.43,
+        "500": 2108.04,
+        "800": 3372.87
+      },
+      "illustrative_remaining_us_by_mH": {
+        "50": 1519.2,
+        "100": 1308.39,
+        "200": 886.78,
+        "400": 43.57,
+        "500": -378.04,
+        "800": -1642.87
+      },
+      "partial_power_qualified": false,
+      "fet_datasheet_sha256": "9c60d0b6c1ddc7609a4b788a91181468d8ffe6c3e9ba425c3d8ffc5ba88c5033",
+      "drive_model": {
+        "Q1": {
+          "on_V": 2.58657,
+          "off_V": 0.09316,
+          "fall_us": 123.66,
+          "rise_us": 172.4,
+          "clamp_us": 88.3,
+          "initial_mA": 0.9371
+        },
+        "Q2": {
+          "on_V": 2.57667,
+          "off_V": 0.19257,
+          "fall_us": 59.99,
+          "rise_us": 75.32,
+          "clamp_us": null,
+          "initial_mA": 2.4048
+        }
+      },
+      "passive_fall_us_by_uA": {
+        "1": 1085.89,
+        "5": 1289.5,
+        "10": 1910.83,
+        "11": 2313.15,
+        "12": null
+      },
+      "injection_peak_V_by_nC": {
+        "Q1": {
+          "0.5": 0.15566,
+          "1.8": 0.31816,
+          "3.6": 0.54316
+        },
+        "Q2": {
+          "0.5": 0.25507,
+          "1.8": 0.41757,
+          "3.6": 0.64257
+        },
+        "floating": {
+          "0.5": 0.43725,
+          "1.8": 0.59975,
+          "3.6": 0.82475
+        }
+      },
+      "active_delay_allocation_us": 250,
+      "readback": {
+        "ti_sces579j_sha256": "b59bfa5c4d9d6b4cd91efd46edec046b94670ebe894f3a46ce8089801ac3f36a",
+        "st_ds12556_rev8_sha256": "40d31484a7c50adc849c455f7b80f29d6a99dc11e3913f2fd92ef346ece7bb53",
+        "requires": "Confirm STM32H750 PA2, thresholds, buffer drive, leakage and rail transitions on hardware",
+        "settled_load_uA": 288.556,
+        "high_min_V": 2.13601,
+        "low_max_V": 0.20802,
+        "high_margin_V": 0.19401,
+        "low_margin_V": 0.75198,
+        "rise_to_2V1_us": 0.931,
+        "fall_us": 0.413,
+        "high_Z_limit_V": 0.17567,
+        "high_Z_to_400mV_us": 9.77,
+        "short_mA": 2.4716,
+        "short_mW": 9.145,
+        "short_scope": "Cable side of R73 only. Logic rail or ground. Review partial power and local faults separately."
+      }
+    },
+    "plots": {
+      "round_plated": 380,
+      "routed_plated": 0
+    },
+    "same_artwork": [
+      "insert-B_Cu.gbr",
+      "insert-B_Mask.gbr",
+      "insert-B_Paste.gbr",
+      "insert-Edge_Cuts.gbr",
+      "insert-F_Cu.gbr",
+      "insert-F_Mask.gbr",
+      "insert-F_Paste.gbr",
+      "insert-NPTH.drl",
+      "insert-PTH.drl"
+    ]
+  },
+  "wire_count": 21,
+  "supply": {
+    "allocation": {
+      "cold_mA": [
+        38.4703,
+        54.1182
+      ],
+      "electronics_mA": {
+        "bias": 0.5781,
+        "sense": 1.0542,
+        "feedback": 3.3994,
+        "dual_iq": 3,
+        "feedback_caps": 0.1583,
+        "to_seed": 11.0,
+        "supervisor_and_clamp": 1.5,
+        "leakage": 2
+      },
+      "allocated_mA": 22.69,
+      "total_with_25mA": 117.5885
+    },
+    "cases": 1296,
+    "insert_margin_mV": {
+      "100": 101.4746,
+      "200": 88.9746,
+      "290": 77.7246
+    },
+    "max_steady_A": 1.61658,
+    "max_divider_ground_shift_mV": 0.560295,
+    "max_current_A": 1.934576,
+    "breaker_margin_mA": 317.7811,
+    "minimum_margin_mV": 48.7081,
+    "max_switched_path_mV": 7.00068,
+    "max_ground_difference_mV": 0.350664,
+    "pickup_mOhm": [
+      0.666689,
+      0.688797
+    ]
+  },
+  "fault": {
+    "conditional": {
+      "trip_mA": [
+        196.8241,
+        223.9599
+      ],
+      "margin_mA": 71.7941,
+      "tau_ms": [
+        14.184,
+        21.924
+      ],
+      "from_charge_peak_mA": 188.125,
+      "at_4750mV_20ohm_crossing_ms": 62.802,
+      "conditional_sustained_W": 1.15787
+    },
+    "counts": {
+      "normal": 80,
+      "trip": 272,
+      "stress": 64
+    },
+    "max_regulator_V": 5.396961,
+    "stress_trips_per_8": {
+      "remote_22": 4,
+      "cross_22": 4,
+      "prior_full": 4,
+      "old_full": 8,
+      "brief_15": 0,
+      "open_monitor": 0,
+      "excess_start": 4,
+      "excess_cap": 4
+    },
+    "kill_ms": {
+      "run_15": [
+        7.622,
+        16.625
+      ],
+      "cold_15": [
+        39.8615,
+        167.962
+      ],
+      "remote_15": [
+        8.543,
+        18.805
+      ],
+      "remote_18": [
+        12.545,
+        30.186
+      ],
+      "cross_18": [
+        12.545,
+        30.186
+      ],
+      "remote_20": [
+        16.665,
+        46.666
+      ],
+      "cross_20": [
+        16.665,
+        46.666
+      ],
+      "hot_20": [
+        17.145,
+        49.166
+      ],
+      "cross_hot_20": [
+        17.145,
+        49.166
+      ],
+      "run_16": [
+        8.586,
+        19.126
+      ],
+      "run_18": [
+        11.004,
+        25.806
+      ]
+    }
+  },
+  "order": {
+    "estimated_nzd": 820.52,
+    "allowances_nzd": 331.27,
+    "loose_lots": 109,
+    "loose_refs": 251,
+    "passives_checked": 179,
+    "manifest": 440
+  },
+  "quote_tests_passed": 13
+}
