@@ -100,7 +100,10 @@ def hardware(folder, model=MODEL):
         check=True,
         stdout=subprocess.PIPE,
     )
-    boards = json.loads(result.stdout)
+    return check_mounts(folder, json.loads(result.stdout))
+
+
+def check_mounts(folder, boards):
     assert [len(boards[k]) for k in "AWP"] == [4, 4, 18]
     assert sorted(locations("mounts")) == [[r["x"], r["y"]] for r in boards["P"]]
     boards["case"] = [dict(x=x, y=y, pad="", pad_radius_mm="") for x, y in locations("screws")]

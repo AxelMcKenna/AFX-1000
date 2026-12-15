@@ -8,6 +8,7 @@ from pathlib import Path
 import c51_build
 import c52_card
 from c50_build import table
+from home_c48 import ORIGINAL, PART
 
 BASE = Path(__file__).resolve().parent
 ROOT = BASE / "c52"
@@ -28,9 +29,12 @@ def generate(save=False):
             else int(path.endswith((".kicad_pcb", ".kicad_sym", "bom.csv", "components.json")))
         )
         assert text.count("8.45k 0.1%") == count, path
+        # C51 inherited the industrial U5 label even though the home cart uses C grade.
+        assert text.count(ORIGINAL) == count and PART not in text, path
+        text = text.replace(ORIGINAL, PART)
         text = text.replace("8.45k 0.1%", "6.19k 0.1%")
         if path.endswith(".kicad_pcb"):
-            assert text.replace("6.19k 0.1%", "8.45k 0.1%").encode() == data
+            assert text.replace(PART, ORIGINAL).replace("6.19k 0.1%", "8.45k 0.1%").encode() == data
             assert '(property "Value" "6.19k 0.1%"' in text.split('(property "Reference" "R42"')[1][:700]
         if path.endswith(".kicad_sch"):
             text = (
@@ -42,6 +46,10 @@ def generate(save=False):
         text = text.replace("C45 lower divider. Use A.R51 lot.", "C52 lower divider. Use A.R63 lot.").replace(
             "C45 upper divider.", "C52 upper divider."
         )
+        text = text.replace("C45. Same lot", "Same lot").replace("C45. Check 90", "Check 90")
+        text = text.replace(
+            "LTFCV. Rising", "Verify C grade on reel (0 to 70 C). LTFCV marking alone is insufficient. Rising"
+        )
         files[path] = text.encode()
 
     def rows(name):
@@ -50,6 +58,12 @@ def generate(save=False):
     cart = rows("estimate.csv")
     positions = rows("positions.csv")
     parts = rows("power-smt.csv")
+    # The XH set pays for the four 22 AWG direct leads. The PH allowance is for J3/J24 and screws.
+    (ph,) = [r for r in cart if r["placements"] == "W.J4"]
+    (xh,) = [r for r in cart if "four 22 AWG XHP-4 leads" in r["order"]]
+    assert not xh["placements"] and ph["order"].endswith(". W.J4 direct solder only")
+    ph.update(placements="", order=ph["order"].removesuffix(". W.J4 direct solder only"))
+    xh.update(placements="W.J4", order=xh["order"] + ". Direct solder on W only")
     by_part = {r["order"]: r for r in cart}
     assert by_part[OLD]["placements"] == "A.R51 A.R72 W.R42" and by_part[NEW]["placements"] == "A.R63"
     by_part[OLD]["placements"] = "A.R51 A.R72"

@@ -32,6 +32,10 @@ def population():
     ]:
         assert paid[ref] == mpn, (ref, paid[ref])
     values = {p["ref"]: p["part"] for p in json.loads((ROOT / "power/components.json").read_text())}
+    chips = {ref: val for ref, val in values.items() if ref.startswith("U")}
+    assert set(chips) == {f"U{i}" for i in range(1, 18)}
+    for ref, val in chips.items():
+        assert val == paid["W." + ref], (ref, val, paid["W." + ref])
     assert [values[k] for k in ["R39", "R40", "R41", "R42"]] == [
         "0.040R 1%",
         "365k 1%",
@@ -78,7 +82,7 @@ def normal():
 
 
 def copper(save):
-    # c52_build verifies identical board bytes except the R42 value. Use the same matrices.
+    # c52_build verifies identical board bytes except the R42 and U5 values. Use the same matrices.
     data = dc.circuits(ROOT.parent / "c51", c51_ports)
     data["P"], _ = c48_source.panel_network()
     current = 2.5 * 1.0025 / (0.998 * (12600 + 6190))

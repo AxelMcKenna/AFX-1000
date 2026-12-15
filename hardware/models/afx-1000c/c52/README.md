@@ -4,7 +4,11 @@
 
 [KiCad project](power/power.kicad_pro) · [Schematic](power/power.kicad_sch) · [Routed board](power/power.kicad_pcb) · [Power SMT list](power-smt.csv) · [Placement file](positions.csv) · [One DIY unit](estimate.csv) · [Test results](checks.json)
 
+[Three-board home review and assembly map](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c52/KIT.md)
+
 ## Assembly and cost
+
+**Timer correction.** The original C52 power export carried over the industrial W.U5 label from C51. The KiCad project now matches the part already in the estimate and placement list, **LTC6994CS6-1#TRMPBF**. Verify the full reel label. The LTFCV top mark alone cannot identify the grade. The commercial part specifies timing at 0–70 °C. Confirm the actual U5 temperature including heat soak and measurement uncertainty. Keep the rising-edge-only -1 version. This correction changes neither the layout nor the price.
 ![Component side placement of R42 relative to R41 and U17](divider.svg)
 
 | Position on W | C51 | C52 |

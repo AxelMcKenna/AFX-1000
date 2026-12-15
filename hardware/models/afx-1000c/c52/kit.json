@@ -1,0 +1,86 @@
+{
+  "status": "Engineering review only. Hold orders, fabrication, flashing and powered use.",
+  "projects": {
+    "A": {
+      "references": 142,
+      "checks": "ERC, DRC, schematic parity, connectivity, values, footprints and netlist passed"
+    },
+    "W": {
+      "references": 107,
+      "checks": "ERC, DRC, schematic parity, connectivity, values, footprints and netlist passed"
+    },
+    "P": {
+      "references": 194,
+      "checks": "ERC, DRC, schematic parity, connectivity, values, footprints and netlist passed"
+    }
+  },
+  "leads": 21,
+  "physical": {
+    "models": 37,
+    "mounts": 34,
+    "lever": {
+      "fit": {
+        "centered_counts": 437.963,
+        "contact_degrees": [
+          19.2464,
+          19.2464
+        ],
+        "seat_spread_counts": 12.771,
+        "legacy_home_counts": 6.569
+      },
+      "lidR": {
+        "centered_counts": 437.959,
+        "contact_degrees": [
+          19.2462,
+          19.2462
+        ],
+        "seat_spread_counts": 12.771,
+        "legacy_home_counts": 6.569
+      }
+    },
+    "mesh_set_sha256": "78cdc55b52f73914f2000020a29ecafa4b6190ff9af3305493f3b483f85e689d"
+  },
+  "firmware": {
+    "profile": "c49",
+    "host_tests": {
+      "rollover": [
+        "200 MHz, 16200000 synthetic blocks, C44 false flags 754, C49 none",
+        "240 MHz, 16200000 synthetic blocks, C44 false flags 904, C49 none"
+      ],
+      "audio": [
+        "Checked 24768 stereo frames, bounds, HI and linked limiter"
+      ],
+      "permission": [
+        "1048576 dropout histories, 2560 heartbeat cases, 40 manual transitions and edge tests passed"
+      ],
+      "knob_scan": [
+        "480 scan gaps and six callback, held-control and rearm scenarios passed"
+      ],
+      "calibration": [
+        "1002 lever sweeps across zero, home play, hysteresis and reset passed",
+        "Dry repair gates, held boot chord, invalid angle and shifted magnet passed",
+        "64 audio states, 4097 erase cuts, 40 short writes, 160 bit flips, readback and rollover passed"
+      ]
+    },
+    "arm_reference": {
+      "bytes": 832900,
+      "checked_bytes_by_section": {
+        ".ARM.extab": 1044,
+        ".c09_boot": 177540,
+        ".c09_live": 120832,
+        ".data": 1216,
+        ".exidx": 1232,
+        ".fini_array": 4,
+        ".init_array": 64,
+        ".isr_vector": 664,
+        ".text": 400600
+      },
+      "sha256": "4e1fd3b1a0cca28e68b6b0f212fdde81fc78586e9cdd5ecbc57edb68b8975743"
+    },
+    "comparison": {
+      "application_sha256": "4e1fd3b1a0cca28e68b6b0f212fdde81fc78586e9cdd5ecbc57edb68b8975743",
+      "same_data_bytes": 308612,
+      "data_sha256": "5c9279f5e94428226f7e3bd39c16e2fb318ba1c94d3b3ab0d2ecca9aaad3c6f9"
+    }
+  }
+}

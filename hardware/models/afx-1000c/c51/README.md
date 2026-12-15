@@ -4,6 +4,8 @@
 
 [KiCad project](power/power.kicad_pro) · [Schematic](power/power.kicad_sch) · [PCB](power/power.kicad_pcb) · [Parts](power-smt.csv) · [Positions](positions.csv) · [Inspection card](inspect.svg) · [One-unit estimate](estimate.csv) · [Checks](checks.json)
 
+**Historical timer mismatch.** These archived KiCad files show industrial-grade W.U5. The estimate and assembly lists use the commercial grade. Use the [C52 matched review](../c52/KIT.md) for the home assembly, including the revised W.R42.
+
 ## Why change the board
 
 The switch used to start two separate timers. If the main supply stopped while the protection timer kept counting, the insert could get too little time to start again. [C50](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c50/README.md) addressed that with a narrow capacitor selection. A nominal 4.7 µF ±10% part can reach 5.17 µF before operating effects. C50 needed 4.10–4.90 µF.
