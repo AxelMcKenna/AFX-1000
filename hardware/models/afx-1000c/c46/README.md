@@ -2,7 +2,7 @@
 
 **Engineering review only. Hold orders, fabrication, flashing and powered use.** C46 detects a disconnected supply upstream of the isolation diode. It also discharges both sides of that diode. The calculated threshold crossing is within 1.30 ms for the stated isolated-entry model. Relay movement takes additional time. A physical test must confirm when both audio channels return to dry bypass.
 
-[Assembly map](assembly.html) · [Insert schematic](audio/insert.kicad_sch) · [Routed PCB](audio/insert.kicad_pcb) · [One-unit purchases](orders.csv) · [Check results](checks.json) · [Display noise tests](SCAN.md)
+[Assembly map](assembly.html) · [Insert schematic](audio/insert.kicad_sch) · [Routed PCB](audio/insert.kicad_pcb) · [One-unit purchases](orders.csv) · [Check results](checks.json) · [Display noise tests](SCAN.md) · [Relay heating and restart](HEAT.md)
 
 **Use the insert marked C46-M1.** The earlier C46 export lost the four M3 mounting holes when the layout generator removed footprints absent from the electrical parts list. Discard that review set. The corrected layout restores four Ø3.2 mm unplated holes on a 92 mm square, 4 mm from the board edges. The circuit and firmware are unchanged. K1 and all seven through-hole capacitors are required.
 
@@ -59,6 +59,8 @@ For [example armature timing](release.csv), a 200 mH winding, 136.47 Ω cold res
 
 The [routed current study](CURRENT.md) gives **87.12 mA** with both cold relays and all other insert 5 V loads held to 25.50 mA, including both bleeds and dividers. That leaves **7.88 mA** below 95 mA. If earlier loads already took the full 25.50 mA, adding the new 6.14 mA on top would instead use **93.26 mA** and leave **1.74 mA**. This extra stress case exceeds the non-coil limit. Check the actual current in both ranges, at maximum output loading, with cold windings, repeated starts, ripple and supply tolerances.
 
+Keep the 82 Ω R541. Increasing it to 91 Ω would save 5.7 mW of maximum winding dissipation and consume 105 mV of the hot pickup margin. A shorted K3 can put **343 mW into R541 without guaranteed shutdown**. Check [resistor heating, relay temperatures and hot pickup coverage](HEAT.md) separately.
+
 The [384 ngspice cases](trip.csv) and [20 shorter-step repeats](fine.csv) use the [C45 monitor](../c45/README.md#where-protection-works) with the new loads. The remote fault tests include both voltage dividers and both bleeds. The low source already leaves the insert below its normal operating target, so these are overload tests only. Counts enumerate corners. KILL marks the electrical shutdown request.
 
 | Remote fault for 150 ms | Latches | Time from fault to KILL when latched |
@@ -81,6 +83,7 @@ All 64 normal inrush and load-step tests avoided shutdown. All 64 sustained 15 �
 
 ```sh
 python3 c46/bench.py --unit /path/to/one-serial
+python3 c46/bench.py --thermal /path/to/one-serial
 python3 c46/bench.py --pads /path/to/pads.csv
 python3 c46/bench.py --records /path/to/pads.csv /path/to/pickup.csv /path/to/ranges.csv
 python3 c45/screen.py --measurements /path/to/screen.csv
@@ -95,6 +98,6 @@ The review archive includes the complete trial kit under `c46/mechanical`. Use t
 ```sh
 python3 c46_design.py
 python3 c46_dc.py --mesh
-python3 verify_c46.py --spice --review /tmp/afx-c46 --archive /tmp/AFX-1000C-C46-M1-C45B-SCAN-REVIEW.zip
+python3 verify_c46.py --spice --review /tmp/afx-c46 --archive /tmp/AFX-1000C-C46-M1-C45B-THERMAL-REVIEW.zip
 cmp c46/checks.json /tmp/afx-c46/checks.json
 ```

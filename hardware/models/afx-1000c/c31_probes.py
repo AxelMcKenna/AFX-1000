@@ -5,7 +5,8 @@ import json
 from c31_build import ROOT
 
 
-def draw(root=ROOT, revision="C31", gain=False, feedback=False, monitor=False):
+def draw(root=ROOT, revision="C31", gain=False, feedback=False, monitor=False, thermal=False):
+    assert sum((gain, feedback, monitor, thermal)) <= 1
     audio = json.JSONDecoder().raw_decode((root / "assembly.html").read_text().split("const boards=")[1])[0][
         1 if monitor else 0
     ]
@@ -37,6 +38,28 @@ def draw(root=ROOT, revision="C31", gain=False, feedback=False, monitor=False):
             ("R39   /   Current shunt", 46, 41.2, 64, "R39.1 R39.2"),
             ("U17   /   Open drain", 30.95, 53.45, 60, "U17.1 U17.2 U17.3 U17.4 U17.5"),
             ("R40, C38   /   Filter", 26.5, 52.6, 52, "R40.1 R40.2 C38.1 C38.2"),
+        ]
+    if thermal:
+        groups = [
+            ("K1   /   Bypass winding", 83.81, 34, 32, "K1.1 K1.16"),
+            ("K3   /   Gain winding", 55, 40, 36, "K3.1 K3.8"),
+            ("R541   /   Current through K3", 46.5, 45, 46, "R541.1 R541.2 Q2.3 Q2.2"),
+            ("U39   /   Local supply", 14, 14.9, 61, "U39.5 U39.2 U39.1"),
+        ]
+        assert [
+            pads[p][-1] for p in "K1.1 K1.16 K3.1 K3.8 R541.1 R541.2 Q2.3 Q2.2 U39.5 U39.2 U39.1".split()
+        ] == [
+            "+5V",
+            "COIL_LOW",
+            "+5V",
+            "K3_RETURN",
+            "K3_RETURN",
+            "GAIN_LOW",
+            "GAIN_LOW",
+            "GND",
+            "+5V",
+            "GND",
+            "FUSED5",
         ]
     ink = "#182b40"
     s = [
@@ -94,20 +117,26 @@ def draw(root=ROOT, revision="C31", gain=False, feedback=False, monitor=False):
     text(
         40,
         882,
-        "D28 is a readback of U24.9. Verify both K1 poles separately. Measure Q1.1 relative to Q1.2, including switching transients.",
+        "Differential readings     K1   01 − 02      /      K3   03 − 04      /      R541   05 − 06      /      U39 output   09 − 10"
+        if thermal
+        else "D28 is a readback of U24.9. Verify both K1 poles separately. Measure Q1.1 relative to Q1.2, including switching transients.",
         18,
         w=700,
     )
     text(
         40,
         922,
-        "U26 pin 5 senses the 5 V divider. J_BP2 pin 3 carries permission to P.J6 pin 3. See assembly.html for other pads.",
+        "K3 current in mA = R541 drop in mV ÷ measured Ω. Use K3 pin 8 for winding voltage. Q2 pin 3 includes the resistor."
+        if thermal
+        else "U26 pin 5 senses the 5 V divider. J_BP2 pin 3 carries permission to P.J6 pin 3. See assembly.html for other pads.",
         18,
     )
     text(
         40,
         964,
-        "Disconnect W.J1, USB and audio sources. Verify discharge before attaching insulated leads. Review TEST.md before use.",
+        "See HEAT.md. Remove all power and verify discharge before fitting insulated probes. Never measure resistance live."
+        if thermal
+        else "Disconnect W.J1, USB and audio sources. Verify discharge before attaching insulated leads. Review TEST.md before use.",
         18,
         "#a74514",
         700,
@@ -150,6 +179,8 @@ def draw(root=ROOT, revision="C31", gain=False, feedback=False, monitor=False):
                 "Compare U17.4 and U17.3 at the comparator. BAD_N is shared with U9. Record both voltages, CUT and J3.1 together.",
             )
         )
+    if thermal:
+        svg = svg.replace("RELAY PROBES", "WINDING TEMPERATURE").replace("relay probes", "thermal probes")
     return svg.replace("C31", revision)
 
 

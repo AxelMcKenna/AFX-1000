@@ -87,10 +87,13 @@ def boards(out, save, spice):
     out.mkdir(parents=True)
     supply = power(out, save)
     audio = verify_c44.audit(out, save, spice, model=design, price=shopping, entry=("R60.1", "R542.1"))
-    card = c31_probes.draw(ROOT, REV, monitor=True)
-    if save:
-        (ROOT / "monitor.svg").write_text(card)
-    assert card == (ROOT / "monitor.svg").read_text()
+    for name, card in (
+        ("monitor.svg", c31_probes.draw(ROOT, REV, monitor=True)),
+        ("thermal.svg", c31_probes.draw(ROOT, design.PCB_REVISION, thermal=True)),
+    ):
+        if save:
+            (ROOT / name).write_text(card)
+        assert card == (ROOT / name).read_text()
     owner = [r for r in rows(ROOT / "non-smt.csv") if r["board"] == "W"]
     assert len(owner) == 7 and {r["ref"] for r in owner} == {"A1", "C7", "C8", "J24", "J3", "J4", "SW1"}
     return dict(power=supply, panel=verify_c40.panel(out), audio=audio)
@@ -99,6 +102,7 @@ def boards(out, save, spice):
 def verify(out, save, spice):
     import c46_dc
     import c46_fault
+    import c46_heat
     import c46_loss
 
     for script in (BASE / "c45/screen.py", ROOT / "bench.py", ROOT / "scan.py"):
@@ -108,6 +112,7 @@ def verify(out, save, spice):
     report.update(
         status="HOLD for supply loss, dry contact timing, thermal, mixer levels, fit and audio evidence.",
         distribution=c46_dc.check(save),
+        relay_heat=c46_heat.check(save),
         loss=c46_loss.check(save, spice),
         faults=c46_fault.verify(spice, save),
     )

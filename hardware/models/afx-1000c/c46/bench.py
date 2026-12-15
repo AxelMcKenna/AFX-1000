@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent))
 from c44 import bench  # noqa: E402
 from c45 import screen  # noqa: E402
-from c46 import operating  # noqa: E402
+from c46 import operating, thermal  # noqa: E402
 
 
 def verify(pads, coils, ranges):
@@ -28,7 +28,7 @@ def verify(pads, coils, ranges):
     return powered
 
 
-def unit(directory):
+def unit(directory, with_thermal=False):
     files = {
         name: (directory / (name + ".csv")).read_text(encoding="utf-8-sig")
         for name in ("screen", "pads", "pickup", "ranges", "operating")
@@ -45,6 +45,16 @@ def unit(directory):
     serials.update([static["serial"], result["serial"], loads["serial"]])
     if len(serials) != 1:
         raise ValueError("Require one serial across all five records")
+    if with_thermal:
+        temps = {
+            row["relay"]: float(row["winding_C"])
+            for row in csv.DictReader(io.StringIO(files["pickup"]))
+            if row["condition"] == "hot"
+        }
+        with (directory / "thermal.csv").open(encoding="utf-8-sig", newline="") as f:
+            readings, flags = thermal.review(f, loads["serial"], loads["windings"], temps)
+        result["thermal"] = readings
+        result["flags"] += flags
     result["current"] = loads["states"]
     result["flags"] = static["flags"] + result["flags"] + loads["flags"]
     return result
@@ -54,6 +64,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     action = p.add_mutually_exclusive_group(required=True)
     action.add_argument("--test", action="store_true")
+    action.add_argument("--thermal", type=Path, metavar="RECORD_DIRECTORY")
     action.add_argument("--unit", type=Path, metavar="RECORD_DIRECTORY")
     action.add_argument("--pads", type=Path)
     action.add_argument("--records", nargs=3, type=Path, metavar=("PADS", "PICKUP", "RANGES"))
@@ -63,11 +74,12 @@ if __name__ == "__main__":
     if a.test:
         bench.tests(root=ROOT)
         operating.tests()
-        print("Synthetic C46 static, contact and gain checks passed")
+        thermal.tests()
+        print("Synthetic C46 static, thermal, contact and gain checks passed")
     else:
         try:
-            if a.unit:
-                result = unit(a.unit)
+            if a.unit or a.thermal:
+                result = unit(a.unit or a.thermal, with_thermal=bool(a.thermal))
             elif a.pads:
                 with a.pads.open(encoding="utf-8-sig", newline="") as f:
                     result = bench.pads(f)

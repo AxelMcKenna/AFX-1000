@@ -23,6 +23,7 @@ Run sha256sum -c SHA256SUMS before editing any sheet.
 Run python3 c46/bench.py --test and python3 c45/screen.py --test.
 For the five-sheet record see c46/CURRENT.md. Run python3 c46/bench.py --unit DIRECTORY.
 Use c44/pads.csv, c44/pickup.csv, c38/ranges.csv, c45/screen.csv and c46/operating.csv.
+For hot pickup coverage add c46/thermal.csv and run python3 c46/bench.py --thermal DIRECTORY. See c46/HEAT.md.
 See c46/SCAN.md for display stress patterns and audio analysis with NumPy and SciPy.
 Full regeneration needs the repository.
 """
@@ -77,8 +78,10 @@ def assemble(out, archive, pack):
     assert b"C45B S2 POWER" in files["c46/audio/insert.kicad_sch"]
     assert b"C46-M1 + C45B" in files["c46/assembly.html"]
     drawings(files, out, "c46", "c46", cards_from="c44")
-    subprocess.run(["inkscape", BASE / "c46/loss.svg", "-o", out / "loss.pdf"], cwd=out, check=True)
-    files["review/loss.pdf"] = (out / "loss.pdf").read_bytes()
+    for sheet in ("loss", "thermal"):
+        pdf = out / (sheet + ".pdf")
+        subprocess.run(["inkscape", BASE / "c46" / (sheet + ".svg"), "-o", pdf], cwd=out, check=True)
+        files["review/" + pdf.name] = pdf.read_bytes()
     # Keep a single copy of each model and map. Compare the paired sources
     # against the regenerated fit-only pack before including its STL files.
     with ZipFile(pack) as kit:
@@ -101,6 +104,7 @@ def assemble(out, archive, pack):
         "c46/README.md",
         "c46/CURRENT.md",
         "c46/SCAN.md",
+        "c46/HEAT.md",
         "c46/mechanical/README.md",
         "c46/mechanical/display.md",
     ):

@@ -27,6 +27,7 @@ def review(stream, pickup):
         raise ValueError("Use operating.csv columns in order")
     flags = []
     results = {}
+    windings = {}
     serials = set()
     for i, row in enumerate(reader, 2):
         if None in row or not all(v and v.strip() for v in row.values()):
@@ -73,6 +74,10 @@ def review(stream, pickup):
                 flag("K3 current inconsistent with its voltage")
         elif vb[1] >= 300:
             flag("unexpected R541 drop with K3 off")
+        if k1:
+            windings[tag, "K1"] = r1
+        if k3 and b[0] > 0:
+            windings[tag, "K3"] = (v3[0] / b[1], v3[1] / b[0])
         # Upper bound subtracts the smallest credible winding currents.
         lower, upper = total[0] - a[1] - b[1], total[1] - a[0] - b[0]
         if lower < 0 or upper > 25.5:
@@ -86,7 +91,7 @@ def review(stream, pickup):
         )
     if len(serials) != 1 or len(results) != len(CORNERS):
         raise ValueError("Require all eight operating records for one serial")
-    return dict(serial=serials.pop(), flags=flags, states=results)
+    return dict(serial=serials.pop(), flags=flags, states=results, windings=windings)
 
 
 def tests():
