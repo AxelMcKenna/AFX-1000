@@ -1,8 +1,12 @@
-# AFX-1000C · C46 power-loss detection
+# AFX-1000C · C46-M1 engineering review
 
 **Engineering review only. Hold orders, fabrication, flashing and powered use.** C46 detects a disconnected supply upstream of the isolation diode. It also discharges both sides of that diode. The calculated threshold crossing is within 1.30 ms for the stated isolated-entry model. Relay movement takes additional time. A physical test must confirm when both audio channels return to dry bypass.
 
 [Assembly map](assembly.html) · [Insert schematic](audio/insert.kicad_sch) · [Routed PCB](audio/insert.kicad_pcb) · [One-unit purchases](orders.csv) · [Check results](checks.json)
+
+**Use the insert marked C46-M1.** The earlier C46 export lost the four M3 mounting holes when the layout generator removed footprints absent from the electrical parts list. Discard that review set. The corrected layout restores four Ø3.2 mm unplated holes on a 92 mm square, 4 mm from the board edges. The circuit and firmware are unchanged. K1 and all seven through-hole capacitors are required.
+
+[Try the enclosure before buying PCBs](mechanical/README.md) · [Orientation drawing](mechanical/trial.svg) · [Wiring card](mechanical/wiring.html) · [Loose harness record](mechanical/harness.html)
 
 ![C46 monitor connections and example loss timing](loss.svg)
 
@@ -10,7 +14,7 @@
 
 C44 removed the input amplifier. Its 2.5 V reference then drove only U32. The reference capacitor could hold a charge for seconds, and that extra monitor was slow to recognise an unplugged supply. C46 removes C502 and C503 and puts U32 to work sensing the incoming FUSED5 node. U26 still senses the local +5 V rail after U39. Either supervisor can clear relay permission. The heartbeat, manual bypass, 3.3 V checks, line supply monitors, watchdog, U33 timer and C44 firmware remain in place.
 
-Use the **C46 insert, C45 POWER S2, C21 panel and PROFILE=c44** together. The review archive changes the C45 schematic's pairing captions and checks the new export against the unchanged power PCB. In the repository the standalone [C45 files](../c45/README.md) retain their earlier C44 captions. The [wiring](../c33/wires.csv), case and swing release stay the same. Check actual clearances using the [fit study](../c42/mechanical/README.md).
+Use the **C46-M1 insert, C45 POWER S2, C21 panel and PROFILE=c44** together. The review archive changes the C45 schematic's pairing captions and checks the new export against the unchanged power PCB. In the repository the standalone [C45 files](../c45/README.md) retain their earlier C44 captions. The [wiring](../c33/wires.csv), case and swing release stay the same. Check actual clearances using the [unpowered assembly guide](mechanical/README.md).
 
 | Insert part | Value | Connection | Same ordered lot |
 | --- | ---: | --- | --- |
@@ -73,10 +77,12 @@ python3 c45/screen.py --measurements /path/to/screen.csv
 
 ## Reproduce
 
-Use the [C40 tools](../c40/README.md#reproduce-the-review), NumPy, ngspice, Inkscape and sha256sum. From the model directory with the repository root on PYTHONPATH and fresh output paths, run the following commands.
+The verifier reads the exported unplated drill files and compares all 26 PCB seats to the case. The [separate chassis check](mechanical/README.md#rebuild) also tests the eight case screws, outlines, trial parts and lid lift.
+
+The review archive includes the complete trial kit under `c46/mechanical`. Use the [chassis tools](mechanical/README.md#rebuild) and the [C40 tools](../c40/README.md#reproduce-the-review), NumPy, ngspice, Inkscape and sha256sum. From the model directory with the repository root on PYTHONPATH and fresh output paths, run the following commands.
 
 ```sh
 python3 c46_design.py
-python3 verify_c46.py --spice --review /tmp/afx-c46 --archive /tmp/AFX-1000C-C46-REVIEW.zip
+python3 verify_c46.py --spice --review /tmp/afx-c46 --archive /tmp/AFX-1000C-C46-M1-REVIEW.zip
 cmp c46/checks.json /tmp/afx-c46/checks.json
 ```

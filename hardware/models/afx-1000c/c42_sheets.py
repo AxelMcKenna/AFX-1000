@@ -7,7 +7,7 @@ ORANGE = "#b34f19"
 FAINT = "#a3b4bf"
 
 
-def sheet(right, mounts, wires, panel):
+def sheet(right, mounts, wires, panel, revisions=("C42", "C40")):
     origin = 144 if right else 0
     page = "02    /    RIGHT" if right else "01    /    LEFT"
     svg = [
@@ -37,7 +37,14 @@ def sheet(right, mounts, wires, panel):
         line(x - r, y, x + r, y, c, 0.17)
         line(x, y - r, x, y + r, c, 0.17)
 
-    label(10, 14, "AFX–1000C     /     C42     +     C40 S2     +     C21", 3, GREEN, True)
+    label(
+        10,
+        14,
+        f"AFX–1000C     /     {revisions[0]}     +     {revisions[1]} S2     +     C21",
+        3,
+        GREEN,
+        True,
+    )
     label(200, 14, page, 3, INK, True, "end")
     label(10, 25, "Chassis registration", 7, INK, True)
     label(200, 24, "HOLD    /    UNPOWERED", 3, ORANGE, True, "end")

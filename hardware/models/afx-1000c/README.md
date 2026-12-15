@@ -1,4 +1,14 @@
-# AFX-1000C · C24 engineering review
+# AFX-1000C
+
+A standalone stereo DJ effector with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever.
+
+**[C46-M1 engineering review](c46/README.md) · Hold orders, fabrication, flashing and powered use.** The earlier C46 insert was missing all four mounting holes. Use only the M1 layout with C45 POWER S2, the C21 controller and firmware profile `c44`. Physical clearance, bypass timing, thermal behaviour, mixer levels and audio performance still need measurements.
+
+[Start with the unpowered fit trial](c46/mechanical/README.md) · [Printable plate guide](c46/mechanical/trial.svg) · [Assembly map](c46/assembly.html) · [21-wire schedule](c46/mechanical/reach.csv) · [One-unit order list](c46/orders.csv) · [Verification results](c46/checks.json)
+
+**NZ$873.85 estimated for one DIY unit** includes minimum quantities, filament, GST and delivery allowances. This assumes free printer access. Labour, tools, professional assembly, inspection and rework are extra. NZ$650 remains a flexible target.
+
+## Historical C24 engineering review
 
 **[C24 power and build guide](c24/README.md)** · [Wiring card](c24/wiring.html) · [Offline assembly map](c24/assembly.html) · [Order list](c24/orders.csv) · [Assembly quote request](c24/service.md) · [Release record](c24/TEST.md)
 

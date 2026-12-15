@@ -31,10 +31,18 @@ def pt(xy):
 
 for d in list(b.GetDrawings()):
     if isinstance(d, k.PCB_TEXT):
-        d.SetText(d.GetText().replace("C44    DUAL", "C46    DUAL"))
+        d.SetText(d.GetText().replace("C44    DUAL", "C46-M1    DUAL"))
 for f in list(b.GetFootprints()):
     if f.GetReference() not in parts or f.GetReference() == "R60":
         b.Delete(f)
+
+
+# Restore the four board-only mounts, which are absent from the electrical BOM.
+mechanical = k.LoadBoard("c42/audio/insert.kicad_pcb")
+mounts = [fp for fp in mechanical.GetFootprints() if fp.GetReference().startswith("H")]
+assert sorted(fp.GetReference() for fp in mounts) == ["H1", "H2", "H3", "H4"]
+for fp in mounts:
+    b.Add(k.FOOTPRINT(fp))
 
 
 def resistor(ref, x, y, a):

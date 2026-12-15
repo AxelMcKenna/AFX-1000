@@ -1,5 +1,7 @@
 # AFX-1000C · C45 power with C44 stereo input
 
+**Mechanical warning.** The insert paired with this revision lacks the four chassis mounting holes. Keep these files for comparison only. The [C46-M1 review](../c46/README.md) restores the holes and checks the drill exports.
+
 **Engineering review only. Hold orders, fabrication, flashing and powered use.** The C45 monitor shuts down all 32 simulated 33 Ω faults within 117 ms. The C40 monitor missed all 32 in the same 150 ms test. Smaller currents can still heat a damaged component indefinitely. The isolated insert also retains charge after shutdown.
 
 [Assembly map](assembly.html) · [Power schematic](power/power.kicad_sch) · [Routed board](power/power.kicad_pcb) · [One-unit estimate](orders.csv) · [Verification report](checks.json)

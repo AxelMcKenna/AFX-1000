@@ -27,7 +27,7 @@ def shopping(out, save):
 
 
 def reconcile(out, save, model, changes, prior, order_set, psu, placements, tags_expected, estimate):
-    revision = model.ROOT.name.upper()
+    revision = getattr(model, "PCB_REVISION", model.ROOT.name.upper())
     old = BASE / prior
     purchases = BASE / order_set
     pose = index(out / "insert-orientation.csv", "ref")
@@ -57,9 +57,12 @@ def reconcile(out, save, model, changes, prior, order_set, psu, placements, tags
             if row["ref"] in model.DROP:
                 continue
             row.update(revision=revision, note=parts[row["ref"]]["Note"])
+            if revision == "C46-M1" and row["operation"] == "Optional insert through-hole":
+                row["operation"] = "Required through-hole"
         manual.append(row)
     assert {r["ref"] for r in manual if r["board"] == "A"} == parts.keys() - paste.keys()
     orders = []
+    mechanical = dict(getattr(model, "MECHANICAL_LOTS", {}))
     for row in rows(purchases / "orders.csv"):
         tags = row["placements"].split()
         remaining = [
@@ -77,7 +80,10 @@ def reconcile(out, save, model, changes, prior, order_set, psu, placements, tags
         if revision == "C44" and row["order"] == "IM21GR":
             assert remaining == ["A.K3"] and row["unit"] == "11.18950"
             row.update(paid_qty="1", nzd_incl_gst="11.19")
+        if row["order"] in mechanical:
+            row["order"] = mechanical.pop(row["order"])
         orders.append(row)
+    assert not mechanical
     mapping = {t: r for r in orders for t in r["placements"].split()}
     assert len(mapping) == sum(len(r["placements"].split()) for r in orders) == tags_expected
     assert {t[2:] for t in mapping if t.startswith("A.")} == parts.keys()

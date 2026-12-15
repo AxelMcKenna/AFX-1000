@@ -94,9 +94,9 @@ def inventory(folder, counts):
     )
 
 
-def hardware(folder):
+def hardware(folder, model=MODEL):
     result = subprocess.run(
-        [os.getenv("PCB_PYTHON", "/usr/bin/python3"), BASE / "c42_mounts.py"],
+        [os.getenv("PCB_PYTHON", "/usr/bin/python3"), BASE / "c42_mounts.py", model.name],
         check=True,
         stdout=subprocess.PIPE,
     )
@@ -158,8 +158,8 @@ def hardware(folder):
     return rows
 
 
-def lengths():
-    data = (MODEL / "assembly.html").read_text().split("const boards=")[1]
+def lengths(model=MODEL):
+    data = (model / "assembly.html").read_text().split("const boards=")[1]
     maps = dict(zip("AWP", json.JSONDecoder().raw_decode(data)[0], strict=True))
 
     aliases = {
@@ -210,13 +210,14 @@ def lengths():
     return rows
 
 
-def audit(folder):
+def audit(folder, model=MODEL):
     counts, rear = generate(folder)
-    run = c36_switch.check(folder, s2=True, model=MODEL, kit=folder)
+    run = c36_switch.check(folder, s2=True, model=model, kit=folder)
     assert run == json.loads((c36_switch.KIT / "fit.json").read_text())
     parts, totals = inventory(folder, counts)
-    mounts = hardware(folder)
-    wires = lengths()
+    mounts = hardware(folder, model)
+    wires = lengths(model)
+    revisions = {"c42": ("C42", "C40"), "c46": ("C46-M1", "C45")}[model.name]
     report = dict(
         status="Unpowered fit only. Physical clearance and assembly unverified.",
         printing=totals,
@@ -229,8 +230,8 @@ def audit(folder):
         run=run,
     )
     return {
-        "left.svg": sheet(False, mounts, wires, locations("panel")),
-        "right.svg": sheet(True, mounts, wires, locations("panel")),
+        "left.svg": sheet(False, mounts, wires, locations("panel"), revisions),
+        "right.svg": sheet(True, mounts, wires, locations("panel"), revisions),
         "fit.json": json.dumps(report, indent=2) + "\n",
         "print.csv": table(parts),
         "mounts.csv": table(mounts),
@@ -238,28 +239,33 @@ def audit(folder):
     }
 
 
-def pack(folder, archive):
+def pack(folder, archive, *, doc=DOC, revision="C42", extras=None):
     files = {"stl/" + p.name: p.read_bytes() for p in sorted(folder.glob("*.stl"))}
-    assert len(files) == 22
+    assert len(files) == {"C42": 22, "C46-M1": 26}[revision]
     for name in ("left.svg", "right.svg", "fit.json", "print.csv", "mounts.csv", "reach.csv", "README.md"):
-        files[name] = (DOC / name).read_bytes()
+        files[name] = (doc / name).read_bytes()
     for rev, stem in [("c20", "rca"), ("c36", "run")]:
         files[stem + ".svg"] = (BASE / rev / "mechanical/guide.svg").read_bytes()
+    for name, target in (extras or {}).items():
+        files[name] = target.read_bytes()
     # Keep the full guide readable offline. Resolve links to material outside this pack.
     from c40_package import GITHUB
 
     guide = files["README.md"].decode()
     for target in re.findall(r"\]\((?!http|#)([^)]+)\)", guide):
-        path = (DOC / target.split("#")[0]).resolve()
+        path = (doc / target.split("#")[0]).resolve()
         assert path.is_file()
-        if target not in files:
-            url = GITHUB + os.path.normpath("c42/mechanical/" + target)
+        alias = next((key for key, val in (extras or {}).items() if val.resolve() == path), None)
+        if alias:
+            guide = guide.replace("](" + target + ")", "](" + alias + ")")
+        elif target not in files:
+            url = GITHUB + os.path.normpath(doc.relative_to(BASE).as_posix() + "/" + target)
             guide = guide.replace("](" + target + ")", "](" + url + ")")
     files["README.md"] = guide.encode()
     with tempfile.TemporaryDirectory() as work:
         for stem in ("left", "right"):
             subprocess.run(
-                ["inkscape", DOC / (stem + ".svg"), "--export-text-to-path", "-o", stem + ".pdf"],
+                ["inkscape", doc / (stem + ".svg"), "--export-text-to-path", "-o", stem + ".pdf"],
                 cwd=work,
                 check=True,
                 capture_output=True,
@@ -272,7 +278,7 @@ registration.pdf has two A4 pages. Print at 100% and check both rulers.
 rca.svg and run.svg show the separate rear-panel trials.
 Keep the STL files at their original scale in mm. Preview supports and orientation.
 Run sha256sum -c SHA256SUMS in the extracted folder.
-"""
+""".replace(b"C42", revision.encode())
     files["SHA256SUMS"] = "".join(
         f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in sorted(files.items())
     ).encode()

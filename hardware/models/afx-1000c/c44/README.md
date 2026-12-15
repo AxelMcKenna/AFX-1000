@@ -1,5 +1,7 @@
 # AFX-1000C · C44 fixed stereo input
 
+**Mechanical warning.** The insert paired with this revision lacks the four chassis mounting holes. Keep these files for comparison only. The [C46-M1 review](../c46/README.md) restores the holes and checks the drill exports.
+
 **Engineering review only. Hold orders, fabrication, flashing and powered use.** The same input divider serves MAIN and SEND, so selecting the wrong range cannot increase the voltage at the converter. Excessive source peaks, ground faults and unpowered operation can still damage the module. SEND also gives up about 6.6 dB of converter signal-to-noise ratio in the example below.
 
 [Assembly map](assembly.html) · [Schematic](audio/insert.kicad_sch) · [Routed PCB](audio/insert.kicad_pcb) · [Checks](checks.json) · [One-unit estimate](orders.csv)

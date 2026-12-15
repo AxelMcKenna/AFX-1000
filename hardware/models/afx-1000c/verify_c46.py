@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 import c46_design as design
+import c46_drills
 import verify_c40
 import verify_c44
 import verify_c45
@@ -32,7 +33,9 @@ def boards(out, save, spice):
         sch = board / "power.kicad_sch"
         data = sch.read_text()
         assert data.count("C44 INSERT ONLY") == 1 and data.count("C44 ONLY") == 1
-        sch.write_text(data.replace("C44 INSERT ONLY", "C46 INSERT ONLY").replace("C44 ONLY", "C46 ONLY"))
+        sch.write_text(
+            data.replace("C44 INSERT ONLY", "C46-M1 INSERT ONLY").replace("C44 ONLY", "C46-M1 ONLY")
+        )
         run(
             "kicad-cli",
             "pcb",
@@ -55,6 +58,7 @@ def verify(out, save, spice):
     for script in (BASE / "c45/screen.py", ROOT / "bench.py"):
         subprocess.run(["python3", "-I", script, "--test"], check=True)
     report = boards(out, save, spice)
+    report["M3_NPTH_3p2mm"] = c46_drills.check(out)
     report.update(
         status="HOLD for supply loss, dry contact timing, thermal, mixer levels, fit and audio evidence.",
         loss=c46_loss.check(save, spice),

@@ -19,7 +19,7 @@ def check(out, save):
     relay_land_patterns(b, te=True, fixed=True)
     verify_returns(b, report)
     report["near_parallel_mm"] = parallels(b)
-    assert any(isinstance(t, k.PCB_TEXT) and "C46    DUAL" in t.GetText() for t in b.GetDrawings())
+    assert any(isinstance(t, k.PCB_TEXT) and "C46-M1    DUAL" in t.GetText() for t in b.GetDrawings())
     prefix, body = (BASE / "c45/assembly.html").read_text().split("const boards=")
     boards, n = json.JSONDecoder().raw_decode(body)
     fresh = board("c46/audio/insert", 100, 100)
@@ -41,6 +41,8 @@ def check(out, save):
     boards[0] = fresh
     page = (
         prefix.replace("C44", "C46")
+        .replace("C46 + C45", "C46-M1 + C45")
+        .replace("C46 audio insert", "C46-M1 audio insert")
         + "const boards="
         + json.dumps(boards, separators=(",", ":")).replace("<", "\\u003c")
         + body[n:]

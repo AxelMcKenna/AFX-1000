@@ -1,5 +1,7 @@
 # AFX-1000C · C43 passive input study
 
+**Mechanical warning.** The insert paired with this revision lacks the four chassis mounting holes. Keep these files for comparison only. The [C46-M1 review](../c46/README.md) restores the holes and checks the drill exports.
+
 **Do not order, fabricate, flash or power this revision.** A high-level source in the wrong range can exceed the [Seed3 v2.1.0](https://daisy.nyc3.cdn.digitaloceanspaces.com/products/seed3/Daisy_Seed3_datasheet.pdf) audio pin limit of ±1.8 V in Table 1. The amplifier shutdown path from [C42](../c42/README.md) is gone. A range error or an open resistor is now the larger concern. Keep both designs for comparison.
 
 [Combined map](assembly.html) · [Schematic](audio/insert.kicad_sch) · [PCB](audio/insert.kicad_pcb) · [Checks](checks.json) · [Relay drawing](relays.svg) · [One-unit estimate](orders.csv)

@@ -1,6 +1,19 @@
 # AFX-1000C
 
-**[C46 stereo insert with C45 power](hardware/models/afx-1000c/c46/README.md)** now senses power loss on both sides of the isolation diode. The new entry monitor reached its threshold within 1.30 ms in the isolated supply model. **Hold fabrication and powered use** pending real contact timing, thermal, mixer and audio checks. One DIY unit is estimated at **NZ$873.85 including GST and delivery allowances**. [Assembly map](hardware/models/afx-1000c/c46/assembly.html) · [Timing diagram](hardware/models/afx-1000c/c46/loss.svg) · [Checks](hardware/models/afx-1000c/c46/checks.json)
+A standalone stereo DJ effector with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever.
+
+**[C46-M1 engineering review](hardware/models/afx-1000c/c46/README.md) · Hold orders, fabrication, flashing and powered use.** The earlier C46 insert was missing all four mounting holes. Use only the M1 layout with C45 POWER S2, the C21 controller and firmware profile `c44`. Physical clearance, bypass timing, thermal behaviour, mixer levels and audio performance still need measurements.
+
+[Start with the unpowered fit trial](hardware/models/afx-1000c/c46/mechanical/README.md) · [Printable plate guide](hardware/models/afx-1000c/c46/mechanical/trial.svg) · [Assembly map](hardware/models/afx-1000c/c46/assembly.html) · [21-wire schedule](hardware/models/afx-1000c/c46/mechanical/reach.csv) · [One-unit order list](hardware/models/afx-1000c/c46/orders.csv) · [Verification results](hardware/models/afx-1000c/c46/checks.json)
+
+**NZ$873.85 estimated for one DIY unit** includes minimum quantities, filament, GST and delivery allowances. This assumes free printer access. Labour, tools, professional assembly, inspection and rework are extra. NZ$650 remains a flexible target.
+
+[![Assembled C10 with three isolator knobs, a recessed beat strip, ten scene selectors and the orange swing release](hardware/models/afx-1000c/c10/renders/complete.jpg)](hardware/models/afx-1000c/c10/renders/complete.jpg)
+
+*The C10 render illustrates the shape and controls. Use the C46-M1 files above for the current wiring and boards.*
+
+<details>
+<summary>Earlier hardware revisions and cost studies</summary>
 
 **[C45 power with C44 audio](hardware/models/afx-1000c/c45/README.md)** lowers the current trip point using two resistor values already in the order. All 32 simulated 33 Ω faults shut down within 117 ms. The one-unit estimate remains **NZ$877.25 including GST and delivery allowances**. **Hold fabrication and powered use.** Lower-current heating, retained charge, bypass timing, mixer limits and audio still need bench evidence. [Assembly map](hardware/models/afx-1000c/c45/assembly.html) · [Verification report](hardware/models/afx-1000c/c45/checks.json)
 
@@ -32,8 +45,7 @@ One DIY unit is estimated at **NZ$861.08 including GST and delivery allowances**
 
 **[C20 rear jack assembly](hardware/models/afx-1000c/c20/README.md)** · [Fit sample](hardware/models/afx-1000c/c20/mechanical/rcaFit.stl) · [Printed key](hardware/models/afx-1000c/c20/mechanical/jackKey.stl) · [Cutaway guide](hardware/models/afx-1000c/c20/mechanical/guide.svg) · [Fit checks](hardware/models/afx-1000c/c20/TEST.md)
 
-<details>
-<summary>Earlier engineering revisions and review notes</summary>
+### Earlier studies
 
 [C32 stereo insert](hardware/models/afx-1000c/c32/README.md) was paired with C33 power. Keep that order and release record together.
 
@@ -73,11 +85,11 @@ One DIY unit is estimated at **NZ$861.08 including GST and delivery allowances**
 
 </details>
 
+## C10 design gallery
+
 [C10 design and cost](hardware/models/afx-1000c/c10/README.md) · [C10 assembly guide](hardware/models/afx-1000c/c10/ASSEMBLY.md) · [Exploded view](#exploded-assembly) · [Mac app and plugins](#run-it) · **[Original AFX-1000 design](AFX-1000.md)**
 
 **C10** is a standalone stereo DJ effects processor with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever. The controls and processor lift out together on one board. Four keyed plugs connect the lid to the base.
-
-[![Assembled C10 with three isolator knobs, a recessed beat strip, ten scene selectors and the orange swing release](hardware/models/afx-1000c/c10/renders/complete.jpg)](hardware/models/afx-1000c/c10/renders/complete.jpg)
 
 **Earlier C10 prototype · 334 × 157 mm · 48 kHz.** The estimated DIY cost for one unit is **NZ$637.62** including GST, delivery and filament, assuming free printer access. Pricing, physical fit and audio performance still need confirmation. Hold fabrication and power-up pending review.
 
@@ -122,7 +134,7 @@ With the lid turned over and the rear edge at the top, the two-pin bypass header
 | J5 | 5 | Stereo audio in and out, with ground |
 | J6 | 6 | Relay control and supply |
 
-[Connector locations](hardware/models/afx-1000c/c10/underside.svg) · [All 17 conductors](hardware/models/afx-1000c/c10/loom.csv) · [Assembly sequence](hardware/models/afx-1000c/c10/ASSEMBLY.md)
+[Connector locations](hardware/models/afx-1000c/c10/underside.svg) · [Earlier C10 harness, 17 conductors](hardware/models/afx-1000c/c10/loom.csv) · [Assembly sequence](hardware/models/afx-1000c/c10/ASSEMBLY.md)
 
 ## Inside the base
 
