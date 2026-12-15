@@ -76,7 +76,9 @@ def solve(
     # Optional regulated insert branch. Input current differs from the load.
     branch_input, regulated_mV = regulated if regulated is not None else (insert, None)
     logic = 0.002 if regulated is not None else 0
-    total = seed + led + branch_input + boost + logic
+    # C24 adds 50 uA each for the comparator and its reference ladder.
+    comparator = "U5.5" in network("W", "STAR5")[0]
+    total = seed + led + branch_input + boost + logic + (0.0001 if comparator else 0)
     link = {name: resistance(row, contact) for name, row in HARNESS[variant].items()}
     # Reduce each board's grounded impedance matrix to a floating terminal
     # admittance, then stamp the six cable returns and the module ground tie.
@@ -127,6 +129,8 @@ def solve(
     if regulated is not None:
         inj["W.U4.3"] = branch_input - insert
         inj["W.U3.7"] = logic
+    if comparator:
+        inj["W.U5.2"] = inj["W.R20.2"] = 0.00005
     rhs = np.array([inj.get(n, 0) for n in names])
     v = np.r_[0.0, np.linalg.solve(g[1:, 1:], rhs[1:])]
     assert np.max(abs(g @ v - rhs)) < 1e-8
@@ -152,6 +156,8 @@ def solve(
         loads["J3.1"] = insert
     else:
         loads.update({"U4.5": branch_input, "U3.14": logic})
+    if comparator:
+        loads.update({"U5.5": 0.00005, "R19.1": 0.00005, "C11.1": 0.0})
     star = feed("W", "STAR5", loads)
     seed_pad = feed("P", "VIN5", {"A1.39": seed})["A1.39"]
     lamp = feed("P", "+5V", {"U1.16": led, "U1.40": 0})
@@ -178,6 +184,12 @@ def solve(
             regulator=bus - star["U4.5"] - ground["W.U4.3"],
             jack=wire_source - ground["W.J3.2"],
         )
+        if comparator:
+            local.update(
+                comparator=bus - star["U5.5"] - ground["W.U5.2"],
+                divider=bus - star["R19.1"] - ground["W.R20.2"],
+                timer=bus - star["C11.1"] - ground["W.U2.2"],
+            )
         # C22 evaluates separate thresholds for each branch.
         spare = None
     else:

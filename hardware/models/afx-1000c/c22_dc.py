@@ -8,26 +8,26 @@ import subprocess
 
 import c21_dc as dc
 import numpy as np
-from c22_design import POWER, ROOT
+from c22_design import ROOT
 from c22_ports import NETS
 from c22_startup import FLOOR, WATTS
 
 
-def copper(mesh):
+def copper(mesh, *, root=ROOT, nets=NETS, flag="--c22"):
     old = json.loads((dc.ROOT / "copper.json").read_text())
-    data = json.loads((ROOT / "copper.json").read_text())
-    assert data["sha256"] == hashlib.sha256((POWER / "power.kicad_pcb").read_bytes()).hexdigest()
-    assert set(data["nets"]) == {key[2:] for key in NETS}
+    data = json.loads((root / "copper.json").read_text())
+    assert data["sha256"] == hashlib.sha256((root / "power/power.kicad_pcb").read_bytes()).hexdigest()
+    assert set(data["nets"]) == {key[2:] for key in nets}
     for net, runs in data["nets"].items():
         key = "W." + net
         assert [r["pitch"] for r in runs] == ([8, 10] if net == "GND" else [20, 22])
         for r in runs:
             z = np.array(r["mOhm"])
-            assert r["ports"] == NETS[key].split() and z.shape == (len(r["ports"]) - 1,) * 2
+            assert r["ports"] == nets[key].split() and z.shape == (len(r["ports"]) - 1,) * 2
             assert np.allclose(z, z.T) and min(np.linalg.eigvalsh(z)) > 0
             if mesh:
                 live = subprocess.check_output(
-                    ["/usr/bin/python3", ROOT.parent / "c21_mesh.py", "--c22", key, str(r["pitch"])]
+                    ["/usr/bin/python3", ROOT.parent / "c21_mesh.py", flag, key, str(r["pitch"])]
                 )
                 assert json.loads(live) == r
     return dict(W=data, P=old["N"], A=old["A"])
@@ -91,6 +91,8 @@ def scenario(
         raise RuntimeError("Regulator input did not converge")
     # Explicit operating screens, separate from DC targets at the audio board.
     floor = dict(Seed=4250, VLED=4350, VCC=4350, F1_out=4770, boost=4450, latch=4500, regulator=4450)
+    if "comparator" in v:
+        floor.update(comparator=4500, divider=4500, timer=4500)
     row.update(
         margin_mV=min(v[k] - lo for k, lo in floor.items()),
         input_mV=source,

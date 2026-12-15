@@ -1,0 +1,16 @@
+* W.U2 open drain model, following the ideal line power-limit flag.
+* No turn-on deglitch. Treat a 100 mV supply fall as instantaneous
+* at each comparison. Allow another 40 mV of input uncertainty.
+Vstar star 0 4.6
+Sfault warn 0 flag 0 oc
+.model oc sw(ron=1 roff=1e12 vt=0.5 vh=0.1)
+Rpull star warn 10.15k
+Ioff warn 0 1u
+Rtiming warn hold 98.5k
+Ctiming star hold 4.15u
+Rprotect hold tin 2233
+Ileak tin 0 1u
+Rtop star tref 98.5k
+Rbottom tref 0 36573
+Bmargin margin 0 V=v(tin)-0.100-v(tref)*4.5/4.6-0.040
+.meas tran headroom MIN v(margin)

@@ -47,7 +47,7 @@ def leakage(sink, leak):
     )
 
 
-def cold(power_limit=1.579):
+def cold(power_limit=1.579, *, extra_cards="", measurements=()):
     # Round outwards for divider ratio errors. Use the lower OV release threshold.
     return c14_spice.simulate(
         COLD_HOLD,
@@ -56,6 +56,8 @@ def cold(power_limit=1.579):
         bias=lambda t: transform(t, earlier.COLD_LIMIT, 0.406, 0.385),
         reserve=3.0,
         power_limit=power_limit,
+        extra_cards=extra_cards,
+        measurements=measurements,
     )
 
 

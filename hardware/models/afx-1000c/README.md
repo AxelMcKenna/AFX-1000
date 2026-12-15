@@ -1,13 +1,17 @@
-# AFX-1000C · C23 engineering review
+# AFX-1000C · C24 engineering review
 
-**[C23 power and build guide](c23/README.md)** · [Wiring card](c23/wiring.html) · [Offline assembly map](c23/assembly.html) · [Order list](c23/orders.csv) · [Assembly quote request](c23/service.md) · [Release record](c23/TEST.md)
+**[C24 power and build guide](c24/README.md)** · [Wiring card](c24/wiring.html) · [Offline assembly map](c24/assembly.html) · [Order list](c24/orders.csv) · [Assembly quote request](c24/service.md) · [Release record](c24/TEST.md)
 
-**Hold PCB orders.** C23 adjusts the power board’s current limits and startup timing. It clears the modelled C22 recovery overload. At reduced boost power, 8 of 192 simulated starts exceeded the timing screen. Verify startup and increased fault energy on a bench. It keeps the [C21 controller and four lid plugs](c21/README.md), [C19 stereo insert](c19/README.md) and C20 case. One DIY unit is estimated at **NZ$648.06 including GST and delivery** against a flexible NZ$650 target. Professional power-board assembly and inspection are recommended and unpriced. Supply, noise, thermal and fit tests, quotes and independent review remain open. The gallery below illustrates C10.
+**Hold PCB orders.** C24 adds a comparator to the power board. All 384 startup simulations and 64 sustained-fault cases now meet the [timing checks](c24/timing.svg). Actual converter startup, protection, audio quality, temperature, fit, quotes and independent review remain open. It uses the [C21 panel](c21/README.md), [C19 stereo insert](c19/README.md) and C20 case.
+
+One DIY unit is estimated at **NZ$681.95 including GST and delivery**, with a NZ$32.03 allowance for a separate shipment. NZ$650 remains a target. Professional power-board assembly and inspection are recommended and unpriced. The gallery below illustrates C10.
 
 **[C20 rear jack assembly](c20/README.md)** · [Fit sample](c20/mechanical/rcaFit.stl) · [Printed key](c20/mechanical/jackKey.stl) · [Cutaway guide](c20/mechanical/guide.svg) · [Fit checks](c20/TEST.md)
 
 <details>
 <summary>Earlier engineering revisions and review notes</summary>
+
+[C23 power limits](c23/README.md) corrected the recovery overload. Eight reduced-power startup cases exceeded its earliest shutdown time. Use C24 for review.
 
 [Earlier C22 power board](c22/README.md) introduced the regulated insert supply. C23 changes R5, R10 and R15. Keep the resistor lists separate.
 

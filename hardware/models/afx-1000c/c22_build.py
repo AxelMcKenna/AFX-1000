@@ -22,6 +22,26 @@ SHARED = {
 }
 
 
+def estimate(order):
+    data = json.loads(totals(order), parse_float=D)
+    for legacy in (
+        "max_additional_spend_USD",
+        "space_below_650",
+        "max_delivery_at_650",
+        "max_panel_fab_USD_at_650",
+    ):
+        del data[legacy]
+    (stencil,) = [r["nzd_incl_gst"] for r in order if r["group"] == "Fabrication" and "stencil" in r["order"]]
+    target = 650
+    data.update(
+        target_nzd=target,
+        target_is_cap=False,
+        estimated_vs_target_nzd=data["total"] - target,
+        excluding_power_stencil_before_service_nzd=data["total"] - stencil,
+    )
+    return json.dumps(data, indent=2, default=float) + "\n"
+
+
 def generate(save=False):
     def table(name, items):
         path = ROOT / name
@@ -80,23 +100,7 @@ def generate(save=False):
         )
     )
     table("orders.csv", order)
-    data = json.loads(totals(order), parse_float=D)
-    for legacy in (
-        "max_additional_spend_USD",
-        "space_below_650",
-        "max_delivery_at_650",
-        "max_panel_fab_USD_at_650",
-    ):
-        del data[legacy]
-    (stencil,) = [r["nzd_incl_gst"] for r in order if r["group"] == "Fabrication" and "stencil" in r["order"]]
-    target = 650
-    data.update(
-        target_nzd=target,
-        target_is_cap=False,
-        estimated_vs_target_nzd=data["total"] - target,
-        excluding_power_stencil_before_service_nzd=data["total"] - stencil,
-    )
-    cost = json.dumps(data, indent=2, default=float) + "\n"
+    cost = estimate(order)
     if save:
         (ROOT / "cost-check.json").write_text(cost)
     assert (ROOT / "cost-check.json").read_text() == cost

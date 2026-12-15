@@ -1,0 +1,55 @@
+Reference,Part_or_value,Footprint,Source,Note
+J1,USB4125-GF-A,Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal,https://gct.co/files/drawings/usb4125.pdf,"Only the captive 5.1 V 3 A adapter. No PD, no service data."
+R1,5.1k 1%,Resistor_SMD:R_0805_2012Metric,,
+R2,5.1k 1%,Resistor_SMD:R_0805_2012Metric,,
+F1,046602.5NRHF,RMX_C12:Littelfuse_466,https://datasheet.lcsc.com/datasheet/pdf/f9d1e619648bc30dba3bcfa2e5e44d0c.pdf,Secondary protection. Do not credit with opening at 3 A.
+Q1,AO4409,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,https://www.aosmd.com/sites/default/files/res/datasheets/AO4409.pdf,Body diode from fuse to protected rail. Reverse polarity only.
+SW1,JS202011AQN,Button_Switch_THT:SW_CK_JS202011AQN_DPDT_Angled,,Logic switch only. Second pole unused.
+R3,47k 1%,Resistor_SMD:R_0805_2012Metric,,
+R4,470k 1%,Resistor_SMD:R_0805_2012Metric,,
+C1,1u 16V X7R,Capacitor_SMD:C_0805_2012Metric,,
+C2,4.7u 16V X7R,Capacitor_SMD:C_0805_2012Metric,,
+U1,TPS259474LRPWR,RMX_C12:RPW0010A,https://www.ti.com/lit/ds/symlink/tps25947.pdf,Latch-off circuit breaker. Fixed 5.1 V source only. No OVLO. ITIMER open.
+C3,8.2n 50V C0G 5%,Capacitor_SMD:C_0805_2012Metric,,
+C4,4.7u 16V X7R,Capacitor_SMD:C_0805_2012Metric,,
+J4,Direct 22 AWG tails,Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,,Do not populate header. Direct wires to P.J4 in order 1 to 4. Anchor to tray.
+J3,B2B-PH-K,Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical,,Regulated stereo insert only. Pin 1 to A.J_PWR1.1.
+U2,TPS2553DBVR,Package_TO_SOT_SMD:SOT-23-6,https://www.ti.com/lit/ds/symlink/tps2553.pdf,Use constant current version. External sustained fault latch.
+R5,54.9k 1%,Resistor_SMD:R_0805_2012Metric,,U2 current limit. Verify total error within 1.5% including drift.
+C5,1u 16V X7R,Capacitor_SMD:C_0805_2012Metric,,
+C6,100n 16V X7R,Capacitor_SMD:C_0805_2012Metric,,
+C7,47u 10V,Capacitor_THT:CP_Radial_D5.0mm_P2.00mm,,Positive pad 1. Height <= 12 mm.
+A1,Pololu U3V9F24,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,https://www.pololu.com/product/5588,Component face up. Module projects LEFT from pins. Short soldered posts.
+R6,8.2R 1% 1.5W HP,Resistor_SMD:R_2512_6332Metric,https://www.vishay.com/docs/20043/crcwhpe3.pdf,CRCW25128R20FKEGHP. Verify single and repetitive pulses on actual copper.
+C8,220u 50V,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm,,Positive pad 1. Height <= 16 mm.
+R7,6.8R 1% 1.5W HP,Resistor_SMD:R_2512_6332Metric,https://www.vishay.com/docs/20043/crcwhpe3.pdf,CRCW25126R80FKEGHP. Verify single and repetitive pulses on actual copper.
+J24,B3B-PH-K,Connector_JST:JST_PH_B3B-PH-K_1x03_P2.00mm_Vertical,,
+U3,SN74HC132DR,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,https://www.ti.com/lit/ds/symlink/sn74hc132.pdf,
+C9,100n 16V X7R,Capacitor_SMD:C_0805_2012Metric,,
+R8,470k 1%,Resistor_SMD:R_0805_2012Metric,,
+C10,1u 16V X7R,Capacitor_SMD:C_0805_2012Metric,,
+R9,10k 1%,Resistor_SMD:R_0805_2012Metric,,
+R10,100k 1%,Resistor_SMD:R_0805_2012Metric,,Same 0805 as R11. Timing resistor. Verify within 1.5% including drift.
+C11,4.7u 16V X7R,Capacitor_SMD:C_0805_2012Metric,,"Screen effective 4.15 to 5.17 uF through timing swing, temperature and ageing."
+R11,100k 1%,Resistor_SMD:R_0805_2012Metric,,
+R12,10k 1% 0.25W,Resistor_SMD:R_1206_3216Metric,,
+R13,2.2k 1%,Resistor_SMD:R_0805_2012Metric,,
+R14,2.2k 1%,Resistor_SMD:R_0805_2012Metric,,Limit U5 input clamp current when STAR5 falls faster than C11.
+R15,1.30k 0.1%,Resistor_SMD:R_0805_2012Metric,,U1 only. 2.565 A nominal. Verify within 0.2% including drift.
+D1,B340A-13-F,Diode_SMD:D_SMA,,Negative excursion clamp. Stripe to output.
+U4,TPS63000DRCR,Package_SON:Texas_DRC0010J,https://www.ti.com/lit/ds/symlink/tps63000.pdf,DRC0010J. Connect pad 11 to PGND. Tie PS/SYNC to filtered VINA.
+L1,FXL0420-2R2-M,Inductor_SMD:L_Sunlord_MWSA0402S,https://datasheet.lcsc.com/datasheet/pdf/cdeaf11c37761d852f97ebb5746bffdf.pdf,2.2 uH. Cjiang p5 land pattern matches this library footprint. Use FXL0420-2R2-M.
+C12,10u 25V X5R,Capacitor_SMD:C_0805_2012Metric,https://www.lcsc.com/product-detail/C15850.html,CL21A106KAYNNNE. Check useful capacitance at bias.
+C13,10u 25V X5R,Capacitor_SMD:C_0805_2012Metric,https://www.lcsc.com/product-detail/C15850.html,CL21A106KAYNNNE. Check useful capacitance at bias.
+C14,10u 25V X5R,Capacitor_SMD:C_0805_2012Metric,https://www.lcsc.com/product-detail/C15850.html,CL21A106KAYNNNE. Check useful capacitance at bias.
+C15,10u 25V X5R,Capacitor_SMD:C_0805_2012Metric,https://www.lcsc.com/product-detail/C15850.html,CL21A106KAYNNNE. Check useful capacitance at bias.
+C16,10u 25V X5R,Capacitor_SMD:C_0805_2012Metric,https://www.lcsc.com/product-detail/C15850.html,CL21A106KAYNNNE. Check useful capacitance at bias.
+C17,100nF X7R 25V,Capacitor_SMD:C_0805_2012Metric,,
+C18,100pF C0G 50V,Capacitor_SMD:C_0805_2012Metric,,Feedforward across R17.
+R16,100 1%,Resistor_SMD:R_0603_1608Metric,https://www.lcsc.com/product-detail/C22775.html,
+R17,22.1k 0.1%,Resistor_SMD:R_0603_1608Metric,https://www.lcsc.com/product-detail/C723484.html,
+R18,2.43k 0.1%,Resistor_SMD:R_0603_1608Metric,https://www.lcsc.com/product-detail/C2075338.html,
+U5,TLV7011DBVR,Package_TO_SOT_SMD:SOT-23-5,https://www.ti.com/lit/ds/symlink/tlv7011.pdf,"Push-pull, DBV only. Mark 1IC2. Pin 1 to U3.5. Verify power-up and trip window."
+C19,100nF X7R 25V,Capacitor_SMD:C_0805_2012Metric,,U5 bypass.
+R19,100k 1%,Resistor_SMD:R_0603_1608Metric,https://www.lcsc.com/product-detail/C25803.html,0603WAF1003T5E. Include drift within 1.5%.
+R20,36.5k 0.1%,Resistor_SMD:R_0603_1608Metric,https://www.lcsc.com/product-detail/C861352.html,RT0603BRD0736K5L. Include drift within 0.2%.

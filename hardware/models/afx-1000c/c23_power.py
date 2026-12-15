@@ -71,6 +71,10 @@ def check(mesh=False):
     for ref, ohms in (("R5", R5), ("R10", R10), ("R15", R15)):
         assert float(parts[ref].split("k")[0]) * 1000 == ohms
     data = dc.copper(mesh)
+    return evaluate(data, pcb, "C22", timing())
+
+
+def evaluate(data, pcb, revision, window):
     low, high = dc.feedback()
     # TPS259474L section 7.3.5.2. The exact 1.30k corner is not tabulated.
     floor = 3334 / (R15 * 1.002) * 0.88
@@ -114,7 +118,7 @@ def check(mesh=False):
 
     return dict(
         pcb_sha256=hashlib.sha256(pcb.read_bytes()).hexdigest(),
-        copper_inherited_from="C22",
+        copper_inherited_from=revision,
         full_load_cases=len(checks),
         **trim(
             dict(
@@ -126,7 +130,7 @@ def check(mesh=False):
                 minimum_margin_mV=minimum,
                 maximum_U4_loss_W=max(row["regulator_loss_W"] for row in checks),
                 max_operating_A=max(row["input_A"] for row in checks if row["boost_A"] < LIMIT_LOW),
-                timing=timing(),
+                timing=window,
             )
         ),
     )

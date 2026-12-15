@@ -40,6 +40,7 @@ def simulate(
     bias=None,
     reserve=2.3,
     power_limit=1.579,
+    measurements=(),
 ):
     template = (ROOT.parent / "c08/startup.cir").read_text()
     assert template.count("R54 sense 0 10k") == 1
@@ -96,6 +97,7 @@ def simulate(
                 ("peak_D24_A", "surge"),
                 ("step_V", "step_v"),
                 ("after_100ms_V", "after_100ms"),
+                *measurements,
             ]:
                 value = re.search("^" + key + r"\s*=\s*([0-9.eE+-]+)", log, re.M)
                 if not value:

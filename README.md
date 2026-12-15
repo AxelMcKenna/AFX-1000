@@ -1,13 +1,17 @@
-# AFX-1000C · C23 engineering review
+# AFX-1000C · C24 engineering review
 
-**[C23 power and build guide](hardware/models/afx-1000c/c23/README.md)** · [Wiring card](hardware/models/afx-1000c/c23/wiring.html) · [Offline assembly map](hardware/models/afx-1000c/c23/assembly.html) · [Order list](hardware/models/afx-1000c/c23/orders.csv) · [Assembly quote request](hardware/models/afx-1000c/c23/service.md) · [Release record](hardware/models/afx-1000c/c23/TEST.md)
+**[C24 power and build guide](hardware/models/afx-1000c/c24/README.md)** · [Wiring card](hardware/models/afx-1000c/c24/wiring.html) · [Offline assembly map](hardware/models/afx-1000c/c24/assembly.html) · [Order list](hardware/models/afx-1000c/c24/orders.csv) · [Assembly quote request](hardware/models/afx-1000c/c24/service.md) · [Release record](hardware/models/afx-1000c/c24/TEST.md)
 
-**Hold PCB orders.** C23 adjusts the power board’s current limits and startup timing. It clears the modelled C22 recovery overload. At reduced boost power, 8 of 192 simulated starts exceeded the timing screen. Verify startup and increased fault energy on a bench. It keeps the [C21 controller and four lid plugs](hardware/models/afx-1000c/c21/README.md), [C19 stereo insert](hardware/models/afx-1000c/c19/README.md) and C20 case. One DIY unit is estimated at **NZ$648.06 including GST and delivery** against a flexible NZ$650 target. Professional power-board assembly and inspection are recommended and unpriced. Supply, noise, thermal and fit tests, quotes and independent review remain open. The gallery below illustrates C10.
+**Hold PCB orders.** C24 adds a comparator to the power board. All 384 startup simulations and 64 sustained-fault cases now meet the [timing checks](hardware/models/afx-1000c/c24/timing.svg). Actual converter startup, protection, audio quality, temperature, fit, quotes and independent review remain open. It uses the [C21 panel](hardware/models/afx-1000c/c21/README.md), [C19 stereo insert](hardware/models/afx-1000c/c19/README.md) and C20 case.
+
+One DIY unit is estimated at **NZ$681.95 including GST and delivery**, with a NZ$32.03 allowance for a separate shipment. NZ$650 remains a target. Professional power-board assembly and inspection are recommended and unpriced. The gallery below illustrates C10.
 
 **[C20 rear jack assembly](hardware/models/afx-1000c/c20/README.md)** · [Fit sample](hardware/models/afx-1000c/c20/mechanical/rcaFit.stl) · [Printed key](hardware/models/afx-1000c/c20/mechanical/jackKey.stl) · [Cutaway guide](hardware/models/afx-1000c/c20/mechanical/guide.svg) · [Fit checks](hardware/models/afx-1000c/c20/TEST.md)
 
 <details>
 <summary>Earlier engineering revisions and review notes</summary>
+
+[C23 power limits](hardware/models/afx-1000c/c23/README.md) corrected the recovery overload. Eight reduced-power startup cases exceeded its earliest shutdown time. Use C24 for review.
 
 [Earlier C22 power board](hardware/models/afx-1000c/c22/README.md) introduced the regulated insert supply. C23 changes R5, R10 and R15. Keep the resistor lists separate.
 

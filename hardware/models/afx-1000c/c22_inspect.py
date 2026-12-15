@@ -10,13 +10,13 @@ from c19_assembly import board
 from c22_design import OLD, ROOT
 
 
-def service(fp, out, save, root):
+def service(fp, out, save, root, count):
     from c17_design import write
 
     owner = {"A1", "C7", "C8", "J3", "J4", "J24", "SW1"}
     top = {r for r, f in fp.items() if any(p.IsOnLayer(k.F_Paste) for p in f.Pads())}
     bom = {r["Reference"]: r for r in rows(root / "power/bom.csv")}
-    assert len(top) == 43 and top == set(bom) - owner
+    assert len(top) == count and top == set(bom) - owner
     assert {r for r in top if any(p.GetDrillSize().x for p in fp[r].Pads())} == {"J1"}
     assert sum(p.GetDrillSize().x > 0 for p in fp["J1"].Pads()) == 4
     service_rows = []
@@ -45,7 +45,7 @@ def service(fp, out, save, root):
     return len(service_rows)
 
 
-def inspect(out, save=False, *, root=ROOT, changes=None):
+def inspect(out, save=False, *, root=ROOT, changes=None, service_count=43, rewired=None):
     power = root / "power"
     changes = changes or {}
     report = audit(power / "power", (0, 58), 2, out)
@@ -53,7 +53,7 @@ def inspect(out, save=False, *, root=ROOT, changes=None):
     old = k.LoadBoard(str(OLD / "power.kicad_pcb"))
     fp = {f.GetReference(): f for f in b.GetFootprints()}
 
-    report["service_placements"] = service(fp, out, save, root)
+    report["service_placements"] = service(fp, out, save, root, service_count)
 
     def pads(f):
         return sorted(
@@ -62,7 +62,9 @@ def inspect(out, save=False, *, root=ROOT, changes=None):
                 k.ToMM(p.GetPosition()),
                 k.ToMM(p.GetSize()),
                 k.ToMM(p.GetDrillSize()),
-                p.GetNetname() if f.GetReference() != "J3" or p.GetNumber() != "1" else None,
+                p.GetNetname()
+                if (f.GetReference(), p.GetNumber()) not in ({("J3", "1")} | (rewired or set()))
+                else None,
             )
             for p in f.Pads()
         )
@@ -113,14 +115,14 @@ def inspect(out, save=False, *, root=ROOT, changes=None):
     return report
 
 
-def drawing(root=ROOT):
+def drawing(root=ROOT, power_count=50):
     revision = root.name.upper()
     boards = [
         board("c19/audio/insert", 100, 100),
         board(f"{root.name}/power/power", 94, 58),
         board("c21/controller/panel", 326, 149),
     ]
-    assert [len(b["parts"]) for b in boards] == [134, 50, 193]
+    assert [len(b["parts"]) for b in boards] == [134, power_count, 193]
     nets = {
         key: {ref: {p[0]: p[-1] for p in part["pads"]} for ref, part in b["parts"].items()}
         for key, b in zip("AWP", boards)
