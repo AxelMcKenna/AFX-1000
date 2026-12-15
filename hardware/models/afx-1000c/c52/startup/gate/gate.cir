@@ -1,0 +1,41 @@
+C52 feasibility only. VANA gate with independent U11 override. No TI macro models.
+* U18 TLV9021DCKR. 1 REG_EN, 2 GND, 3 SENSE, 4 REF25, 5 PROTECTED.
+* C39 from PROTECTED to ground by U18. PROTECTED and REF25 settled in fixture.
+.param a=130k b=499k f=309k d=309k p=68.1k
+.param bias=0 leak=0 trip=2.5 clamp=.050 load=50u
+.param cen=25p cin=5p cs=100n rs=100
+Vstar star 0 pwl(0 2.6 100u 2.6 5900u 5.5 6200u 5.5 12000u 2.6 12100u 2.6)
+Vkill kill 0 pwl(0 0 6m 0 6.000001m 5 6.05m 5 6.050001m 0)
+R16 star vana {rs}
+C17 vana 0 {cs}
+Ibias vana 0 {load}
+R30 vana reg_en {p}
+R43 vana sense {a}
+R44 sense 0 {b}
+R45 reg_en sense {f}
+R46 reg_en 0 {d}
+Isense sense 0 {bias}
+* Off-state leakage of U11 is excluded while sinking.
+Ben reg_en 0 i=(v(kill)>2.5 ? -1u : leak)
+Ctrace reg_en 0 {cen}
+Cpos sense 0 {cin}
+* First-order logic response, about 0.25 us through half scale.
+Bassert cmd 0 v=(v(sense)<trip ? 1 : 0)
+Rlogic cmd state 1k
+Clogic state 0 360p
+* Bound the on-state current of each sink at 4 mA during discharge.
+* Use a one-sided sink. A zero floor is the fastest release corner.
+B18 reg_en 0 i=(v(state)>.5 ? min(4m,max(0,(v(reg_en)-clamp)/40)) : 0)
+Voffset11 floor11 0 .094
+B11 reg_en floor11 i=(v(kill)>2.5 ? min(4m,max(0,v(reg_en,floor11)/40)) : 0)
+.options method=gear reltol=0.0001
+.tran 100n 12.1m 0 100n
+.control
+set filetype=ascii
+set wr_singlescale
+set numdgt=16
+run
+wrdata samples v(star) v(vana) v(sense) v(reg_en) v(kill) i(Voffset11) v(state)
+quit
+.endc
+.end

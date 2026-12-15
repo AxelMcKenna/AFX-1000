@@ -6,6 +6,8 @@
 
 [Three load traces and three controls](witnesses.csv) · [All groups](groups.csv) · [Step-size sensitivity](sensitivity.csv) · [Results](report.json) · [Source](coupled.cpp)
 
+The [candidate enable circuit](gate/README.md) uses an extra open-drain comparator, four resistors and a bypass capacitor. The circuit adds an estimated NZ$2.95. The model tolerated a 0.50 V dip in all 48 trials. The standard resistor range missed the fast-ramp target with additional sensing error. The early stall risk remains. This option is excluded from the C52 order.
+
 ## Why the sequence matters
 
 W.U1 charges STAR5. W.U4 draws power from STAR5 to charge REG5, then W.U15 connects the audio insert. When U1 cannot supply a requested surge, the local reservoir makes up the difference. The earlier [imposed slope study](../../c49/COLD.md) calculated demand without allowing STAR5 to slow down or fall. This model lets both happen.
