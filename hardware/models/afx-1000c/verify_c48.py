@@ -13,6 +13,7 @@ import c37_shop
 import c46_drills
 import c48_card
 import c48_dc
+import c48_loss_card
 import c48_power
 import c48_trial
 import c48_wave
@@ -144,6 +145,8 @@ def verify(parent, out, save=False, mesh=False):
         trial=c48_trial.check(parent / "C47B-TRIAL.zip", out / "trial/stl", save),
     )
     author(ROOT / "power.svg", c48_wave.drawing(), save)
+    author(ROOT / "loss.svg", c48_loss_card.drawing(), save)
+    subprocess.run(["python3", "-I", ROOT / "loss_test.py", "--test"], check=True)
     text = json.dumps(report, indent=2) + "\n"
     author(ROOT / "checks.json", text, save)
     (out / "checks.json").write_text(text)

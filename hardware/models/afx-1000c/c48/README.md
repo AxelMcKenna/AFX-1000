@@ -2,7 +2,7 @@
 
 **Unpowered engineering review. Hold orders, fabrication, flashing and powered use.** C48 removes both wire taps and the loose capacitor from the four-way power cable. The same Rubycon 470 µF, 16 V part now solders directly into the back of the controller as P.C26. This makes the entire cable accessible for continuity and insulation tests before fitting it. Keep all four crimps untouched.
 
-[Assembly map](assembly.html) · [Controller PCB](controller/panel.kicad_pcb) · [Schematic](controller/panel.kicad_sch) · [Part list](controller/bom.csv) · [One-unit order](orders.csv) · [Wiring card](wiring.html) · [Checks](checks.json)
+[Assembly map](assembly.html) · [Controller PCB](controller/panel.kicad_pcb) · [Schematic](controller/panel.kicad_sch) · [Part list](controller/bom.csv) · [One-unit order](orders.csv) · [Wiring card](wiring.html) · [Dry bypass test](LOSS.md) · [Checks](checks.json)
 
 ![Socket-side C26 orientation and the dry-fit template](polarity.svg)
 
@@ -46,7 +46,7 @@ In this routing pattern equal lengths cross. The 9 mm step passes the [31 sample
 - Identify the C48 silk on both faces. Inspect the SMT work and masked touch electrodes before adding owner parts. Confirm C26 is **16ZLH470MEFC8X11.5** with 3.5 mm lead pitch. Check actual leads, 0.8 mm finished holes, body ≤Ø8.5 × 13 mm and total fitted projection ≤13.5 mm. No drilling or forcing. Check capacitance at 120 Hz under the manufacturer's conditions, 376–564 µF, and leakage on an approved fixture.
 - Dry-fit C26 with J4 and the display tails. From the socket side, the marked positive lead enters the rounded square pad. The negative stripe faces the round pad. Verify positive to J4.3 and negative to J4.4 by pad number. Inspect polarity before soldering from the control side. Leave the vent clear and check the display tail clearance and the mated latch. Keep the capacitor off the harness.
 - Use [the loose-wire record](harness.html) and [wiring card](wiring.html) before attaching the tails to W. Test all four conductors independently, including both returns. Keep each J4 conductor at or below 34.2 mΩ including uncertainty through a matching header. The loose isolation tests apply only to a disconnected cable. Inspect connections and repeat the fit trial with the actual harness.
-- Use [manual operations](non-smt.csv) and the [C47B relay probe map](../c47/probes.svg) for the unchanged stereo and power work. Preserve the [C47B bench requirements](../c47/README.md) for bank resistance, pickup, fault response, temperature, mixer limits, noise, ripple and audio. The offline checks cover records only.
+- Use [manual operations](non-smt.csv) and the [C47B relay probe map](../c47/probes.svg) for the unchanged stereo and power work. Preserve the [C47B bench requirements](../c47/README.md) for bank resistance, pickup, fault response, temperature, mixer limits, noise, ripple and audio. The offline checks cover records only. Use the [insert loss guide](LOSS.md) and [pad map](loss.svg) for the paired contact and audio traces. The ZIP includes both checkers and the A4 map in `review/loss.pdf`.
 
 ## What the calculations establish
 
