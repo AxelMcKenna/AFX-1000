@@ -116,7 +116,7 @@ def solve(
         # C35. Include the amplifier, comparator and reference divider.
         retained["amplifier"] = ("U16.3", "U16.2", 0.00020)
         retained["overload"] = ("U17.5", "U17.2", 0.00010)
-        retained["reference"] = ("U10.4", "U10.1", 0.00018)
+        retained["reference"] = ("U10.4", "U10.1", data["W"].get("reference_A", 0.00018))
     switched = "INSERT5" in data["W"]["nets"]
     if switched:
         # C29. Allow 200 uA at U15 including ILIM and the tied enable.
@@ -172,6 +172,10 @@ def solve(
         "A.U29.4": analog,
         "W.A1.2": boost - analog,
     }
+    if coils and "coil_A" in data["W"]:
+        k1, gain = data["W"]["coil_A"]
+        assert insert >= k1 + gain
+        inj.update({"A.Q1.2": k1, "A.Q2.2": gain, "A.U28.4": insert - k1 - gain})
     if regulated is not None:
         inj["W.U4.3"] = branch_input - insert - sum(sense.values())
         if retained:
@@ -184,6 +188,10 @@ def solve(
         inj["W.U5.2"] = inj["W.R20.2"] = 0.00005
     for _, ret, current in (*monitor.values(), *retained.values()):
         inj["W." + ret] = inj.get("W." + ret, 0) + current
+    if "divider_A" in data["W"]:
+        inj["W.R42.2"] = data["W"]["divider_A"]
+        inj["W.U10.1"] -= inj["W.R42.2"]
+        assert inj["W.U10.1"] > 0
     rhs = np.array([inj.get(n, 0) for n in names])
     v = np.r_[0.0, np.linalg.solve(g[1:, 1:], rhs[1:])]
     assert np.max(abs(g @ v - rhs)) < 1e-8
@@ -239,7 +247,7 @@ def solve(
         if averaged:
             pre = feed("W", "LIMITED5", {"R39.1": after, "U16.4": 0})
             loads["U16.5"] = 0
-            shunt_drop = pre["R39.1"] + 40.2 * after
+            shunt_drop = pre["R39.1"] + data["W"].get("shunt_mOhm", 40.2) * after
         post = feed("W", "INSERT5", loads)
         before = regulated_mV + ground["W.R18.2"] + out["R17.1"] - out["U15.1"]
         # DBV worst hot resistance. R24 senses the connector side of U15.
@@ -305,6 +313,10 @@ def solve(
             "pickup_mOhm": (pre["R39.1"] - pre["U16.4"] + post["U16.5"]) / after,
             "U15_to_J3_mV": shunt_drop + post["J3.1"],
         } if averaged else {}),
+        **({"divider_ground_shift_mV": (
+            ground["W.U10.1"] + 0.301 / 1.301 * (ground["W.R42.2"] - ground["W.U10.1"])
+            - ground["W.U16.2"]
+        )} if "divider_A" in data["W"] else {}),
         **({"ov_sense_error_mV": error} if retained else {}),
     )
 

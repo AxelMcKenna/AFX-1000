@@ -78,7 +78,7 @@ def model_matches(ref, part, lot):
     assert lot["model"] == model, (ref, model, lot)
 
 
-def generate(save=False, *, root=ROOT, buffered=False, monitor=None):
+def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revision="C35"):
     def table(name, records):
         if save:
             write(root / name, records)
@@ -188,7 +188,7 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None):
         for row in order:
             row["order"] = (
                 row["order"]
-                .replace("C33 94 x", "C35 94 x")
+                .replace("C33 94 x", f"{power_revision} 94 x")
                 .replace("W.U13-U14 and A.U35", "W.U13-U14, W.U16-U17 and A.U35")
             )
     order.sort(key=lambda r: r["group"])
@@ -279,10 +279,14 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None):
             if r["group"] == "Audio":
                 r["include"] += " Confirm R73 and C36 from the R55 and C22 lots respectively."
         if monitor:
-            r["include"] = r["include"].replace("C33 94x", "C35 94x").replace("C33 power", "C35 power")
+            r["include"] = (
+                r["include"]
+                .replace("C33 94x", f"{power_revision} 94x")
+                .replace("C33 power", f"{power_revision} power")
+            )
             if r["group"] == "Power":
                 r["include"] += (
-                    " Confirm U16 and U17 order codes and R39 WSL0805R0390DEA minimum and freight."
+                    f" Confirm U16 and U17 order codes and R39 {paid['W.R39']['order']} minimum and freight."
                 )
             if r["group"] == "Board service":
                 r["include"] += " Quote 100 W placements, four-wire measurements and screening separately."
