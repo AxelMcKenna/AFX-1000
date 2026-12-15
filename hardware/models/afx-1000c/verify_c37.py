@@ -16,6 +16,7 @@ import c36_dc
 import c37_design
 import c37_fault
 import c37_plots
+import c37_window
 import verify_c36
 from c37_design import BASE, ROOT
 from verify_c07 import check
@@ -122,6 +123,7 @@ def export(out, old, spice=False, mesh=False):
             supply=supply,
             shunt=shunt(supply),
             fault=c37_fault.check(spice),
+            screened_window=c37_window.check(spice),
             order=c36_build.generate(root=ROOT, revision="C37"),
             quote_tests_passed=quote_checks(tmp, ROOT),
         )

@@ -1,6 +1,6 @@
 # AFX-1000C · C37 insert and C37B power board
 
-**Hold fabrication and powered use.** Use the C37 stereo and C37B power boards together. The new Omron H1 bypass relay cuts coil dissipation from 500 mW to 150 mW nominal. Two resistor changes lower the sustained overload threshold without adding wiring, placements or firmware. The revised limit is **125 mA at the insert**. Prove normal operation with the actual mixer and all relays engaged.
+**Hold fabrication and powered use.** Use the C37 stereo and C37B power boards together. The new Omron H1 bypass relay cuts coil dissipation from 500 mW to 150 mW nominal. Two resistor changes lower the sustained overload threshold without adding wiring, placements or firmware. The revised limit is **125 mA at the insert**. Require the [C37B trip screen](#c37b-trip-screen) for each assembly. Prove normal operation with the actual mixer and all relays engaged.
 
 [Release checklist](TEST.md) · [Offline locator](assembly.html) · [21-wire checklist](wiring.html) · [Harness test](harness.html) · [All references](manifest.csv) · [Order lots](orders.csv) · [Quote request](service.md)
 
@@ -101,7 +101,7 @@ The [calculation](checks.json) uses ±0.25% reference error, ±0.35% amplifier g
 
 | Conditional limit | Calculation |
 | --- | ---: |
-| Static trip range | 196.824–223.960 mA |
+| Calculated trip range before screening | 196.824–223.960 mA |
 | Lower margin at 125 mA plus 30 µA sensing | 71.794 mA |
 | Filter time constant | 14.184–21.924 ms |
 | 456 mA for 3 ms after 125 mA | 188.125 mA filtered peak, 8.70 mA below minimum trip |
@@ -119,12 +119,31 @@ The [416 ngspice cases](transient.csv) use a behavioural regulator and current m
 | Remote 15 Ω for 150 ms | 8/8 in 8.54–18.81 ms |
 | Remote 18 Ω | 16/16 in 12.55–30.19 ms |
 | Remote 20 Ω | 16/16 in 16.67–46.67 ms. With a 500 mΩ loop another 16/16 in 17.15–49.17 ms. |
-| Remote 22 Ω | **8/16**. Sustained heating remains possible. |
+| Remote 22 Ω before screening | **8/16**. Sustained heating remains possible. |
 | 2 ms at 15 Ω | 0/8. Check repeated pulses separately. |
 | 220 µF or 158 mA during initial charge | 4/8 nuisance trips for each condition |
 | Earlier 210 mA and 300 mA running loads | 4/8 and 8/8 tripped respectively |
 
 Remote faults use a 5.026 V source behind 333 mΩ, a 190 mΩ switched path and a further 320 mΩ loop unless noted. The 500 mΩ test allows 290 mΩ hot fuse, 96 mΩ cable pair and 114 mΩ other resistance. These are test conditions. The source may sag farther. A 22 Ω fault at 4.75 V draws only 216 mA, below the highest calculated trip point. A downstream fault could dissipate up to **1.158 W indefinitely** at 5.17 V within the stated window. Retain the [2.358 W review](../c33/protection.md#where-heat-can-appear) for faults before R39 or monitor failure. Verify local heating, series faults, repeated overloads, threshold tolerances and current decay on an independently reviewed fixture.
+
+## C37B trip screen
+
+**Require 196.8–210.0 mA measured rising trip current on the finished assembly**, with uncertainty, temperature and drift included. The original calculated upper limit of 223.960 mA is too high to guarantee shutdown of a 22 Ω load. The PCB and component values alone allow this spread. The narrower window adds a selection test. Reject any board outside it even if the shunt measurement passes. Keep the 125 mA load limit. Screening yield, service costs and any rework are unknown.
+
+At a nominal 40.65 mΩ installed, the divider and gain of 200 give a nominal 205.14 mA trip. The margin to the upper test limit is only 4.86 mA. For 22 Ω plus 0.50 Ω beyond J3, **4.75 V at J3 under fault** gives 211.11 mA. That leaves just 1.11 mA at the high trip limit. At 21.93 ms filter time constant an initially discharged filter takes 115.07 ms to cross, before comparator and shutdown delays. The 150 ms modelled fault duration does not establish a safe thermal exposure. The connector voltage under fault needs its own measurement.
+
+The [144 additional simulations](window.csv) keep the original 416 cases intact. Each row below includes sixteen monitor cases spanning the two timing extremes and both current limit corners, plus eight controls with the monitor disabled. All 48 disabled controls stayed powered. Source voltage here is before the modelled 333 mΩ source impedance and 190 mΩ switched path. It differs from the loaded voltage at J3.
+
+| Source | Load and additional loop | Latched | KILL delay for trips |
+| --- | --- | ---: | ---: |
+| 5.026 V | 22 Ω + 320 mΩ | 16/16 | 23.59–54.93 ms |
+| 5.026 V | 22 Ω + 500 mΩ | 16/16 | 24.47–58.75 ms |
+| 4.900 V | 22 Ω + 500 mΩ | 16/16 | 28.29–81.83 ms |
+| 4.800 V | 22 Ω + 500 mΩ | **8/16** | 32.51 ms |
+| 5.026 V | 23 Ω + 500 mΩ | **8/16** | 31.17 ms |
+| 5.026 V | 24 Ω + 500 mΩ | **8/16** | 45.95 ms |
+
+**A resistive fault can still heat indefinitely.** The screened static ceiling at 5.17 V corresponds to 1.086 W. Retain the broader 1.158 W thermal review and the separate upstream and failed-monitor cases. Compare the raw captures with the [release record](TEST.md#current-monitor-qualification). Keep the hold if loading, source sag, trip timing, temperature rise or measurement error is unresolved.
 
 ## Protection window
 

@@ -45,7 +45,7 @@ def check(stream):
             raise ValueError(f"Line {n} current span outside 100 to 125 mA")
         for key, lo, hi, a, b in (
             ("transfer mOhm", (u - du) / (i + di), (u + du) / (i - di), 38, 41.5),
-            ("trip mA", trip - dt, trip + dt, 196.8, 224),
+            ("trip mA", trip - dt, trip + dt, 196.8, 210),
             ("filter ms", tau - dx, tau + dx, 14.18, 21.93),
             ("fuse mOhm", fuse - df, fuse + df, 0, 290),
             ("electronics mA", electronics - de, electronics + de, 0, 25),
@@ -61,7 +61,7 @@ def check(stream):
 def test():
     assert template() == Path(__file__).with_name("screen.csv").read_text()
     good = [
-        ["SYNTHETIC", t, v, 120, 0.05, 4884, 3, 210, 0.2, 18, 0.1, 230, 1, 12, 0.5, 115, 0.5, "synthetic"]
+        ["SYNTHETIC", t, v, 120, 0.05, 4884, 3, 205, 0.2, 18, 0.1, 230, 1, 12, 0.5, 115, 0.5, "synthetic"]
         for t, v in CORNERS
     ]
     assert check(io.StringIO(encode(good)))
@@ -84,6 +84,7 @@ def test():
         (5, 4561),  # Lower edge including uncertainty.
         (6, 450),
         (7, 196.9),
+        (7, 209.9),  # A high trip can miss the 22 ohm remote fault.
         (8, 17),
         (9, 21.90),
         (10, 4),
@@ -99,7 +100,7 @@ def test():
         bad = [r.copy() for r in good]
         bad[-1][index] = x
         reject(bad)
-    print("Synthetic records only. Nine valid rows passed and 21 invalid sets rejected.")
+    print("Synthetic records only. Nine valid rows passed and 22 invalid sets rejected.")
 
 
 if __name__ == "__main__":
