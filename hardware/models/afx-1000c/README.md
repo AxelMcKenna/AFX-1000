@@ -2,9 +2,11 @@
 
 **[C10 render gallery](c10/GALLERY.md)** · [Design and pricing](c10/README.md) · [Assembly guide](c10/ASSEMBLY.md) · [Plug map](c10/underside.svg) · [Controller](c10/controller/panel.kicad_pro)
 
-**[C17 engineering review](c17/README.md)** · [PCB](c17/audio/insert.kicad_pcb) · [Checks](c17/checks.json) · [Purchases](c17/orders.csv) · [Bench tests](c17/TEST.md)
+**[C18 assembly review](c18/README.md)** · [Stencil alignment](c18/assembly.svg) · [Purchases](c18/orders.csv) · [Verification](c18/checks.json) · [Acceptance record](c18/TEST.md)
 
-**Hold fabrication.** One DIY unit is estimated at **NZ$658.93** including GST and delivery, NZ$8.93 above target. The revised circuit kept simulated open and short reference faults below 2.23 mV. The physical build, audio performance, lever sensor supply and delivered price remain unverified. The gallery below illustrates the earlier C10 model.
+**Hold fabrication.** One DIY unit is estimated at **NZ$646.78** including GST and delivery. The factory fits the lever sensor. The builder needs precision reflow for the touch chip. Supplier quotes, a stencil trial and hardware measurements are still open. The gallery below illustrates C10.
+
+[C17 electronics](c17/README.md) · [Insert PCB](c17/audio/insert.kicad_pcb) · [Circuit checks](c17/checks.json). C18 keeps the C17 circuit. Use C18 placement and paste files together. Earlier 162-placement files omit the opposite sensor.
 
 [Previous C16 insert](c16/README.md) · [Earlier independent review](c16/REVIEW.md). C17 adds high reference detection and a timer supply reserve. Keep earlier board sets separate.
 
