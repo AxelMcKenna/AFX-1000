@@ -2,6 +2,8 @@
 
 **Engineering hold.** The converter can start while its input is well below 4.45 V. The earlier [fixed-voltage ramp examples](startup.csv) are useful at their stated operating point, but cannot establish a reliable cold start. Keep the existing current limit and controller brightness. No board waveforms have been measured.
 
+The [startup alternatives](sequence/README.md) compare delaying the converter, the insert or both. The supervisor option needs an independent check for fast REG5 ramps and retained charge before a board change.
+
 ## Which supply starts first
 
 W.U1 slews STAR5. W.R16 and C17 filter it for W.U4 VANA. The nominal RC time constant is 10 µs. R30 pulls REG_EN up to VANA unless W.U11 sinks it on KILL. W.U7 READY delays W.U2 on the 24 V branch. **READY does not delay W.U4.** W.U15 derives its own enable from REG5.
@@ -72,5 +74,7 @@ Run `python3 c49/cold.py --trace run.csv --error 5 2 50 2` from the model or arc
 
 - The first possible REG5 excursion over 200 mV gives an input-voltage observation. It cannot identify the internal switch-on threshold. Confirm VANA, REG_EN, actual slew and U1 start delay separately.
 - Require STAR5 to clear 4.50 V, the converter input to clear 4.45 V and REG5 and INSERT5 to clear 4.356 V. The latter two deadlines are 110 ms and 116 ms from RUN. Check for later dips, including a diagnostic 200 mV sag screen. By 130 ms verify REG5 within 4.927–5.170 V and INSERT5 at least 4.77 V. Check actual arm timing and the downstream fuse and local voltages separately.
+- The upper limit for REG5 lag uses the sample before STAR5 could first reach 4.50 V, including voltage uncertainty. The end is the stable REG5 crossing at 4.356 V. A plateau near the STAR5 threshold can hide a long delay if both timestamps use the first certain crossing. Review `reg5_lag_upper_us` against 10,000 µs. Negative values indicate REG5 cleared early.
+- The checker brackets the 0.50–4.50 V interval on REG5 using the first possible and first certain crossings with clock tolerance. A possible interval under 774 µs (4.00 V of a linear 5.17 V rise in 1 ms) triggers review. This flags a potentially steep ramp without estimating a peak from noisy derivatives. Check the complete waveform for faster segments, including the final charge and U15 turn-on. The interval alone cannot qualify sequencing.
 - The energy estimate sums the upper endpoint envelope of positive U1 voltage drop times forward current through 130 ms, widening for measurement errors. It excludes switching losses, reverse flow and internal consumption. Compare raw power, duration, repetition and temperature to the part’s safe operating area. No energy value alone qualifies the device.
 - Exit 0 indicates no sampled flags, 1 requires investigation and 2 means the record is unusable or the rise never completed. Preserve a failed start as evidence. Check actual foldback, induced resets, the entire boost startup and charged restarts separately.

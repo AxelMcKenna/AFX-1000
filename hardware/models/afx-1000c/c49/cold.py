@@ -25,6 +25,10 @@ def inspect(records, mV, mA, ppm, trigger_us):
     previous = None
     first_slew = reg_start = reg_input = None
     stable = [None] * 4
+    # First possible crossing is bracketed by the preceding sample. Use the
+    # first certain crossing for the other side of each time interval.
+    possible = [None] * 3
+    certain = [None] * 3
     flags = set()
     if not full:
         flags.add("Voltage-only trace. U1 current, limiting and dissipation unverified.")
@@ -75,6 +79,11 @@ def inspect(records, mV, mA, ppm, trigger_us):
                 forward_charge += max(upper, old_current) * dt / 1000
             if full and max(upper, old_current) >= REFERENCE:
                 overlap += dt
+            for i, (rail, level) in enumerate(((star, 4500), (reg, 500), (reg, 4500))):
+                if possible[i] is None and rail + mV >= level:
+                    possible[i] = before
+                if certain[i] is None and rail - mV >= level:
+                    certain[i] = t
             if first_slew is None and star + mV > 200:
                 first_slew = before
             if reg_start is None and reg + mV > 200:
@@ -106,8 +115,19 @@ def inspect(records, mV, mA, ppm, trigger_us):
     deadlines = dict(zip(NAMES, (x * fast + trigger_us for x in stable), strict=True))
     if (stable[0] - first_slew) * fast > 58470:
         flags.add("STAR5 threshold interval exceeds 58.47 ms")
-    if (stable[2] - stable[0]) * fast + 5 > 10000:
+    lag = stable[2] - possible[0]
+    lag *= fast if lag >= 0 else slow
+    if lag > 10000:
         flags.add("REG5 clearance trails STAR5 by over 10 ms")
+    rise = None
+    if None in certain:
+        flags.add("REG5 never definitively crossed 4.50 V")
+    else:
+        shortest = max(0, possible[2] - certain[1]) * slow
+        longest = (certain[2] - possible[1]) * fast
+        rise = [math.floor(shortest * 100) / 100, math.ceil(longest * 100) / 100]
+        if shortest < 1000 * 4000 / 5170:
+            flags.add("Possible fast REG5 ramp outside the 1 ms model. Review charge current.")
     if deadlines["reg"] > 110000:
         flags.add("REG5 late at 110 ms")
     if deadlines["insert"] > 116000:
@@ -115,6 +135,8 @@ def inspect(records, mV, mA, ppm, trigger_us):
     return dict(
         status="Engineering hold. Review raw edges and thermal limits.",
         flags=sorted(flags),
+        reg5_500_to_4500_us=rise,
+        reg5_lag_upper_us=math.ceil(lag * 100) / 100,
         first_reg_rise_vin4_min_mV=round(reg_input, 3),
         threshold_latest_us={k: round(x, 2) for k, x in deadlines.items()},
         before_earliest_arm_us=round(130000 - deadlines["insert"], 2),
@@ -142,6 +164,25 @@ def test():
 
     ok = run(data)
     assert not ok["flags"] and 2013 < ok["first_reg_rise_vin4_min_mV"] < 2015
+    lo, hi = ok["reg5_500_to_4500_us"]
+    assert 1580 < lo < 1600 < hi < 1620 and ok["reg5_lag_upper_us"] < 0
+    # A STAR5 plateau inside the ±5 mV uncertainty can hide an early
+    # crossing for 15 ms if both edges are timed from certain readings.
+    plateau = []
+    rapid = []
+    for t, p, s, v, reg, insert, current in data:
+        rail = min(s, 4500) if t < 53000 else s
+        late_reg = min(5000, max(0, (t - 51000) * 2.5))
+        plateau.append([t, p, rail, rail, late_reg, late_reg, current])
+        rapid.append([t, p, s, v, min(5000, max(0, (t - 28000) * 10)), insert, current])
+    early = run(plateau)
+    assert early["reg5_lag_upper_us"] > 14000 and any("clearance trails" in f for f in early["flags"])
+    quick = run(rapid)
+    assert quick["reg5_500_to_4500_us"][1] < 420 and any("fast REG5" in f for f in quick["flags"])
+    assert (
+        inspect([r[:-1] for r in rapid], 5, None, 50, 2)["reg5_500_to_4500_us"]
+        == quick["reg5_500_to_4500_us"]
+    )
     assert any("Insufficient charge" in f for f in run([r[:-1] + [0] for r in data])["flags"])
     voltage = [r[:-1] for r in data]
     partial = inspect(voltage, 5, None, 50, 2)
@@ -194,7 +235,9 @@ def test():
         except ValueError:
             continue
         raise AssertionError("Accepted invalid trace")
-    print("C49 cold capture checked with full and voltage-only modes and nine invalid inputs")
+    print(
+        "C49 cold capture checked with early STAR5, fast REG5, full and voltage-only modes and nine invalid inputs"
+    )
 
 
 if __name__ == "__main__":

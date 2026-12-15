@@ -1,0 +1,37 @@
+C49 4.2 V option only. Ideal pull-downs and imposed rails, no IC macromodels.
+* W.U18 TLV803EB42VDBZR pin 1 REG_EN, 2 VANA, 3 ground.
+* W.U4 pin 6 is REG_EN. W.U11 pin 4 retains the independent shutdown path.
+* Model an already powered logic supply. Assert shutdown at 12 ms with VANA high.
+Vstar star5 0 pwl(0 0 10m 5.355 20m 5.355)
+R16 star5 vana 100
+C17 vana 0 100n
+Iload vana 0 100u
+R30 vana reg_en 68.1k
+Cstray reg_en 0 100p
+Ileak reg_en 0 10u
+* Falling control releases the output sink 80 us after the high threshold.
+Breset reset_n 0 v=(v(vana)<4.34826 ? 5 : 0)
+Tprop reset_n 0 pull_low 0 z0=50 td=80u
+Rterm pull_low 0 50
+S18 reg_en 0 pull_low 0 OD
+Vkill kill 0 pwl(0 0 12m 0 12.00001m 5)
+S11 reg_en 0 kill 0 OD
+.model OD sw(ron=50 roff=1e10 vt=2.5 vh=.05)
+* W.U15 pin 3 is INSERT_EN. Disconnect from pin 1 in this option only.
+* Separate hot restart fixture. Discharge REG5 to zero for 2, then 30 ms.
+Vreg reg5 0 pwl(0 0 1m 5.17 50m 5.17 50.001m 0 52.001m 0 53.001m 5.17
++ 100m 5.17 100.001m 0 130.001m 0 131.001m 5.17)
+R46 reg5 insert_en 125.86k
+R47 insert_en 0 101.5k
+C39 insert_en 0 120n
+Ien 0 insert_en .5u
+.tran 1u 135m 0 1u
+.meas tran enabled find v(star5) when v(reg_en)=1.2 rise=1
+.meas tran before find v(reg_en) at=7m
+.meas tran running find v(reg_en) at=11m
+.meas tran stopped find v(reg_en) at=13m
+.meas tran kill_time trig v(kill) val=2.5 rise=1 targ v(reg_en) val=.4 fall=1
+.meas tran short_off find v(insert_en) at=52m
+.meas tran long_off find v(insert_en) at=130m
+.meas tran clear_time trig v(reg5) val=.001 fall=2 targ v(insert_en) val=.2 fall=1
+.end

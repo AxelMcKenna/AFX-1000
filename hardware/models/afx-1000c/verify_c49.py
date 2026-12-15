@@ -17,6 +17,7 @@ import c49_display
 import c49_fault
 import c49_probes
 import c49_ramp
+import c49_sequence
 from c37_shop import table
 from c40_package import checked_zip
 from c45_limits import FAST, LOW, SLOW
@@ -205,6 +206,7 @@ def evaluate(save=False, spice=False, mesh=False):
         insert=limits(),
         input_supply=supply,
         cold_start=c49_ramp.verify(save),
+        sequence_study=c49_sequence.verify(save, spice),
         probe_review=c49_probes.verify(save, mesh),
         display_feed=c49_display.verify(save, spice),
         fault=fault,
@@ -319,6 +321,8 @@ def package(review, archive, report):
             output = temp / (stem + ".pdf")
             subprocess.run(["inkscape", ROOT / (stem + ".svg"), "-o", output], check=True)
             files["review/" + output.name] = output.read_bytes()
+    for name in ("README.md", "demand.csv", "timing.csv", "parts.csv", "enable.cir", "sense.cir"):
+        files[f"c49/sequence/{name}"] = (ROOT / "sequence" / name).read_bytes()
     files["c49/lever.py"] = (ROOT / "lever.py").read_bytes()
     stops = lever.inspect(files.__getitem__)
     assert all(item["seat_spread_counts"] < 16 for item in stops.values())
