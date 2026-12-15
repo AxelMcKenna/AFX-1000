@@ -67,3 +67,33 @@ These 48 calculations hold the supply conditions of the lowest fixed-current K3 
 5. Exit 2 means incomplete or malformed data. Exit 1 flags a limit or transfer issue. Exit 0 requires positive `coil_min_mV − pickup_max_mV − 2 × voltage_error_mV` for every row, the room pickup limits, both transfers and the listed loss and minimum rail checks. The script cannot authenticate captures or judge whether the hot test was severe enough.
 
 **An exit of 0 keeps the engineering hold.** Independently check peak rail voltages, the 125 mA current ceiling, turn-off, contact bounce, inter-relay skew, mixed gain states, audio transients, delayed dry return, thermal limits and the remaining [qualification work](README.md#evidence-needed-before-adoption).
+
+## Catch two stuck relays that sound the right volume
+
+A final output reading alone can miss a range failure. At 1 kHz, changing MAIN to SEND should nearly double the signal reaching the ADC and halve the gain after the DAC. If both relays stay in MAIN, the end-to-end level can still look correct. The ADC then gets about **6 dB less signal** than intended in SEND. If both stay in SEND, MAIN can run out of ADC headroom about **6 dB earlier**.
+
+| Transfer on one channel from a correct MAIN state | Change in ADC / input | Change in output / DAC | Combined analogue change |
+| --- | ---: | ---: | ---: |
+| Both transfer | +6.02 dB | −6.02 dB | ≈0 dB |
+| K2 only | +6.02 dB | 0 dB | +6.02 dB |
+| K3 only | 0 dB | −6.02 dB | −6.02 dB |
+| Neither transfers | 0 dB | 0 dB | 0 dB |
+
+These are settled, linear estimates with equal load and source conditions. K2 removes one of two parallel 6.19 kΩ feedback resistors around U28. K3 adds a second 36.5 kΩ feedback resistor around U29. The [offline diagnostic](ranges.py) includes the fitted 100 pF and 15 pF capacitors. A failed reading can also indicate incorrect parts, loading, measurement error or another circuit fault.
+
+### Record the two gains separately
+
+Only after the electrical review, use the isolated fixture with speakers and headphones disconnected. Keep the same low, unclipped 1 kHz source and a fixed receiving load on both channels. Disable effects and keep the controls at unity. Capture each settled **wet** state after K1 transfers. Keep K1 dry during range switching. Inspect the timing and bounce separately.
+
+| AC amplitude | Left signal and return | Right signal and return |
+| --- | --- | --- |
+| Input | J_IN1.1 and .2 | J_IN2.1 and .2 |
+| ADC | J_AUD1.1 and .5 | J_AUD1.2 and .5 |
+| DAC | J_AUD1.3 and .5 | J_AUD1.4 and .5 |
+| Output | J_OUT1.1 and .2 | J_OUT2.1 and .2 |
+
+Copy [ranges.csv](ranges.csv). For the same serial, record MAIN, SEND and the return to MAIN at room temperature and again after hot soak. Use high-impedance differential sensing at the listed points. Enter the RMS amplitude of the 1 kHz component in mV, excluding DC. Use matching time windows and verify a clean waveform, sufficient signal above noise and no clipping. Save the raw data under the evidence ID in each row.
+
+Enter a positive upper bound in percent on **each** reading in a row. For example, `0.25` means ±0.25% per amplitude. For fractional error e, the checker adds 20 log₁₀((1+e)/(1−e)) dB for each of the two rows being compared. At 0.25% this uses about 0.087 dB of the provisional ±0.25 dB diagnostic band. Use calibrated readings. Excessive uncertainty calls for a better measurement.
+
+Run `python3 ranges.py --record /path/to/readings.csv`. For each channel and temperature it checks the SEND changes above and a return to 0 dB change in both stages relative to the initial MAIN. Exit codes follow the pickup checker. The synthetic self-test covers all 64 sequences of the two contacts across three settled states on one channel. Only MAIN → SEND → MAIN passes. This test does not measure absolute gain, dropout during transfer, noise, distortion or the performance of the other audio functions. Preserve the independent stereo checks.

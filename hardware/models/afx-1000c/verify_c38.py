@@ -160,6 +160,7 @@ def limits():
 
 def verify(out, save, spice, mesh=False):
     subprocess.run(["python3", ROOT / "pickup.py", "--test"], check=True)
+    subprocess.run(["python3", ROOT / "ranges.py", "--test"], check=True)
     out.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as temp:
         tmp = Path(temp)
