@@ -16,7 +16,7 @@ AUDIO = ROOT / "c19/audio"
 def parallels(board):
     """Sum projected close parallel trace lengths by pair and relative side."""
     quiet = set(
-        "REF_SENSE CT_LINE VMID VREF_2V5 SHUNT SHUNT_FB BIAS_FIRST BIAS_FILTERED LINE_BIAS MID_SENSE OV_SENSE".split()
+        "REF_SENSE CT_LINE VMID VREF_2V5 BIAS_IN SHUNT SHUNT_FB BIAS_FIRST BIAS_FILTERED LINE_BIAS MID_SENSE OV_SENSE".split()
     )
     switching = set(
         (

@@ -1,6 +1,8 @@
 # AFX-1000C
 
-**[C39 insert with C40 S2 power](hardware/models/afx-1000c/c40/README.md)** is the latest engineering candidate. The new power board uses three resistors from existing purchases. All 32 simulated 27 Ω remote faults latched. Some 28 Ω and 30 Ω faults stayed powered, and the insert can retain charge after shutdown. Keep fabrication on hold. **NZ$892.11** DIY including GST and delivery allowances. [Combined assembly map](hardware/models/afx-1000c/c40/assembly.html) · [Combined order](hardware/models/afx-1000c/c40/orders.csv) · [Test record](hardware/models/afx-1000c/c40/screen.csv)
+**[C41 stereo insert with C40 S2 power](hardware/models/afx-1000c/c41/README.md)** is the latest engineering candidate. One 470 Ω resistor limits discharge from the audio reference through the input amplifier, without adding wires. **Hold fabrication.** Shutdown voltage, overload heating, bypass timing and audio still need bench evidence. The one-unit DIY estimate is **NZ$892.54** including GST and delivery allowances.
+
+[Assembly map](hardware/models/afx-1000c/c41/assembly.html) · [Probe map](hardware/models/afx-1000c/c41/probes.svg) · [Combined order](hardware/models/afx-1000c/c41/orders.csv) · [Previous C39/C40 overload study](hardware/models/afx-1000c/c40/README.md)
 
 ## C37 reference build
 

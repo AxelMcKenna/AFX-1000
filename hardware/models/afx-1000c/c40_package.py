@@ -48,10 +48,14 @@ Full design regeneration and prior studies require the repository.
 """
 
 
-def collect(out):
+def tracked(sources):
     # Include tracked sources only, never local records, caches or backup files.
-    paths = subprocess.check_output(["git", "ls-files", "-z", "--", *SOURCES], cwd=BASE).decode().split("\0")
-    files = {s: (BASE / s).read_bytes() for s in paths if s}
+    paths = subprocess.check_output(["git", "ls-files", "-z", "--", *sources], cwd=BASE).decode().split("\0")
+    return {s: (BASE / s).read_bytes() for s in paths if s}
+
+
+def collect(out):
+    files = tracked(SOURCES)
     assert files["c40/checks.json"] == (out / "checks.json").read_bytes()
     for src in sorted(out.rglob("*")):
         if not src.is_file():
@@ -68,21 +72,7 @@ def collect(out):
         files[key] = files[key].replace(b"C37D S2", b"C40 S2")
     for key in ["c40/assembly.html", "c40/non-smt.csv", "c40/orders.csv", "c39/audio/insert.kicad_sch"]:
         assert b"C37D S2" not in files[key], key
-    for folder, board, plot, entries in [
-        ("c21/controller", "panel", "factory-163/", 11),
-        ("c39/audio", "insert", "insert/", 12),
-        ("c40/power", "power", "", 11),
-    ]:
-        for ext in ("pcb", "sch", "pro"):
-            assert files[f"{folder}/{board}.kicad_{ext}"]
-        with ZipFile(io.BytesIO(files[f"review/{plot}{board}-plots-REVIEW.zip"])) as z:
-            assert z.testzip() is None and len(z.namelist()) == entries
-    for ext in (".kicad_pcb", ".kicad_sch", "-plots-REVIEW.zip"):
-        assert sum(k.endswith(ext) for k in files) == 3
-    for name in ("c40/monitor.svg", "c39/relays.svg"):
-        target = out / (Path(name).stem + ".pdf")
-        subprocess.run(["inkscape", BASE / name, "-o", target], cwd=out, check=True)
-        files["review/" + target.name] = target.read_bytes()
+    drawings(files, out, "c39")
     readme = files["c40/README.md"].decode()
     for ref in re.findall(r"\]\((?!http|#)([^)]+)\)", readme):
         path = os.path.normpath("c40/" + ref)
@@ -97,8 +87,32 @@ def collect(out):
     return files
 
 
+def drawings(files, out, insert):
+    for folder, board, plot, entries in [
+        ("c21/controller", "panel", "factory-163/", 11),
+        (insert + "/audio", "insert", "insert/", 12),
+        ("c40/power", "power", "", 11),
+    ]:
+        for ext in ("pcb", "sch", "pro"):
+            assert files[f"{folder}/{board}.kicad_{ext}"]
+        with ZipFile(io.BytesIO(files[f"review/{plot}{board}-plots-REVIEW.zip"])) as z:
+            assert z.testzip() is None and len(z.namelist()) == entries
+    for ext in (".kicad_pcb", ".kicad_sch", "-plots-REVIEW.zip"):
+        assert sum(k.endswith(ext) for k in files) == 3
+    cards = ["c40/monitor.svg", insert + "/relays.svg"]
+    if insert + "/probes.svg" in files:
+        cards.append(insert + "/probes.svg")
+    for name in cards:
+        target = out / (Path(name).stem + ".pdf")
+        subprocess.run(["inkscape", BASE / name, "-o", target], cwd=out, check=True)
+        files["review/" + target.name] = target.read_bytes()
+
+
 def package(out, archive):
-    files = collect(out)
+    checked_zip(archive, collect(out), ("c40/screen.py", "c39/bench.py"))
+
+
+def checked_zip(archive, files, tests):
     listing = "".join(f"{sha256(data).hexdigest()}  {k}\n" for k, data in sorted(files.items()))
     with tempfile.TemporaryDirectory() as work:
         root = Path(work)
@@ -111,7 +125,7 @@ def package(out, archive):
             assert z.testzip() is None
             z.extractall(root)
         subprocess.run(["sha256sum", "-c", "--quiet", "SHA256SUMS"], cwd=root, check=True)
-        for test in ("c40/screen.py", "c39/bench.py"):
+        for test in tests:
             subprocess.run([sys.executable, "-I", test, "--test"], cwd=root, check=True)
         failure = subprocess.run(
             [sys.executable, "-I", "c40/screen.py", "--measurements", "c40/screen.csv"],

@@ -1,0 +1,67 @@
+"""Pack a single C41/C40/C21 set and check the extracted diagnostics."""
+
+import os
+import re
+
+from c40_package import GITHUB, checked_zip, drawings, tracked
+from c41_design import BASE
+
+START = b"""AFX-1000C C41 engineering review. HOLD orders, fabrication, flashing and powered use.
+
+Read c41/README.md and open c41/assembly.html in a browser.
+A - c41/audio, c41/insert-bom.csv and c41/insert-positions.csv
+W - c40/power, c40/power-bom.csv, c40/power-positions.csv and c40/service.csv
+P - c21/controller and review/factory-163
+Use c41/non-smt.csv for W and A manual operations. c41/orders.csv covers one DIY unit.
+c37 diagrams cover the unchanged connectors only. c38 contains shared relay test templates.
+The c40 screen and monitor limits apply to the unchanged power board.
+The three plot sets are for inspection only. Do not upload to a factory.
+
+Run sha256sum -c SHA256SUMS from this folder before editing any sheet.
+Offline diagnostic self-tests use Python 3
+  python3 c41/capture.py --test
+  python3 c41/bench.py --test
+  python3 c40/screen.py --test
+Full verification needs the repository. No firmware binaries or enclosure parts are included.
+"""
+
+
+def package(out, archive):
+    files = tracked(
+        [
+            "c41/",
+            "c41*.py",
+            "verify_c41.py",
+            "c40/power/",
+            "c40/power-*.csv",
+            "c40/service.csv",
+            "c40/screen.*",
+            "c40/monitor.svg",
+            "c40/shared-lots.csv",
+            "c21/controller/",
+            "c33/wires.csv",
+            "c37/harness.html",
+            "c37/wiring.html",
+            "c38/pickup.py",
+            "c38/ranges.py",
+            "c38/pickup.csv",
+            "c38/ranges.csv",
+        ]
+    )
+    assert files["c41/checks.json"] == (out / "checks.json").read_bytes()
+    for f in out.rglob("*"):
+        if f.is_file():
+            files["review/" + f.relative_to(out).as_posix()] = f.read_bytes()
+    for key in ("c41/audio/insert.kicad_sch", "c41/assembly.html", "c41/non-smt.csv", "c41/orders.csv"):
+        assert b"C37D S2" not in files[key] and b"C39 100 x" not in files[key]
+    drawings(files, out, "c41")
+    doc = files["c41/README.md"].decode()
+    for ref in re.findall(r"\]\((?!http|#)([^)]+)\)", doc):
+        path = os.path.normpath("c41/" + ref)
+        name = path.split("#")[0]
+        assert not name.startswith("../") and (BASE / name).is_file(), name
+        if name not in files:
+            doc = doc.replace("](" + ref + ")", "](" + GITHUB + path + ")")
+    files["c41/README.md"] = doc.encode()
+    files["START-HERE.txt"] = START
+    checked_zip(archive, files, ("c40/screen.py", "c41/bench.py", "c41/capture.py"))
