@@ -24,7 +24,7 @@ S07 combines the [ES9292QPRO pinout](https://www.esstech.com/wp-content/uploads/
 | --- | --- |
 | [![Forty-eight perimeter pads and nine holes under pad 49](../../../docs/assets/hardware/afx1000-codec-lands.jpg)](../../../docs/assets/hardware/afx1000-codec-lands.jpg) | [![Underside of A_U201 with the 100 nF reference capacitors](../../../docs/assets/hardware/afx1000-codec-back.jpg)](../../../docs/assets/hardware/afx1000-codec-back.jpg) |
 
-*CAD renders from the saved S07 layout. Component bodies and finishes are illustrative.* [Inspect all 49 pads offline](../studio/viewer.html#codec) · [Full board views](../../../README.md#current-hardware-two-main-pcbs)
+*CAD renders from the saved S07 layout. Component bodies and finishes are illustrative.* [Inspect all 49 pads offline](../studio/viewer.html#codec) · [Full board views](../../../AFX-1000.md#current-hardware-two-main-pcbs)
 
 ![Planar routes from the codec to the six reference capacitors, with separate scale bars](references.svg)
 

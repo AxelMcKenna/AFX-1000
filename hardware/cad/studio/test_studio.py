@@ -120,7 +120,7 @@ class Panel(unittest.TestCase):
                 self.assertIn(f"{role}={digest}".encode(), header, view)
 
     def test_documents(self):
-        current = (ROOT / "README.md").read_text()
+        original = (ROOT / "AFX-1000.md").read_text()
         engineering = (HERE.parent / "engineering-07/README.md").read_text()
         revisions = (ROOT / "hardware/REVISIONS.md").read_text()
         trials = (HERE.parent / "engineering-07/preflight/README.md").read_text()
@@ -140,7 +140,7 @@ class Panel(unittest.TestCase):
             }:
                 self.assertIn(path, engineering)
             elif view != "panel":
-                self.assertIn(path, current)
+                self.assertIn(path, original)
             jpg = (IMAGES / f"afx1000-{view}.jpg").read_bytes()
             self.assertTrue(jpg.startswith(b"\xff\xd8") and jpg.endswith(b"\xff\xd9"))
             self.assertIn(b"Blender:", jpg[:1024])

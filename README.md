@@ -1,81 +1,34 @@
 # AFX-1000C · C10
 
-[Design and cost](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/README.md) · [Assembly guide](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/ASSEMBLY.md) · [Exploded view](#exploded-assembly) · [Mac app and plugins](#run-it) · **[Original AFX-1000 design](AFX-1000.md)**
+<table>
+  <tr>
+    <th>Overview</th>
+    <td><a href="hardware/README.md">Hardware</a></td>
+    <td><a href="firmware/README.md">Firmware</a></td>
+    <td><a href="docs/software.md">Software</a></td>
+  </tr>
+</table>
 
 **C10** is a standalone stereo DJ effects processor with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever. The controls and processor lift out together on one board. Four keyed plugs connect the lid to the base.
 
 [![Assembled C10 with three isolator knobs, a recessed beat strip, ten scene selectors and the orange swing release](hardware/models/afx-1000c/c10/renders/complete.jpg)](hardware/models/afx-1000c/c10/renders/complete.jpg)
 
-**Prototype · 334 × 157 mm · 48 kHz.** The estimated DIY cost for one unit is **NZ$637.62** including GST, delivery and filament, assuming free printer access. Pricing, physical fit and audio performance still need confirmation. Hold fabrication and power-up pending review.
+[Design and cost](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/README.md) · [Assembly guide](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/ASSEMBLY.md) · [Exploded view](hardware/README.md#exploded-assembly) · [Panel lighting](hardware/README.md#controls-and-lighting) · [Circuit boards](hardware/README.md#circuit-boards) · **[Original AFX-1000 design](AFX-1000.md)**
 
-Select any render for full resolution. The finishes, lighting and component bodies are illustrative. [Gallery and rendering instructions](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/GALLERY.md) · [Panel PCB](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/controller/panel.kicad_pro) · [Print list](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/mechanical/print.csv) · [Parts and order quantities](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/orders.csv)
+**Prototype · 334 × 157 mm · 48 kHz.** The estimated DIY cost for one unit is **NZ$637.62** including GST, delivery and filament, assuming free printer access.
 
-**Proprietary — all rights reserved.** Original project code, firmware, PCB and housing designs require a separate written license for reuse, builds, manufacture or redistribution. Public access and build instructions do not grant that permission. Third-party licenses and GitHub's applicable platform permissions remain in effect. See [LICENSE](LICENSE) and [dependency notices](THIRD_PARTY_NOTICES.md).
+> [!WARNING]
+> **Hold fabrication and power-up pending review.** Pricing, physical fit and audio performance still need confirmation.
 
-## Controls and lighting
+## Project status
 
-[![Dim-room view with amber meters, selected effects and a red 128 BPM display](hardware/models/afx-1000c/c10/renders/lights.jpg)](hardware/models/afx-1000c/c10/renders/lights.jpg)
+| Area | Verified so far | What still needs checking |
+| --- | --- | --- |
+| [Hardware](hardware/README.md) | The C10 controller and stereo insert have PCB layouts and assembly renders. | Physical fit, electrical safety and audio performance. |
+| [Firmware](firmware/README.md) | The original AFX-1000 firmware (F06) passed 16 host test groups and built for both audio profiles. | Timing on the original processor, converter operation, controls and card I/O. |
+| [Software](docs/software.md) | The Mac app has processed live rekordbox audio. AU and VST3 build locally. | DAW compatibility, physical controller routing and round-trip latency. |
 
-| Isolate FX and X-Pad | Scene and Release FX |
-| --- | --- |
-| [![Three band controls above the four sampler keys and eight beat divisions](hardware/models/afx-1000c/c10/renders/sampler.jpg)](hardware/models/afx-1000c/c10/renders/sampler.jpg) | [![Scene selectors around the depth dial beside the swing lever and its return loop](hardware/models/afx-1000c/c10/renders/scene.jpg)](hardware/models/afx-1000c/c10/renders/scene.jpg) |
-
-The eight beat divisions sit on a continuous film over the touch electrodes. On the right, select Back Spin, Echo or Vinyl Brake with the slide, then pull the orange lever to vary the effect. The return post partly hides the **SPIN** label from the angle shown in the close-up. The overhead view shows all three labels.
-
-[Panel layout](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/mechanical/assembly.svg) · [Full-size overlay](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/mechanical/legends.svg) · [Keycap markings](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/mechanical/caps.svg)
-
-## Exploded assembly
-
-[![Five layers showing the controls, printed lid, full-width controller, power and audio assemblies, and lower tray](hardware/models/afx-1000c/c10/renders/exploded.jpg)](hardware/models/afx-1000c/c10/renders/exploded.jpg)
-
-The printed lid captures the button and slide caps. The **326 × 149 mm** board underneath spans both lid halves. The stereo insert and power modules stay in the tray when you lift off the lid. Wiring and some small hardware are omitted to show how the parts line up.
-
-## The removable controller
-
-[![Component side of the controller with the pots, keys, display, meters and touch strip in place](hardware/models/afx-1000c/c10/renders/front.jpg)](hardware/models/afx-1000c/c10/renders/front.jpg)
-
-The upper face carries ten pots, 29 push switches, four slides, three digits and 72 indicators. The angle sensor sits directly below the lever pivot.
-
-[![Underside of the lid with the Seed 3 and four white connectors visible](hardware/models/afx-1000c/c10/renders/back.jpg)](hardware/models/afx-1000c/c10/renders/back.jpg)
-
-With the lid turned over and the rear edge at the top, the two-pin bypass header is at the upper left. The other three surround the processor.
-
-[![Detail of the Seed 3 between the six-pin relay, five-pin audio and four-pin power headers](hardware/models/afx-1000c/c10/renders/sockets.jpg)](hardware/models/afx-1000c/c10/renders/sockets.jpg)
-
-| Header | Pins | Connection |
-| --- | ---: | --- |
-| J2 | 2 | Manual bypass |
-| J4 | 4 | Processor and display power |
-| J5 | 5 | Stereo audio in and out, with ground |
-| J6 | 6 | Relay control and supply |
-
-[Connector locations](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/underside.svg) · [All 17 conductors](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/loom.csv) · [Assembly sequence](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/ASSEMBLY.md)
-
-## Inside the base
-
-[![Open tray with the two power assemblies in the centre and the square stereo insert at the right](hardware/models/afx-1000c/c10/renders/installed.jpg)](hardware/models/afx-1000c/c10/renders/installed.jpg)
-
-The left side is open because the controller now travels with the lid. The two small boards illustrate the space reserved for the protected 5 V supply and 24 V converter. The **100 × 100 mm** stereo insert on the right carries over from C08.
-
-[![Rear panel showing the low-voltage openings, switch and two pairs of RCA jacks](hardware/models/afx-1000c/c10/renders/ports.jpg)](hardware/models/afx-1000c/c10/renders/ports.jpg)
-
-## Circuit boards
-
-[![Unpopulated component side of the routed C10 panel with eight touch electrodes along the lower edge](hardware/models/afx-1000c/c10/renders/copper.jpg)](hardware/models/afx-1000c/c10/renders/copper.jpg)
-
-The eight rectangular electrodes are part of the controller PCB. Solder mask covers them beneath the touch film.
-
-[![Close-up of the C08 stereo insert with the analogue stages, capacitors and relays](hardware/models/afx-1000c/c10/renders/audio.jpg)](hardware/models/afx-1000c/c10/renders/audio.jpg)
-
-[Controller PCB](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/controller/panel.kicad_pcb) · [Stereo insert PCB](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c08/audio/insert.kicad_pcb) · [Base connections](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c10/base.csv)
-
-## Other designs
-
-- **[Original AFX-1000](AFX-1000.md)** · Separate signal and power boards, enclosure renders, PCB layouts and engineering checks.
-- **[AFX-1000C C09](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c09/GALLERY.md)** · Earlier hand-wired panel with an [interactive lighting preview](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c09/viewer.html) and [DIY build estimate](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c09/README.md).
-- [Compare AFX-1000C revisions](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/README.md)
-
-## AFX-1000 software
+## Run it
 
 [![Build](https://github.com/AxelMcKenna/afx-1000/actions/workflows/build.yml/badge.svg)](https://github.com/AxelMcKenna/afx-1000/actions/workflows/build.yml)
 ![macOS 12+](https://img.shields.io/badge/macOS-12%2B-222222?style=flat-square&logo=apple&logoColor=white)
@@ -85,68 +38,22 @@ The eight rectangular electrodes are part of the controller PCB. Solder mask cov
 
 The shared C++20 audio engine runs as a native Mac app, AU and VST3. Use it with rekordbox through app capture or an audio interface. The effects and factory drums are original implementations. Matching the RMX-1000’s sound and timing remains a work in progress.
 
-The features below describe the software. C10 uses internal drum banks and has no card-based sample or preset import.
+C10 uses internal drum banks and has no card-based sample or preset import. See the [original AFX-1000 firmware](firmware/README.md) for F06 card support.
 
-### What's in it
+[Build the native Mac app](docs/software.md#run-it) on macOS 12+ with Xcode Command Line Tools and CMake 3.24+. For [rekordbox](docs/software.md#with-rekordbox), use direct app capture on macOS 14.2+ or route audio through an interface.
 
-- **Scene FX:** BPF Echo, Echo, Noise, Spiral Up, Reverb Up, HPF Echo, LPF Echo, Crush Echo, Spiral Down and Reverb Down.
-- **Isolate FX:** three bands, with Isolator, Cut/Add, Trans/Roll and Gate/Drive modes.
-- **X-Pad:** four internal drums and four sample banks, 16 bank variants, WAV import, pitch, rolls, hold and overdub.
-- **Release FX:** Back Spin, Echo and Vinyl Brake.
+<a name="build"></a>
+<a name="python-tooling"></a>
 
-Auto BPM, tap tempo, quantized rolls, assignable X-Pad divisions including triplets, MIDI learn, soft takeover and DAW automation are included.
-
-Loop tempo and pitch have separate playback controls. AUTO can follow detected beat phase, and MIDI clock supports Start, Stop, Continue and Song Position Pointer. See [sync](docs/synchronization.md) and [sample stretching](docs/sample-stretching.md) for the implementation limits.
-
-Overdub runs a four-beat pattern. Each bank holds 16 seconds of audio; slot 1 supports BPM-tagged loops. Sample editing includes trim, reverse, normalization and BPM/loop settings. Pad one-shots trigger immediately.
+[AU and VST3 builds](docs/software.md#plugin-builds) · [Python tooling](docs/software.md#python-tooling) · [Core tests and offline audio](docs/software.md#core-tests-and-offline-audio) · [Firmware builds](firmware/README.md#build-and-test)
 
 <details>
-<summary>Drum voices, Noise and pitch controls</summary>
-
-Rebuilt kick, snare, clap and hat voices, with independent gain, decay and envelope choices. Noise now has a resonant filter sweep, shaped modulation and a damped echo return. Faster pitched playback uses a band-limited reader; a linked stereo peak limiter catches output overshoots.
-
-Pitch travel has separate up/down ranges from 1 to 24 semitones. The extra range is a project extension. These changes are implemented, but have not been matched against recordings of an RMX-1000. [DSP notes](docs/dsp-model.md) cover the details and limits.
-
-</details>
-
-## Run it
-
-Requires macOS 12+, Xcode Command Line Tools and CMake 3.24+. The default native app needs no third-party SDK. Ableton Link is optional and disabled by default.
-
-```sh
-git clone git@github.com:AxelMcKenna/afx-1000.git
-cd afx-1000
-./build-app.sh
-open build/RMX.app
-```
-
-**Cmd+,** opens audio setup. Pick an input and output, then start audio.
-
-Audio setup remembers devices, channel pairs and buffer size. A previously active route can resume on launch when its devices are available. **Stop Audio** disables that automatic resume.
-
-**Space** bypasses. **Esc** resets the effects. **T** taps tempo. **1-4** trigger the pads. Hold **Shift** while dragging for fine adjustments.
-
-### With rekordbox
-
-On macOS 14.2+, select **rekordbox - direct app capture** as the RMX input and choose your speakers or headphones as the output. Start audio, approve macOS capture access if prompted, then play a track in rekordbox.
-
-The capture route mutes duplicate dry playback while active. Stopping it restores normal rekordbox playback. The AU/VST3 versions are for plugin hosts; rekordbox integration uses audio routing.
-
-For an FLX4 or FLX6 with an audio interface:
-
-```text
-FLX master RCA -> Interface inputs -> RMX -> Interface outputs -> Speakers
-rekordbox cue  -> FLX headphones
-```
-
-Physical FLX routing and cue separation still need testing. BlackHole and mixer send/return setups are covered in the [routing guide](docs/routing.md).
-
-## Repository layout
+<summary>Repository layout</summary>
 
 | Directory | Purpose |
 | --- | --- |
 | `src/`, `include/` | Shared audio engine, public headers and native/plugin adapters |
-| `firmware/`, `hardware/` | Embedded targets, electronics, mechanics and qualification evidence |
+| [`firmware/`](firmware/README.md), [`hardware/`](hardware/README.md) | Embedded targets, electronics, mechanics and qualification evidence |
 | [`tools/`](tools/README.md) | Audio tools grouped by effect, C++ probes, command-line utilities and packaging |
 | [`tests/`](tests/README.md) | Separate core, audio, hardware, packaging and tooling suites |
 | `research/` | Investigations, experiment sources and recorded measurements |
@@ -154,91 +61,10 @@ Physical FLX routing and cue separation still need testing. BlackHole and mixer 
 
 Former source paths are listed in the [migration index](docs/path-migrations.json). Build outputs and large local artifacts remain under ignored `build*/` directories.
 
-## Build
-
-### Python tooling
-
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run from the repository root:
-
-```sh
-uv sync --locked
-uv run --locked python -m unittest discover -s tests/tooling
-uv run --locked python -m unittest discover -s tests/hardware -p 'a*_integration_tests.py'
-```
-
-uv uses Python 3.12 from `.python-version` and creates an ignored `.venv/`. The root `pyproject.toml` declares NumPy, Pillow, SciPy, Shapely and trimesh; `uv.lock` pins the resolved environment. Run Python tools with `uv run --locked python ...`. Use `uv add <package>==<version>` to change a pinned dependency, and commit both project metadata and the lockfile.
-
-Configure CMake through `uv run --locked cmake ...` so its Python tests use this environment. An existing CMake build may retain a previously selected interpreter; use a fresh build directory or explicitly set `-DPython3_EXECUTABLE=/absolute/path/to/.venv/bin/python` when reconfiguring.
-
-The six hardware `requirements.txt` files remain frozen dependency snapshots referenced by historical source hashes. New development and CI use the root uv project. OpenSCAD, KiCad and the ARM toolchain remain separate native dependencies; checks that need KiCad's `pcbnew` module still use KiCad's own Python interpreter.
-
-<details>
-<summary>AU, VST3 and JUCE standalone</summary>
-
-```sh
-cmake -S . -B build-plugins \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DRMX_BUILD_PLUGINS=ON
-cmake --build build-plugins --parallel 4
-```
-
-Fetches JUCE 8.0.6. Use `-DRMX_JUCE_PATH=/path/to/JUCE` for a local checkout. Outputs are in `build-plugins/RMXPlugin_artefacts/Release/`.
-
-For a universal Mac build, use a fresh build directory and add `'-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64'`. Distribution signing and notarization need your Apple credentials. The native build script signs ad hoc for local use.
-
-JUCE's license applies to distribution of the plugin builds.
-
 </details>
-
-<details>
-<summary>Core, checks and offline rendering</summary>
-
-The core builds on macOS and Linux, independently of the UI.
-
-```sh
-uv run --locked cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel 4
-ctest --test-dir build --output-on-failure
-./build/rmx_benchmark
-./build/rmx_render input.wav output.wav "assets/presets/Spiral Build.rmx"
-```
-
-The renderer's preset argument is optional. Benchmarks measure DSP time, not physical audio latency.
-
-To render 21 drum/pitch/roll and Noise audition clips without opening an audio device:
-
-```sh
-cmake --build build --target rmx_sound_preview --parallel 4
-./build/rmx_sound_preview build/sound-audition
-```
-
-Choose a new output directory each time. These clips use the current engine; they are not recordings of the original hardware.
-
-</details>
-
-## Status
-
-| Area | Current state |
-| --- | --- |
-| Native Mac audio | Direct rekordbox capture and speaker output have worked in a live session. The latest saved-route/restart behavior still needs a live check. |
-| AU / VST3 | Build locally. Earlier universal artifacts include Apple Silicon and Intel slices; the latest sound review builds are arm64. Full DAW validation and Intel runtime checks remain open. |
-| Engine and firmware | F06 records 16 passing host groups and clean ARM builds for onboard and external-converter profiles. The source snapshot also records five focused sanitizer groups. Actual MCU timing and hardware operation remain unverified. |
-| Synchronization | AUTO, tap, host transport and MIDI clock are implemented. Optional Link builds and controlled local peer tempo/phase checks pass; live rekordbox and audio-loopback alignment remain unverified. See [sync](docs/synchronization.md). |
-| Sound matching | Latest drum/Noise changes are ready for listening. No reference-unit comparison or claim of identical effects. |
-| Live use | Physical FLX4/FLX6 routing, cue separation, a live two-hour soak and measured round-trip latency remain open. |
-
-The engine uses stereo floating-point audio and preallocated processing buffers. The core audio callback does no allocation, locking, file I/O or UI work. Signal checks cover 44.1, 48, 88.2 and 96 kHz. Results belong to the revisions and configurations documented in [validation](docs/validation.md); they do not establish MCU deadlines or hardware-equivalent specifications. See [specifications](docs/specifications.md) for the remaining measurements.
-
-## Reference
-
-[Controls](docs/controls.md) / [Routing](docs/routing.md) / [Specifications](docs/specifications.md) / [Validation](docs/validation.md) / [Original hardware](AFX-1000.md) / [Roadmap](docs/clone-roadmap.md)
-
-[Mac packages](docs/release.md) / [Reference captures and runtime checks](docs/reference-validation.md) / [Engineering update](docs/engineering-update-2026-10-22.md)
-
-The historical browser prototype is kept in `prototypes/web/`. Its guide is [here](docs/legacy-prototypes.md). The retired Swift prototype is available in Git history.
 
 ## Assets and licensing
 
-Original project material is covered by the [AFX-1000 Proprietary Rights Notice](LICENSE), copyright 2026 Axel McKenna, all rights reserved. It covers the project's original software, firmware, legacy prototypes, PCB and mechanical design files, documentation and assets to the extent the owner holds the relevant rights. Reuse, personal builds, manufacture and redistribution require separate written permission, subject to the exceptions in the notice.
+**© 2026 Axel McKenna. All rights reserved.** The [proprietary rights notice](LICENSE) covers original software, firmware, prototypes, PCB and mechanical designs, documentation and assets. Subject to its exceptions, reuse, personal builds, manufacture and redistribution require separate written permission. Public access and build instructions grant no additional rights. GitHub’s applicable platform permissions remain in effect.
 
-Factory drums and the current panel artwork are made by this project. The native and plugin interfaces use a panel generated from [drawing code](tools/assets/generate_panel.mm), with no manufacturer photograph in current builds. Third-party software, footprints and other supplied material retain their own terms. JUCE and optional Link need a compatible licensing route for distribution; the project notice does not override their copyleft obligations. See [source and dependency notices](THIRD_PARTY_NOTICES.md).
+The factory drums and [panel artwork](tools/assets/generate_panel.mm) are original. Third-party materials retain their own terms, including the distribution requirements for JUCE and optional Ableton Link. See [source and dependency notices](THIRD_PARTY_NOTICES.md).
