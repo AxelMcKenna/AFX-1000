@@ -1,4 +1,8 @@
-# AFX-1000C · C37 insert and C37D S2 power board
+# AFX-1000C
+
+**[C39 insert with C40 S2 power](hardware/models/afx-1000c/c40/README.md)** is the latest engineering candidate. The new power board uses three resistors from existing purchases. All 32 simulated 27 Ω remote faults latched. Some 28 Ω and 30 Ω faults stayed powered, and the insert can retain charge after shutdown. Keep fabrication on hold. **NZ$892.11** DIY including GST and delivery allowances. [Combined assembly map](hardware/models/afx-1000c/c40/assembly.html) · [Combined order](hardware/models/afx-1000c/c40/orders.csv) · [Test record](hardware/models/afx-1000c/c40/screen.csv)
+
+## C37 reference build
 
 **[C37 / C37D S2 build guide](hardware/models/afx-1000c/c37/README.md)** · [Relay check](hardware/models/afx-1000c/c37/relay-check.html) · [Wiring card](hardware/models/afx-1000c/c37/wiring.html) · [Capacitor fit](hardware/models/afx-1000c/c37/reservoirs.md) · [Charging and rapid restarts](hardware/models/afx-1000c/c37/recharge.md) · [Reverse current](hardware/models/afx-1000c/c37/backflow.md) · [Harness test](hardware/models/afx-1000c/c37/harness.html) · [Controller firmware](hardware/models/afx-1000c/c33/firmware/README.md) · [Assembly map](hardware/models/afx-1000c/c37/assembly.html) · [Parts by reference](hardware/models/afx-1000c/c37/manifest.csv) · [Order list](hardware/models/afx-1000c/c37/orders.csv) · [Shop quote request](hardware/models/afx-1000c/c37/service.md) · [Release record](hardware/models/afx-1000c/c37/TEST.md)
 

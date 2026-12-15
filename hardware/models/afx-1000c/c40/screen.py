@@ -1,0 +1,178 @@
+"""Review C40 + C39 measurements from one serial. No hardware control."""
+
+import argparse
+import csv
+import io
+import itertools
+import math
+from pathlib import Path
+
+# Centre and absolute uncertainty alternate. No implicit zero uncertainty.
+MEASURES = {
+    "delta_current_mA": (100, 115),
+    "delta_sense_uV": (3940, 4704),
+    "trip_mA": (148.5, 163),
+    "tau_ms": (32.35, 40.76),
+    "r40_kOhm": (359.525, 370.475),
+    "c38_nF": (90, 110),
+    "fuse_mOhm": (0, 290),
+    "electronics_mA": (0, 25.5),
+    "running_mA": (0, 115),
+    "charge_uF": (0, 130),
+    "limit_ms": (0, 3),
+    "u39_drop_mV": (0, 50),
+}
+FIELDS = [
+    "serial",
+    "temp_C",
+    "protected_V",
+    *[f for name in MEASURES for f in (name, name + "_error")],
+    "evidence",
+]
+CORNERS = list(itertools.product(("0", "25", "50"), ("4.55", "5.00", "5.45")))
+
+
+def encode(records):
+    f = io.StringIO()
+    w = csv.writer(f, lineterminator="\n")
+    w.writerow(FIELDS)
+    w.writerows(records)
+    return f.getvalue()
+
+
+def template():
+    return encode([["", t, v] + [""] * (len(FIELDS) - 3) for t, v in CORNERS])
+
+
+def check(stream):
+    rows = csv.DictReader(stream, strict=True)
+    if rows.fieldnames != FIELDS:
+        raise ValueError("Use the C40 screen.csv header")
+    serials = set()
+    seen = set()
+    for n, row in enumerate(rows, 2):
+        if None in row or any(v is None or not v.strip() for v in row.values()):
+            raise ValueError(f"Line {n} incomplete")
+        serials.add(row["serial"].strip())
+        corner = row["temp_C"], row["protected_V"]
+        if corner in seen or corner not in CORNERS:
+            raise ValueError(f"Line {n} unexpected or duplicate condition")
+        seen.add(corner)
+        intervals = {}
+        for name, (lower, upper) in MEASURES.items():
+            value = float(row[name])
+            error = float(row[name + "_error"])
+            lo, hi = value - error, value + error
+            if not all(math.isfinite(x) and x > 0 for x in (value, error, lo)) or lo < lower or hi > upper:
+                raise ValueError(f"Line {n} check {name} including uncertainty")
+            intervals[name] = (lo, hi)
+        if intervals["limit_ms"][1] >= 3:
+            raise ValueError(f"Line {n} no U15 timing margin")
+        if intervals["electronics_mA"][1] > intervals["running_mA"][0]:
+            raise ValueError(f"Line {n} inconsistent current allocation")
+        il, ih = intervals["delta_current_mA"]
+        vl, vh = intervals["delta_sense_uV"]
+        low, high = vl / ih, vh / il
+        if not 39.4 <= low <= high <= 40.90:
+            raise ValueError(f"Line {n} check installed shunt transfer")
+        tl, th = intervals["trip_mA"]
+        if th * high < 6090.41 or tl * low > 6410.42:
+            raise ValueError(f"Line {n} transfer and trip are inconsistent")
+        rl, rh = intervals["r40_kOhm"]
+        cl, ch = intervals["c38_nF"]
+        tl, th = intervals["tau_ms"]
+        if th < rl * cl / 1000 or tl > rh * ch / 1000:
+            raise ValueError(f"Line {n} compare measured time constant with effective R and C")
+    if seen != set(CORNERS) or len(serials) != 1:
+        raise ValueError("Require all nine records from one assembly")
+    return (
+        "Records within static screens. HOLD for independent waveform, thermal, audio and assembly review."
+    )
+
+
+def test():
+    assert Path(__file__).with_name("screen.csv").read_text() == template()
+    rows = [
+        [
+            "demo",
+            t,
+            v,
+            110,
+            0.05,
+            4400,
+            3,
+            156,
+            0.3,
+            36.5,
+            0.1,
+            365,
+            0.5,
+            100,
+            0.5,
+            230,
+            3,
+            20,
+            0.5,
+            110,
+            0.5,
+            125,
+            1,
+            2.5,
+            0.05,
+            40,
+            2,
+            "example",
+        ]
+        for t, v in CORNERS
+    ]
+    assert check(io.StringIO(encode(rows)))
+
+    def reject(batch):
+        try:
+            check(io.StringIO(encode(batch)))
+        except ValueError:
+            return
+        raise AssertionError("Invalid measurements accepted")
+
+    reject(rows[:-1])
+    reject(rows + [rows[0]])
+    for name, bad in [
+        ("serial", "other"),
+        ("temp_C", "45"),
+        ("delta_current_mA", 99),
+        ("delta_sense_uV", 4498),
+        ("delta_sense_uV", "nan"),
+        ("trip_mA", 149),
+        ("trip_mA", 180),
+        ("tau_ms", 37.8),
+        ("r40_kOhm", 309),
+        ("c38_nF", 90.25),
+        ("running_mA", 114.6),
+        ("running_mA_error", 0),
+        ("charge_uF", 129.5),
+        ("limit_ms", 2.95),
+        ("u39_drop_mV", 49),
+        ("evidence", ""),
+    ]:
+        copy = [r.copy() for r in rows]
+        copy[0][FIELDS.index(name)] = bad
+        reject(copy)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    action = p.add_mutually_exclusive_group(required=True)
+    action.add_argument("--test", action="store_true")
+    action.add_argument("--measurements", type=Path)
+    a = p.parse_args()
+    if not __debug__:
+        p.error("Enable assertions")
+    if a.test:
+        test()
+        print("C40 synthetic record checks passed")
+    else:
+        try:
+            with a.measurements.open(encoding="utf-8-sig", newline="") as f:
+                print(check(f))
+        except (OSError, csv.Error, ValueError) as e:
+            p.error(str(e))
