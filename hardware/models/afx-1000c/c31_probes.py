@@ -5,11 +5,11 @@ import json
 from c31_build import ROOT
 
 
-def draw(root=ROOT, revision="C31", gain=False, feedback=False):
+def draw(root=ROOT, revision="C31", gain=False, feedback=False, monitor=False):
     audio = json.JSONDecoder().raw_decode((root / "assembly.html").read_text().split("const boards=")[1])[0][
-        0
+        1 if monitor else 0
     ]
-    assert (audio["w"], audio["h"]) == (100, 100)
+    assert (audio["w"], audio["h"]) == ((94, 58) if monitor else (100, 100))
     pads = {ref + "." + p[0]: p[1:] for ref, part in audio["parts"].items() for p in part["pads"] if p[0]}
     groups = [
         ("U24   /   Permission latch", 49, 77, 42, "U24.14 U24.7 U24.1 U24.3 U24.5 U24.9"),
@@ -30,6 +30,13 @@ def draw(root=ROOT, revision="C31", gain=False, feedback=False):
             ("U38   /   D28 driver", 71.3, 67.3, 56, "U38.2 U38.3 U38.4 U38.5 C36.1 C36.2"),
             ("R73, R74   /   Feedback network", 79.9, 70.4, 24, "R73.1 R73.2 R74.1 R74.2"),
             ("J_BP2   /   Cable end", 89, 80.62, 21, "J_BP2.2 J_BP2.3 J_BP2.4 J_BP2.5 J_BP2.6"),
+        ]
+    if monitor:
+        groups = [
+            ("U16   /   Gain 200", 42.05, 41.35, 58, "U16.1 U16.2 U16.3 U16.4 U16.5 U16.6"),
+            ("R39   /   Current shunt", 46, 41.2, 64, "R39.1 R39.2"),
+            ("U17   /   Open drain", 30.95, 53.45, 60, "U17.1 U17.2 U17.3 U17.4 U17.5"),
+            ("R40, C38   /   Filter", 26.5, 52.6, 52, "R40.1 R40.2 C38.1 C38.2"),
         ]
     ink = "#182b40"
     s = [
@@ -125,6 +132,23 @@ def draw(root=ROOT, revision="C31", gain=False, feedback=False):
         svg = svg.replace(
             "U26 pin 5 senses the 5 V divider. J_BP2 pin 3 carries permission to P.J6 pin 3. See assembly.html for other pads.",
             "J_BP2 pin 3 goes to P.J6.3. Compare both ends relative to their own returns. Do not force an active output.",
+        )
+    if monitor:
+        svg = (
+            svg.replace("RELAY PROBES", "CURRENT MONITOR")
+            .replace("relay probes", "current monitor")
+            .replace("stereo insert", "power board")
+        )
+        svg = (
+            svg.replace("100 mm board", "94 × 58 mm board")
+            .replace(
+                "D28 is a readback of U24.9. Verify both K1 poles separately. Measure Q1.1 relative to Q1.2, including switching transients.",
+                "R39.1 receives LIMITED5 from U15.6. R39.2 feeds J3.1. Measure U16.4 to U16.5 directly with a differential input.",
+            )
+            .replace(
+                "U26 pin 5 senses the 5 V divider. J_BP2 pin 3 carries permission to P.J6 pin 3. See assembly.html for other pads.",
+                "Compare U17.4 and U17.3 at the comparator. BAD_N is shared with U9. Record both voltages, CUT and J3.1 together.",
+            )
         )
     return svg.replace("C31", revision)
 

@@ -25,6 +25,7 @@ parser.add_argument("--c29", action="store_true")
 parser.add_argument("--c31", action="store_true")
 parser.add_argument("--c32", action="store_true")
 parser.add_argument("--c34", action="store_true")
+parser.add_argument("--c35", action="store_true")
 parser.add_argument("--logic34", action="store_true")
 parser.add_argument("--logic32", action="store_true")
 options, _ = parser.parse_known_args()
@@ -38,6 +39,8 @@ elif options.c31 or options.c32 or options.c34:
     revision = "c34" if options.c34 else "c32" if options.c32 else "c31"
     BOARDS = {"A": revision + "/audio/insert"}
     NETS = {k: v for k, v in all_nets.items() if k.startswith("A.")}
+elif options.c35:
+    from c35_ports import BOARDS, NETS
 elif options.c29:
     from c29_ports import BOARDS, NETS
 elif options.c28:

@@ -20,8 +20,8 @@ POINTS = [
 ]
 
 
-def guide(protection=False):
-    data = json.JSONDecoder().raw_decode((ROOT / "assembly.html").read_text().split("const boards=")[1])[0][1]
+def guide(protection=False, root=ROOT):
+    data = json.JSONDecoder().raw_decode((root / "assembly.html").read_text().split("const boards=")[1])[0][1]
     assert (data["w"], data["h"]) == (94, 58)
     pads = {(ref, p[0]): p[1:] for ref, part in data["parts"].items() for p in part["pads"] if p[0]}
     ink = "#16273b"

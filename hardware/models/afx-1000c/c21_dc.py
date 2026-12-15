@@ -111,6 +111,12 @@ def solve(
             # C28. Model a full charging allowance from the switch input.
             retained["run_feed"] = ("SW1.1", "U14.1", 0.001)
         sense = {"R22.1": 0.00030, "R24.1": 0.00003}
+    averaged = "LIMITED5" in data["W"]["nets"]
+    if averaged:
+        # C35. Include the amplifier, comparator and reference divider.
+        retained["amplifier"] = ("U16.3", "U16.2", 0.00020)
+        retained["overload"] = ("U17.5", "U17.2", 0.00010)
+        retained["reference"] = ("U10.4", "U10.1", 0.00018)
     switched = "INSERT5" in data["W"]["nets"]
     if switched:
         # C29. Allow 200 uA at U15 including ILIM and the tied enable.
@@ -228,10 +234,16 @@ def solve(
         out = feed("W", "REG5", {
             "U15.1": after + sense["U15.2"], "R17.1": 0.00021, "R22.1": sense["R22.1"]
         })
-        post = feed("W", "INSERT5", {"J3.1": insert, "R24.1": sense["R24.1"]})
+        loads = {"J3.1": insert, "R24.1": sense["R24.1"]}
+        shunt_drop = 0
+        if averaged:
+            pre = feed("W", "LIMITED5", {"R39.1": after, "U16.4": 0})
+            loads["U16.5"] = 0
+            shunt_drop = pre["R39.1"] + 40.2 * after
+        post = feed("W", "INSERT5", loads)
         before = regulated_mV + ground["W.R18.2"] + out["R17.1"] - out["U15.1"]
         # DBV worst hot resistance. R24 senses the connector side of U15.
-        wire_source = before - 135 * after - post["J3.1"]
+        wire_source = before - 135 * after - shunt_drop - post["J3.1"]
     else:
         # Divider senses REG5 at R17.1, referred to its own return at R18.2.
         out = feed("W", "REG5", {"J3.1": insert, "R17.1": 0.00021, **sense})
@@ -252,7 +264,7 @@ def solve(
         if switched:
             local.update(
                 limiter=before - ground["W.U15.2"],
-                uv_source=before - 135 * after - post["R24.1"] - ground["W.R25.2"],
+                uv_source=before - 135 * after - shunt_drop - post["R24.1"] - ground["W.R25.2"],
             )
         if comparator:
             local.update(
@@ -288,6 +300,11 @@ def solve(
         control_ground_mV=ground["P.A1.40"] - ground["A.J_BP2.6"],
         dc_lead_mOhm=link["J4"],
         common_drop_mV=common,
+        **({
+            "amplifier_reference_ground_mV": ground["W.U16.2"] - ground["W.U10.1"],
+            "pickup_mOhm": (pre["R39.1"] - pre["U16.4"] + post["U16.5"]) / after,
+            "U15_to_J3_mV": shunt_drop + post["J3.1"],
+        } if averaged else {}),
         **({"ov_sense_error_mV": error} if retained else {}),
     )
 

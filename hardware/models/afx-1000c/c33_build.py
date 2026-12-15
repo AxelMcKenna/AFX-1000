@@ -78,7 +78,7 @@ def model_matches(ref, part, lot):
     assert lot["model"] == model, (ref, model, lot)
 
 
-def generate(save=False, *, root=ROOT, buffered=False):
+def generate(save=False, *, root=ROOT, buffered=False, monitor=None):
     def table(name, records):
         if save:
             write(root / name, records)
@@ -88,12 +88,12 @@ def generate(save=False, *, root=ROOT, buffered=False):
         label + "." + p["Reference"]: p
         for label, folder in (
             ("A", "c34/audio" if buffered else "c32/audio"),
-            ("W", "c33/power"),
+            ("W", root / "power" if monitor else "c33/power"),
             ("P", "c21/controller"),
         )
         for p in rows(BASE / folder / "bom.csv")
     }
-    shop = {"W." + r["ref"] for r in rows(ROOT / "service.csv")}
+    shop = {"W." + r["ref"] for r in rows((root if monitor else ROOT) / "service.csv")}
     old = rows(BEFORE / "orders.csv")
     lots = rows(root / "sourcing.csv")
     assert len({l["sku"] for l in lots}) == len(lots) == 106
@@ -182,13 +182,22 @@ def generate(save=False, *, root=ROOT, buffered=False):
                     )
                 )
         order.append(r)
+    if monitor:
+        assert buffered
+        order.extend(monitor)
+        for row in order:
+            row["order"] = (
+                row["order"]
+                .replace("C33 94 x", "C35 94 x")
+                .replace("W.U13-U14 and A.U35", "W.U13-U14, W.U16-U17 and A.U35")
+            )
     order.sort(key=lambda r: r["group"])
     paid = {k: r for r in order for k in r["placements"].split()}
     assert (
         len(parts)
         == len(paid)
         == sum(len(r["placements"].split()) for r in order)
-        == (431 if buffered else 427)
+        == (440 if monitor else 431 if buffered else 427)
     )
     manifest = []
     for key, p in parts.items():
@@ -220,7 +229,7 @@ def generate(save=False, *, root=ROOT, buffered=False):
         )
     assert Counter(m["operation"] for m in manifest) == {
         "Owner": 159 if buffered else 155,
-        "Power service": 91,
+        "Power service": 100 if monitor else 91,
         "Panel factory": 163,
         "Copper only": 8,
         "Direct tails": 1,
@@ -269,6 +278,14 @@ def generate(save=False, *, root=ROOT, buffered=False):
             )
             if r["group"] == "Audio":
                 r["include"] += " Confirm R73 and C36 from the R55 and C22 lots respectively."
+        if monitor:
+            r["include"] = r["include"].replace("C33 94x", "C35 94x").replace("C33 power", "C35 power")
+            if r["group"] == "Power":
+                r["include"] += (
+                    " Confirm U16 and U17 order codes and R39 WSL0805R0390DEA minimum and freight."
+                )
+            if r["group"] == "Board service":
+                r["include"] += " Quote 100 W placements, four-wire measurements and screening separately."
     table("quote.csv", q)
     return dict(
         estimated_nzd=info["total"],
