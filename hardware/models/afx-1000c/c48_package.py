@@ -15,6 +15,7 @@ Use c48/orders.csv for the whole unit. c47/orders.csv is the identical file for 
 part links in the insert schematic. Count those quantities only once.
 W - C45B S2 power. Use the C47B captioned schematic included with its PCB.
 Use review/polarity.pdf and review/bundle.pdf with the loose gauges in review/trial/stl.
+See c48/service.md and review/foil.pdf before a prototype quotation.
 See c48/POWER.md and review/power.pdf for the calculated display currents.
 See c48/LOSS.md and review/loss.pdf for the paired insert-loss traces.
 Install no trial pieces on a PCB. No manufacturing release or firmware binary enclosed.
@@ -77,7 +78,7 @@ def assemble(out, archive):
     # Satisfy them with the same C48 quantities, never the inline capacitor list.
     assert files["c47/audio/insert.kicad_sch"].count(b"See c47/orders.csv") == 3
     files["c47/orders.csv"] = files["c48/orders.csv"]
-    for stem in ["polarity", "bundle", "power", "loss"]:
+    for stem in ["polarity", "bundle", "power", "loss", "foil"]:
         subprocess.run(["inkscape", ROOT / (stem + ".svg"), "-o", out / (stem + ".pdf")], check=True)
     for item in out.rglob("*"):
         if item.is_file():
@@ -93,6 +94,7 @@ def assemble(out, archive):
     resolve_links(files, "c48/README.md")
     resolve_links(files, "c48/POWER.md")
     resolve_links(files, "c48/LOSS.md")
+    resolve_links(files, "c48/service.md")
     files["START-HERE.txt"] = START
     checked_zip(
         archive,

@@ -13,12 +13,14 @@ import c37_shop
 import c46_drills
 import c48_card
 import c48_dc
+import c48_foil
 import c48_loss_card
 import c48_power
 import c48_trial
 import c48_wave
 import verify_c47
 import verify_c47_fit
+from c48 import fab
 from c48_design import BASE, PANEL, PART, ROOT, build, contract
 from verify_c07 import check
 from verify_c10 import rows
@@ -31,7 +33,7 @@ def author(path, text, save):
     assert path.read_text() == text, path
 
 
-def purchasing(save):
+def purchasing(save, index):
     old = BASE / "c47"
     orders = rows(old / "orders.csv")
     (can,) = [r for r in orders if r["order"].startswith(PART)]
@@ -39,12 +41,44 @@ def purchasing(save):
     can.update(order=PART, placements="P.C26")
     (pcb,) = [r for r in orders if r["order"].startswith("C21 326")]
     pcb["order"] = pcb["order"].replace("C21", "C48")
+    (service,) = [r for r in orders if r["group"] == "Board service"]
+    service["order"] = "Owner reflow and inspection or quoted service per c48/service.md"
     assigned = [part for r in orders for part in r["placements"].split() if part.startswith("P.")]
     assert sorted(assigned) == sorted("P." + item["ref"] for item in contract())
     total = sum(Decimal(r["nzd_incl_gst"]) for r in orders)
     assert total == Decimal("873.85")
     c37_shop.table(ROOT / "orders.csv", orders, save)
     hand = rows(old / "non-smt.csv")
+    factory = {r["Designator"] for r in rows(PANEL / "positions.csv")}
+    for item in contract():
+        ref = item["ref"]
+        if ref in factory or ref.startswith("E") or ref == "C26":
+            continue
+        r = index[ref]
+        note = item.get("note", "")
+        if ref == "A1":
+            note = "Two 1x20 sockets on rear. Confirm module orientation and insertion clearance."
+        elif ref.startswith("J"):
+            note = "Rear XH header. Check latch direction and wire clearance before soldering."
+        elif ref.startswith("DS"):
+            note = "Check pin 1, digit alignment and trimmed lead clearance at C26."
+        elif ref.startswith("P"):
+            note = "Seat square, check bushing height and dial travel against lid."
+        hand.append(
+            dict(
+                board="P",
+                revision="C48",
+                ref=ref,
+                operation="Owner",
+                side=r["side"],
+                marked_pad=r["marked_pad"],
+                pad_x_mm=r["pad_x"],
+                pad_y_mm=r["pad_y"],
+                item=item["part"],
+                note=note,
+            )
+        )
+    assert len(hand) == 46
     hand.append(
         dict(
             board="P",
@@ -139,12 +173,14 @@ def verify(parent, out, save=False, mesh=False):
         panel=panel,
         artwork=art,
         mounts=c46_drills.check(out),
-        estimated_NZD=purchasing(save),
+        estimated_NZD=purchasing(save, index),
+        fabrication=fab.analyse(out),
         dc=c48_dc.check(save, mesh),
         display_power=c48_power.check(save),
         trial=c48_trial.check(parent / "C47B-TRIAL.zip", out / "trial/stl", save),
     )
     author(ROOT / "power.svg", c48_wave.drawing(), save)
+    author(ROOT / "foil.svg", c48_foil.drawing(out, report["fabrication"]), save)
     author(ROOT / "loss.svg", c48_loss_card.drawing(), save)
     subprocess.run(["python3", "-I", ROOT / "loss_test.py", "--test"], check=True)
     text = json.dumps(report, indent=2) + "\n"

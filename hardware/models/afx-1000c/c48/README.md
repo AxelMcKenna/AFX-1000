@@ -17,6 +17,18 @@
 
 The [estimate](orders.csv) remains **NZ$873.85** for one DIY unit including minimum orders, 15% GST, delivery allowances and a paid spool with free printer use. The existing five-piece capacitor purchase covers C26. The panel outline, fabrication allowance and factory placement count are unchanged. No labour saving is credited. Refresh supplier prices, shipping and assembly charges before committing. Tools, labour, professional inspection and rework are extra.
 
+## First prototype
+
+**Ready for a manufacturing quotation and unpowered fit trial.** The remaining checks fall at different stages. No production order has been issued.
+
+| When | What to resolve |
+| --- | --- |
+| Before ordering the first prototype | Use the [quotation brief](service.md) and [stencil drawing](foil.svg) with the matched files. Obtain a delivered quote, check the supplier’s actual footprints, substitutions, rotation overlay and CAM review, especially the 326 mm panel, plated slots and W stencil. Check sample switch travel and S33 contact order. Try the printed substitutes below before committing to the enclosure and harness. |
+| On receipt, before power | Reconcile all three board markings, dimensions, mask, joints and polarity. Inspect hidden joints. Cross-check the [47 manual references](non-smt.csv), including 23 on P. W.J1 also needs four shell tabs soldered. Test the loose cables, check actual clearances and verify unpowered dry continuity. Resolve any assembly or protection concerns before energising a fixture. |
+| On a separately cleared bench prototype | Verify startup, current limiting, heating, hot restart, bypass, both audio channels, noise and the actual mixer limits. Keep the first unit off a live sound system until it passes. These measurements require hardware and cannot be supplied by the plot review. |
+
+The 388 SMT positions cover one set of three boards. The estimate allows two factory-populated controllers. It assumes owner assembly on A and W, including competent reflow and inspection. The extra controller and the four unused bare boards of each smaller design do not make a second complete unit. If outsourcing, replace duplicated allowances with the actual quoted charges. Use the current brief for C48. Earlier service sheets refer to different board revisions.
+
 ## First trial with no electronics
 
 Disconnect both USB leads and confirm discharge. RUN does not isolate the unit. Work with the unpowered printed substitutes. In the ZIP use `review/trial/stl/`, `review/polarity.pdf` and `review/bundle.pdf`. Print A4 at actual size. Check both rulers on the cord card and the 100 mm bar on the polarity card.
