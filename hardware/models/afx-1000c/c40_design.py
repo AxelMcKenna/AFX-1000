@@ -26,10 +26,10 @@ def contract():
     return parts
 
 
-def pcb():
+def pcb(revision="C40", values=VALUES):
     text = (OLD / "power.kicad_pcb").read_text()
     assert text.count('"C37D POWER S2"') == 1
-    text = text.replace('"C37D POWER S2"', '"C40 POWER S2"')
+    text = text.replace('"C37D POWER S2"', f'"{revision} POWER S2"')
     for ref in ("R40", "R41", "R42"):
         start = f'(property "Reference" "{ref}"'
         assert text.count(start) == 1
@@ -37,23 +37,34 @@ def pcb():
         marker = '(property "Value" "'
         prior = marker + c37_design.VALUES[ref][0] + '"'
         assert prior in tail.split('(property "Datasheet"')[0]
-        text = head + start + tail.replace(prior, marker + VALUES[ref][0] + '"', 1)
+        text = head + start + tail.replace(prior, marker + values[ref][0] + '"', 1)
     return text
 
 
 def build():
-    POWER.mkdir(parents=True, exist_ok=True)
-    lib = "RMX_C12.pretty"
-    shutil.copytree(OLD / lib, POWER / lib, dirs_exist_ok=True)
-    shutil.copy(OLD / "power.kicad_pro", POWER)
-    (POWER / "power.kicad_pcb").write_text(pcb())
-    generate(
+    generate_board(
         POWER,
-        "C40W",
-        "power",
+        "C40",
+        "C39",
+        pcb(),
         contract(),
+        "C39 ONLY / 115 mA RUN / R40 365k / R41 = R42 = 10k / C38 EFFECTIVE 90-110 nF",
+    )
+
+
+def generate_board(power, revision, insert, copper, parts, reminder):
+    power.mkdir(parents=True, exist_ok=True)
+    lib = "RMX_C12.pretty"
+    shutil.copytree(OLD / lib, power / lib, dirs_exist_ok=True)
+    shutil.copy(OLD / "power.kicad_pro", power)
+    (power / "power.kicad_pcb").write_text(copper)
+    generate(
+        power,
+        revision + "W",
+        "power",
+        parts,
         [
-            (20.32, 17.78, "AFX-1000C C40 POWER S2 / C39 INSERT ONLY / ENGINEERING HOLD"),
+            (20.32, 17.78, f"AFX-1000C {revision} POWER S2 / {insert} INSERT ONLY / ENGINEERING HOLD"),
             (20.32, 25.4, "CAPTIVE 5.1 V SUPPLY / J4 DIRECT TAILS / J3 INSERT ONLY"),
             (20.32, 482.6, "REG5 / U4 PIN 6 VIA R30 / FORCED PWM / R15 1.30k"),
             (20.32, 675.64, "U5 CODE 6 / U6 CLEAR_N = !ARMED OR FAULT_N / U7 ADJUSTABLE RESET"),
@@ -65,14 +76,14 @@ def build():
             (
                 20.32,
                 1318.26,
-                "C39 ONLY / 115 mA RUN / R40 365k / R41 = R42 = 10k / C38 EFFECTIVE 90-110 nF",
+                reminder,
             ),
         ],
         page=(550, 1626),
         flags=[],
     )
     for filename in ("fp-lib-table", "bom.csv"):
-        path = POWER / filename
+        path = power / filename
         path.write_text(path.read_text().replace("KICAD10_", "KICAD9_"))
 
 

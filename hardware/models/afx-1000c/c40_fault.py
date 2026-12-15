@@ -128,10 +128,10 @@ VALUES = (
 )
 
 
-def run(case, step=20):
+def run(case, step=20, *, generate=deck):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "case.cir"
-        text = deck(*case)
+        text = generate(*case)
         assert text.count(".tran 20u") == 1
         path.write_text(text.replace(".tran 20u", f".tran {step}u"))
         p = subprocess.run(["ngspice", "-b", path], text=True, capture_output=True)

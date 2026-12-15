@@ -12,19 +12,19 @@ from c22_inspect import service
 from c36_inspect import radial_fit
 
 
-def check(out, save):
+def check(out, save, d=d, insert="c39", previous="C37D", revision="C40"):
     path = d.POWER / "power.kicad_pcb"
     assert path.read_text() == d.pcb()
     data = audit(d.POWER / "power", (0, 58), 2, out)
     pcb = k.LoadBoard(str(path))
     fp = {f.GetReference(): f for f in pcb.GetFootprints()}
     data["service_placements"] = service(fp, out, save, d.ROOT, 100)
-    prefix, body = (d.BASE / "c39/assembly.html").read_text().split("const boards=")
+    prefix, body = (d.BASE / insert / "assembly.html").read_text().split("const boards=")
     boards, n = json.JSONDecoder().raw_decode(body)
     note = boards[0]["parts"]["K1"]["note"]
-    assert note.count("C37D S2") == 1
-    boards[0]["parts"]["K1"]["note"] = note.replace("C37D S2", "C40 S2")
-    fresh = board("c40/power/power", 94, 58)
+    assert note.count(previous + " S2") == 1
+    boards[0]["parts"]["K1"]["note"] = note.replace(previous + " S2", revision + " S2")
+    fresh = board(revision.lower() + "/power/power", 94, 58)
     for ref, part in fresh["parts"].items():
         old = boards[1]["parts"][ref]
         assert part["pads"] == old["pads"] and part["face"] == old["face"]
@@ -40,7 +40,8 @@ def check(out, save):
             part["note"] = r["process"] + ". " + part["note"]
     data["radial_fit"] = radial_fit(fp, boards)
     prefix = (
-        prefix.replace("C37D S2", "C40 S2")
+        prefix.replace(previous + " S2", revision + " S2")
+        .replace(" + " + previous + " ", " + " + revision + " ")
         .replace("C39 assembly map", "C39 + C40 assembly map")
         .replace("C39 &nbsp;", "C39 + C40 &nbsp;")
     )

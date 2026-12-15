@@ -110,8 +110,7 @@ def shopping(out, save):
     )
 
 
-def verify(out, save, spice):
-    out.mkdir(parents=True)
+def audit(out, save, spice):
     insert = out / "insert"
     insert.mkdir()
     with tempfile.TemporaryDirectory() as folder:
@@ -137,17 +136,19 @@ def verify(out, save, spice):
         subprocess.run([temp / "frames"], check=True)
     cost = shopping(insert, save)
     signal = c44_signal.study(save, spice)
-    for script in (ROOT / "bench.py", BASE / "c40/screen.py"):
-        subprocess.run(["python3", script, "--test"], check=True)
+    subprocess.run(["python3", ROOT / "bench.py", "--test"], check=True)
+    return dict(signal=signal, shopping=cost, insert=report, plots=plots, feedback=feedback)
+
+
+def verify(out, save, spice):
+    out.mkdir(parents=True)
+    audio = audit(out, save, spice)
+    subprocess.run(["python3", BASE / "c40/screen.py", "--test"], check=True)
     power, _ = verify_c40.boards(out, False)
     panel = verify_c40.panel(out)
     result = dict(
         status="HOLD for source, ADC, crosstalk, coil, thermal, mechanical and audio evidence.",
-        signal=signal,
-        shopping=cost,
-        insert=report,
-        plots=plots,
-        feedback=feedback,
+        **audio,
         power=power,
         panel=panel,
     )

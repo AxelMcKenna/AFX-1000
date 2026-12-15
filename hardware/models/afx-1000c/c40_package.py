@@ -87,11 +87,11 @@ def collect(out):
     return files
 
 
-def drawings(files, out, insert):
+def drawings(files, out, insert, power="c40"):
     for folder, board, plot, entries in [
         ("c21/controller", "panel", "factory-163/", 11),
         (insert + "/audio", "insert", "insert/", 12),
-        ("c40/power", "power", "", 11),
+        (power + "/power", "power", "", 11),
     ]:
         for ext in ("pcb", "sch", "pro"):
             assert files[f"{folder}/{board}.kicad_{ext}"]
@@ -99,7 +99,7 @@ def drawings(files, out, insert):
             assert z.testzip() is None and len(z.namelist()) == entries
     for ext in (".kicad_pcb", ".kicad_sch", "-plots-REVIEW.zip"):
         assert sum(k.endswith(ext) for k in files) == 3
-    cards = ["c40/monitor.svg", insert + "/relays.svg"]
+    cards = [power + "/monitor.svg", insert + "/relays.svg"]
     for stem in ("probes", "input"):
         if insert + "/" + stem + ".svg" in files:
             cards.append(insert + "/" + stem + ".svg")
@@ -113,7 +113,7 @@ def package(out, archive):
     checked_zip(archive, collect(out), ("c40/screen.py", "c39/bench.py"))
 
 
-def checked_zip(archive, files, tests):
+def checked_zip(archive, files, tests, power="c40"):
     listing = "".join(f"{sha256(data).hexdigest()}  {k}\n" for k, data in sorted(files.items()))
     with tempfile.TemporaryDirectory() as work:
         root = Path(work)
@@ -129,7 +129,7 @@ def checked_zip(archive, files, tests):
         for test in tests:
             subprocess.run([sys.executable, "-I", test, "--test"], cwd=root, check=True)
         failure = subprocess.run(
-            [sys.executable, "-I", "c40/screen.py", "--measurements", "c40/screen.csv"],
+            [sys.executable, "-I", power + "/screen.py", "--measurements", power + "/screen.csv"],
             cwd=root,
             capture_output=True,
             text=True,
