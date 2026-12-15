@@ -13,7 +13,9 @@ import c37_shop
 import c46_drills
 import c48_card
 import c48_dc
+import c48_power
 import c48_trial
+import c48_wave
 import verify_c47
 import verify_c47_fit
 from c48_design import BASE, PANEL, PART, ROOT, build, contract
@@ -138,8 +140,10 @@ def verify(parent, out, save=False, mesh=False):
         mounts=c46_drills.check(out),
         estimated_NZD=purchasing(save),
         dc=c48_dc.check(save, mesh),
+        display_power=c48_power.check(save),
         trial=c48_trial.check(parent / "C47B-TRIAL.zip", out / "trial/stl", save),
     )
+    author(ROOT / "power.svg", c48_wave.drawing(), save)
     text = json.dumps(report, indent=2) + "\n"
     author(ROOT / "checks.json", text, save)
     (out / "checks.json").write_text(text)

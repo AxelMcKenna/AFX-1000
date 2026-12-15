@@ -4,7 +4,7 @@ A standalone stereo DJ effector with three-band isolation, ten scene effects, an
 
 **[C48 engineering review](hardware/models/afx-1000c/c48/README.md) · Hold orders, fabrication, flashing and powered use.** The display capacitor now mounts on the controller. All four power wires run straight from their crimps to the power board without splices. C48 keeps the C47B stereo insert, C45B S2 power board and C44 firmware profile. The earlier C21 cable capacitor must be omitted.
 
-[Assembly map](hardware/models/afx-1000c/c48/assembly.html) · [Capacitor polarity](hardware/models/afx-1000c/c48/polarity.svg) · [Unpowered cord trial](hardware/models/afx-1000c/c48/bundle.svg) · [One-unit order list](hardware/models/afx-1000c/c48/orders.csv) · [Verification results](hardware/models/afx-1000c/c48/checks.json) · [Previous C47B and C21 set](hardware/models/afx-1000c/c47/README.md)
+[Assembly map](hardware/models/afx-1000c/c48/assembly.html) · [Capacitor polarity](hardware/models/afx-1000c/c48/polarity.svg) · [Unpowered cord trial](hardware/models/afx-1000c/c48/bundle.svg) · [Display power review](hardware/models/afx-1000c/c48/POWER.md) · [One-unit order list](hardware/models/afx-1000c/c48/orders.csv) · [Verification results](hardware/models/afx-1000c/c48/checks.json) · [Previous C47B and C21 set](hardware/models/afx-1000c/c47/README.md)
 
 **NZ$873.85 estimated for one DIY unit** includes minimum quantities, filament, GST and delivery allowances. This assumes free printer access. Labour, tools, professional assembly, inspection and rework are extra. NZ$650 remains a flexible target.
 
