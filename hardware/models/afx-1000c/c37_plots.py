@@ -1,4 +1,4 @@
-"""Check the C37C S2 power Gerbers against the routed C36 board, KiCad 9 metric format."""
+"""Check the C37D S2 power Gerbers against the routed C36 board, KiCad 9 metric format."""
 
 import re
 from zipfile import ZipFile

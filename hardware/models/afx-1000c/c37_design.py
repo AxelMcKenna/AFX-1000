@@ -23,10 +23,10 @@ VALUES = {
         "USB4125-GF-A-0190",
         "S2. Reflow six contacts. Solder all four 1.90 mm shell stakes to ground separately. Captive 5.1 V 3 A adapter only. No PD or service data.",
     ),
-    "R39": ("0.040R 1%", "Vishay WSL0805R0400FEA. Screen mounted transfer, 39.70 to 40.50 mOhm."),
-    "R40": ("180k 1%", "C37 filter. Use W.R27 lot. Include drift and leakage."),
-    "R41": ("3.3k 0.1%", "C37C upper divider. Same loose lot as A.R52."),
-    "R42": ("6.19k 0.1%", "C37C lower divider. Same loose lot as A.R63."),
+    "R39": ("0.040R 1%", "Vishay WSL0805R0400FEA. Screen mounted transfer, 39.40 to 40.90 mOhm."),
+    "R40": ("309k 0.1%", "C37D filter. Use A.R53 lot. Include drift and leakage."),
+    "R41": ("6.19k 0.1%", "C37D upper divider. Same loose lot as A.R63."),
+    "R42": ("8.45k 0.1%", "C37D lower divider. Same loose lot as A.R51."),
 }
 
 
@@ -35,7 +35,7 @@ def stereo():
     for p in parts:
         if p["ref"] == "K1":
             assert p["part"] == "G5V-2 DC5"
-            p.update(part="G5V-2-H1 DC5", note="High sensitivity, 166.7 ohm coil. C37C S2 power only.")
+            p.update(part="G5V-2-H1 DC5", note="High sensitivity, 166.7 ohm coil. C37D S2 power only.")
         if p.get("source") == "See c34/orders.csv":
             p["source"] = "See c37/orders.csv"
     return parts
@@ -82,7 +82,7 @@ def refill(path):
 
 
 def pcb():
-    text = (OLD / "power.kicad_pcb").read_text().replace('"C36 POWER"', '"C37C POWER S2"')
+    text = (OLD / "power.kicad_pcb").read_text().replace('"C36 POWER"', '"C37D POWER S2"')
     for item in c36_design.contract():
         ref = item["ref"]
         if ref in VALUES:
@@ -129,7 +129,7 @@ def build():
         "insert",
         stereo(),
         [
-            (20.32, 17.78, "AFX-1000C C37 / H1 INSERT WITH C37C POWER S2 AND C21 PANEL / REVIEW ONLY"),
+            (20.32, 17.78, "AFX-1000C C37 / H1 INSERT WITH C37D POWER S2 AND C21 PANEL / REVIEW ONLY"),
             (20.32, 25.4, "C33 FIRMWARE / U35 TO Q1 / U38 TO R73 AND D28 / DO NOT JOIN OUTPUTS"),
         ],
         page=(1020, 1750),
@@ -159,7 +159,7 @@ def build():
         "power",
         contract(),
         [
-            (20.32, 17.78, "AFX-1000C C37C POWER S2 / ENGINEERING HOLD / 5.1 V SEALED SUPPLY ONLY"),
+            (20.32, 17.78, "AFX-1000C C37D POWER S2 / ENGINEERING HOLD / 5.1 V SEALED SUPPLY ONLY"),
             (20.32, 25.4, "W.J4 DIRECT TAILS / NO HEADER / J3 FOR INSERT ONLY"),
             (20.32, 482.6, "REG5 / U4 PIN 6 VIA R30 / FORCED PWM / R15 1.30k"),
             (20.32, 675.64, "U5 CODE 6 / U6 CLEAR_N = !ARMED OR FAULT_N / U7 ADJUSTABLE RESET"),
@@ -168,7 +168,7 @@ def build():
                 789.94,
                 "REG5 WINDOW / READY FALL TRIP / U15 LATCH / UV ON INSERT5 / UNPLUG TO ISOLATE",
             ),
-            (20.32, 1318.26, "H1 ONLY / U15 > R39 > J3 / U16 > FILTER > U17 > BAD_N / R41 3k30 / R42 6k19"),
+            (20.32, 1318.26, "H1 ONLY / U15 > R39 > J3 / U16 > FILTER > U17 > BAD_N / R40 309k / R41 6k19 / R42 8k45"),
         ],
         page=(550, 1626),
         flags=[],

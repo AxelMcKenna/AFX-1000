@@ -2,7 +2,7 @@
   "status": "HOLD for sequencing, injection current, relay, power, thermal, audio, fit and supplier evidence and independent review.",
   "assembly": {
     "insert": "C37",
-    "power": "C37C S2",
+    "power": "C37D S2",
     "panel": "C21",
     "firmware": "c33",
     "tray": "C20",
@@ -229,13 +229,13 @@
       "200": 88.9422,
       "290": 77.6922
     },
-    "max_steady_A": 1.61668,
-    "max_divider_ground_shift_mV": 0.666535,
-    "max_current_A": 1.934676,
-    "breaker_margin_mA": 317.6808,
-    "minimum_margin_mV": 48.7015,
+    "max_steady_A": 1.616586,
+    "max_divider_ground_shift_mV": 0.735219,
+    "max_current_A": 1.934582,
+    "breaker_margin_mA": 317.7751,
+    "minimum_margin_mV": 48.7077,
     "max_switched_path_mV": 7.03307,
-    "max_ground_difference_mV": 0.350668,
+    "max_ground_difference_mV": 0.350676,
     "pickup_mOhm": [
       0.628248,
       0.648969
@@ -259,43 +259,39 @@
       39.52575,
       40.712726
     ],
-    "target_at_25C_mOhm": [
-      39.9,
-      40.1
-    ],
-    "selected_estimate_mOhm": [
-      39.825187,
-      40.425188
-    ],
     "required_installed_mOhm": [
-      39.7,
-      40.5
+      39.4,
+      40.9
     ],
     "required_trip_mA": [
-      196.8,
-      210
+      172,
+      188
     ],
     "divider_candidates": 324,
     "matching_ohm": [
       [
-        3300.0,
-        6190.0
+        6190.0,
+        8450.0
+      ],
+      [
+        7320.0,
+        10000.0
       ]
     ],
     "corners": 128,
     "sense_at_trip_uV": [
-      7983.499442,
-      8324.023856
+      7049.760811,
+      7380.745934
     ],
-    "C37B_same_transfer_trip_mA": [
-      201.683909,
-      214.36966
+    "C37C_same_transfer_trip_mA": [
+      195.195585,
+      211.269641
     ],
-    "C37C_trip_mA": [
-      197.123443,
-      209.673145
+    "C37D_trip_mA": [
+      172.36579,
+      187.328577
     ],
-    "nominal_at_40mOhm_mA": 203.833
+    "nominal_at_40mOhm_mA": 180.3706
   },
   "broad_control": {
     "conditional": {
@@ -375,7 +371,7 @@
       ]
     }
   },
-  "fault": {
+  "c37c_control": {
     "conditional": {
       "trip_mA": [
         197.1234,
@@ -453,7 +449,85 @@
       ]
     }
   },
-  "screened_window": {
+  "fault": {
+    "conditional": {
+      "trip_mA": [
+        172.3658,
+        187.3286
+      ],
+      "margin_mA": 47.3358,
+      "tau_ms": [
+        24.67056,
+        37.15416
+      ],
+      "from_charge_peak_mA": 162.926,
+      "at_4750mV_20ohm_crossing_ms": 57.764,
+      "conditional_sustained_W": 0.96849
+    },
+    "counts": {
+      "normal": 80,
+      "trip": 272,
+      "stress": 64
+    },
+    "max_regulator_V": 5.397088,
+    "stress_trips_per_8": {
+      "remote_22": 8,
+      "cross_22": 8,
+      "prior_full": 8,
+      "old_full": 8,
+      "brief_15": 0,
+      "open_monitor": 0,
+      "excess_start": 4,
+      "excess_cap": 4
+    },
+    "kill_ms": {
+      "run_15": [
+        9.002,
+        17.405
+      ],
+      "cold_15": [
+        46.2616,
+        167.962
+      ],
+      "remote_15": [
+        10.123,
+        19.545
+      ],
+      "remote_18": [
+        14.165,
+        28.186
+      ],
+      "cross_18": [
+        14.165,
+        28.186
+      ],
+      "remote_20": [
+        17.845,
+        36.646
+      ],
+      "cross_20": [
+        17.845,
+        36.646
+      ],
+      "hot_20": [
+        18.245,
+        37.586
+      ],
+      "cross_hot_20": [
+        18.245,
+        37.586
+      ],
+      "run_16": [
+        10.043,
+        19.584
+      ],
+      "run_18": [
+        12.505,
+        24.806
+      ]
+    }
+  },
+  "c37c_window": {
     "trip_mA": [
       196.8,
       210
@@ -512,8 +586,96 @@
       }
     }
   },
+  "screened_window": {
+    "trip_mA": [
+      172,
+      188
+    ],
+    "control_no_shutdown": 80,
+    "loaded_4750mV_crossing_ms": 82.2006,
+    "margin_mA": 23.1111,
+    "cases": {
+      "5026mV_22R_320mR": {
+        "turned_off": 16,
+        "tested": 16,
+        "kill_ms": [
+          22.885,
+          49.506
+        ]
+      },
+      "5026mV_22R_500mR": {
+        "turned_off": 16,
+        "tested": 16,
+        "kill_ms": [
+          23.425,
+          51.026
+        ]
+      },
+      "4900mV_22R_500mR": {
+        "turned_off": 16,
+        "tested": 16,
+        "kill_ms": [
+          25.905,
+          57.506
+        ]
+      },
+      "4800mV_22R_500mR": {
+        "turned_off": 16,
+        "tested": 16,
+        "kill_ms": [
+          28.185,
+          63.906
+        ]
+      },
+      "5026mV_23R_500mR": {
+        "turned_off": 16,
+        "tested": 16,
+        "kill_ms": [
+          26.865,
+          61.346
+        ]
+      },
+      "5026mV_24R_500mR": {
+        "turned_off": 16,
+        "tested": 16,
+        "kill_ms": [
+          31.185,
+          77.046
+        ]
+      },
+      "4800mV_24R_500mR": {
+        "turned_off": 16,
+        "tested": 16,
+        "kill_ms": [
+          39.345,
+          120.426
+        ]
+      },
+      "4800mV_25R_500mR": {
+        "turned_off": 8,
+        "tested": 16,
+        "kill_ms": [
+          48.865,
+          48.866
+        ]
+      },
+      "5026mV_26R_500mR": {
+        "turned_off": 8,
+        "tested": 16,
+        "kill_ms": [
+          45.165,
+          45.166
+        ]
+      },
+      "4800mV_27R_500mR": {
+        "turned_off": 0,
+        "tested": 16,
+        "kill_ms": []
+      }
+    }
+  },
   "order": {
-    "estimated_nzd": 868.87,
+    "estimated_nzd": 861.08,
     "allowances_nzd": 363.1,
     "loose_lots": 113,
     "loose_refs": 255,
@@ -529,7 +691,7 @@
         0,
         0
       ],
-      "smt_lots": 62
+      "smt_lots": 63
     },
     "A": {
       "checked_markers": 140,
@@ -550,7 +712,7 @@
         0
       ]
     },
-    "shared_lots": 10
+    "shared_lots": 11
   },
   "quote_tests_passed": 13
 }

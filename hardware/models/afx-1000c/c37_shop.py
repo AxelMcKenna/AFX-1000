@@ -161,7 +161,7 @@ def generate(out, save=False):
                 assert all(r[field] == x for field, x in pose[k].items())
         parts = index(ROOT / ("power" if board == "W" else "audio") / "bom.csv", "Reference")
         assert parts.keys() == pose.keys()
-        revision = "C37C S2" if board == "W" else "C37"
+        revision = "C37D S2" if board == "W" else "C37"
         groups = defaultdict(list)
         place = []
         for ref in sorted(pose, key=natural):
@@ -279,8 +279,9 @@ def generate(out, save=False):
                 source=lot["url"],
             )
         )
-    assert manifest["W.R41"]["lot"] == manifest["A.R52"]["lot"] == "C309653"
-    assert manifest["W.R42"]["lot"] == manifest["A.R63"]["lot"] == "C861530"
+    assert manifest["W.R40"]["lot"] == manifest["A.R53"]["lot"] == "C861311"
+    assert manifest["W.R41"]["lot"] == manifest["A.R63"]["lot"] == "C861530"
+    assert manifest["W.R42"]["lot"] == manifest["A.R51"]["lot"] == "C861590"
     table(SHOP / "shared-lots.csv", shared, save)
     summary["shared_lots"] = len(shared)
     return summary
@@ -335,15 +336,15 @@ def rfq(out, destination):
             "release record (C502 ≤10 µA and C414/C434 ≤0.30 µA each at operating bias and temperature)",
         )
     )
-    assert "A.R57" not in brief and "W.R41 shares C309653 with A.R52" in brief
-    assert "USB4125-GF-A-0190" in brief and "C37C POWER S2" in brief
+    assert "A.R57" not in brief and "W.R41 shares C861530 with A.R63" in brief
+    assert "USB4125-GF-A-0190" in brief and "C37D POWER S2" in brief
     for link in re.findall(r"\]\((?!https?://|#)([^)]+)\)", brief):
         assert "c37/" + link in files, link
     files["c37/service.md"] = brief.encode()
     files["START-HERE.txt"] = (
         "AFX-1000C / QUOTE AND ENGINEERING REVIEW ONLY. Hold fabrication, purchasing and powered tests.\n"
         "Read c37/service.md first. Use c37/shop for the proposed BOM and positions.\n"
-        "W = C37C POWER S2, 100 top placements, six USB contacts and four separately soldered stakes.\n"
+        "W = C37D POWER S2, 100 top placements, six USB contacts and four separately soldered stakes.\n"
         "A = C37 insert option, 118 top placements with negative Y and 13 optional through-hole parts.\n"
         "The panel is out of scope. Return an overlay, exceptions and inspection plan for review.\n"
     ).encode()

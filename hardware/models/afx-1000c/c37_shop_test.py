@@ -1,4 +1,4 @@
-"""Exercise handoff failures on a scratch copy of a successful C37C S2 review."""
+"""Exercise handoff failures on a scratch copy of a successful C37D S2 review."""
 
 import shutil
 import sys
@@ -57,13 +57,13 @@ def check_failures(review):
             "incorrect marker": (out / "power-orientation.csv", b"A5,24.0,51.52", b"B5,24.0,51.52"),
             "stale R41 lot": (
                 folder / "power-bom.csv",
-                b"RT0603BRD073K3L,C309653",
+                b"RT0603BRD076K19L,C861530",
                 b"RT0603BRD074K99L,C667000",
             ),
             "extra shared purchase": (
                 folder / "shared-lots.csv",
-                b"W.R41,A.R52,2,20,20,18",
-                b"W.R41,A.R52,2,20,40,38",
+                b"W.R42,A.R51 A.R72,3,20,20,17",
+                b"W.R42,A.R51 A.R72,3,20,40,37",
             ),
             "insert rotation": (
                 folder / "insert-positions.csv",

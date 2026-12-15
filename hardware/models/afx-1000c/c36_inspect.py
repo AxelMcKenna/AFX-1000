@@ -100,7 +100,7 @@ def run(out, save, revision="C36", source=ROOT, power=POWER, values=VALUES, expe
         assert (source / "audio/insert.kicad_pcb").read_text() == c37_design.insert()
         data["insert"] = audit(source / "audio/insert", (0, 0), 2, out)
         boards[0] = board("c37/audio/insert", 100, 100)
-        prefix = prefix.replace("C34 audio", "C37 audio").replace("C37 power", "C37C S2 power")
+        prefix = prefix.replace("C34 audio", "C37 audio").replace("C37 power", "C37D S2 power")
     page = (
         prefix
         + "const boards="

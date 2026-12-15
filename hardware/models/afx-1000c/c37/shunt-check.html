@@ -2,7 +2,7 @@
 <html lang="en-NZ">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>C37C S2 · Shunt inspection</title>
+<title>C37D S2 · Shunt inspection</title>
 <style>
 @page{size:A4;margin:14mm}
 *{box-sizing:border-box}
@@ -22,10 +22,10 @@ button{float:right;margin-top:8px}
 footer{border-width:2px;margin-top:15px}
 @media print{button{display:none}body{padding:0}.grid{grid-template-columns:1fr 1fr}}
 </style>
-<header><h1>AFX-1000C &nbsp; / &nbsp; C37C S2 power</h1><strong>ENGINEERING HOLD</strong></header>
+<header><h1>AFX-1000C &nbsp; / &nbsp; C37D S2 power</h1><strong>ENGINEERING HOLD</strong></header>
 <p>Serial ______________ &nbsp; Lot ______________ &nbsp; Photo ID ______________ &nbsp; Date ____________</p>
 <h2>01 &nbsp; Match the artwork to W.R39</h2>
-<p>Check <b>C37C POWER S2</b> on the front legend. Match the PCB, stencil and placement file to the same revision. Require <b>Vishay WSL0805R0400FEA</b>, 40 mΩ ±1%. Verify R41 at 3.30 kΩ and R42 at 6.19 kΩ. Both are 0.1%. Record the reel labels. Quarantine older 39 mΩ stock and any board or stencil with the earlier 1.27 × 1.93 mm pads.</p>
+<p>Check <b>C37D POWER S2</b> on the front legend. Match the PCB, stencil and placement file to the same revision. Require <b>Vishay WSL0805R0400FEA</b>, 40 mΩ ±1%. Check R40 309 kΩ, R41 6.19 kΩ and R42 8.45 kΩ, all 0.1%. Record the reel labels. Quarantine older 39 mΩ stock and any board or stencil with the earlier 1.27 × 1.93 mm pads.</p>
 <svg viewBox="0 0 550 202" role="img" aria-label="Component side detail of R39. Two pads, 1.02 by 1.27 mm each, with a 0.50 mm gap.">
 <rect width="550" height="202" rx="8" fill="#edf4f4"/>
 <g stroke="#486775" fill="#fff" stroke-width="1.6">
@@ -39,8 +39,8 @@ footer{border-width:2px;margin-top:15px}
 <text x="463" y="105">1.27</text><text x="71" y="92">FRONT</text><text x="71" y="112">mm</text>
 </svg>
 <p>Dimensions from Vishay 30100, page 2. Diagram enlarged for inspection. In the front placement file the pad centres are (45.24, 16.80) and (46.76, 16.80) mm. Inspect both joints and separate sense tracks. <strong>A solder bridge can disable overload sensing while the output still works.</strong></p>
-<h2>02 &nbsp; Select a loose part before assembly</h2>
-<p>Ask the shop for a four-wire reading on a validated fixture at 25 °C. Target 39.90–40.10 mΩ including uncertainty. Keep the selected part with its board. Recheck after soldering.</p>
+<h2>02 &nbsp; Check the incoming shunt</h2>
+<p>Ask the shop for a four-wire reading on a validated fixture at 25 °C. Require 39.60–40.40 mΩ including uncertainty. Record the lot. Recheck installed transfer after soldering.</p>
 <p>Strip position _______ &nbsp; Reading _______ ± _______ mΩ &nbsp; Instrument ______________</p>
 <h2>03 &nbsp; Check a recorded measurement on the assembled board</h2>
 <p>Use existing results from an independently approved fixture. Enter a positive voltage difference measured at U16 pins 4 and 5 and the corresponding current difference. Include offset, drift, thermal EMF and instrument error. Use absolute uncertainties in the same units as each reading.</p>
@@ -54,8 +54,8 @@ footer{border-width:2px;margin-top:15px}
 <button type="reset">Clear</button>
 <output id="result" aria-live="polite">HOLD · Enter four positive readings.</output>
 </form>
-<p>Require the whole current interval within 100–125 mA and the entire transfer interval within 39.70–40.50 mΩ. Divide the low voltage by the high current for the lower limit and vice versa for the upper limit. Keep the source readings and uncertainty budget.</p>
-<footer><strong>One reading cannot release a board.</strong> Record all nine conditions in screen.csv and verify rising trip at 196.8–210.0 mA including uncertainty and drift, filter timing, heating, load and fault response under the release plan. Unplug W.J1 before service.</footer>
+<p>Require the whole current interval within 100–125 mA and the entire transfer interval within 39.40–40.90 mΩ. Divide the low voltage by the high current for the lower limit and vice versa for the upper limit. Keep the source readings and uncertainty budget.</p>
+<footer><strong>One reading cannot release a board.</strong> Record all nine conditions in screen.csv and verify rising trip at 172–188 mA including uncertainty and drift, filter timing, heating, load and fault response under the release plan. Unplug W.J1 before service.</footer>
 <script>
 const form = document.querySelector('#calc');
 const result = document.querySelector('#result');
@@ -71,7 +71,7 @@ function update() {
     result.textContent = 'HOLD · Current interval outside 100–125 mA.';
     return;
   }
-  const valid = 10*(u-du)>=397*(i+di) && 2*(u+du)<=81*(i-di);
+  const valid = 10*(u-du)>=394*(i+di) && 10*(u+du)<=409*(i-di);
   const lo = Math.floor(1000*(u-du)/(i+di))/1000;
   const hi = Math.ceil(1000*(u+du)/(i-di))/1000;
   result.textContent = (valid ? 'In range for this reading only' : 'HOLD · Outside limits') +

@@ -13,19 +13,27 @@ from c17_design import write
 ROOT = Path(__file__).resolve().parent / "c37"
 
 
-def bounds(screened=False):
+def bounds(screened=False, *, revised=False):
     edges = []
     shunts = (0.04050, 0.03970) if screened else (0.0415, 0.038)
     ratio = 3300 / 6190 if screened else 0.499
+    if revised:
+        shunts = (0.04090, 0.03940)
+        ratio = 6190 / 8450
     for s, r in zip((-1, 1), shunts, strict=True):
         ref = 2.5 * (1 + s * 0.0025) / (1 + ratio * (1 - s * 0.002) / (1 + s * 0.002))
         edges.append(((ref + s * 0.012) / (200 * (1 - s * 0.0035)) + s * 50e-6) / r)
-    assert 0.1968 < edges[0] < edges[1] < (0.210 if screened else 0.224)
     short, long = 0.180 * 0.080 * 0.985, 0.180 * 0.120 * 1.015
-    assert 0.01418 < short < long < 0.02193
+    if revised:
+        assert 0.172 < edges[0] < edges[1] < 0.188
+        short, long = 0.309 * 0.080 * 0.998, 0.309 * 0.120 * 1.002
+        assert 0.02467 < short < long < 0.03716
+    else:
+        assert 0.1968 < edges[0] < edges[1] < (0.210 if screened else 0.224)
+        assert 0.01418 < short < long < 0.02193
     peak = 0.456 - (0.456 - 0.12503) * math.exp(-0.003 / short)
     assert peak < edges[0] and edges[1] < 4.75 / 20
-    assert (edges[1] < 4.75 / 22.5) == screened
+    assert (edges[1] < 4.75 / 22.5) == (screened or revised)
     return dict(
         trip_mA=[round(x * 1000, 4) for x in edges],
         margin_mA=round(1000 * (edges[0] - 0.12503), 4),
@@ -48,12 +56,12 @@ def settings():
             yield "C37", mode, v, c, 0.420, edge
 
 
-def inputs(screened):
+def inputs(screened, revised=False):
     for rev, *args in settings():
-        yield ("C37C" if screened and rev == "C37" else rev), *args
+        yield (("C37D" if revised else "C37C") if (screened or revised) and rev == "C37" else rev), *args
 
 
-def deck(rev, mode, v, uf, d, corner, *, screened=False):
+def deck(rev, mode, v, uf, d, corner, *, screened=False, revised=False):
     parent = {
         "hot_20": "remote_20",
         "cross_hot_20": "remote_20",
@@ -62,7 +70,7 @@ def deck(rev, mode, v, uf, d, corner, *, screened=False):
         "cross_22": "remote_20",
         "prior_full": "full",
     }.get(mode, mode)
-    s = c36_fault.deck("C37" if rev == "C37C" else rev, parent, v, uf, d, corner)
+    s = c36_fault.deck("C37" if rev in ("C37C", "C37D") else rev, parent, v, uf, d, corner)
     if mode in ("full", "cross_full"):
         assert ".125+.085" in s
         s = s.replace(".125+.085", ".025+.100")
@@ -78,28 +86,39 @@ def deck(rev, mode, v, uf, d, corner, *, screened=False):
     early = (corner == "early") != mode.startswith("cross_")
     trip = 1.0 if rev == "open_monitor" else 0.1968 if early else 0.210 if screened else 0.224
     tau = 0.01418 if early else 0.02193
+    resistance = 180
+    if revised:
+        resistance = 309
+        trip = 1.0 if rev == "open_monitor" else 0.172 if early else 0.188
+        tau = 0.02467 if early else 0.03716
     assert "R40 isa avg 124k" in s
     return (
         s.replace("C36 ", "C37 ").split("R40 isa avg")[0]
-        + f"""R40 isa avg 180k
-C38 avg 0 {tau / 180000}
+        + f"""R40 isa avg {resistance}k
+C38 avg 0 {tau / (resistance * 1000)}
 Bjudge17 cmp17 0 V=u(v(avg)-{trip})
 Rlag17"""
         + s.split("Rlag17")[1]
     )
 
 
-def simulate(args, *, screened=False):
+def simulate(args, *, screened=False, revised=False):
     from functools import partial
 
-    return c29_fault.run(args, partial(deck, screened=screened))
+    return c29_fault.run(args, partial(deck, screened=screened, revised=revised))
 
 
-def check(spice=False, save=False, *, screened=False):
-    path = ROOT / ("screened.csv" if screened else "transient.csv")
+def check(spice=False, save=False, *, screened=False, revised=False):
+    assert not (screened and revised)
+    path = ROOT / ("c37d.csv" if revised else "screened.csv" if screened else "transient.csv")
     if spice:
         with ThreadPoolExecutor(4) as pool:
-            live = list(pool.map(lambda args: simulate(args, screened=screened), inputs(screened)))
+            live = list(
+                pool.map(
+                    lambda args: simulate(args, screened=screened, revised=revised),
+                    inputs(screened, revised),
+                )
+            )
         if save:
             write(path, live)
     with path.open() as f:
@@ -117,7 +136,9 @@ def check(spice=False, save=False, *, screened=False):
         "excess_start": 4,
         "excess_cap": 4,
     }
-    if screened:
+    if revised:
+        expected.update(remote_22=8, cross_22=8, prior_full=8)
+    elif screened:
         expected.update(remote_22=8, cross_22=8)
     stress = dict.fromkeys(expected, 0)
     times = {
@@ -134,7 +155,7 @@ def check(spice=False, save=False, *, screened=False):
         "run_18": [],
     }
     peaks = []
-    for i, (r, args) in enumerate(zip(rows, inputs(screened), strict=True)):
+    for i, (r, args) in enumerate(zip(rows, inputs(screened, revised), strict=True)):
         rev, mode, *_, edge = args
         assert tuple(r[k] for k in c29_fault.FIELDS) == tuple(map(str, args))
         v = {k: float(r[k]) for k in c29_fault.VALUES}
@@ -150,7 +171,7 @@ def check(spice=False, save=False, *, screened=False):
             assert v["latched"] < 0.1 and v["final_insert"] > (
                 4.9 if mode in ("remote_22", "cross_22") else 5
             )
-        label = mode if rev in ("C37", "C37C") else rev
+        label = mode if rev in ("C37", "C37C", "C37D") else rev
         if label in stress:
             stress[label] += int(killed)
             if label in ("brief_15", "remote_22", "cross_22", "prior_full", "old_full", "open_monitor"):
@@ -161,7 +182,11 @@ def check(spice=False, save=False, *, screened=False):
                         not killed
                         or 0.510
                         < v["kill_at"]
-                        < (0.570 if screened and mode in ("remote_22", "cross_22") else 0.55)
+                        < (
+                            0.570
+                            if (screened or revised) and mode in ("remote_22", "cross_22", "prior_full")
+                            else 0.55
+                        )
                     )
                 )
         elif mode in (*c29_fault.HEALTHY, "full", "inrush", "cross_full", "cross_charge"):
@@ -192,7 +217,7 @@ def check(spice=False, save=False, *, screened=False):
     assert stress == expected and (healthy, shutdown) == (80, 272)
     assert all(len(values) == 8 for values in times.values())
     results.update(
-        conditional=bounds(screened),
+        conditional=bounds(screened, revised=revised),
         counts=dict(normal=healthy, trip=shutdown, stress=len(rows) - healthy - shutdown),
         max_regulator_V=max(peaks),
         stress_trips_per_8=stress,

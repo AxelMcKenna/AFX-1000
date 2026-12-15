@@ -170,7 +170,7 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
         assert rows(root / name) == [{k: str(v) for k, v in r.items()} for r in records], name
 
     h1 = power_revision == "C37"
-    power_label = "C37C S2" if h1 else power_revision
+    power_label = "C37D S2" if h1 else power_revision
     insert_revision = "C37" if h1 else "C34"
     parts = {
         label + "." + p["Reference"]: p
@@ -424,7 +424,7 @@ def generate(save=False, *, root=ROOT, buffered=False, monitor=None, power_revis
         if h1:
             if r["group"] == "Power":
                 r["include"] += (
-                    " Use USB4125-GF-A-0190 and S2 stencil at J1. Screen W.R39 installed at 39.70 to 40.50 mOhm. Use R41 3.30k and R42 6.19k at 0.1%."
+                    " Use USB4125-GF-A-0190 and S2 stencil at J1. Screen W.R39 installed at 39.40 to 40.90 mOhm. Use R40 309k, R41 6.19k and R42 8.45k at 0.1%."
                 )
             r["include"] = (
                 r["include"]

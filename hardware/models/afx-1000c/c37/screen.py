@@ -44,9 +44,9 @@ def check(stream):
         if i - di < 100 or i + di > 125:
             raise ValueError(f"Line {n} current span outside 100 to 125 mA")
         for key, lo, hi, a, b in (
-            ("transfer mOhm", (u - du) / (i + di), (u + du) / (i - di), 39.70, 40.50),
-            ("trip mA", trip - dt, trip + dt, 196.8, 210),
-            ("filter ms", tau - dx, tau + dx, 14.18, 21.93),
+            ("transfer mOhm", (u - du) / (i + di), (u + du) / (i - di), 39.40, 40.90),
+            ("trip mA", trip - dt, trip + dt, 172, 188),
+            ("filter ms", tau - dx, tau + dx, 24.67, 37.16),
             ("fuse mOhm", fuse - df, fuse + df, 0, 290),
             ("electronics mA", electronics - de, electronics + de, 0, 25),
             ("running mA", running - dr, running + dr, electronics + de, 125),
@@ -57,7 +57,7 @@ def check(stream):
         # U16, U17 and the actual divider. Enclose both measurement errors.
         lower_uv = (trip - dt) * (u - du) / (i + di)
         upper_uv = (trip + dt) * (u + du) / (i - di)
-        if upper_uv < 7983 or lower_uv > 8325:
+        if upper_uv < 7049 or lower_uv > 7381:
             raise ValueError(f"Line {n} trip and transfer imply an inconsistent sense voltage")
     if trials != set(CORNERS) or len(serials) != 1:
         raise ValueError("Require all nine conditions for the same assembly")
@@ -67,7 +67,7 @@ def check(stream):
 def test():
     assert template() == Path(__file__).with_name("screen.csv").read_text()
     good = [
-        ["SYNTHETIC", t, v, 120, 0.05, 4800, 3, 204, 0.2, 18, 0.1, 230, 1, 12, 0.5, 115, 0.5, "synthetic"]
+        ["SYNTHETIC", t, v, 120, 0.05, 4800, 3, 180, 0.2, 31, 0.1, 230, 1, 12, 0.5, 115, 0.5, "synthetic"]
         for t, v in CORNERS
     ]
     assert check(io.StringIO(encode(good)))
@@ -86,16 +86,19 @@ def test():
         (3, 99),
         (4, 0),
         (5, 4992),  # 41.6 mOhm
-        (5, 4859),  # Nominally below 40.5, but the uncertainty crosses the limit.
-        (5, 4765),  # Lower edge including uncertainty.
+        (5, 4907),  # Nominally below 40.9, but the uncertainty crosses the limit.
+        (5, 4729),  # Lower edge including uncertainty.
         (6, 450),
-        (7, 196.9),
-        (7, 197.5),  # Within both individual limits but too low at 40 mOhm.
-        (7, 209.5),  # Likewise above the input-referred voltage ceiling.
-        (7, 209.9),  # A high trip can miss the 22 ohm remote fault.
+        (7, 172.1),
+        (7, 173.5),  # Within both individual limits but too low at 40 mOhm.
+        (7, 187.5),  # Likewise above the input-referred voltage ceiling.
+        (7, 187.9),  # Upper trip including uncertainty.
         (8, 17),
-        (9, 21.90),
-        (10, 4),
+        (9, 37.10),
+        (9, 24.70),
+        (9, 18),
+        (7, 204),
+        (10, 40),
         (11, 290),
         (12, float("nan")),
         (13, 25),
@@ -108,7 +111,7 @@ def test():
         bad = [r.copy() for r in good]
         bad[-1][index] = x
         reject(bad)
-    print("Synthetic records only. Nine valid rows passed and 24 invalid sets rejected.")
+    print("Synthetic records only. Nine valid rows passed and 27 invalid sets rejected.")
 
 
 if __name__ == "__main__":

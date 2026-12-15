@@ -35,9 +35,9 @@ def drawings(save=False):
     }
     cards.update(
         {
-            "monitor.svg": c31_probes.draw(ROOT, "C37C S2", monitor=True),
-            "probes.svg": c29_probes.guide(False, ROOT).replace("C29", "C37C S2"),
-            "protection.svg": c29_probes.guide(True, ROOT).replace("C29", "C37C S2"),
+            "monitor.svg": c31_probes.draw(ROOT, "C37D S2", monitor=True),
+            "probes.svg": c29_probes.guide(False, ROOT).replace("C29", "C37D S2"),
+            "protection.svg": c29_probes.guide(True, ROOT).replace("C29", "C37D S2"),
         }
     )
     for name in ("relay", "gates", "feedback"):
@@ -69,9 +69,9 @@ def boards(out, old, tmp):
             {
                 "J1": "USB4125-GF-A-0190",
                 "R39": "0.040R 1%",
-                "R40": "180k 1%",
-                "R41": "3.3k 0.1%",
-                "R42": "6.19k 0.1%",
+                "R40": "309k 0.1%",
+                "R41": "6.19k 0.1%",
+                "R42": "8.45k 0.1%",
             },
         ),
         ("insert", audio, {"K1": "G5V-2-H1 DC5"}),
@@ -99,6 +99,7 @@ def export(out, old, spice=False, mesh=False):
     parent = json.loads(previous.read_text())
     drawings()
     subprocess.run(["python3", ROOT / "screen.py", "--test"], check=True)
+    subprocess.run(["python3", ROOT / "filter_check.py"], check=True)
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d)
         carrier, audio = boards(out, old, tmp)
@@ -110,7 +111,7 @@ def export(out, old, spice=False, mesh=False):
         supply = c36_dc.check(h1=True, mesh=mesh)
         result = dict(
             status=parent["status"],
-            assembly=parent["assembly"] | {"power": "C37C S2", "insert": "C37"},
+            assembly=parent["assembly"] | {"power": "C37D S2", "insert": "C37"},
             baseline="c36/checks.json",
             baseline_sha256=hashlib.sha256(previous.read_bytes()).hexdigest(),
             power=carrier,
@@ -119,8 +120,10 @@ def export(out, old, spice=False, mesh=False):
             supply=supply,
             shunt=c37_transfer.check(supply, mesh),
             broad_control=c37_fault.check(spice),
-            fault=c37_fault.check(spice, screened=True),
-            screened_window=c37_window.check(spice),
+            c37c_control=c37_fault.check(spice, screened=True),
+            fault=c37_fault.check(spice, revised=True),
+            c37c_window=c37_window.check(spice),
+            screened_window=c37_window.check(spice, revised=True),
             order=c36_build.generate(root=ROOT, revision="C37"),
             handoff=c37_shop.generate(out),
             quote_tests_passed=quote_checks(tmp, ROOT),
