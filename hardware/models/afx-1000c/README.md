@@ -2,6 +2,8 @@
 
 **[C10 render gallery](c10/GALLERY.md)** · [Design and pricing](c10/README.md) · [Assembly guide](c10/ASSEMBLY.md) · [Plug map](c10/underside.svg) · [Controller](c10/controller/panel.kicad_pro)
 
+**[C14 power and bypass review](c14/README.md)** · [Checks](c14/checks.json) · [Acceptance record](c14/TEST.md). Use the C14 insert and supply together with the C12 controller and case. The one-unit estimate is NZ$649.63 including GST and delivery with U16 fitted by hand. **Hold fabrication** for sample tests, supplier review and a delivered quote.
+
 **[C13 line supply revision](c13/README.md)** · [Revised insert](c13/audio/insert.kicad_pcb) · [Checks](c13/checks.json) · [Bench plan](c13/TEST.md). Pair the C13 insert with C12 controls and power. The calculated 22 V margin is 108 mV after allowances. Hold PCB orders until sample, power and supplier checks are complete.
 
 **[C12 fabrication corrections](c12/README.md)** · [Fit tests and assembly](c12/ASSEMBLY.md) · [Verification](c12/checks.json). The three C12 boards are routed. Hold orders pending sample checks, power qualification, supplier review and delivered pricing. Earlier boards share issues documented in the [C11 audit](c11/audit/README.md).
