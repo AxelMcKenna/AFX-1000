@@ -111,6 +111,10 @@ def solve(
             # C28. Model a full charging allowance from the switch input.
             retained["run_feed"] = ("SW1.1", "U14.1", 0.001)
         sense = {"R22.1": 0.00030, "R24.1": 0.00003}
+    switched = "INSERT5" in data["W"]["nets"]
+    if switched:
+        # C29. Allow 200 uA at U15 including ILIM and the tied enable.
+        sense["U15.2"] = 0.00020
     total = seed + led + branch_input + boost + logic + (0.0001 if comparator else 0)
     total += sum(current for _, _, current in monitor.values())
     before_switch = sum(current for _, _, current in retained.values())
@@ -167,6 +171,8 @@ def solve(
         if retained:
             inj["W.R23.2"] = sense["R22.1"]
             inj["W.R25.2"] = sense["R24.1"]
+            if switched:
+                inj["W.U15.2"] = sense["U15.2"]
         inj["W.U3.7"] = logic
     if comparator:
         inj["W.U5.2"] = inj["W.R20.2"] = 0.00005
@@ -217,6 +223,15 @@ def solve(
     lamp_bus = bus - star["J4.3"] - led * link["J4"]
     if regulated is None:
         wire_source = bus - star["J3.1"]
+    elif switched:
+        after = insert + sense["R24.1"]
+        out = feed("W", "REG5", {
+            "U15.1": after + sense["U15.2"], "R17.1": 0.00021, "R22.1": sense["R22.1"]
+        })
+        post = feed("W", "INSERT5", {"J3.1": insert, "R24.1": sense["R24.1"]})
+        before = regulated_mV + ground["W.R18.2"] + out["R17.1"] - out["U15.1"]
+        # DBV worst hot resistance. R24 senses the connector side of U15.
+        wire_source = before - 135 * after - post["J3.1"]
     else:
         # Divider senses REG5 at R17.1, referred to its own return at R18.2.
         out = feed("W", "REG5", {"J3.1": insert, "R17.1": 0.00021, **sense})
@@ -234,6 +249,11 @@ def solve(
             regulator=bus - star["U4.5"] - ground["W.U4.3"],
             jack=wire_source - ground["W.J3.2"],
         )
+        if switched:
+            local.update(
+                limiter=before - ground["W.U15.2"],
+                uv_source=before - 135 * after - post["R24.1"] - ground["W.R25.2"],
+            )
         if comparator:
             local.update(
                 comparator=bus - star["U5.5"] - ground["W.U5.2"],

@@ -1,15 +1,17 @@
-# AFX-1000C · C28 engineering review
+# AFX-1000C · C29 engineering review
 
-**[C28 power and build guide](hardware/models/afx-1000c/c28/README.md)** · [Wiring card](hardware/models/afx-1000c/c28/wiring.html) · [Offline assembly map](hardware/models/afx-1000c/c28/assembly.html) · [Order list](hardware/models/afx-1000c/c28/orders.csv) · [Assembly quote request](hardware/models/afx-1000c/c28/service.md) · [Release record](hardware/models/afx-1000c/c28/TEST.md)
+**[C29 power and build guide](hardware/models/afx-1000c/c29/README.md)** · [Wiring card](hardware/models/afx-1000c/c29/wiring.html) · [Offline assembly map](hardware/models/afx-1000c/c29/assembly.html) · [Order list](hardware/models/afx-1000c/c29/orders.csv) · [Assembly quote request](hardware/models/afx-1000c/c29/service.md) · [Release record](hardware/models/afx-1000c/c29/TEST.md)
 
-**Hold PCB orders.** C28 gives the converter more time to start and keeps fault detection armed through brief switch taps. The board passes KiCad checks. In [simulation](hardware/models/afx-1000c/c28/checks.json), all 152 fault trials latched off and all 48 healthy starts and resets succeeded. These counts include repeated trials. Use the [protection probe map](hardware/models/afx-1000c/c28/protection.svg) to check the timing on hardware. Real power, thermal, fit and audio tests, independent review and supplier confirmation remain open. **SW1 leaves protection circuitry live. Unplug before service.**
+**Hold PCB orders and powered use.** C29 adds a latching current limiter to the stereo insert feed. The board passes KiCad checks. In [simulation](hardware/models/afx-1000c/c29/checks.json), all 184 expected shutdowns and 56 healthy starts or resets succeeded. Separate stress tests exposed two limits. A 15 Ω running fault remained powered, and excessive startup demand caused false trips. Verify heat, startup, backfeed, protection timing, fit and audio performance on hardware. Independent and supplier reviews are open. **SW1 leaves circuitry live. Unplug before service.**
 
-One DIY unit is estimated at **NZ$753.25 including GST and delivery allowances**. NZ$650 is a flexible target. Timer availability needs confirmation. Professional power-board assembly and inspection are recommended and unpriced. C28 keeps the 21 wires, [C21 panel](hardware/models/afx-1000c/c21/README.md), [C19 stereo insert](hardware/models/afx-1000c/c19/README.md) and C20 case. The gallery below illustrates C10.
+One DIY unit is estimated at **NZ$758.59 including GST and delivery allowances**. NZ$650 is a flexible target. Confirm availability of U5 and U15. Professional power-board assembly and inspection are recommended and unpriced. C29 keeps the 21 wires, [C21 panel](hardware/models/afx-1000c/c21/README.md), [C19 stereo insert](hardware/models/afx-1000c/c19/README.md) and C20 case. The gallery below illustrates C10.
 
 **[C20 rear jack assembly](hardware/models/afx-1000c/c20/README.md)** · [Fit sample](hardware/models/afx-1000c/c20/mechanical/rcaFit.stl) · [Printed key](hardware/models/afx-1000c/c20/mechanical/jackKey.stl) · [Cutaway guide](hardware/models/afx-1000c/c20/mechanical/guide.svg) · [Fit checks](hardware/models/afx-1000c/c20/TEST.md)
 
 <details>
 <summary>Earlier engineering revisions and review notes</summary>
+
+[C28 startup protection](hardware/models/afx-1000c/c28/README.md) retains arming during short switch taps. C29 adds current limiting and moves the low voltage sense to W.J3.
 
 [C27 independent arming](hardware/models/afx-1000c/c27/README.md) was sensitive to slow startup. C28 adds a fixed-delay supervisor and retains arming through short switch taps.
 

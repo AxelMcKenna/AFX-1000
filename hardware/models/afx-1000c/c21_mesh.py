@@ -21,8 +21,11 @@ parser.add_argument("--c25", action="store_true")
 parser.add_argument("--c26", action="store_true")
 parser.add_argument("--c27", action="store_true")
 parser.add_argument("--c28", action="store_true")
+parser.add_argument("--c29", action="store_true")
 options, _ = parser.parse_known_args()
-if options.c28:
+if options.c29:
+    from c29_ports import BOARDS, NETS
+elif options.c28:
     from c28_ports import BOARDS, NETS
 elif options.c27:
     from c27_ports import BOARDS, NETS

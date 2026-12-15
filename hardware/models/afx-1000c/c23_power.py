@@ -74,7 +74,7 @@ def check(mesh=False):
     return evaluate(data, pcb, "C22", timing())
 
 
-def evaluate(data, pcb, revision, window):
+def evaluate(data, pcb, revision, window, fuse_pair=(200, 290)):
     low, high = dc.feedback()
     # TPS259474L section 7.3.5.2. The exact 1.30k corner is not tabulated.
     floor = 3334 / (R15 * 1.002) * 0.88
@@ -82,7 +82,7 @@ def evaluate(data, pcb, revision, window):
     cases = dict(
         nominal=dc.scenario(data, 5100, 500 * (1 + 22100 / 2430), extra=0, eff=0.9, contact=10),
         low=dc.scenario(data, 4845, low),
-        warm_fuse=dc.scenario(data, 4845, low, fuse=290),
+        warm_fuse=dc.scenario(data, 4845, low, fuse=fuse_pair[1]),
         full=dc.scenario(data, 4845, high),
         light=dc.scenario(data, 5355, high, seed=0.10, led=0, insert=0.01, extra=0, eff=0.70),
         dark_start=dc.scenario(data, 4845, high, limit=LIMIT_HIGH, led=0.03, insert=0.158, coils=False),
@@ -100,7 +100,7 @@ def evaluate(data, pcb, revision, window):
             assert row["margin_mV"] > 0 and row["input_A"] < floor
     checks = []
     for source, target, fuse, grid, contact, extra, limit in itertools.product(
-        (4845, 5100, 5355), (low, high), (200, 290), (0, 1), (10, 20), (0, 20), (None, LIMIT_LOW, LIMIT_HIGH)
+        (4845, 5100, 5355), (low, high), fuse_pair, (0, 1), (10, 20), (0, 20), (None, LIMIT_LOW, LIMIT_HIGH)
     ):
         row = dc.scenario(
             data, source, target, fuse=fuse, grid=grid, contact=contact, extra=extra, limit=limit

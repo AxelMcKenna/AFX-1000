@@ -65,6 +65,8 @@ def scenario(
     analog = 0.026
     boost = limit or 24.96 * (analog + 24.96 / 9850.5) / (0.70 * FLOOR)
     divider = 0.00054 if "R22.1" in data["W"]["nets"]["REG5"][0]["ports"] else 0.00021
+    if "INSERT5" in data["W"]["nets"]:
+        divider += 0.00020
     vin = source
     for _ in range(20):
         current = target * (insert + divider) / (vin * eff) + 0.003
@@ -92,6 +94,8 @@ def scenario(
         raise RuntimeError("Regulator input did not converge")
     # Explicit operating screens, separate from DC targets at the audio board.
     floor = dict(Seed=4250, VLED=4350, VCC=4350, F1_out=4770, boost=4450, latch=4500, regulator=4450)
+    if "limiter" in v:
+        floor.update(limiter=4500, uv_source=4500)
     if "run_feed" in v:
         floor["run_feed"] = 4500
     if "memory" in v:

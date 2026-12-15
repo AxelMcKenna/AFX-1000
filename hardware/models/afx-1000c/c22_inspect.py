@@ -105,7 +105,8 @@ def inspect(out, save=False, *, root=ROOT, changes=None, service_count=43, rewir
     assert k.ToMM(pin("L1", 1).GetPosition()) == (58.15, 37.15)
     assert k.ToMM(pin("L1", 1).GetSize()) == (1.5, 2.5)
     assert [net("L1", i) for i in [1, 2]] == ["SW_B", "SW_A"]
-    assert net("J3", 1) == net("U4", 1) == "REG5" and net("J4", 1) == net("J4", 3) == "STAR5"
+    assert net("J3", 1) == ("INSERT5" if "U15" in fp else "REG5")
+    assert net("U4", 1) == "REG5" and net("J4", 1) == net("J4", 3) == "STAR5"
     assert [net("R17", i) for i in [1, 2]] == [net("C18", i) for i in [1, 2]] == ["REG5", "FB5"]
     assert [net("R18", i) for i in [1, 2]] == ["FB5", "GND"]
     assert [net("R16", i) for i in [1, 2]] == ["STAR5", "VANA"]
@@ -137,6 +138,7 @@ def drawing(root=ROOT, power_count=50):
         "D28": "RELAY_PERMISSION",
         "D14": "SEND",
         "REG5": "VIN5",
+        "INSERT5": "VIN5",
         "LINE24": "VIN24",
     }
     for w in rows(root / "wires.csv"):
