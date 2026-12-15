@@ -1,5 +1,35 @@
 {
   "status": "C49 engineering hold. No orders, fabrication, flashing or powered use.",
+  "firmware": {
+    "profile": "c49",
+    "host_tests": {
+      "rollover": [
+        "200 MHz, 16200000 synthetic blocks, C44 false flags 754, C49 none",
+        "240 MHz, 16200000 synthetic blocks, C44 false flags 904, C49 none"
+      ],
+      "audio": [
+        "Checked 24768 stereo frames, bounds, HI and linked limiter"
+      ],
+      "permission": [
+        "1048576 dropout histories, 2560 heartbeat cases, 40 manual transitions and edge tests passed"
+      ]
+    },
+    "arm_reference": {
+      "bytes": 832900,
+      "checked_bytes_by_section": {
+        ".ARM.extab": 1032,
+        ".c09_boot": 177540,
+        ".c09_live": 120832,
+        ".data": 1184,
+        ".exidx": 1208,
+        ".fini_array": 4,
+        ".init_array": 64,
+        ".isr_vector": 664,
+        ".text": 400928
+      },
+      "sha256": "0589644b856eecfea1b2b43d81519379f61cb70e335efd2405c14a47c758e4e2"
+    }
+  },
   "combined_order": {
     "estimated_NZD": "792.03",
     "element14_net_NZD": "68.580",

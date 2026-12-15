@@ -4,7 +4,7 @@
 
 ## Firmware and current
 
-The C44 firmware uses the LP5866RKPR in mode 3. Six rows each have 16 enabled current sinks. The nominal maximum is 15 mA per sink, or 240 mA in an active row. The first frame is black. The boot hold applies after initialization. A controller that stays alive during a short power interruption can retain a lit display.
+The C49 profile retains the C44 display configuration. It uses the LP5866RKPR in mode 3. Six rows each have 16 enabled current sinks. The nominal maximum is 15 mA per sink, or 240 mA in an active row. The first frame is black. The boot hold applies after initialization. A controller that stays alive during a short power interruption can retain a lit display.
 
 The host protocol test starts with nonzero staging data, checks all 216 PWM bytes at the first commit and injects failures at each of 24 initialization writes and six update positions. Following an interrupted transfer, every row of a replacement frame must be rewritten before VSYNC. The mock detects reported SPI errors. LP5866 MISO is unconnected, so silent device resets or lost writes need a logic analyser and a physical display check. Confirm no unintended light at power-up, during reset or on reconnect.
 

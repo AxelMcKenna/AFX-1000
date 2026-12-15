@@ -148,6 +148,45 @@ def orders(save):
     )
 
 
+def firmware():
+    results = {}
+    with tempfile.TemporaryDirectory() as folder:
+        for key, name in [
+            ("rollover", "c49/firmware/test.cpp"),
+            ("audio", "c44/firmware/test.cpp"),
+            ("permission", "c33/firmware/permission_test.cpp"),
+        ]:
+            exe = Path(folder) / key
+            subprocess.run(
+                [
+                    "g++",
+                    "-std=c++20",
+                    "-Wall",
+                    "-Wextra",
+                    "-Werror",
+                    "-O2",
+                    "-DAFX_C08",
+                    "-DAFX_C09",
+                    "-I",
+                    BASE.parents[1] / "firmware",
+                    BASE / name,
+                    "-o",
+                    exe,
+                ],
+                check=True,
+            )
+            results[key] = subprocess.check_output([exe], text=True).splitlines()
+    assert results["rollover"] == [
+        f"{rate} MHz, 16200000 synthetic blocks, C44 false flags {flags}, C49 none"
+        for rate, flags in [(200, 754), (240, 904)]
+    ]
+    return dict(
+        profile="c49",
+        host_tests=results,
+        arm_reference=json.loads((ROOT / "firmware/build-check.json").read_text())["afx_1000c_c49"],
+    )
+
+
 def evaluate(save=False, spice=False, mesh=False):
     screen.test()
     supply = c48_source.check(save, root=ROOT, limits=(MIN_MA, MAX_MA))
@@ -155,6 +194,7 @@ def evaluate(save=False, spice=False, mesh=False):
     decay = c46_loss.check(save, spice, root=ROOT, local_uF=CHARGE - 5.17)
     report = dict(
         status="C49 engineering hold. No orders, fabrication, flashing or powered use.",
+        firmware=firmware(),
         combined_order=orders(save),
         insert=limits(),
         input_supply=supply,
@@ -194,6 +234,7 @@ def populate(files, temp):
     ]:
         replace(name, "64.9k 0.1%", "100k 0.1%", n)
     audio = "c47/audio/"
+    replace(audio + "insert.kicad_sch", "C44 FIRMWARE ONLY", "C49 FIRMWARE ONLY")
     for name, anchor, count in [
         (audio + "RMX_C47A.kicad_sym", 'C47A_C500"', 1),
         (audio + "insert.kicad_sch", 'C47A_C500"', 2),
@@ -253,6 +294,8 @@ def populate(files, temp):
         files[pdf] = output.read_bytes()
         extracted = b" ".join(subprocess.check_output(["pdftotext", "-layout", output, "-"]).split())
         assert new.encode() in extracted and ref.encode() in extracted
+        if name == "insert":
+            assert b"C49 FIRMWARE ONLY" in extracted and b"C44 FIRMWARE ONLY" not in extracted
         assert extracted.count(old.encode()) == (2 if name == "insert" else 0)
 
 
@@ -275,6 +318,10 @@ def package(review, archive, report):
         ("c48", "orders.csv non-smt.csv supply.svg source.csv startup.csv overlap.csv"),
         ("c46", "power-bom.csv power-positions.csv"),
         ("c45", "screen.csv screen.py"),
+        (
+            "c49",
+            "firmware/README.md firmware/CallbackClock.h firmware/test.cpp firmware/check_image.py firmware/build-check.json",
+        ),
         ("c48h/nz", "offers.csv element14.csv"),
         (
             "c49",
@@ -283,6 +330,7 @@ def package(review, archive, report):
     ]:
         for name in names.split():
             files[dest + "/" + name] = (ROOT / name).read_bytes()
+    files["c09/firmware/check_image.py"] = (BASE / "c09/firmware/check_image.py").read_bytes()
     files["c47/orders.csv"] = files["c48/orders.csv"]
     meta = json.loads(files["c48/checks.json"])
     meta.update(report, estimated_NZD=report["combined_order"]["estimated_NZD"])
@@ -292,6 +340,14 @@ def package(review, archive, report):
     msg = "C49 HOME NZ only. Fit W.R38 = 100k 0.1% and A.C500 = 47uF 35V together. See c49/README.md."
     files["START-HERE.txt"] = (msg + "\n").encode() + files["START-HERE.txt"].replace(
         b"C48B HOME NZ.", b"C49 HOME NZ."
+    )
+    files["START-HERE.txt"] = (
+        files["START-HERE.txt"]
+        .replace(b"AFX-1000C C48B evaluation.", b"AFX-1000C C49 evaluation.")
+        .replace(b"the C48B pairing caption", b"the C49 firmware caption")
+    )
+    files["START-HERE.txt"] += (
+        b"\nUse PROFILE=c49 for review builds. See c49/firmware/README.md. C44 has a timer rollover fault.\n"
     )
     files["START-HERE.txt"] += b"\nCold RUN fixture review / review/cold-probes.pdf and c49/COLD.md\n"
     files["c48/service.md"] = ("**" + msg + "**\n\n").encode() + files["c48/service.md"]
@@ -303,7 +359,7 @@ def package(review, archive, report):
     files["c48h/nz/README.md"] = (
         b"# C49 Home NZ\n\nUse the [paired parts and sourcing notes](../../c49/README.md) and [one order sheet](../../c48/orders.csv). Hold fabrication.\n"
     )
-    doc = files["c48/README.md"].decode()
+    doc = files["c48/README.md"].decode().replace("C44 profile", "C49 profile")
     i = doc.index("If both converter branches")
     j = doc.index("Verify sequencing", i)
     doc = (

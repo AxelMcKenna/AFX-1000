@@ -1,5 +1,7 @@
 # F06 maintained-engine standalone candidate
 
+For AFX-1000C C49 Home NZ, select `PROFILE=c49` and follow the [clock and ARM checks](../../models/afx-1000c/c49/firmware/README.md). Earlier profiles that subtract absolute `GetUs()` timestamps can falsely latch dry bypass on TIM2 rollover. Keep them for historical comparison. Hold flashing and powered use.
+
 For the AFX-1000C C33 assembly, select `PROFILE=c33` and follow the [permission tests and ARM image checks](../../models/afx-1000c/c33/firmware/README.md). The default target is for a different board. Hold flashing and powered use.
 
 This separate candidate builds the maintained DSP sources directly for the standalone Daisy hardware. It replaces the F05 runtime snapshot only when explicitly built here; the F05 firmware, historical B1 adapter and previous review archives remain available. This is a build/host-validation candidate, not a hardware release.

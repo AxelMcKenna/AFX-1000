@@ -1,4 +1,7 @@
 #include "BoardIO.h"
+#ifdef AFX_C49
+#include "../../models/afx-1000c/c49/firmware/CallbackClock.h"
+#endif
 #ifdef AFX_C43
 #include "../../models/afx-1000c/c43/firmware/Polarity.h"
 #elif defined(AFX_C44)
@@ -46,6 +49,9 @@ using Controls = afx::c09::Controls;
 using Controls = rmx::hardware::Controls;
 #endif
 daisy::DaisySeed hw;
+#ifdef AFX_C49
+afx::c49::CallbackClock callbackClock;
+#endif
 #ifdef AFX_C07
 afx::c07::Insert insert;
 #ifdef AFX_C43
@@ -104,7 +110,11 @@ void audioFault() {
 }
 
 void audio(daisy::AudioHandle::InputBuffer input, daisy::AudioHandle::OutputBuffer output, size_t frames) {
+#ifdef AFX_C49
+    const uint32_t start = daisy::System::GetTick();
+#else
     const uint32_t start = daisy::System::GetUs();
+#endif
     const bool controlsFresh =
         static_cast<uint32_t>(daisy::System::GetNow() -
                               lastHealthyControls.load(std::memory_order_relaxed)) <= 20;
@@ -155,7 +165,11 @@ void audio(daisy::AudioHandle::InputBuffer input, daisy::AudioHandle::OutputBuff
         output[0][i] = std::clamp(output[0][i], -1.f, 1.f);
         output[1][i] = std::clamp(output[1][i], -1.f, 1.f);
     }
+#ifdef AFX_C49
+    const uint32_t elapsed = callbackClock.elapsedUs(start, daisy::System::GetTick());
+#else
     const uint32_t elapsed = daisy::System::GetUs() - start;
+#endif
     if (elapsed > maxCallbackUs.load(std::memory_order_relaxed))
         maxCallbackUs.store(elapsed, std::memory_order_relaxed);
     if (elapsed > 2400) {
@@ -229,6 +243,10 @@ int main() {
     const bool initialized = io.initialize();
     if (!initialized)
         initializationFailed();
+#ifdef AFX_C49
+    if (!callbackClock.configure(daisy::System::GetTickFreq()))
+        initializationFailed();
+#endif
 #ifdef AFX_C09
     if (!panel::restoreTables())
         initializationFailed();
