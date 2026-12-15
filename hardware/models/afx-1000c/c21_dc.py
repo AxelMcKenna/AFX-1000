@@ -77,8 +77,21 @@ def solve(
     branch_input, regulated_mV = regulated if regulated is not None else (insert, None)
     logic = 0.002 if regulated is not None else 0
     # C24 adds 50 uA each for the comparator and its reference ladder.
-    comparator = "U5.5" in network("W", "STAR5")[0]
+    pins = network("W", "STAR5")[0]
+    comparator = "C11.1" in pins
+    # C25. Separate max allocations (including a 10k FAULT pull-down path).
+    monitor = {}
+    if "U7.6" in pins:
+        monitor = {
+            "clock": ("U5.5", "U5.2", 0.0003),
+            "logic": ("U6.5", "U6.2", 0.0001),
+            "supervisor": ("U7.6", "U7.2", 0.0001),
+            "code": ("R19.1", "R20.2", 0.00004),
+            "sense": ("R14.1", "R21.2", 0.00006),
+            "flag": ("R9.1", "U2.2", 0.0006),
+        }
     total = seed + led + branch_input + boost + logic + (0.0001 if comparator else 0)
+    total += sum(current for _, _, current in monitor.values())
     link = {name: resistance(row, contact) for name, row in HARNESS[variant].items()}
     # Reduce each board's grounded impedance matrix to a floating terminal
     # admittance, then stamp the six cable returns and the module ground tie.
@@ -131,6 +144,8 @@ def solve(
         inj["W.U3.7"] = logic
     if comparator:
         inj["W.U5.2"] = inj["W.R20.2"] = 0.00005
+    for _, ret, current in monitor.values():
+        inj["W." + ret] = inj.get("W." + ret, 0) + current
     rhs = np.array([inj.get(n, 0) for n in names])
     v = np.r_[0.0, np.linalg.solve(g[1:, 1:], rhs[1:])]
     assert np.max(abs(g @ v - rhs)) < 1e-8
@@ -158,6 +173,7 @@ def solve(
         loads.update({"U4.5": branch_input, "U3.14": logic})
     if comparator:
         loads.update({"U5.5": 0.00005, "R19.1": 0.00005, "C11.1": 0.0})
+    loads.update({pin: current for pin, _, current in monitor.values()})
     star = feed("W", "STAR5", loads)
     seed_pad = feed("P", "VIN5", {"A1.39": seed})["A1.39"]
     lamp = feed("P", "+5V", {"U1.16": led, "U1.40": 0})
@@ -190,6 +206,8 @@ def solve(
                 divider=bus - star["R19.1"] - ground["W.R20.2"],
                 timer=bus - star["C11.1"] - ground["W.U2.2"],
             )
+        for name, (pin, ret, _) in monitor.items():
+            local[name] = bus - star[pin] - ground["W." + ret]
         # C22 evaluates separate thresholds for each branch.
         spare = None
     else:

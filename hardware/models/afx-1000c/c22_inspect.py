@@ -45,7 +45,7 @@ def service(fp, out, save, root, count):
     return len(service_rows)
 
 
-def inspect(out, save=False, *, root=ROOT, changes=None, service_count=43, rewired=None):
+def inspect(out, save=False, *, root=ROOT, changes=None, service_count=43, rewired=None, replaced=()):
     power = root / "power"
     changes = changes or {}
     report = audit(power / "power", (0, 58), 2, out)
@@ -71,6 +71,8 @@ def inspect(out, save=False, *, root=ROOT, changes=None, service_count=43, rewir
 
     for f in old.GetFootprints():
         r = f.GetReference()
+        if r in replaced:
+            continue
         assert pads(f) == pads(fp[r]) and f.GetLayer() == fp[r].GetLayer(), r
         if r != "J4":
             assert changes.get(r, f.GetValue()) == fp[r].GetValue()

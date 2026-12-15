@@ -1,17 +1,19 @@
-# AFX-1000C · C24 engineering review
+# AFX-1000C · C25 engineering review
 
-**[C24 power and build guide](hardware/models/afx-1000c/c24/README.md)** · [Wiring card](hardware/models/afx-1000c/c24/wiring.html) · [Offline assembly map](hardware/models/afx-1000c/c24/assembly.html) · [Order list](hardware/models/afx-1000c/c24/orders.csv) · [Assembly quote request](hardware/models/afx-1000c/c24/service.md) · [Release record](hardware/models/afx-1000c/c24/TEST.md)
+**[C25 power and build guide](hardware/models/afx-1000c/c25/README.md)** · [Wiring card](hardware/models/afx-1000c/c25/wiring.html) · [Offline assembly map](hardware/models/afx-1000c/c25/assembly.html) · [Order list](hardware/models/afx-1000c/c25/orders.csv) · [Assembly quote request](hardware/models/afx-1000c/c25/service.md) · [Release record](hardware/models/afx-1000c/c25/TEST.md)
 
-**Hold PCB orders.** C24 adds a comparator to the power board. All 384 startup simulations and 64 sustained-fault cases now meet the [timing checks](hardware/models/afx-1000c/c24/timing.svg). Actual converter startup, protection, audio quality, temperature, fit, quotes and independent review remain open. It uses the [C21 panel](hardware/models/afx-1000c/c21/README.md), [C19 stereo insert](hardware/models/afx-1000c/c19/README.md) and C20 case.
+**Hold PCB orders.** C25 uses a dedicated startup timer so intermittent faults cannot keep extending the delay. The board passes KiCad checks. In [simulation](hardware/models/afx-1000c/c25/checks.json), all 30 qualifying faults latched off. Resetting the supply supervisor allowed a restart. Brownout retries, insert overvoltage protection, actual converter behaviour, temperature, sound, fit and supplier review remain open.
 
-One DIY unit is estimated at **NZ$681.95 including GST and delivery**, with a NZ$32.03 allowance for a separate shipment. NZ$650 remains a target. Professional power-board assembly and inspection are recommended and unpriced. The gallery below illustrates C10.
+One DIY unit is estimated at **NZ$726.11 including GST and delivery**. NZ$650 remains a target. Timer availability needs confirmation. Professional power-board assembly and inspection are recommended and unpriced. C25 keeps the [C21 panel](hardware/models/afx-1000c/c21/README.md), [C19 stereo insert](hardware/models/afx-1000c/c19/README.md) and C20 case. The gallery below illustrates C10.
 
 **[C20 rear jack assembly](hardware/models/afx-1000c/c20/README.md)** · [Fit sample](hardware/models/afx-1000c/c20/mechanical/rcaFit.stl) · [Printed key](hardware/models/afx-1000c/c20/mechanical/jackKey.stl) · [Cutaway guide](hardware/models/afx-1000c/c20/mechanical/guide.svg) · [Fit checks](hardware/models/afx-1000c/c20/TEST.md)
 
 <details>
 <summary>Earlier engineering revisions and review notes</summary>
 
-[C23 power limits](hardware/models/afx-1000c/c23/README.md) corrected the recovery overload. Eight reduced-power startup cases exceeded its earliest shutdown time. Use C24 for review.
+[C24 comparator](hardware/models/afx-1000c/c24/README.md) passed sustained faults but missed nine intermittent cases. Use C25 for review.
+
+[C23 power limits](hardware/models/afx-1000c/c23/README.md) corrected the recovery overload. Eight reduced-power startup cases exceeded its earliest shutdown time.
 
 [Earlier C22 power board](hardware/models/afx-1000c/c22/README.md) introduced the regulated insert supply. C23 changes R5, R10 and R15. Keep the resistor lists separate.
 
