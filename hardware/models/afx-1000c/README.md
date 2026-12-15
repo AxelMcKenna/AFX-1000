@@ -6,6 +6,8 @@ A standalone stereo DJ effector with three-band isolation, ten scene effects, an
 
 [C49 one-unit order](c49/orders.csv) · [Display current and audio checks](c49/DISPLAY.md) · [Cost since C10](c49/README.md#delivered-cost) · [Cold-start check](c49/COLD.md) · [Supply card](c49/supply.svg) · [Verification results](c49/checks.json) · [Restart test](c49/README.md#check-repeated-recharge)
 
+**[C52 insert protection](c52/README.md)** uses a 6.19 kΩ resistor from an existing lot on the C51 power PCB. The estimate stays at **NZ$797.79**. It stopped all 64 simulated 43 Ω faults within 124 ms. Verify the narrower restart margin, early regulator startup and sustained heating before fabrication. [C52 measurements](c52/screen.csv) · [Simulation results](c52/checks.json)
+
 **[C51 routed power board](c51/README.md) · NZ$797.79 estimated for one DIY unit including GST and delivery allowances.** A shared switch signal replaces C50’s matched timing filters. The new power PCB and stencil need their own [placement guide](c51/inspect.svg). Startup current and sustained fault heating remain open. **Hold fabrication.**
 
 ### Previous C48B assembly

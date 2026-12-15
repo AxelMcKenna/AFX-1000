@@ -80,7 +80,9 @@ def verify(spice=False, save=False):
     return validate(ROOT, SWEEPS, sweep, spice, save, 384, 20)
 
 
-def validate(root, sweeps, runner, spice, save, count, fine_count):
+def validate(
+    root, sweeps, runner, spice, save, count, fine_count, *, thresholds=(c45_fault.LOW, c45_fault.HIGH)
+):
     groups = defaultdict(list)
     raw = {}
     shifts = []
@@ -120,16 +122,22 @@ def validate(root, sweeps, runner, spice, save, count, fine_count):
                 dc = (4.8 - entry) / path_r
                 tau = (c45_fault.FAST, c45_fault.SLOW)[rc]
                 end = dc + (v["avg_start"] - dc) * math.exp(-150 / tau)
-                target = (c45_fault.LOW, c45_fault.HIGH)[trip] / 1000
+                target = thresholds[trip] / 1000
                 assert (end > target) == latch, (case, end)
                 if latch:
                     expected = tau * math.log((dc - v["avg_start"]) / (dc - target))
                     assert abs((v["kill_at"] - 0.51) * 1000 - expected) < 1
+            elif rev == "C52" and mode == "brief_15":
+                assert v["timer_peak"] < 0.003
+                if edge.endswith("_lo"):
+                    assert latch
+                if not latch:
+                    assert v["avg_peak"] < thresholds[trip] / 1000
             elif rev in ("C49", "C50", "C51") and mode == "brief_15":
                 assert latch == edge.endswith("_lo")
-                assert v["timer_peak"] < 0.003 and v["avg_peak"] < 0.1185
+                assert v["timer_peak"] < 0.003 and v["avg_peak"] < thresholds[0] / 1000
             elif mode in ("inrush", "full", "brief_15"):
-                assert not latch and v["timer_peak"] < 0.003 and v["avg_peak"] < 0.1185
+                assert not latch and v["timer_peak"] < 0.003 and v["avg_peak"] < thresholds[0] / 1000
             elif mode != "stress_15":
                 assert latch
             groups[mode].append(v)
@@ -137,12 +145,22 @@ def validate(root, sweeps, runner, spice, save, count, fine_count):
     report = {}
     for mode, rows in groups.items():
         onset = 0 if mode in ("inrush", "full", "cold_15") else 0.51
-        times = [round(1000 * (r["kill_at"] - onset), 4) for r in rows if r["kill_at"]]
+        before = sum(0 < r["kill_at"] < onset for r in rows)
+        if before:
+            assert {case[0] for case in raw} == {"C52"} and mode == "stress_15" and before == len(rows)
+        times = [
+            round(1000 * (r["kill_at"] - onset), 4) for r in rows if r["kill_at"] and r["kill_at"] >= onset
+        ]
         report[mode] = dict(
             cases=len(rows),
-            latched=len(times),
+            latched=len(times) + before,
             kill_ms=[min(times), max(times)] if times else [],
             max_timer_ms=round(1000 * max(r["timer_peak"] for r in rows), 5),
             max_end_V=max(r["settled"] for r in rows),
         )
+        if before:
+            report[mode]["latched_before_event"] = before
+            report[mode]["preload_cutoff_ms"] = [
+                round(fn(1000 * r["kill_at"] for r in rows), 4) for fn in (min, max)
+            ]
     return dict(cases=len(raw), fine_cases=len(shifts), max_shift_us=round(max(shifts), 4), groups=report)

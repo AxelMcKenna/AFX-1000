@@ -1,0 +1,228 @@
+{
+  "status": "C52 power study only. Hold orders, fabrication, flashing and powered use.",
+  "one_unit_estimate_NZD": "797.79",
+  "cad": "KiCad 9 ERC, DRC, connectivity and schematic parity passed",
+  "geometry": {
+    "layers": 2,
+    "via_count": 145,
+    "aux_origin_mm": [
+      0,
+      58
+    ],
+    "placements": 107
+  },
+  "normal": {
+    "transfer_mA": [
+      97.127096,
+      108.223504
+    ],
+    "screen_mA": [
+      97.0,
+      108.5
+    ],
+    "fixed_mA": 84.52214,
+    "conductance_mA_per_V": 0.500533,
+    "min_charge_slope_uF": 37.6,
+    "max_charge_uC": 341.25,
+    "headroom_for_voltage_error_V": 0.25,
+    "base_mA": 84.64727,
+    "peak_bound_mA": 95.19596,
+    "margin_mA": 1.80404,
+    "continuous_limit_ms": 2.49441
+  },
+  "recharge_cases": {
+    "trials": 243,
+    "cycles_per_trial": 20,
+    "peak_mA": 92.6582,
+    "old_screen_example_mA": 104.921
+  },
+  "simultaneous_limits": {
+    "display_mA": 350,
+    "insert_mA": 305,
+    "peak_input_mA": 2192.8,
+    "headroom_mA": 59.557,
+    "minimum_boost_mV": 4464.235
+  },
+  "trace_tests": {
+    "synthetic_only": true,
+    "rejections": 8,
+    "nominal": {
+      "peak_filtered_mA": 92.80847,
+      "min_comparator_margin_mV": 103.0,
+      "max_limit_us": 1804.0902,
+      "status": "Trace screen only. Verify charge, probe loading, missed pulses and thermal limits separately."
+    },
+    "steady": {
+      "peak_filtered_mA": 94.9944,
+      "min_comparator_margin_mV": 103.0,
+      "max_limit_us": 0.0,
+      "status": "Trace screen only. Verify charge, probe loading, missed pulses and thermal limits separately."
+    }
+  },
+  "energy": {
+    "C51_remote_43": {
+      "cases": 16,
+      "trips": 0,
+      "max_load_mJ": 74.8254,
+      "max_end_mW": 498.82375
+    },
+    "C52_remote_43": {
+      "cases": 16,
+      "trips": 16,
+      "max_load_mJ": 63.058,
+      "max_end_mW": 1e-05
+    },
+    "C52_remote_47": {
+      "cases": 16,
+      "trips": 8,
+      "max_load_mJ": 68.7337,
+      "max_end_mW": 458.21403
+    },
+    "C52_remote_51": {
+      "cases": 16,
+      "trips": 0,
+      "max_load_mJ": 63.5587,
+      "max_end_mW": 423.71588
+    }
+  },
+  "fault": {
+    "cases": 896,
+    "fine_cases": 80,
+    "max_shift_us": 18.0,
+    "groups": {
+      "remote_33": {
+        "cases": 64,
+        "latched": 64,
+        "kill_ms": [
+          34.295,
+          54.296
+        ],
+        "max_timer_ms": 1.29632,
+        "max_end_V": 3.453311e-21
+      },
+      "remote_34": {
+        "cases": 64,
+        "latched": 64,
+        "kill_ms": [
+          36.135,
+          57.776
+        ],
+        "max_timer_ms": 1.29632,
+        "max_end_V": 8.132568e-20
+      },
+      "remote_36": {
+        "cases": 64,
+        "latched": 64,
+        "kill_ms": [
+          40.155,
+          65.756
+        ],
+        "max_timer_ms": 1.29632,
+        "max_end_V": 4.337468e-17
+      },
+      "remote_39": {
+        "cases": 64,
+        "latched": 64,
+        "kill_ms": [
+          47.335,
+          81.757
+        ],
+        "max_timer_ms": 1.29632,
+        "max_end_V": 9.384573e-13
+      },
+      "remote_43": {
+        "cases": 64,
+        "latched": 64,
+        "kill_ms": [
+          60.316,
+          123.437
+        ],
+        "max_timer_ms": 1.29632,
+        "max_end_V": 0.0002147005
+      },
+      "idle_15": {
+        "cases": 64,
+        "latched": 64,
+        "kill_ms": [
+          0.074,
+          11.016
+        ],
+        "max_timer_ms": 10.99186,
+        "max_end_V": 0.7522167
+      },
+      "idle_18": {
+        "cases": 64,
+        "latched": 64,
+        "kill_ms": [
+          0.295,
+          18.584
+        ],
+        "max_timer_ms": 10.9912,
+        "max_end_V": 0.853184
+      },
+      "brief_15": {
+        "cases": 64,
+        "latched": 48,
+        "kill_ms": [
+          0.07,
+          0.703
+        ],
+        "max_timer_ms": 2.00716,
+        "max_end_V": 5.06756
+      },
+      "stress_15": {
+        "cases": 64,
+        "latched": 64,
+        "kill_ms": [],
+        "max_timer_ms": 1.89868,
+        "max_end_V": 0.08863923,
+        "latched_before_event": 64,
+        "preload_cutoff_ms": [
+          80.1499,
+          256.074
+        ]
+      },
+      "inrush": {
+        "cases": 64,
+        "latched": 0,
+        "kill_ms": [],
+        "max_timer_ms": 2.33822,
+        "max_end_V": 5.068561
+      },
+      "full": {
+        "cases": 64,
+        "latched": 0,
+        "kill_ms": [],
+        "max_timer_ms": 1.57582,
+        "max_end_V": 5.087118
+      },
+      "cold_15": {
+        "cases": 64,
+        "latched": 64,
+        "kill_ms": [
+          197.095,
+          464.518
+        ],
+        "max_timer_ms": 11.00158,
+        "max_end_V": 0.01262272
+      },
+      "remote_47": {
+        "cases": 64,
+        "latched": 32,
+        "kill_ms": [
+          82.316,
+          103.698
+        ],
+        "max_timer_ms": 1.29632,
+        "max_end_V": 4.743083
+      },
+      "remote_51": {
+        "cases": 64,
+        "latched": 0,
+        "kill_ms": [],
+        "max_timer_ms": 1.29632,
+        "max_end_V": 4.743083
+      }
+    }
+  }
+}
