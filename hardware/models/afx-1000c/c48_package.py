@@ -14,6 +14,7 @@ A - C47B insert. The review schematic includes the C48 pairing caption.
 Use c48/orders.csv for the whole unit. c47/orders.csv is the identical file for legacy
 part links in the insert schematic. Count those quantities only once.
 W - C45B S2 power. Use the C47B captioned schematic included with its PCB.
+Try the four loose selectors with review/selectors.pdf and the two switch gauges.
 Use review/polarity.pdf and review/bundle.pdf with the loose gauges in review/trial/stl.
 See c48/service.md and review/foil.pdf before a prototype quotation.
 See c48/POWER.md and review/power.pdf for the calculated display currents.
@@ -78,12 +79,18 @@ def assemble(out, archive):
     # Satisfy them with the same C48 quantities, never the inline capacitor list.
     assert files["c47/audio/insert.kicad_sch"].count(b"See c47/orders.csv") == 3
     files["c47/orders.csv"] = files["c48/orders.csv"]
-    for stem in ["polarity", "bundle", "power", "loss", "foil"]:
+    for stem in ["polarity", "bundle", "power", "loss", "foil", "selectors"]:
         subprocess.run(["inkscape", ROOT / (stem + ".svg"), "-o", out / (stem + ".pdf")], check=True)
     for item in out.rglob("*"):
         if item.is_file():
             files["review/" + item.relative_to(out).as_posix()] = item.read_bytes()
-    assert len([n for n in files if n.endswith(".stl")]) == 33
+    for name in ("switchPlate", "switchDeck", "slide", "dry"):
+        part = name + ".stl"
+        assert files.pop("c48/selector-fit/" + part) == files["review/trial/stl/" + part]
+    files["c48/SELECTORS.md"] = files["c48/SELECTORS.md"].replace(
+        b"](selector-fit/", b"](../review/trial/stl/"
+    )
+    assert len([n for n in files if n.endswith(".stl")]) == 35
     assert b"Cable capacitor" not in files["c48/assembly.html"]
     for name in ["positions.csv", "assembly-bom.csv"]:
         assert files["c48/controller/" + name] == files["review/factory-163/" + name]
@@ -95,6 +102,7 @@ def assemble(out, archive):
     resolve_links(files, "c48/POWER.md")
     resolve_links(files, "c48/LOSS.md")
     resolve_links(files, "c48/service.md")
+
     files["START-HERE.txt"] = START
     checked_zip(
         archive,

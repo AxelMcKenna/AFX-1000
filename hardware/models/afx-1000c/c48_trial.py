@@ -5,6 +5,7 @@ from zipfile import ZipFile
 
 import c47_plug_card
 import c47_plugs
+import c48_selectors
 from c37_shop import table
 from c46_blanks import cyl, export
 from c48_design import BASE, ROOT
@@ -46,6 +47,18 @@ def check(kit, folder, save):
             solid_g_total=round(gauge.volume() * 0.00124, 2),
         )
     )
+    switches = c48_selectors.check(folder, parts)
+    for name in ("switchPlate", "switchDeck", "slide", "dry"):
+        item = ROOT / "selector-fit" / (name + ".stl")
+        generated = (folder / item.name).read_bytes()
+        if save:
+            item.parent.mkdir(exist_ok=True)
+            item.write_bytes(generated)
+        assert item.read_bytes() == generated, name
+    card = c48_selectors.drawing(folder)
+    if save:
+        (ROOT / "selectors.svg").write_text(card)
+    assert (ROOT / "selectors.svg").read_text() == card
     table(ROOT / "print.csv", parts, save)
     table(ROOT / "bundle.csv", rows, save)
     drawing = c47_plug_card.bundle_drawing(rows, onboard=True)
@@ -60,6 +73,7 @@ def check(kit, folder, save):
         max_lift_mm=rows[-1]["lift_mm"],
         min_sampled_gap_lower_mm=min(r["min_sampled_gap_lower_mm"] for r in rows),
         models=len(parts),
+        selectors=switches,
         solid_g=round(grams, 1),
         with_allowance_g=round(grams * 1.2, 1),
     )
