@@ -1,8 +1,8 @@
-# AFX-1000C · C21 engineering review
+# AFX-1000C · C22 engineering review
 
-**[C21 controller and wiring](hardware/models/afx-1000c/c21/README.md)** · [Printable wiring card](hardware/models/afx-1000c/c21/wiring.html) · [Offline assembly map](hardware/models/afx-1000c/c21/assembly.html) · [Order list](hardware/models/afx-1000c/c21/orders.csv) · [Release record](hardware/models/afx-1000c/c21/TEST.md)
+**[C22 power and build guide](hardware/models/afx-1000c/c22/README.md)** · [Wiring card](hardware/models/afx-1000c/c22/wiring.html) · [Offline assembly map](hardware/models/afx-1000c/c22/assembly.html) · [Order list](hardware/models/afx-1000c/c22/orders.csv) · [Assembly quote request](hardware/models/afx-1000c/c22/service.md) · [Release record](hardware/models/afx-1000c/c22/TEST.md)
 
-**Hold PCB orders.** C21 widens the two panel power feeds and keeps all four removable lid plugs. It uses the [C19 stereo insert](hardware/models/afx-1000c/c19/README.md) and C20 case. Check the actual supply under load before ordering. One DIY unit is estimated at **NZ$643.05** including GST and delivery. Quotes, independent review and bench tests remain open. The gallery below illustrates C10.
+**Hold PCB orders.** C22 gives the stereo insert its own regulated supply. It keeps the [C21 controller and four lid plugs](hardware/models/afx-1000c/c21/README.md), [C19 stereo insert](hardware/models/afx-1000c/c19/README.md) and C20 case. One DIY unit is estimated at **NZ$648.06 including GST and delivery** against a flexible NZ$650 target. Professional power-board assembly and inspection are recommended and unpriced. Supply, noise, thermal and fit tests, quotes and independent review remain open. The gallery below illustrates C10.
 
 **[C20 rear jack assembly](hardware/models/afx-1000c/c20/README.md)** · [Fit sample](hardware/models/afx-1000c/c20/mechanical/rcaFit.stl) · [Printed key](hardware/models/afx-1000c/c20/mechanical/jackKey.stl) · [Cutaway guide](hardware/models/afx-1000c/c20/mechanical/guide.svg) · [Fit checks](hardware/models/afx-1000c/c20/TEST.md)
 

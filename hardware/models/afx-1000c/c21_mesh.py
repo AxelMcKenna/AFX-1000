@@ -7,7 +7,6 @@ from pathlib import Path
 
 import numpy as np
 import pcbnew as k
-from c21_dc import BOARDS, NETS
 from cvxopt import cholmod, matrix, spmatrix
 from PIL import Image, ImageDraw
 from scipy.sparse import coo_matrix
@@ -16,6 +15,12 @@ from scipy.sparse.csgraph import connected_components
 ROOT = Path(__file__).resolve().parent
 
 parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--c22", action="store_true")
+options, _ = parser.parse_known_args()
+if options.c22:
+    from c22_ports import BOARDS, NETS
+else:
+    from c21_dc import BOARDS, NETS
 parser.add_argument("key", choices=NETS)
 parser.add_argument("pitch", type=int)
 args = parser.parse_args()

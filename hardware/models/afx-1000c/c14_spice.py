@@ -39,6 +39,7 @@ def simulate(
     sense_cards="R53 vmid sense 604k\nR59 rail sense 845k",
     bias=None,
     reserve=2.3,
+    power_limit=1.579,
 ):
     template = (ROOT.parent / "c08/startup.cir").read_text()
     assert template.count("R54 sense 0 10k") == 1
@@ -72,7 +73,7 @@ def simulate(
                 deck.replace(
                     marker,
                     f".param scale={scale} target={target} delay={delay} ramp={ramp} vf={vf} load_ma={load}\n"
-                    + SUPPLY.replace("load_ma-2.3", f"load_ma-{reserve}")
+                    + SUPPLY.replace("1.579", str(power_limit)).replace("load_ma-2.3", f"load_ma-{reserve}")
                     + extra_cards,
                 )
             )

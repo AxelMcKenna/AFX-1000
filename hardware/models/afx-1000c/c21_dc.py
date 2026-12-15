@@ -40,7 +40,22 @@ def resistance(row, contact):
 
 
 def solve(
-    data, variant, contact, seed, led, insert, boost, analog, *, grid=1, seed_ground=15, fuse=200, loss=0
+    data,
+    variant,
+    contact,
+    seed,
+    led,
+    insert,
+    boost,
+    analog,
+    *,
+    grid=1,
+    seed_ground=15,
+    fuse=200,
+    loss=0,
+    regulated=None,
+    extra_path=0,
+    coils=True,
 ):
     # One entry per board port. 1 A in a milliohm gives 1 mV.
     def network(board, net):
@@ -58,7 +73,10 @@ def solve(
         assert len(z) == n
         return z.mean()
 
-    total = seed + led + insert + boost
+    # Optional regulated insert branch. Input current differs from the load.
+    branch_input, regulated_mV = regulated if regulated is not None else (insert, None)
+    logic = 0.002 if regulated is not None else 0
+    total = seed + led + branch_input + boost + logic
     link = {name: resistance(row, contact) for name, row in HARNESS[variant].items()}
     # Reduce each board's grounded impedance matrix to a floating terminal
     # admittance, then stamp the six cable returns and the module ground tie.
@@ -100,12 +118,15 @@ def solve(
         "W.J1.B12": -total / 2,
         "P.A1.40": seed,
         "P.U1.41": led,
-        "A.Q1.2": insert * 0.1 / 0.3,
-        "A.Q2.2": insert * 0.042 / 0.3,
-        "A.U28.4": insert * 0.158 / 0.3,
+        "A.Q1.2": insert * 0.1 / 0.3 if coils else 0,
+        "A.Q2.2": insert * 0.042 / 0.3 if coils else 0,
+        "A.U28.4": insert * 0.158 / 0.3 if coils else insert,
         "A.U29.4": analog,
         "W.A1.2": boost - analog,
     }
+    if regulated is not None:
+        inj["W.U4.3"] = branch_input - insert
+        inj["W.U3.7"] = logic
     rhs = np.array([inj.get(n, 0) for n in names])
     v = np.r_[0.0, np.linalg.solve(g[1:, 1:], rhs[1:])]
     assert np.max(abs(g @ v - rhs)) < 1e-8
@@ -118,23 +139,49 @@ def solve(
     # 23 mOhm cold nominal W.F1, 12 mOhm W.Q1, 45 mOhm W.U1. Source loss
     # applies up to J1 including adapter, captive lead and mating connection.
     common = total * (
-        23 + 12 + 45 + shared("W", "USB5", 2) + shared("W", "FUSED", 4) + shared("W", "PROTECTED", 3)
+        23
+        + 12
+        + 45
+        + extra_path
+        + shared("W", "USB5", 2)
+        + shared("W", "FUSED", 4)
+        + shared("W", "PROTECTED", 3)
     )
-    star = feed("W", "STAR5", {"J4.1": seed, "J4.3": led, "J3.1": insert, "U2.1": boost})
+    loads = {"J4.1": seed, "J4.3": led, "U2.1": boost}
+    if regulated is None:
+        loads["J3.1"] = insert
+    else:
+        loads.update({"U4.5": branch_input, "U3.14": logic})
+    star = feed("W", "STAR5", loads)
     seed_pad = feed("P", "VIN5", {"A1.39": seed})["A1.39"]
     lamp = feed("P", "+5V", {"U1.16": led, "U1.40": 0})
     branch = feed("A", "VIN5", {"F1.1": insert})["F1.1"]
     converter = feed("W", "BOOST5", {"A1.1": boost})["A1.1"]
     bus = 5100 - loss - common
     lamp_bus = bus - star["J4.3"] - led * link["J4"]
+    if regulated is None:
+        wire_source = bus - star["J3.1"]
+    else:
+        # Divider senses REG5 at R17.1, referred to its own return at R18.2.
+        out = feed("W", "REG5", {"J3.1": insert, "R17.1": 0.00021})
+        wire_source = regulated_mV + ground["W.R18.2"] + out["R17.1"] - out["J3.1"]
     local = {
         "Seed": bus - star["J4.1"] - seed * link["J4"] - seed_pad - ground["P.A1.40"],
         "VLED": lamp_bus - lamp["U1.16"] - ground["P.U1.41"],
         "VCC": lamp_bus - lamp["U1.40"] - ground["P.U1.31"],
-        "F1_out": bus - star["J3.1"] - insert * (link["J3"] + fuse) - branch - ground["A.J_PWR1.2"],
+        "F1_out": wire_source - insert * (link["J3"] + fuse) - branch - ground["A.J_PWR1.2"],
         "boost": bus - star["U2.1"] - boost * 135 - converter - ground["W.A1.2"],
     }
-    spare = min(value - (4770 if ref == "F1_out" else 4750) for ref, value in local.items())
+    if regulated is not None:
+        local.update(
+            latch=bus - star["U3.14"] - ground["W.U3.7"],
+            regulator=bus - star["U4.5"] - ground["W.U4.3"],
+            jack=wire_source - ground["W.J3.2"],
+        )
+        # C22 evaluates separate thresholds for each branch.
+        spare = None
+    else:
+        spare = min(value - (4770 if ref == "F1_out" else 4750) for ref, value in local.items())
     return dict(
         input_A=total,
         local_mV=local,

@@ -1,8 +1,8 @@
-# AFX-1000C · C21 engineering review
+# AFX-1000C · C22 engineering review
 
-**[C21 controller and wiring](c21/README.md)** · [Printable wiring card](c21/wiring.html) · [Offline assembly map](c21/assembly.html) · [Order list](c21/orders.csv) · [Release record](c21/TEST.md)
+**[C22 power and build guide](c22/README.md)** · [Wiring card](c22/wiring.html) · [Offline assembly map](c22/assembly.html) · [Order list](c22/orders.csv) · [Assembly quote request](c22/service.md) · [Release record](c22/TEST.md)
 
-**Hold PCB orders.** C21 widens the two panel power feeds and keeps all four removable lid plugs. It uses the [C19 stereo insert](c19/README.md) and C20 case. Check the actual supply under load before ordering. One DIY unit is estimated at **NZ$643.05** including GST and delivery. Quotes, independent review and bench tests remain open. The gallery below illustrates C10.
+**Hold PCB orders.** C22 gives the stereo insert its own regulated supply. It keeps the [C21 controller and four lid plugs](c21/README.md), [C19 stereo insert](c19/README.md) and C20 case. One DIY unit is estimated at **NZ$648.06 including GST and delivery** against a flexible NZ$650 target. Professional power-board assembly and inspection are recommended and unpriced. Supply, noise, thermal and fit tests, quotes and independent review remain open. The gallery below illustrates C10.
 
 **[C20 rear jack assembly](c20/README.md)** · [Fit sample](c20/mechanical/rcaFit.stl) · [Printed key](c20/mechanical/jackKey.stl) · [Cutaway guide](c20/mechanical/guide.svg) · [Fit checks](c20/TEST.md)
 
