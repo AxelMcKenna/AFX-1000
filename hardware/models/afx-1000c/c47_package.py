@@ -1,11 +1,14 @@
 """Assemble the C47B electrical review with exactly three layouts and one power pairing."""
 
+from zipfile import ZipFile
+
 from c40_package import checked_zip, drawings, tracked
 from c46_drills import check
 from c46_package import resolve_links
 
 START = b"""AFX-1000C C47B evaluation. HOLD fabrication, ordering, firmware and powered use.
-Read c47/README.md and open c47/assembly.html. Start with review/probes.pdf.
+Read c47/README.md. Extract review/C47B-TRIAL.zip separately for the unpowered fit trial.
+Use leads.pdf in that kit for the four RCA pairs. Use c47/assembly.html and review/probes.pdf for A.
 A - C47B stereo insert. All four 82 ohm parts are required. Use c47/insert-*.csv.
 W - C45B S2 power. C47B pairing captions. Use c46/power-*.csv and c45/service.csv.
 P - C21 controller. Review plots and assembly files are under review/factory-163.
@@ -23,6 +26,7 @@ def assemble(out, archive):
             "c47/",
             "c47*.py",
             "verify_c47.py",
+            "verify_c47_fit.py",
             "c46/power/",
             "c46/power-*.csv",
             "c46/monitor.svg",
@@ -57,6 +61,29 @@ def assemble(out, archive):
     files[key] = paired
     assert b"C47B + C45B" in files["c47/assembly.html"]
     assert b"C47B    DUAL" in files["c47/audio/insert.kicad_pcb"]
+    with ZipFile(out / "C47B-TRIAL.zip") as trial:
+        assert trial.testzip() is None
+        assert len([n for n in trial.namelist() if n.endswith(".stl")]) == 26
+        assert trial.read("assembly.html") == files["c47/assembly.html"]
+        assert trial.read("wires.csv") == files["c33/wires.csv"]
+        for name in (
+            "leads.svg",
+            "leads.csv",
+            "fit.json",
+            "trial.svg",
+            "wiring.html",
+            "harness.html",
+            "reach.csv",
+            "print.csv",
+            "left.svg",
+            "right.svg",
+            "mounts.csv",
+            "display.md",
+        ):
+            assert trial.read(name) == files["c47/mechanical/" + name]
+        assert trial.read("leads.pdf").startswith(b"%PDF")
+    assert b"C46 with" not in files["c47/assembly.html"] and b"C47B with C45B S2" in files["c47/non-smt.csv"]
+    resolve_links(files, "c47/mechanical/README.md")
     for item in out.rglob("*"):
         if item.is_file():
             files["review/" + item.relative_to(out).as_posix()] = item.read_bytes()

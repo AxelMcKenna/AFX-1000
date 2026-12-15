@@ -14,10 +14,11 @@ from c46_design import PCB_REVISION
 DOC = ROOT / "mechanical"
 
 
-def audit(folder):
-    files = base.audit(folder, ROOT)
+def audit(folder, model=ROOT, revision=PCB_REVISION):
+    files = base.audit(folder, model)
     mounts = list(csv.DictReader(io.StringIO(files["mounts.csv"])))
-    rows, files["trial.svg"], trial = fit_blanks(folder, mounts)
+    rows, files["trial.svg"], trial = fit_blanks(folder, mounts, model)
+    files["trial.svg"] = files["trial.svg"].replace("C46-M1", revision)
     report = json.loads(files["fit.json"])
     report["trial_plates"] = trial
     inventory = list(csv.DictReader(io.StringIO(files["print.csv"]))) + rows
@@ -39,7 +40,7 @@ def audit(folder):
     files["print.csv"] = base.table(inventory)
     files["fit.json"] = json.dumps(report, indent=2) + "\n"
     for name in ("harness.html", "wiring.html"):
-        files[name] = (base.BASE / "c37" / name).read_text().replace("C37", PCB_REVISION)
+        files[name] = (base.BASE / "c37" / name).read_text().replace("C37", revision)
     return files
 
 

@@ -80,8 +80,8 @@ def export(solid, path):
     return actual
 
 
-def generate(folder, mounts):
-    data = (ROOT / "assembly.html").read_text().split("const boards=")[1]
+def generate(folder, mounts, model=ROOT):
+    data = (model / "assembly.html").read_text().split("const boards=")[1]
     boards = dict(zip("AWP", json.JSONDecoder().raw_decode(data)[0], strict=True))
     stock, columns = shapes(boards)
     holes = []
@@ -145,8 +145,8 @@ def generate(folder, mounts):
     return print_rows, actual, len(holes), diagram(holes, columns, SPLIT)
 
 
-def fit_blanks(folder, mounts):
-    print_rows, models, checks, drawing = generate(folder, mounts)
+def fit_blanks(folder, mounts, model=ROOT):
+    print_rows, models, checks, drawing = generate(folder, mounts, model)
     for side, board in (("L", "W"), ("R", "A")):
         base = tray(folder / ("base" + side + ".stl"))
         lid = tray(folder / ("lid" + side + ".stl")).translate((0, 0, 31))

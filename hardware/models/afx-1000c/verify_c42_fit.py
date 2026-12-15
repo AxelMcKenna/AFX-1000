@@ -214,13 +214,13 @@ def audit(folder, model=MODEL):
     counts, rear = generate(folder)
     run = c36_switch.check(folder, s2=True, model=model, kit=folder)
     baseline = json.loads((c36_switch.KIT / "fit.json").read_text())
-    if model.name == "c46":
+    if model.name in ("c46", "c47"):
         baseline["insertion"]["plug_to_C8_nominal_gap_mm"] = round(math.hypot(6.5, 3.5) - 5, 3)
     assert run == baseline
     parts, totals = inventory(folder, counts)
     mounts = hardware(folder, model)
     wires = lengths(model)
-    revisions = {"c42": ("C42", "C40"), "c46": ("C46-M1", "C45B")}[model.name]
+    revisions = {"c42": ("C42", "C40"), "c46": ("C46-M1", "C45B"), "c47": ("C47B", "C45B")}[model.name]
     report = dict(
         status="Unpowered fit only. Physical clearance and assembly unverified.",
         printing=totals,
@@ -244,7 +244,7 @@ def audit(folder, model=MODEL):
 
 def pack(folder, archive, *, doc=DOC, revision="C42", extras=None):
     files = {"stl/" + p.name: p.read_bytes() for p in sorted(folder.glob("*.stl"))}
-    assert len(files) == {"C42": 22, "C46-M1 + C45B": 26}[revision]
+    assert len(files) == {"C42": 22, "C46-M1 + C45B": 26, "C47B + C45B": 26}[revision]
     for name in ("left.svg", "right.svg", "fit.json", "print.csv", "mounts.csv", "reach.csv", "README.md"):
         files[name] = (doc / name).read_bytes()
     for rev, stem in [("c20", "rca"), ("c36", "run")]:
@@ -274,6 +274,11 @@ def pack(folder, archive, *, doc=DOC, revision="C42", extras=None):
                 capture_output=True,
             )
         subprocess.run(["pdfunite", "left.pdf", "right.pdf", "registration.pdf"], cwd=work, check=True)
+        if "leads.svg" in files:
+            subprocess.run(
+                ["inkscape", doc / "leads.svg", "-o", "leads.pdf"], cwd=work, check=True, capture_output=True
+            )
+            files["leads.pdf"] = (Path(work) / "leads.pdf").read_bytes()
         files["registration.pdf"] = (Path(work) / "registration.pdf").read_bytes()
     files["START-HERE.txt"] = b"""AFX-1000C C42 mechanical trial only. No PCB order or powered use.
 Read README.md. Check print.csv and print the trial column first.
@@ -282,6 +287,10 @@ rca.svg and run.svg show the separate rear-panel trials.
 Keep the STL files at their original scale in mm. Preview supports and orientation.
 Run sha256sum -c SHA256SUMS in the extracted folder.
 """.replace(b"C42", revision.encode())
+    if "leads.pdf" in files:
+        files["START-HERE.txt"] += (
+            b"Use leads.pdf for the four rear audio pairs. Follow leads.csv for cord only.\n"
+        )
     files["SHA256SUMS"] = "".join(
         f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in sorted(files.items())
     ).encode()

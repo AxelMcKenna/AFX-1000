@@ -6,13 +6,13 @@ A standalone stereo DJ effector with three-band isolation, ten scene effects, an
 
 [Assembly map](hardware/models/afx-1000c/c47/assembly.html) · [Routing comparison](hardware/models/afx-1000c/c47/routing.svg) · [Resistor inspection card](hardware/models/afx-1000c/c47/probes.svg) · [One-unit order list](hardware/models/afx-1000c/c47/orders.csv) · [Verification results](hardware/models/afx-1000c/c47/checks.json) · [C46-M1 baseline](hardware/models/afx-1000c/c46/README.md)
 
-[Start with the unpowered fit trial](hardware/models/afx-1000c/c46/mechanical/README.md) · [Printable plate guide](hardware/models/afx-1000c/c46/mechanical/trial.svg) · [21-wire schedule](hardware/models/afx-1000c/c46/mechanical/reach.csv)
+[Start with the unpowered fit trial](hardware/models/afx-1000c/c47/mechanical/README.md) · [Printable plate guide](hardware/models/afx-1000c/c47/mechanical/trial.svg) · [Four rear RCA leads](hardware/models/afx-1000c/c47/mechanical/leads.svg) · [21-wire schedule](hardware/models/afx-1000c/c47/mechanical/reach.csv)
 
 **NZ$873.85 estimated for one DIY unit** includes minimum quantities, filament, GST and delivery allowances. This assumes free printer access. Labour, tools, professional assembly, inspection and rework are extra. NZ$650 remains a flexible target.
 
 [![Assembled C10 with three isolator knobs, a recessed beat strip, ten scene selectors and the orange swing release](hardware/models/afx-1000c/c10/renders/complete.jpg)](hardware/models/afx-1000c/c10/renders/complete.jpg)
 
-*The C10 render illustrates the shape and controls. Use the C47B files above for the current electronics. The C46-M1 trial plates share the same mounting geometry.*
+*The C10 render illustrates the shape and controls. Use the C47B files above for the current electronics. The C47B fit guide reuses the C46-M1 and C45B trial plates.*
 
 <details>
 <summary>Earlier hardware revisions and cost studies</summary>

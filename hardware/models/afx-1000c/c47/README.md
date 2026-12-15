@@ -2,7 +2,7 @@
 
 **Engineering evaluation only. Hold orders, fabrication, flashing and powered use.** C47B spreads the heat from a shorted gain relay across four resistors. It keeps the C45B S2 power hardware, C21 controller, C44 firmware profile, mounting holes and harness. The [C46-M1 baseline](../c46/README.md) remains available for comparison.
 
-[Interactive assembly map](assembly.html) · [Stereo schematic](audio/insert.kicad_sch) · [Stereo board](audio/insert.kicad_pcb) · [Inspection card](probes.svg) · [Contact diagram](relays.svg) · [Parts to buy](orders.csv) · [Verification results](checks.json)
+[Unpowered fit trial](mechanical/README.md) · [Rear RCA guide](mechanical/leads.svg) · [Interactive assembly map](assembly.html) · [Stereo schematic](audio/insert.kicad_sch) · [Stereo board](audio/insert.kicad_pcb) · [Inspection card](probes.svg) · [Contact diagram](relays.svg) · [Parts to buy](orders.csv) · [Verification results](checks.json)
 
 ![C47B assembly locations and winding measurement points](probes.svg)
 
@@ -58,7 +58,7 @@ Do not induce faults on a powered insert. A separate qualification coupon must r
 ## Assembly and records
 
 1. Match the C47B silkscreen, [insert SMT list](insert-bom.csv), [placements](insert-positions.csv), [manual operations](non-smt.csv) and [shared lots](shared-lots.csv). There are 17 manual insert parts. Use the [C45B PCB](../c46/power/power.kicad_pcb) with the C47B pairing captions in `c47/power.kicad_sch`. In the review ZIP the matching schematic sits beside the PCB under `c46/power/`. The only power schematic change is the two pairing labels. Use the [power placements](../c46/power-positions.csv), [power parts](../c46/power-bom.csv), [C21 controller](../c21/controller/panel.kicad_pcb) and [wire schedule](../c33/wires.csv).
-2. The [unpowered mechanical trial](../c46/mechanical/README.md) uses the same board outlines, seats and plugs. Use it for fit only. It does not represent the new resistor bodies. Check clearance to the real harness and lid. Use the C47B map for insert work.
+2. Start with the [unpowered C47B fit trial](mechanical/README.md). In the review ZIP, extract `review/C47B-TRIAL.zip` separately for all 26 meshes, the registration sheets, the assembly map and the [four rear audio leads](mechanical/leads.svg). The new map supersedes the old assembly notes. The four RCA leads are additional to the 21-wire harness. Check the actual resistor bodies, wires and lid before proceeding.
 3. Record all four **loose** resistances in [bank.csv](bank.csv) near room temperature. Include absolute uncertainty. After reflow inspect both private midpoints and all eight joints. With every supply removed and discharge verified, check the whole bank from A to B on the card. Use low bias with A positive. If parallel paths or junction conduction affect the reading, verify isolation on a separate fixture. Do not enter in-circuit single-part readings as loose values.
 4. The checker limits loose parts to 82 Ω ±1%. It compares the complete reading with the two measured sums in parallel at the same reference temperature. The additional 0.10 Ω is a diagnostic allowance for interconnects. Include instrument and lead uncertainty separately.
 5. On a cleared fixture, use the same serial for [pads.csv](../c44/pads.csv), [pickup.csv](../c44/pickup.csv), [ranges.csv](../c38/ranges.csv), [screen.csv](../c45/screen.csv), [operating.csv](../c46/operating.csv), [thermal.csv](thermal.csv) and [bank.csv](bank.csv). For C47B, **ballast_mV is A minus B** and **ballast_ohm covers both complete strings in parallel**. Use effective values at the operating temperature. K3 voltage is C minus D. Record the hottest terminal of any of the four parts in max_bank_terminal_C. Use the [thermal method](../c46/HEAT.md#check-one-serial-after-independent-fixture-clearance) with these C47B substitutions. Never use the C46 single-resistor probe points here.
@@ -75,7 +75,7 @@ Exit 0 covers the supplied records only, 1 flags a limit and 2 indicates incompl
 
 ## Rebuild the review
 
-Use the [C46 toolchain](../c46/README.md#reproduce) and a full repository checkout. Run from the `hardware/models/afx-1000c` directory with the repository root on PYTHONPATH. Use fresh output paths. The comparison uses selected coordinates from the previous board in [prior-routing.json](prior-routing.json). To recreate that fixture, pass the C47 insert PCB from commit 249e8faa to `/usr/bin/python3 c47_spacing.py`. The script checks the original board hash first.
+For the complete archive install the [mechanical tools](mechanical/README.md#rebuild) as well. Use the [C46 toolchain](../c46/README.md#reproduce) and a full repository checkout. Run from the `hardware/models/afx-1000c` directory with the repository root on PYTHONPATH. Use fresh output paths. The comparison uses selected coordinates from the previous board in [prior-routing.json](prior-routing.json). To recreate that fixture, pass the C47 insert PCB from commit 249e8faa to `/usr/bin/python3 c47_spacing.py`. The script checks the original board hash first.
 
 ```sh
 python3 c47_design.py

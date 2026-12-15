@@ -124,6 +124,8 @@ if __name__ == "__main__":
         p.error("Enable assertions and select fresh output paths")
     print(verify(a.review.resolve(), a.save, a.mesh))
     if a.archive:
+        import verify_c47_fit
         from c47_package import assemble
 
+        verify_c47_fit.verify(a.review.resolve() / "C47B-TRIAL.zip")
         assemble(a.review.resolve(), a.archive)

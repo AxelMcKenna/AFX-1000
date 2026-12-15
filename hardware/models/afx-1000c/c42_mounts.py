@@ -19,7 +19,7 @@ BOARDS = {
 def extract(path, dx, dy):
     pcb = pcbnew.LoadBoard(str(BASE / path))
     assert pcb.GetDesignSettings().GetBoardThickness() == 1_600_000
-    if sys.argv[1:] == ["c46"]:
+    if sys.argv[1:] in (["c46"], ["c47"]):
         loc = (BASE / "c10/mechanical/locations.scad").read_text()
         panel = json.loads(re.search(r"^panel=(.+);$", loc, re.M)[1])
 
@@ -51,7 +51,7 @@ def extract(path, dx, dy):
     # Test only the screw-bearing face. Planes can extend under the head.
     # Require an insulating fastener regardless of the trace distance.
     traces = []
-    if sys.argv[1:] == ["c46"]:
+    if sys.argv[1:] in (["c46"], ["c47"]):
         face = pcbnew.B_Cu if dx == 0 else pcbnew.F_Cu
         for t in pcb.GetTracks():
             if t.IsOnLayer(face):
@@ -102,8 +102,8 @@ def extract(path, dx, dy):
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Enable assertions")
-    if sys.argv[1:] == ["c46"]:
-        BOARDS["A"] = ("c46/audio/insert.kicad_pcb", 222, 33)
+    if sys.argv[1:] in (["c46"], ["c47"]):
+        BOARDS["A"] = (f"{sys.argv[1]}/audio/insert.kicad_pcb", 222, 33)
         BOARDS["W"] = ("c46/power/power.kicad_pcb", 12, 2.7)
     elif sys.argv[1:] not in ([], ["c42"]):
         raise ValueError("Unknown stack")

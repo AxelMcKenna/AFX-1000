@@ -29,6 +29,11 @@ def contract():
     for p in parts:
         if p["source"] == "See c46/orders.csv":
             p["source"] = "See c47/orders.csv"
+        if p["ref"] == "K1":
+            p["note"] = f"H1 winding only. {PCB_REVISION} with C45B S2."
+        if p["ref"] in ("J_IN1", "J_IN2", "J_OUT1", "J_OUT2"):
+            net = p["pins"][0]["net"]
+            p["note"] = f"Rear RCA. Tip to 1 ({net}), sleeve to 2 (GND). Insulate both."
         if p["ref"] == "K3":
             p["note"] = "IM21GR 3 V. Pin 1 positive. Two 164 ohm strings in parallel on pin 8."
     for i, ref in enumerate(REFS):

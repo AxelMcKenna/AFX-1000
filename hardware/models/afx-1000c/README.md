@@ -6,7 +6,7 @@ A standalone stereo DJ effector with three-band isolation, ten scene effects, an
 
 [Assembly map](c47/assembly.html) · [Routing comparison](c47/routing.svg) · [Resistor inspection card](c47/probes.svg) · [One-unit order list](c47/orders.csv) · [Verification results](c47/checks.json) · [C46-M1 baseline](c46/README.md)
 
-[Start with the unpowered fit trial](c46/mechanical/README.md) · [Printable plate guide](c46/mechanical/trial.svg) · [21-wire schedule](c46/mechanical/reach.csv)
+[Start with the unpowered fit trial](c47/mechanical/README.md) · [Printable plate guide](c47/mechanical/trial.svg) · [Four rear RCA leads](c47/mechanical/leads.svg) · [21-wire schedule](c47/mechanical/reach.csv)
 
 **NZ$873.85 estimated for one DIY unit** includes minimum quantities, filament, GST and delivery allowances. This assumes free printer access. Labour, tools, professional assembly, inspection and rework are extra. NZ$650 remains a flexible target.
 
