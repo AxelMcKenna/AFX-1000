@@ -4,6 +4,8 @@
 
 [Assembly map](hardware/models/afx-1000c/c42/assembly.html) · [Probe map](hardware/models/afx-1000c/c42/probes.svg) · [Combined order](hardware/models/afx-1000c/c42/orders.csv) · [Earlier C41 reference study](hardware/models/afx-1000c/c41/README.md)
 
+[C42 unpowered assembly guide](hardware/models/afx-1000c/c42/mechanical/README.md) · [Print quantities](hardware/models/afx-1000c/c42/mechanical/print.csv) · [Left alignment sheet](hardware/models/afx-1000c/c42/mechanical/left.svg) · [Right alignment sheet](hardware/models/afx-1000c/c42/mechanical/right.svg)
+
 ## C37 reference build
 
 **[C37 / C37D S2 build guide](hardware/models/afx-1000c/c37/README.md)** · [Relay check](hardware/models/afx-1000c/c37/relay-check.html) · [Wiring card](hardware/models/afx-1000c/c37/wiring.html) · [Capacitor fit](hardware/models/afx-1000c/c37/reservoirs.md) · [Charging and rapid restarts](hardware/models/afx-1000c/c37/recharge.md) · [Reverse current](hardware/models/afx-1000c/c37/backflow.md) · [Harness test](hardware/models/afx-1000c/c37/harness.html) · [Controller firmware](hardware/models/afx-1000c/c33/firmware/README.md) · [Assembly map](hardware/models/afx-1000c/c37/assembly.html) · [Parts by reference](hardware/models/afx-1000c/c37/manifest.csv) · [Order list](hardware/models/afx-1000c/c37/orders.csv) · [Shop quote request](hardware/models/afx-1000c/c37/service.md) · [Release record](hardware/models/afx-1000c/c37/TEST.md)
@@ -25,9 +27,9 @@ One DIY unit is estimated at **NZ$861.08 including GST and delivery allowances**
 <details>
 <summary>Earlier engineering revisions and review notes</summary>
 
-[C32 stereo insert](hardware/models/afx-1000c/c32/README.md) remains current. Use C33 for the power board, order and release criteria.
+[C32 stereo insert](hardware/models/afx-1000c/c32/README.md) was paired with C33 power. Keep that order and release record together.
 
-[C31 relay buffer](hardware/models/afx-1000c/c31/README.md) introduced 3.3 V drive. Use the C32 resistor, MOSFET and capacitor list for the current board.
+[C31 relay buffer](hardware/models/afx-1000c/c31/README.md) introduced 3.3 V drive. C32 revised the resistor, MOSFET and capacitor list.
 
 [C30 five-volt relay logic](hardware/models/afx-1000c/c30/README.md) is archived. Keep its board, component list and probe positions separate.
 

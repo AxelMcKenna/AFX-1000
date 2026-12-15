@@ -65,13 +65,14 @@ def package(out, archive, rev="c41"):
     ):
         assert b"C37D S2" not in files[key] and b"C39 100 x" not in files[key]
     drawings(files, out, rev)
-    doc = files[rev + "/README.md"].decode()
-    for ref in re.findall(r"\]\((?!http|#)([^)]+)\)", doc):
-        path = os.path.normpath(rev + "/" + ref)
-        name = path.split("#")[0]
-        assert not name.startswith("../") and (BASE / name).is_file(), name
-        if name not in files:
-            doc = doc.replace("](" + ref + ")", "](" + GITHUB + path + ")")
-    files[rev + "/README.md"] = doc.encode()
+    for key in [k for k in files if k.startswith(rev + "/") and k.endswith("/README.md")]:
+        doc = files[key].decode()
+        for ref in re.findall(r"\]\((?!http|#)([^)]+)\)", doc):
+            path = os.path.normpath(os.path.join(os.path.dirname(key), ref))
+            name = path.split("#")[0]
+            assert not name.startswith("../") and (BASE / name).is_file(), name
+            if name not in files:
+                doc = doc.replace("](" + ref + ")", "](" + GITHUB + path + ")")
+        files[key] = doc.encode()
     files["START-HERE.txt"] = current(START.decode()).encode()
     checked_zip(archive, files, ("c40/screen.py", rev + "/bench.py", rev + "/capture.py"))

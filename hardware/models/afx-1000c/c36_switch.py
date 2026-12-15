@@ -127,15 +127,13 @@ def display_capacitor(base, boards):
     )
 
 
-def check(folder, s2=False):
-    frame, slider, keeper, gauge, coupon = solids(KIT)
+def check(folder, s2=False, *, model=None, kit=KIT):
+    frame, slider, keeper, gauge, coupon = solids(kit)
     base = tray(folder / "baseL.stl")
     shell = base.translate((-63.5, 0, -10.2))
     # Translation of the actual PCB pad map into local frame coordinates.
-    model = BASE / "c37" if s2 else KIT.parent
-    boards = json.JSONDecoder().raw_decode((model / "assembly.html").read_text().split("const boards=")[1])[
-        0
-    ]
+    model = model or (BASE / "c37" if s2 else KIT.parent)
+    boards = json.JSONDecoder().raw_decode((model / "assembly.html").read_text().split("const boards=")[1])[0]
     switch = boards[1]["parts"]["SW1"]
     assert switch["value"] == "JS202011AQN"
     assert [p[-1] for p in switch["pads"][:3]] == ["PROTECTED", "RUN", "GND"]
@@ -203,7 +201,7 @@ def check(folder, s2=False):
         tests += 1
     # A vertical drop of the board with the cartridge in place is obstructed.
     assert overlap(board.translate((0, 0, 3)), slider) > 1
-    masses = {name: round(mesh(KIT / (name + ".stl")).volume() * 0.00124, 3) for name in PARTS}
+    masses = {name: round(mesh(kit / (name + ".stl")).volume() * 0.00124, 3) for name in PARTS}
     return dict(
         status="Unpowered trial only",
         insertion=insertion(shell, board, boards, s2),

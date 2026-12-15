@@ -4,6 +4,8 @@
 
 [Assembly map](assembly.html) · [One-unit order](orders.csv) · [Shared purchases](shared-lots.csv) · [Manual work](non-smt.csv) · [Check results](checks.json)
 
+**[Rehearse assembly without power](mechanical/README.md).** Start with 14 small prints. The [left](mechanical/left.svg) and [right](mechanical/right.svg) sheets show all 34 screw locations. Check the eight lower screws individually. Their nominal blind-hole margin is only 0.4 mm. The [21-wire reach calculation](mechanical/reach.csv) still needs a physical opening trial.
+
 | Board | Native files | Assembly |
 | --- | --- | --- |
 | A · C42 | [PCB](audio/insert.kicad_pcb) · [Schematic](audio/insert.kicad_sch) | [122 top placements](insert-positions.csv) · [SMT BOM](insert-bom.csv) · [Relay orientation](relays.svg) |
