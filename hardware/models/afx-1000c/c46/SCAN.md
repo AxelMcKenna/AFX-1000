@@ -30,11 +30,13 @@ Use an independently cleared fixture, disconnected speakers and the same stimula
 python3 c46/scan.py --test
 python3 c12/bench.py --generate stimulus.wav
 # After the matched recordings are available
-python3 c46/scan.py --compare quiet.wav active.wav
+python3 c46/scan.py --compare quiet.wav active.wav --repeat quiet-again.wav
 python3 c37/tones.py --compare quiet.wav active.wav
 ```
 
-[scan.py](scan.py) aligns each channel to the chirps and normalises power to the measured 1 kHz tone. It examines 2.10–2.90 and 9.10–9.90 seconds separately. Each interval has 77 overlapping 40 ms Hann windows at 10 ms steps. The 19.10–20.10 kHz band covers the nominal scan rate, a ±2% oscillator variation and a guard band. The upper edge includes frequencies above the usual 20 kHz audio limit.
+[scan.py](scan.py) aligns each channel to the chirps and normalises power to the measured 1 kHz tone. It examines 2.10–2.90 and 9.10–9.90 seconds separately. Each interval has 77 overlapping 40 ms Hann windows at 10 ms steps. The 18.90–20.30 kHz band covers the nominal scan rate and at least 100 Hz of guard at each end. LP5866 section 6.6 gives ±3% oscillator variation, wider than the ±2% mentioned in the PWM description. With proportional clock scaling the expected range is 19.020–20.196 kHz. The upper edge includes frequencies above the usual 20 kHz audio limit.
+
+With `--repeat` the checker compares the active take independently against each quiet take and checks for drift in either direction between quiet takes. Omitting it retains the two-take diagnostic. Treat an unstable reference as inconclusive and repeat the test. Confirm the actual frequency on the panel, especially near the recorder’s anti-alias filter.
 
 The report gives the loudest window, centre time relative to stimulus start, dominant 25 Hz bin, and average band power. A gain mismatch over 0.25 dB, a band average rise over 3 dB or a peak rise over 6 dB merits review. Apply the band flags above −140 dBr. These are diagnostic thresholds. Exit 0 means no flags, 1 means review and 2 indicates invalid input. Inspect absolute levels and both reference takes even on exit 0. A tone common to both, one outside the search band or one masked by fixture noise can escape this comparison.
 

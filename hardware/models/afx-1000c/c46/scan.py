@@ -3,6 +3,7 @@
 import argparse
 import json
 import sys
+from copy import deepcopy
 from pathlib import Path
 
 import numpy as np
@@ -16,7 +17,10 @@ SIZE = FS // 25
 STEP = SIZE // 4
 WINDOW = np.hanning(SIZE)
 FREQ = np.fft.rfftfreq(SIZE, 1 / FS)
-BAND = (FREQ >= 19100) & (FREQ <= 20100)
+# LP5866 SNVSC36A section 6.6 allows ±3%, wider than the prose in 7.3.
+# Six 8.5 us rows. Include at least four 25 Hz bins beyond each endpoint.
+SCAN_HZ = 1e6 / (6 * 8.5)
+BAND = (FREQ >= 18900) & (FREQ <= 20300)
 
 
 def scan(samples):
@@ -46,8 +50,7 @@ def scan(samples):
     return report
 
 
-def compare(reference, active):
-    before, after = scan(reference), scan(active)
+def difference(before, after, *, symmetric=False):
     flags = []
     for channel, result in after.items():
         quiet = before[channel]
@@ -59,6 +62,28 @@ def compare(reference, active):
                 test["change_" + field.split("_")[0] + "_dB"] = change
                 if change > limit and test[field] > -140:
                     flags.append(f"{channel} {sec}s {field} rose {change} dB")
+                if symmetric and change < -limit and ref[field] > -140:
+                    flags.append(f"{channel} {sec}s {field} fell {-change} dB")
+    return flags
+
+
+def compare(reference, active, repeat=None):
+    before, after = scan(reference), scan(active)
+    flags = difference(before, after)
+    if repeat is not None:
+        quiet = scan(repeat)
+        flags.extend("reference repeat " + flag for flag in difference(before, quiet, symmetric=True))
+        # Keep both sets of deltas separate in the JSON report.
+        second = deepcopy(after)
+        flags.extend("vs repeat " + flag for flag in difference(quiet, second))
+        return dict(
+            status="HOLD for audio review",
+            flags=flags,
+            reference=before,
+            active=after,
+            reference_repeat=quiet,
+            active_vs_repeat=second,
+        )
     return dict(status="HOLD for audio review", flags=flags, reference=before, active=after)
 
 
@@ -78,6 +103,24 @@ def tests():
     peak = report["active"]["L"]["periods"][0]
     assert abs(peak["peak_dBr"] + 80) < 0.5 and abs(peak["peak_bin_Hz"] - 19608) < 25
     assert 2130 <= peak["centre_ms"] <= 2210
+    assert FREQ[BAND][0] <= 0.97 * SCAN_HZ - 100 and FREQ[BAND][-1] >= 1.03 * SCAN_HZ + 100
+    # Smooth edges keep out-of-band leakage from masking a narrow search band.
+    edges = signal.copy()
+    n = 3 * SIZE
+    for i, rate in enumerate((0.97, 1.03)):
+        start = (2 + 7 * i) * FS + FS // 3
+        edges[start : start + n, i] += (
+            1.25e-5 * np.hanning(n) * np.sin(2 * np.pi * rate * SCAN_HZ * np.arange(n) / FS)
+        )
+    report = compare(signal, edges, signal)
+    for i, channel in enumerate(("L", "R")):
+        peak = report["active"][channel]["periods"][i]
+        assert abs(peak["peak_bin_Hz"] - (0.97 + 0.06 * i) * SCAN_HZ) <= 13
+        assert -81 < peak["peak_dBr"] < -79 and peak["change_peak_dB"] > 20
+    assert any(
+        f.startswith("reference repeat") and "fell" in f for f in compare(edges, edges, signal)["flags"]
+    )
+    assert not compare(signal, signal, signal)["flags"]
     test = signal.copy()
     test[2 * FS : 3 * FS, 0] += 1e-4 * np.sin(2 * np.pi * 14000 * bench.T)
     assert not compare(signal, test)["flags"]
@@ -95,7 +138,10 @@ if __name__ == "__main__":
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--test", action="store_true")
     g.add_argument("--compare", nargs=2, metavar=("REFERENCE", "ACTIVE"))
+    p.add_argument("--repeat", type=Path, help="Second quiet reference for a three-take comparison")
     a = p.parse_args()
+    if a.repeat is not None and not a.compare:
+        p.error("--repeat requires --compare")
     if not __debug__:
         p.error("Enable assertions")
     if a.test:
@@ -103,7 +149,9 @@ if __name__ == "__main__":
         print("C46 synthetic stereo display checks passed")
     else:
         try:
-            report = compare(*(bench.load(path) for path in a.compare))
+            report = compare(
+                *(bench.load(path) for path in a.compare), repeat=bench.load(a.repeat) if a.repeat else None
+            )
         except (ValueError, OSError, EOFError) as exc:
             p.error(str(exc))
         print(json.dumps(report, indent=2))

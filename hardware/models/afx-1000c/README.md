@@ -4,7 +4,7 @@ A standalone stereo DJ effector with three-band isolation, ten scene effects, an
 
 **[C49 Home NZ engineering review](c49/README.md) · NZ$792.03 estimated for one DIY unit including GST and delivery allowances. Hold orders, fabrication, flashing and powered use.** C49 changes W.R38 and A.C500 together to reduce peak demand during a restart. It keeps the three PCB layouts and full display allowance. The calculated boost margin is only 14 mV in the worst simultaneous load case. Confirm adapter performance, startup, fault recovery and audio on hardware before release.
 
-[C49 one-unit order](c49/orders.csv) · [Cost since C10](c49/README.md#delivered-cost) · [Supply card](c49/supply.svg) · [Verification results](c49/checks.json) · [Restart test](c49/README.md#check-repeated-recharge)
+[C49 one-unit order](c49/orders.csv) · [Display current and audio checks](c49/DISPLAY.md) · [Cost since C10](c49/README.md#delivered-cost) · [Supply card](c49/supply.svg) · [Verification results](c49/checks.json) · [Restart test](c49/README.md#check-repeated-recharge)
 
 ### Previous C48B assembly
 

@@ -12,6 +12,7 @@ from zipfile import ZipFile
 
 import c46_loss
 import c48_source
+import c49_display
 import c49_fault
 from c37_shop import table
 from c40_package import checked_zip
@@ -154,6 +155,7 @@ def evaluate(save=False, spice=False):
         combined_order=orders(save),
         insert=limits(),
         input_supply=supply,
+        display_feed=c49_display.verify(save, spice),
         fault=fault,
         loss=decay,
     )
@@ -265,7 +267,10 @@ def package(review, archive, report):
         ("c46", "power-bom.csv power-positions.csv"),
         ("c45", "screen.csv screen.py"),
         ("c48h/nz", "offers.csv element14.csv"),
-        ("c49", "README.md recharge.py checks.json crossings.csv release.csv trip.csv fine.csv"),
+        (
+            "c49",
+            "README.md DISPLAY.md display-peaks.csv display-spice.csv recharge.py checks.json crossings.csv release.csv trip.csv fine.csv",
+        ),
     ]:
         for name in names.split():
             files[dest + "/" + name] = (ROOT / name).read_bytes()
