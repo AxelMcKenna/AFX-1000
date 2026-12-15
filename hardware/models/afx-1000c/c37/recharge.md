@@ -26,7 +26,7 @@ Assume a fixed linear filter, no reverse current or other discharge paths, an in
 
 Over any interval the integral of current above this baseline, **including negative differences**, cannot exceed the change in stored charge. That change is at most 646.25 µC. The first-order filter weights recent charge most heavily. Its excess output equals a weighted average of these interval integrals divided by the time constant, with earlier history padded at baseline. With 24.67 ms minimum time constant the result is at most 125.03 + 646.25 / 24.67 = **151.23 mA**. A stable unity-gain lag with nonnegative impulse response preserves this bound. Saturation recovery or ringing can invalidate it.
 
-Reverse current is particularly important. U16 can lose the negative part of a waveform while the capacitor discharges back through the switch. The next charge can then add to the filtered reading. Also investigate any discharge through a different load, precharged C38, unexplained current, injected rails or hot reconnection. Retain the 3 ms stress test.
+The [reverse-current study](backflow.md) examines the separate shutdown and fault paths. U16 can lose the negative part of a waveform while the capacitor discharges back through the switch. The next charge can then add to the filtered reading. Also investigate any discharge through a different load, precharged C38, unexplained current, injected rails or hot reconnection. Retain the 3 ms stress test.
 
 ## Circuit cross-check
 
@@ -48,6 +48,8 @@ time_ms,r39_mA,insert_V,avg_V,trip_V
 - Begin with A.+5V ≤0.20 V, U17.4 ≤0.10 V and the reference settled. Confirm U16 has recovered. Include all repeated starts in **one continuous trace**. Capture ≥190 ms overall and at least 185.8 ms after final recovery to 4.75 V. Inspect U15 current, reference startup and fast switching separately. This file format cannot resolve the fast protection tests.
 - Provide positive absolute current and voltage errors and clock scale uncertainty in ppm. Use the largest channel uncertainty for voltage. Include gain, offsets, shunt transfer, drift, deskew and the possible excursions between samples. If these cannot be bounded, keep the measurement inconclusive.
 - The checker uses the larger adjacent current, clips negative readings to zero, adds uncertainty and integrates relative to 125.03 mA. It retains the largest positive excess across any interval. It flags reverse current beyond uncertainty, excess over the charge budget, a possible filter trip, implausibly low starting charge, peaks outside the clamp model or ≤12 mV remaining comparator headroom. The reference screen of 1.42–1.47 V is a gross capture check only. Verify the actual thresholds and filter time constants using [screen.csv](screen.csv).
+
+The report gives the upper reverse peak in mA and lower and upper returned charge through R39 in µC over the entire record. Each interval uses both adjacent readings. The lower bound counts only reverse flow supported at both ends after uncertainty. The upper bound includes any possible reverse flow at either end. Both include clock error. Offset uncertainty can accumulate through long idle periods. A lower bound of zero can still hide brief backflow. These bounds assume the stated errors cover the entire interval including between samples. The 10 µs spacing rule alone cannot establish that. Preserve a separate fast capture across U15.
 
 Run from the model directory. Substitute the calibrated values and capture path for the shell variables.
 

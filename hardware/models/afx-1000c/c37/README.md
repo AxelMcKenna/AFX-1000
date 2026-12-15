@@ -142,6 +142,8 @@ The [independent RC check](filter_check.py) gives a critical gap of 37.56 ms for
 
 The [charge and restart check](recharge.md) puts a full 125 µF recharge at 646.25 µC. The imposed 3 ms pulse above supplies 992.91 µC beyond the allowed running load. At a 30 ms gap, shortening the pulse to the full recharge gives **159.71 mA** instead of 176.41 mA. Across 144 simulated interruptions with the load discharging the capacitor, the highest filtered reading was 133.68 mA. Retain C37D for review. Verify reverse current, startup loading, U15 timing and real traces before accepting the design.
 
+The [reverse-current review](backflow.md) covers 216 shutdown and upstream fault cases. With no extra sink, the largest simulated return current through U15 was 0.158 mA in the first 5 ms. A hypothetical 2.5 Ω load on REG5 raised the peak to 1.336 A. U16 cannot report the magnitude of that negative pulse. Require separate evidence for reverse stress and latch reset.
+
 ![C37D charge-limited and fixed-pulse calculations](recharge.svg)
 
 ## C37D trip screen
@@ -189,6 +191,7 @@ Run from the model directory with the repository on PYTHONPATH, KiCad 9, its sys
 python3 c37/screen.py --test
 python3 c37/filter_check.py
 python3 c37/recharge_test.py
+python3 c37/backflow.py --spice
 python3 verify_c37.py --review /tmp/c37-review --rfq /tmp/C37D-S2-RFQ.zip
 cmp c37/checks.json /tmp/c37-review/checks.json
 python3 c37_shop_test.py /tmp/c37-review

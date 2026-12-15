@@ -21,6 +21,16 @@ def check():
     rows = list(example())
     valid = rc.review(rows, *ERRORS)
     assert not valid["flags"] and 352 < valid["excess_uC"] < 354
+    assert valid["reverse_lower_uC"] == 0 and valid["peak_reverse_upper_mA"] == 0.5
+    # A 1 ms, 50 mA return pulse with uncertain edges and 0.5 mA baseline error.
+    pulse = rc.review(((t, -50 if 5 <= t < 6 else i, v, a, b) for t, i, v, a, b in rows), *ERRORS)
+    assert pulse["peak_reverse_upper_mA"] == 50.5
+    assert 49.0 < pulse["reverse_lower_uC"] < 49.01
+    assert 52.0 < pulse["reverse_upper_uC"] < 52.02
+    assert len(pulse["flags"]) == 1 and pulse["flags"][0].startswith("Reverse")
+    ambiguous = rc.review(((t, -0.5 if 5 <= t < 6 else i, v, a, b) for t, i, v, a, b in rows), *ERRORS)
+    assert not ambiguous["flags"] and ambiguous["reverse_lower_uC"] == 0
+    assert 2.01 < ambiguous["reverse_upper_uC"] < 2.02
     # No credit for earlier idle time. A large later peak remains visible.
     result = rc.review(
         rows[:5000]
@@ -72,7 +82,7 @@ def check():
         else:
             raise AssertionError("Accepted wrong current units")
     print(
-        f"Synthetic only. Valid CSV matched, five suspect captures flagged, {len(bad) + 1} invalid inputs rejected."
+        f"Synthetic only. Valid CSV matched, reverse bounds checked, six suspect captures flagged, {len(bad) + 1} invalid inputs rejected."
     )
 
 

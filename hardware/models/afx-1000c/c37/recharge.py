@@ -145,7 +145,8 @@ def review(samples, mA, volts, clock_ppm):
     first_rise = False
     running = excess = 0.0
     minimum_gap = math.inf
-    reverse = False
+    reverse_low = reverse_high = 0.0
+    minimum_current = math.inf
     peak_current = 0.0
     for line, row in enumerate(samples, 2):
         require(len(row) == len(FIELDS) and all(map(math.isfinite, row)), f"Invalid sample on line {line}")
@@ -159,7 +160,7 @@ def review(samples, mA, volts, clock_ppm):
             f"Invalid filter or unsettled reference on line {line}",
         )
         minimum_gap = min(minimum_gap, trip - avg - 2 * volts)
-        reverse |= current + mA < 0
+        minimum_current = min(minimum_current, current)
         peak_current = max(peak_current, current + mA)
         if previous is None:
             require(
@@ -173,6 +174,9 @@ def review(samples, mA, volts, clock_ppm):
             # Upper rectangular envelope of clipped positive current. Signed deficits
             # can only consume earlier surplus. Never bank idle time as credit.
             upper = max(0, last_current, current) + mA
+            # Enclose only upstream charge. Opposite-sign samples may straddle zero.
+            reverse_high += max(0, mA - min(current, last_current)) * dt * (1 + scale)
+            reverse_low += max(0, -mA - max(current, last_current)) * dt * (1 - scale)
             if not first_rise:
                 startup_charge += upper * dt * (1 + scale)
             delta = upper - BASE
@@ -184,12 +188,19 @@ def review(samples, mA, volts, clock_ppm):
             first_rise = True
             settled = t
         previous, last_current = t, current
+    reverse_peak = max(0, mA - minimum_current)
     require(previous is not None and (previous - start) * (1 - scale) >= 190, "Incomplete trace")
     require(
         settled is not None and (previous - settled) * (1 - scale) >= 5 * 37.16,
         "Keep at least five long time constants after final recovery",
     )
-    require(all(math.isfinite(x) for x in (excess, startup_charge, minimum_gap)), "Unbounded capture")
+    require(
+        all(
+            math.isfinite(x)
+            for x in (excess, startup_charge, minimum_gap, reverse_high, reverse_peak, peak_current)
+        ),
+        "Unbounded capture",
+    )
     flags = []
     if startup_charge < 80 * (4.75 - 0.20):
         flags.append(
@@ -197,7 +208,7 @@ def review(samples, mA, volts, clock_ppm):
         )
     if peak_current > 456:
         flags.append("Peak R39 current beyond the steady clamp model. Review overshoot and C35 current.")
-    if reverse:
+    if minimum_current < -mA:
         flags.append("Reverse current detected. Review backfeed and monitor recovery.")
     if excess > CAP * RAIL:
         flags.append("Excess charge outside the 5.17 V direct-capacitor budget.")
@@ -208,6 +219,9 @@ def review(samples, mA, volts, clock_ppm):
     return dict(
         status="HOLD for investigation" if flags else "Within trace screen only. Engineering hold remains.",
         peak_forward_mA=peak_current,
+        peak_reverse_upper_mA=reverse_peak,
+        reverse_lower_uC=reverse_low,
+        reverse_upper_uC=reverse_high,
         excess_uC=excess,
         conditional_RC_upper_mA=BASE + excess / FILTER,
         min_comparator_gap_mV=1000 * minimum_gap,

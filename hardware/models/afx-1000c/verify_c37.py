@@ -104,8 +104,10 @@ def export(out, old, spice=False, mesh=False):
     subprocess.run(["python3", ROOT / "recharge_plot.py"], check=True)
     budget = json.loads(subprocess.check_output(["python3", ROOT / "recharge.py"]))
     replay = ["python3", ROOT / "recharge_spice.py"]
+    reverse = ["python3", ROOT / "backflow.py"]
     if spice:
         replay.append("--spice")
+        reverse.append("--spice")
     interruption = json.loads(subprocess.check_output(replay))
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d)
@@ -127,6 +129,7 @@ def export(out, old, spice=False, mesh=False):
             supply=supply,
             recharge=budget,
             interrupted_supply=interruption,
+            reverse_conduction=json.loads(subprocess.check_output(reverse)),
             shunt=c37_transfer.check(supply, mesh),
             broad_control=c37_fault.check(spice),
             c37c_control=c37_fault.check(spice, screened=True),
