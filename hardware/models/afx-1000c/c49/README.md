@@ -61,9 +61,24 @@ The screen counts positive excess at the larger endpoint of each interval, retai
 
 Compared with C10 at NZ$637.62, power adds NZ$71.19, delivery NZ$62.03 and audio NZ$34.00. PCB lots and stencil save NZ$12.81. The net increase is **NZ$154.41**. The C49 pair itself saves eight cents. The R38 cut tape costs NZ$1.81 in place of NZ$1.89 and the C500 substitution needs no extra pack.
 
+### Replace the freight allowances
+
+[Download the one-unit workbook](costs.xlsx) to compare C10, C48B and C49 and update the estimate. The 165 parts and service lines total **NZ$612.55** including NZ$153.72 of allowances. Delivery adds NZ$179.48, bringing all allowances to **NZ$333.20**. Prices and stock are snapshots. No checkout or order has been submitted.
+
+| Source | Parts and services incl GST | Freight incl GST |
+| --- | ---: | ---: |
+| element14 NZ | $78.87 | $0.00 conditional |
+| Mouser NZ | $4.97 | $30.00 allowance |
+| TI | $23.21 | $32.03 allowance |
+| JLCPCB, LCSC, Daisy, Pololu, Bits4Bots and other supplies | $505.50 | $117.45 shared allowance |
+
+Enter GST-inclusive NZD **lot totals** excluding shipping in the blue Parts cells. Use one combined delivery amount per source in Freight, including any surcharges. Blank means unknown and zero means confirmed free or already included. A partial set of shared freight quotes reduces the remaining allowance first. The workbook keeps at least NZ$117.45 for this group until all six entries are present, then uses their sum. Confirm that the subtotal at element14 qualifies after discounts and that the UK shipment is eligible. An actual freight entry overrides its threshold estimate.
+
+Mouser is worth consolidating only if all three parts can move for less than **NZ$34.97 delivered** with the rest of the basket unchanged. On 16 December 2026 NZDT the NZ element14 listing for [A.D24](https://nz.element14.com/stmicroelectronics/stps2l40af/schottky-rect-single-2a-40v-do/dp/3129878) offered five STPS2L40AF for NZ$6.67 including GST, compared with NZ$2.16 for one. No exact listings were found there for [W.R6](https://nz.element14.com/search?st=CRCW25128R20FKEGHP) or [W.R14](https://nz.element14.com/search?st=RT0805BRD0793K1L). Moving the diode alone adds NZ$4.51 and leaves the parcel. Preserve the pulse rating and timing tolerances. [TI charges shipping at checkout](https://www.ti.com/en-us/support/faqs/shipping-tracking/combined-shipment) and ships separate orders independently.
+
 ## Rebuild
 
-From the repository model directory with the repository root on PYTHONPATH and the C48B toolchain, use fresh output paths. The full run requires KiCad 9, ngspice and Inkscape. Extract and check SHA256SUMS before review. The archive retains original board directory names and includes updated schematics, map, order sheets and bench records.
+From the repository model directory with the repository root on PYTHONPATH and the C48B toolchain, use fresh output paths. The full run requires KiCad 9, ngspice and Inkscape. To regenerate the workbook separately from the three order sheets and C49 cart, install XlsxWriter and run `python3 c49_costs.py /tmp/C49.xlsx` from the repository model directory. Extract and check SHA256SUMS before review. The archive retains original board directory names and includes updated schematics, map, order sheets and bench records.
 
 ```sh
 python3 verify_c48.py --review /tmp/afx-c48 --mesh

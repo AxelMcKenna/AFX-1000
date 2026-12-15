@@ -12,6 +12,7 @@ from zipfile import ZipFile
 
 import c46_loss
 import c48_source
+import c49_costs
 import c49_display
 import c49_fault
 import c49_probes
@@ -163,6 +164,7 @@ def evaluate(save=False, spice=False, mesh=False):
         fault=fault,
         loss=decay,
     )
+    c49_costs.verify_book(ROOT / "costs.xlsx")
     for name, s in [
         ("checks.json", json.dumps(report, indent=2) + "\n"),
         ("supply.svg", drawing(supply, "C49")),
@@ -276,7 +278,7 @@ def package(review, archive, report):
         ("c48h/nz", "offers.csv element14.csv"),
         (
             "c49",
-            "README.md COLD.md cold.py cold-demand.csv cold-probes.svg probe-offsets.csv probe-copper.json DISPLAY.md display-peaks.csv display-spice.csv recharge.py checks.json crossings.csv release.csv trip.csv fine.csv",
+            "README.md costs.xlsx COLD.md cold.py cold-demand.csv cold-probes.svg probe-offsets.csv probe-copper.json DISPLAY.md display-peaks.csv display-spice.csv recharge.py checks.json crossings.csv release.csv trip.csv fine.csv",
         ),
     ]:
         for name in names.split():
