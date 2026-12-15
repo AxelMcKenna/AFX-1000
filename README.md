@@ -4,7 +4,7 @@ A standalone stereo DJ effector with three-band isolation, ten scene effects, an
 
 **[C52 Home · matched three-board review](hardware/models/afx-1000c/c52/KIT.md) · NZ$797.79 for one DIY unit including GST and delivery allowances.** Hold fabrication and powered use. This pairs the C52 power assembly with the C49 insert population, C48B controller and C49 firmware. [Downloadable assembly map](hardware/models/afx-1000c/c52/assembly.html) · [Parts and cost](hardware/models/afx-1000c/c52/estimate.csv) · [Verification results](hardware/models/afx-1000c/c52/kit.json)
 
-**[C52 insert protection](hardware/models/afx-1000c/c52/README.md)** uses a 6.19 kΩ resistor from an existing lot on the C51 power PCB. The estimate stays at **NZ$797.79**. It stopped all 64 simulated 43 Ω faults within 124 ms. Verify the narrower restart margin, early regulator startup and sustained heating before fabrication. [C52 measurements](hardware/models/afx-1000c/c52/screen.csv) · [Simulation results](hardware/models/afx-1000c/c52/checks.json)
+**[C52 insert protection](hardware/models/afx-1000c/c52/README.md)** uses a 6.19 kΩ resistor from an existing lot on the C51 power PCB. The estimate stays at **NZ$797.79**. It stopped all 64 simulated 43 Ω faults within 124 ms. Verify the narrower restart margin, early regulator startup and sustained heating before fabrication. [Cold-start comparison](hardware/models/afx-1000c/c52/startup/README.md) · [C52 measurements](hardware/models/afx-1000c/c52/screen.csv) · [Simulation results](hardware/models/afx-1000c/c52/checks.json)
 
 ## Previous engineering reviews
 

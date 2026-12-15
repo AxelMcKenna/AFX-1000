@@ -6,6 +6,10 @@
 
 [Three-board home review and assembly map](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c52/KIT.md)
 
+## Startup
+
+The [coupled cold-start comparison](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c52/startup/README.md) tests how much STAR5 can fall while U4 charges REG5. A simple voltage supervisor can reset itself during this event. The delayed circuits are hypothetical. No new parts are included in C52.
+
 ## Assembly and cost
 
 **Timer correction.** The original C52 power export carried over the industrial W.U5 label from C51. The KiCad project now matches the part already in the estimate and placement list, **LTC6994CS6-1#TRMPBF**. Verify the full reel label. The LTFCV top mark alone cannot identify the grade. The commercial part specifies timing at 0–70 °C. Confirm the actual U5 temperature including heat soak and measurement uncertainty. Keep the rising-edge-only -1 version. This correction changes neither the layout nor the price.
