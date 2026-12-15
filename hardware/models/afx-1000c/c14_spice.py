@@ -32,7 +32,7 @@ Bflag flag 0 V=u((v(cmd)-v(raw))*5-1.579/max(5,v(raw)))
 """
 
 
-def simulate():
+def simulate(connect=7.5, sense_limit=None, extra_cards=""):
     template = (ROOT.parent / "c08/startup.cir").read_text()
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -47,11 +47,13 @@ def simulate():
             (12, 20, 26),
         ):
             deck = (
-                template.replace("connect=6", "connect=7.5")
+                template.replace("connect=6", f"connect={connect}")
                 .replace("R53 vmid sense 240k", "R53 vmid sense 604k\nR59 rail sense 845k")
                 .replace("47u", f"{47 * scale:g}u")
                 .replace("100u", f"{100 * scale:g}u")
             )
+            if sense_limit is not None:
+                deck = deck.replace(".end", f".meas tran qualified WHEN v(sense)={sense_limit} RISE=1\n.end")
             if mode == "send":
                 deck = deck.replace("36.5k", "18.25k")
             marker = "Vrail rail 0 PWL(0 0 20m 23.5)"
@@ -60,7 +62,8 @@ def simulate():
                 deck.replace(
                     marker,
                     f".param scale={scale} target={target} delay={delay} ramp={ramp} vf={vf} load_ma={load}\n"
-                    + SUPPLY,
+                    + SUPPLY
+                    + extra_cards,
                 )
             )
             log = subprocess.check_output(["ngspice", "-b", path], text=True, stderr=subprocess.STDOUT)
@@ -74,6 +77,7 @@ def simulate():
                 load_mA=load,
             )
             for field, key in [
+                *([("qualified_s", "qualified")] if sense_limit is not None else []),
                 ("settled_V", "settled"),
                 ("peak_V", "peak"),
                 ("power_limited_s", "limited"),

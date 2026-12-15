@@ -13,6 +13,9 @@ static_assert(!rmx::embedded::externalConverter);
 #include "ControlRecovery.h"
 #include "ControlReset.h"
 #include "RelayFeedback.h"
+#ifdef AFX_C15
+#include "../../models/afx-1000c/c15/firmware/Timing.h"
+#endif
 #include "daisy_seed.h"
 #include "rmx/SampleReader.h"
 #include "rmx/controls/HardwareControls.h"
@@ -217,7 +220,9 @@ int main() {
         adc[i].InitSingle(daisy::DaisySeed::GetPin(15 + i));
     hw.adc.Init(adc, 10);
     hw.adc.Start();
-#ifdef AFX_C07
+#ifdef AFX_C15
+    daisy::System::Delay(afx::c15::coldHoldMs);
+#elif defined(AFX_C07)
     // Let both bias dividers settle with K1 dry before starting heartbeat.
     daisy::System::Delay(afx::c07::Insert::settleMs);
 #endif

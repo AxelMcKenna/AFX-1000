@@ -2,6 +2,8 @@
 
 [Design and cost](hardware/models/afx-1000c/c10/README.md) · [Assembly guide](hardware/models/afx-1000c/c10/ASSEMBLY.md) · [Exploded view](#exploded-assembly) · [Mac app and plugins](#run-it) · **[Original AFX-1000 design](AFX-1000.md)**
 
+**[C15 rail recovery review](hardware/models/afx-1000c/c15/README.md)** · [Checks](hardware/models/afx-1000c/c15/checks.json) · [Bench checklist](hardware/models/afx-1000c/c15/TEST.md). Pair the C15 insert and firmware with C14 power and C12 controls. The estimate for one owner-assembled unit is NZ$649.46 including GST and delivery. **Hold fabrication** until sample qualification, sourcing and supplier review are complete.
+
 **[C14 power and bypass review](hardware/models/afx-1000c/c14/README.md)** · [Checks](hardware/models/afx-1000c/c14/checks.json) · [Acceptance record](hardware/models/afx-1000c/c14/TEST.md). Use the C14 insert and supply together with the C12 controller and case. The one-unit estimate is NZ$649.63 including GST and delivery with U16 fitted by hand. **Hold fabrication** for sample tests, supplier review and a delivered quote.
 
 **[C13 line supply revision](hardware/models/afx-1000c/c13/README.md)** · [Revised insert](hardware/models/afx-1000c/c13/audio/insert.kicad_pcb) · [Checks](hardware/models/afx-1000c/c13/checks.json) · [Bench plan](hardware/models/afx-1000c/c13/TEST.md). Pair the C13 insert with C12 controls and power. The calculated 22 V margin is 108 mV after allowances. Hold PCB orders until sample, power and supplier checks are complete.
