@@ -138,6 +138,12 @@ The [416 C37D cases](c37d.csv) use the outer acceptance values of 172 and 188 mA
 
 The [independent RC check](filter_check.py) gives a critical gap of 37.56 ms for C37D versus 26.99 ms for C37C at the most sensitive corners. It assumes indefinite repetition of the full pulse and a fixed baseline. At a 30 ms gap C37D may trip where C37C would continue. This is a modelled stress case. Actual restart patterns remain unknown. Capture the actual current, C38 initial voltage and recovery interval. A single 3 ms pulse can reach the earliest threshold if the filter already represents about 135.28 mA.
 
+### Does the charging pulse fit the board?
+
+The [charge and restart check](recharge.md) puts a full 125 µF recharge at 646.25 µC. The imposed 3 ms pulse above supplies 992.91 µC beyond the allowed running load. At a 30 ms gap, shortening the pulse to the full recharge gives **159.71 mA** instead of 176.41 mA. Across 144 simulated interruptions with the load discharging the capacitor, the highest filtered reading was 133.68 mA. Retain C37D for review. Verify reverse current, startup loading, U15 timing and real traces before accepting the design.
+
+![C37D charge-limited and fixed-pulse calculations](recharge.svg)
+
 ## C37D trip screen
 
 **Require 172–188 mA measured rising trip current** including drift and uncertainty. Verify 24.67–37.16 ms separately. Of 324 ordered pairs from the existing precision resistor lots, two satisfy both the current window and 172 µA reference budget. The chosen pair uses the same Yageo series as R40 and has slightly lower divider source impedance than 7.32 kΩ over 10 kΩ. The chart compares both designs over the new transfer range. C37C originally required a narrower range.
@@ -182,6 +188,7 @@ Run from the model directory with the repository on PYTHONPATH, KiCad 9, its sys
 ```sh
 python3 c37/screen.py --test
 python3 c37/filter_check.py
+python3 c37/recharge_test.py
 python3 verify_c37.py --review /tmp/c37-review --rfq /tmp/C37D-S2-RFQ.zip
 cmp c37/checks.json /tmp/c37-review/checks.json
 python3 c37_shop_test.py /tmp/c37-review

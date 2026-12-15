@@ -100,6 +100,13 @@ def export(out, old, spice=False, mesh=False):
     drawings()
     subprocess.run(["python3", ROOT / "screen.py", "--test"], check=True)
     subprocess.run(["python3", ROOT / "filter_check.py"], check=True)
+    subprocess.run(["python3", ROOT / "recharge_test.py"], check=True)
+    subprocess.run(["python3", ROOT / "recharge_plot.py"], check=True)
+    budget = json.loads(subprocess.check_output(["python3", ROOT / "recharge.py"]))
+    replay = ["python3", ROOT / "recharge_spice.py"]
+    if spice:
+        replay.append("--spice")
+    interruption = json.loads(subprocess.check_output(replay))
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d)
         carrier, audio = boards(out, old, tmp)
@@ -118,6 +125,8 @@ def export(out, old, spice=False, mesh=False):
             insert=audio,
             wire_count=parent["wire_count"],
             supply=supply,
+            recharge=budget,
+            interrupted_supply=interruption,
             shunt=c37_transfer.check(supply, mesh),
             broad_control=c37_fault.check(spice),
             c37c_control=c37_fault.check(spice, screened=True),
