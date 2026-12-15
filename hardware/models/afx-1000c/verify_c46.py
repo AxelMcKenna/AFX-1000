@@ -101,7 +101,7 @@ def verify(out, save, spice):
     import c46_fault
     import c46_loss
 
-    for script in (BASE / "c45/screen.py", ROOT / "bench.py"):
+    for script in (BASE / "c45/screen.py", ROOT / "bench.py", ROOT / "scan.py"):
         subprocess.run(["python3", "-I", script, "--test"], check=True)
     report = boards(out, save, spice)
     report["M3_NPTH_3p2mm"] = c46_drills.check(out)

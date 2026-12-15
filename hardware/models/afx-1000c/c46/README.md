@@ -2,7 +2,7 @@
 
 **Engineering review only. Hold orders, fabrication, flashing and powered use.** C46 detects a disconnected supply upstream of the isolation diode. It also discharges both sides of that diode. The calculated threshold crossing is within 1.30 ms for the stated isolated-entry model. Relay movement takes additional time. A physical test must confirm when both audio channels return to dry bypass.
 
-[Assembly map](assembly.html) · [Insert schematic](audio/insert.kicad_sch) · [Routed PCB](audio/insert.kicad_pcb) · [One-unit purchases](orders.csv) · [Check results](checks.json)
+[Assembly map](assembly.html) · [Insert schematic](audio/insert.kicad_sch) · [Routed PCB](audio/insert.kicad_pcb) · [One-unit purchases](orders.csv) · [Check results](checks.json) · [Display noise tests](SCAN.md)
 
 **Use the insert marked C46-M1.** The earlier C46 export lost the four M3 mounting holes when the layout generator removed footprints absent from the electrical parts list. Discard that review set. The corrected layout restores four Ø3.2 mm unplated holes on a 92 mm square, 4 mm from the board edges. The circuit and firmware are unchanged. K1 and all seven through-hole capacitors are required.
 
@@ -90,11 +90,11 @@ python3 c45/screen.py --measurements /path/to/screen.csv
 
 The verifier reads the exported unplated drill files and compares all 26 PCB seats to the case. The [separate chassis check](mechanical/README.md#rebuild) also tests the eight case screws, outlines, trial parts and lid lift.
 
-The review archive includes the complete trial kit under `c46/mechanical`. Use the [chassis tools](mechanical/README.md#rebuild) and the [C40 tools](../c40/README.md#reproduce-the-review), NumPy, ngspice, Inkscape and sha256sum. From the model directory with the repository root on PYTHONPATH and fresh output paths, run the following commands.
+The review archive includes the complete trial kit under `c46/mechanical`. Use the [chassis tools](mechanical/README.md#rebuild) and the [C40 tools](../c40/README.md#reproduce-the-review), NumPy, SciPy, ngspice, Inkscape and sha256sum. From the model directory with the repository root on PYTHONPATH and fresh output paths, run the following commands.
 
 ```sh
 python3 c46_design.py
 python3 c46_dc.py --mesh
-python3 verify_c46.py --spice --review /tmp/afx-c46 --archive /tmp/AFX-1000C-C46-M1-C45B-DC-REVIEW.zip
+python3 verify_c46.py --spice --review /tmp/afx-c46 --archive /tmp/AFX-1000C-C46-M1-C45B-SCAN-REVIEW.zip
 cmp c46/checks.json /tmp/afx-c46/checks.json
 ```

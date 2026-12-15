@@ -55,3 +55,12 @@ add_executable(full_c09_controls ${RMX_ROOT}/hardware/models/afx-1000c/c09/firmw
 target_link_libraries(full_c09_controls PRIVATE rmx_full_core)
 target_compile_options(full_c09_controls PRIVATE -UNDEBUG)
 add_test(NAME full_c09_controls COMMAND full_c09_controls)
+
+# Host diagnostic. Older reduced source exports omit the C46 board study.
+set(C46_DIR "${RMX_ROOT}/hardware/models/afx-1000c/c46")
+if(EXISTS "${C46_DIR}/scan.cpp")
+  add_executable(full_c46_scan ${C46_DIR}/scan.cpp tests/bootstrap.cpp)
+  target_link_libraries(full_c46_scan PRIVATE rmx_full_core)
+  target_compile_options(full_c46_scan PRIVATE -UNDEBUG)
+  add_test(NAME full_c46_scan COMMAND full_c46_scan "${C46_DIR}/scan.csv")
+endif()
