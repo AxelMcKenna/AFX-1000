@@ -7,7 +7,8 @@ void CalibratedCutAdd::process(std::span<const Stereo,32> input,std::span<Stereo
             std::array<std::array<int,3>,2> positions{};
             for(unsigned half=0;half<2;++half){for(unsigned i=0;i<3;++i){if(raw[i]<static_cast<int>(controls[i]))++raw[i];else if(raw[i]>static_cast<int>(controls[i]))--raw[i];}positions[half]=raw;}
             std::array<Stereo,32> lo{},hi{};low[0].process(input,lo);high[0].process(input,hi);for(unsigned i=1;i<3;++i){low[i].process(lo,lo);high[i].process(hi,hi);}
-            for(unsigned i=0;i<32;++i)wet[i]={hi[i].l-lo[i].l*gain[i],hi[i].r-lo[i].r*gain[i]};equalizer.process(wet,wet);
+            for(unsigned i=0;i<32;++i)wet[i]={hi[i].l-lo[i].l*gain[i],hi[i].r-lo[i].r*gain[i]};
+            equalizer.process(wet,wet);
             for(unsigned filter=0;filter<2;++filter){
                 const int control=raw[filter==0?0:1];float amount=0;if(control<=123)amount=(control*-.004065040498971939f)*2+1;
                 const float blendTarget=amount<.25f?amount*-4+1:0,blendStep=(blendTarget-manualGain[filter])*.03125f;

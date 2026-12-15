@@ -112,7 +112,8 @@ void CalibratedGateDrive::processBand(unsigned index,std::span<const Stereo,32> 
                 effect[i]={((input[i].l*b.gate)*b.mix)*b.gateOutput,((input[i].r*b.gate)*b.mix)*b.gateOutput};
             }
             b.gateOutput=amplitude;
-            if(b.envelope<1e-10f)b.envelope=0;if(b.gate<1e-10f)b.gate=0;
+            if(b.envelope<1e-10f)b.envelope=0;
+            if(b.gate<1e-10f)b.gate=0;
         }
         b.finishThreshold();if(b.mix>1-.00625f){b.mix=1;b.mixStep=0;}
         for(size_t i=0;i<32;++i){b.dry+=b.dryStep;output[i]={effect[i].l*(1-b.dry)+input[i].l*b.dry,effect[i].r*(1-b.dry)+input[i].r*b.dry};}

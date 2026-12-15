@@ -456,7 +456,8 @@ void Engine::generateSharedBlock(int type,bool coldProfile,bool measuredDown,boo
                     if(frame==64)coldDirectStep=(coldTarget-coldDirect)*.00625f;
                     coldDirect+=coldDirectStep;if(frame<192)coldMix+=coldMixStep;
                     result=send*coldDirect+(steady-send*coldTarget)*coldMix;
-                    if(frame==191)coldMix=1;if(frame==223)coldDirect=coldTarget;
+                    if(frame==191)coldMix=1;
+                    if(frame==223)coldDirect=coldTarget;
                 }
             }
             scenePending[i]=result;

@@ -54,7 +54,8 @@ void CalibratedReverbUp::reset(bool clearStorage) noexcept {
     for(auto& pair:combs)for(auto& delay:pair){if(clearStorage)delay.clear();else delay.invalidate();}
     for(auto& chain:allpasses)for(auto& ap:chain){if(clearStorage)ap.delay.clear();else ap.delay.invalidate();}
     for(auto& chain:inputFilters)for(auto& filter:chain)filter.clear();
-    for(auto& filter:outputFilter)filter.clear();for(auto& filter:outputHigh)filter.clear();
+    for(auto& filter:outputFilter)filter.clear();
+    for(auto& filter:outputHigh)filter.clear();
     for(auto& pair:feedbackFilters)for(auto& filter:pair)filter.clear();
     collected={};pending={};pendingDry={};received=available=outputHead=0;
     delays={};readWindowDelays={};delayCurrent={};delayTarget={};delayStep={};coefficients={};targetCoefficients={};steps={};stagedRemaining={};
@@ -141,7 +142,8 @@ void CalibratedReverbUp::configure(Controls c) noexcept {
     if(!activationPrepared){inputFade=c.enabled?1.f:0.f;dryCurrent=dryTarget=1;activationPrepared=true;}
     else if(c.main!=state.main&&lastSelected)setDry(static_cast<float>(dryGain),32);
     const double hz=54*std::pow(6310./54,std::max(0.,static_cast<double>(c.cutoff)-4)/251);
-    for(auto& filter:outputFilter)filter.biquad(hz,true);state=c;
+    for(auto& filter:outputFilter)filter.biquad(hz,true);
+    state=c;
 }
 void CalibratedReverbUp::setDry(float next,size_t length) noexcept {
     dryTarget=next;dryRemaining=length;dryStep=(next-dryCurrent)*(1.f/static_cast<float>(length));
@@ -185,7 +187,8 @@ std::array<Stereo,2> CalibratedReverbUp::tick(Input input) noexcept {
     if(geometryRemaining){
         for(size_t j=0;j<5;++j)for(size_t ch=0;ch<2;++ch){
             if(!warming)delayCurrent[j][ch]+=delayStep[j][ch];
-            if(geometryRemaining==1)delayCurrent[j][ch]=delayTarget[j][ch];delays[j][ch]=static_cast<int>(delayCurrent[j][ch]);
+            if(geometryRemaining==1)delayCurrent[j][ch]=delayTarget[j][ch];
+            delays[j][ch]=static_cast<int>(delayCurrent[j][ch]);
         }
         --geometryRemaining;
     }

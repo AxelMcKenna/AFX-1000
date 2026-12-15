@@ -88,7 +88,8 @@ void CalibratedSpiral::process(std::span<const Stereo,32> input,std::span<Stereo
         if(controls.enabled&&!active)held=std::min(activityAverage*1.5f,1.f);
         float peak=0;Block wet{},delayed{};
         for(unsigned i=0;i<32;++i){peak=std::max(peak,std::abs((input[i].l+input[i].r)*.5f));inputGain+=inputStep;inputGate=std::clamp(inputGate+(active?.00625f:-.00625f),0.f,1.f);wet[i]=(input[i]*inputGate)*inputGain;}
-        if(inputGain<std::abs(inputStep))inputGain=0;if(inputGain>1-std::abs(inputStep))inputGain=1;
+        if(inputGain<std::abs(inputStep))inputGain=0;
+        if(inputGain>1-std::abs(inputStep))inputGain=1;
         const auto averaging=std::max(120u,static_cast<unsigned>((echoes.beatFrames/48)*.375f));
         const float weighted=average*static_cast<float>(averaging-1)+peak;average=static_cast<float>(static_cast<double>(weighted)/averaging);held=std::max(held,average);
         inputFilter.process(wet,wet);const int previousInteger=static_cast<int>(delay);updateDelay(targetDelay(controls.main));

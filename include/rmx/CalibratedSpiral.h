@@ -103,8 +103,11 @@ struct Return {
         for(unsigned i=0;i<4;++i)retiming[i].beginBlock(beatFrames*(i+1)*.25);
         if(time!=lastTime){
             lastTime=time;targets={};const float position=std::clamp((static_cast<int>(time)-3)/62.25f,0.f,4.f);const auto upper=std::min(3u,static_cast<unsigned>(position));
-            if(upper>0)targets[upper-1]=upper+1-position;targets[upper]=position-upper;if(position==4)targets[3]=1;
-            for(unsigned i=0;i<4;++i)steps[i]=(targets[i]-weights[i])*.00625f;blocks=5;
+            if(upper>0)targets[upper-1]=upper+1-position;
+            targets[upper]=position-upper;
+            if(position==4)targets[3]=1;
+            for(unsigned i=0;i<4;++i)steps[i]=(targets[i]-weights[i])*.00625f;
+            blocks=5;
         }
         const float target=main<4?0.f:main<=8?main*.2f-.8f:1.f;
         if(target!=activationTarget){activationTarget=target;activationStep=(target-activation)*.00625f;activationBlocks=5;}
