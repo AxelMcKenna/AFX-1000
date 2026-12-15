@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 import pcbnew as k
-from c22_inspect import drawing, inspect
+from c22_inspect import drawing, inspect, routing_geometry
 from c24_design import POWER, ROOT, previous
 
 
@@ -41,7 +41,7 @@ def run(out, save):
 
     def routing(brd):
         return {
-            (t.GetNetname(), t.GetLayer(), k.ToMM(t.GetStart()), k.ToMM(t.GetEnd()), t.GetWidth())
+            (t.GetNetname(), *routing_geometry(t))
             for t in brd.GetTracks()
         }
 

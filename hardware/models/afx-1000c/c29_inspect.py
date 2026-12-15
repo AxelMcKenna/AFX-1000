@@ -7,7 +7,7 @@ from pathlib import Path
 
 import c23_design
 import pcbnew as k
-from c22_inspect import drawing, inspect
+from c22_inspect import drawing, inspect, routing_geometry
 from c25_inspect import EXPECTED as BASE
 from c29_design import POWER, ROOT, previous
 
@@ -66,7 +66,7 @@ def run(out, save):
 
     def paths(board, name):
         return {
-            (t.GetLayer(), k.ToMM(t.GetStart()), k.ToMM(t.GetEnd()), t.GetWidth())
+            routing_geometry(t)
             for t in board.GetTracks()
             if t.GetNetname() == "/" + name
         }

@@ -10,6 +10,19 @@ from c19_assembly import board
 from c22_design import OLD, ROOT
 
 
+def routing_geometry(track):
+    """Compare both annular lands and the drill on these two-layer through vias."""
+    if isinstance(track, k.PCB_VIA):
+        return (
+            "via",
+            k.ToMM(track.GetPosition()),
+            track.GetWidth(k.F_Cu),
+            track.GetWidth(k.B_Cu),
+            track.GetDrillValue(),
+        )
+    return track.GetLayer(), k.ToMM(track.GetStart()), k.ToMM(track.GetEnd()), track.GetWidth()
+
+
 def service(fp, out, save, root, count):
     from c17_design import write
 
