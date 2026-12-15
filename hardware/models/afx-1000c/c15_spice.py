@@ -15,7 +15,19 @@ MIN_HOLD = 7.25
 MAX_HOLD = 10.0
 
 
-def run(folder, template, mode, target, profile, s51, s413, s414, hold):
+def run(
+    folder,
+    template,
+    mode,
+    target,
+    profile,
+    s51,
+    s413,
+    s414,
+    hold,
+    sense_cards="R53 vmid sense 604k\nR59 rail sense 845k",
+    threshold=0.3969,
+):
     # Assume signal path already dry and logic power remains on throughout.
     # Exercise a short sag, a full outage and a slow rising rail after initial absence.
     waveform = {
@@ -24,7 +36,7 @@ def run(folder, template, mode, target, profile, s51, s413, s414, hold):
         "late": "0 0 100m 0 600m " + str(target),
     }[profile]
     deck = template.replace("Vrail rail 0 PWL(0 0 20m 23.5)", f"Vrail rail 0 PWL({waveform})")
-    deck = deck.replace("R53 vmid sense 240k", "R53 vmid sense 604k\nR59 rail sense 845k")
+    deck = deck.replace("R53 vmid sense 240k", sense_cards)
     deck = (
         deck.replace("100u", f"{100 * s51:g}u")
         .replace("amp dac 47u", f"amp dac {47 * s413:g}u")
@@ -61,6 +73,7 @@ Rload out 0 10k
         "Breset clear 0 V=0.3969-v(sense)",
         "Vinit init 0 PWL(0 1 0.25 1 0.25001 0)\nBreset clear 0 V=max(v(init)-0.5,0.3969-v(sense))",
     )
+    deck = deck.replace("0.3969", str(threshold))
     path = folder / "recovery.cir"
     path.write_text(deck)
     proc = subprocess.run(["ngspice", "-n", "-b", path], capture_output=True, text=True)

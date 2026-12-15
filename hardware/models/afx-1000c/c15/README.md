@@ -1,6 +1,8 @@
 # AFX-1000C · C15 recovery after power loss
 
-**Engineering review only. Hold fabrication.** This revision keeps the C12 controller, case, harness and C14 supply. It adds one 0805 capacitor to the insert and changes the firmware's cold-start delay. The lid still connects with four plugs. No extra wires or controls are required.
+**Superseded. Hold fabrication.** See the [C16 power-loss review](../c16/REVIEW.md). This insert can produce a large transient before bypass when the supply falls during processing.
+
+This revision keeps the C12 controller, case, harness and C14 supply. It adds one 0805 capacitor to the insert and changes the firmware's cold-start delay. The lid still connects with four plugs. No extra wires or controls are required.
 
 [Acceptance checklist](TEST.md) · [Verification results](checks.json) · [Recovery simulations](recovery.csv) · [Cold starts](startup.csv) · [Parts to order](orders.csv) · [Cost model](cost-check.json)
 

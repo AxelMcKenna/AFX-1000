@@ -2,7 +2,9 @@
 
 **[C10 render gallery](c10/GALLERY.md)** · [Design and pricing](c10/README.md) · [Assembly guide](c10/ASSEMBLY.md) · [Plug map](c10/underside.svg) · [Controller](c10/controller/panel.kicad_pro)
 
-**[C15 rail recovery review](c15/README.md)** · [Checks](c15/checks.json) · [Bench checklist](c15/TEST.md). Pair the C15 insert and firmware with C14 power and C12 controls. The estimate for one owner-assembled unit is NZ$649.46 including GST and delivery. **Hold fabrication** until sample qualification, sourcing and supplier review are complete.
+**[C16 insert review](c16/README.md)** · [Independent findings and corrections](c16/REVIEW.md) · [Checks](c16/checks.json) · [Bench tests](c16/TEST.md). **Hold fabrication.** With effects active, the revised reference kept the worst simulated power-loss transient to 3.80 mV against a 5 mV target. Hardware tests and delivered pricing remain open. One DIY unit is estimated at NZ$642.12 including GST and delivery with U16 fitted by hand.
+
+[Earlier C15 recovery design](c15/README.md) · Superseded. Its recovery tests started in bypass and missed the transient while effects were active. Do not order the earlier inserts.
 
 **[C14 power and bypass review](c14/README.md)** · [Checks](c14/checks.json) · [Acceptance record](c14/TEST.md). Use the C14 insert and supply together with the C12 controller and case. The one-unit estimate is NZ$649.63 including GST and delivery with U16 fitted by hand. **Hold fabrication** for sample tests, supplier review and a delivered quote.
 

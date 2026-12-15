@@ -2,7 +2,9 @@
 
 [Design and cost](hardware/models/afx-1000c/c10/README.md) · [Assembly guide](hardware/models/afx-1000c/c10/ASSEMBLY.md) · [Exploded view](#exploded-assembly) · [Mac app and plugins](#run-it) · **[Original AFX-1000 design](AFX-1000.md)**
 
-**[C15 rail recovery review](hardware/models/afx-1000c/c15/README.md)** · [Checks](hardware/models/afx-1000c/c15/checks.json) · [Bench checklist](hardware/models/afx-1000c/c15/TEST.md). Pair the C15 insert and firmware with C14 power and C12 controls. The estimate for one owner-assembled unit is NZ$649.46 including GST and delivery. **Hold fabrication** until sample qualification, sourcing and supplier review are complete.
+**[C16 insert review](hardware/models/afx-1000c/c16/README.md)** · [Independent findings and corrections](hardware/models/afx-1000c/c16/REVIEW.md) · [Checks](hardware/models/afx-1000c/c16/checks.json) · [Bench tests](hardware/models/afx-1000c/c16/TEST.md). **Hold fabrication.** With effects active, the revised reference kept the worst simulated power-loss transient to 3.80 mV against a 5 mV target. Hardware tests and delivered pricing remain open. One DIY unit is estimated at NZ$642.12 including GST and delivery with U16 fitted by hand.
+
+[Earlier C15 recovery design](hardware/models/afx-1000c/c15/README.md) · Superseded. Its recovery tests started in bypass and missed the transient while effects were active. Do not order the earlier inserts.
 
 **[C14 power and bypass review](hardware/models/afx-1000c/c14/README.md)** · [Checks](hardware/models/afx-1000c/c14/checks.json) · [Acceptance record](hardware/models/afx-1000c/c14/TEST.md). Use the C14 insert and supply together with the C12 controller and case. The one-unit estimate is NZ$649.63 including GST and delivery with U16 fitted by hand. **Hold fabrication** for sample tests, supplier review and a delivered quote.
 

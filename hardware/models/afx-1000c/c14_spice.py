@@ -32,8 +32,18 @@ Bflag flag 0 V=u((v(cmd)-v(raw))*5-1.579/max(5,v(raw)))
 """
 
 
-def simulate(connect=7.5, sense_limit=None, extra_cards=""):
+def simulate(
+    connect=7.5,
+    sense_limit=None,
+    extra_cards="",
+    sense_cards="R53 vmid sense 604k\nR59 rail sense 845k",
+    bias=None,
+    reserve=2.3,
+):
     template = (ROOT.parent / "c08/startup.cir").read_text()
+    assert template.count("R54 sense 0 10k") == 1
+    if bias is not None:
+        template = bias(template)
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "startup.cir"
@@ -48,7 +58,7 @@ def simulate(connect=7.5, sense_limit=None, extra_cards=""):
         ):
             deck = (
                 template.replace("connect=6", f"connect={connect}")
-                .replace("R53 vmid sense 240k", "R53 vmid sense 604k\nR59 rail sense 845k")
+                .replace("R53 vmid sense 240k", sense_cards)
                 .replace("47u", f"{47 * scale:g}u")
                 .replace("100u", f"{100 * scale:g}u")
             )
@@ -62,7 +72,7 @@ def simulate(connect=7.5, sense_limit=None, extra_cards=""):
                 deck.replace(
                     marker,
                     f".param scale={scale} target={target} delay={delay} ramp={ramp} vf={vf} load_ma={load}\n"
-                    + SUPPLY
+                    + SUPPLY.replace("load_ma-2.3", f"load_ma-{reserve}")
                     + extra_cards,
                 )
             )
