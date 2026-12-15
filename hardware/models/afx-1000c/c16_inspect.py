@@ -38,9 +38,9 @@ def inspect(out):
     )
 
 
-def compare(out, audio, previous, changed, replaced, rewired):
+def compare(out, audio, previous, changed, replaced, rewired, *, layers=4):
     path = audio / "insert"
-    report = audit(path, (0, 0), 4, out)
+    report = audit(path, (0, 0), layers, out)
     b = k.LoadBoard(str(path.with_suffix(".kicad_pcb")))
     prior = k.LoadBoard(str(previous / "insert.kicad_pcb"))
 

@@ -2,11 +2,11 @@
 
 [Design and cost](hardware/models/afx-1000c/c10/README.md) · [Assembly guide](hardware/models/afx-1000c/c10/ASSEMBLY.md) · [Exploded view](#exploded-assembly) · [Mac app and plugins](#run-it) · **[Original AFX-1000 design](AFX-1000.md)**
 
-**[C18 assembly review](hardware/models/afx-1000c/c18/README.md)** · [Stencil alignment](hardware/models/afx-1000c/c18/assembly.svg) · [Purchases](hardware/models/afx-1000c/c18/orders.csv) · [Verification](hardware/models/afx-1000c/c18/checks.json) · [Acceptance record](hardware/models/afx-1000c/c18/TEST.md)
+**[C19 two-layer insert review](hardware/models/afx-1000c/c19/README.md)** · [Assembly map](hardware/models/afx-1000c/c19/assembly.html) · [Order list](hardware/models/afx-1000c/c19/orders.csv) · [Checks](hardware/models/afx-1000c/c19/checks.json) · [Release record](hardware/models/afx-1000c/c19/TEST.md)
 
-**Hold fabrication.** One DIY unit is estimated at **NZ$646.78** including GST and delivery. The factory fits the lever sensor. The builder needs precision reflow for the touch chip. Supplier quotes, a stencil trial and hardware measurements are still open. The gallery below illustrates C10.
+**Hold fabrication.** One complete DIY build is estimated at **NZ$643.05** including GST and delivery. Both panel sensors are factory fitted. The insert and power board require skilled assembly. Delivered quotes, supplier review and physical tests remain open. Download the assembly map and open it locally to locate parts. The gallery below illustrates C10.
 
-[C17 electronics](hardware/models/afx-1000c/c17/README.md) · [Insert PCB](hardware/models/afx-1000c/c17/audio/insert.kicad_pcb) · [Circuit checks](hardware/models/afx-1000c/c17/checks.json). C18 keeps the C17 circuit. Use C18 placement and paste files together. Earlier 162-placement files omit the opposite sensor.
+[Earlier C18 assembly](hardware/models/afx-1000c/c18/README.md) · [C17 four-layer electronics](hardware/models/afx-1000c/c17/README.md). C19 keeps the C17 circuit and uses the full 163-placement panel. Keep the earlier 162-placement variants separate.
 
 [Previous C16 insert](hardware/models/afx-1000c/c16/README.md) · [Earlier independent review](hardware/models/afx-1000c/c16/REVIEW.md). C17 adds high reference detection and a timer supply reserve. Keep earlier board sets separate.
 

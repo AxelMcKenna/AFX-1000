@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFX-1000C · C19 assembly map</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1340px;padding:22px;background:#10171e;color:#edf5f2;font:15px/1.48 system-ui,sans-serif}
+header,nav,.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}header{justify-content:space-between;margin-bottom:18px}
+h1,h2{font-size:21px;margin:0}small,p{color:#a9bbc6}small{font-size:13px;letter-spacing:.03em}
+strong{color:#ffcd78}input,select,button{font:inherit;border:1px solid #41505c;background:#1c2934;color:inherit;padding:8px 12px;border-radius:6px;min-width:0}button{cursor:pointer}button:hover,button:focus-visible{border-color:#76e9c3}input{flex:1}
+main{display:grid;grid-template-columns:minmax(0,2fr) minmax(295px,1fr);gap:20px;margin-top:18px}
+article,aside{background:#18242e;padding:16px;border-radius:10px;min-width:0}svg{display:block;width:100%;height:min(54vh,610px);margin:12px auto;background:#0e1a21;border-radius:8px}
+#list{overflow:auto;max-height:70vh;margin-top:12px}#list button{width:100%;text-align:left;display:grid;grid-template-columns:65px 1fr;gap:5px;margin-bottom:4px;overflow-wrap:anywhere}
+button[aria-current=true]{background:#12433e;border-color:#62e3bc}#list small{grid-column:2}#note{margin:5px 0;white-space:pre-line}
+g{cursor:pointer}g:hover rect{stroke:white;stroke-width:.09}#info{overflow-wrap:anywhere}
+@media(max-width:730px){body{padding:12px}main{grid-template-columns:1fr;gap:10px}svg{height:36vh}#list{max-height:34vh}article,aside{padding:10px}nav input{flex-basis:100%}}
+</style>
+<header><h1>AFX-1000C &nbsp; / &nbsp; Assembly map</h1><strong>C19 &nbsp; · &nbsp; HOLD FABRICATION</strong></header>
+<nav>
+<select id="board" aria-label="Board"><option>C19 audio insert</option><option>C14 power</option><option>C12 controller</option></select>
+<select id="filter" aria-label="Assembly"><option>All parts</option><option>Owner</option><option>Factory</option><option>Electrode</option></select>
+<input id="search" type="search" placeholder="Find reference, part or value" aria-label="Find reference, part or value">
+</nav>
+<main>
+<article>
+<div class="row"><button id="zoom">Show detail</button><b id="face"></b></div>
+<svg id="map" aria-label="Pad positions on the selected face"></svg>
+<section aria-live="polite" id="info"><h2 id="part"></h2><strong id="pin"></strong><p id="note"></p></section>
+<small>Approximate pad boxes for locating parts. Amber marks the reference pad when present. Verify polarity, package and pin numbers in KiCad before assembly. Coordinates in mm from the upper left of the displayed face.</small>
+</article>
+<aside><small id="count"></small><div id="list"></div></aside>
+</main>
+<script>
+const boards=/*BOARD_DATA*/null;
+const el=id=>document.getElementById(id), search=el('search'), filter=el('filter'), board=el('board');
+let active, detail=false;
+function pick(ref){
+  const b=boards[board.selectedIndex], part=b.parts[ref];
+  active=ref;
+  for (const btn of el('list').children) btn.setAttribute('aria-current',String(btn.dataset.ref===ref));
+  el('map').replaceChildren();
+  for(const id of ['part','note','pin','face'])el(id).textContent='';
+  el('zoom').disabled=!part;
+  if(!part){el('part').textContent='No matches';return}
+  const rear=part.face==='B.Cu', X=x=>rear?b.w-x:x;
+  el('face').textContent=rear?'Back · flip left to right':'Front · component view';
+  el('part').textContent=ref+'  ·  '+part.value+'  /  '+part.mode;
+  const mark=part.pads.find(p=>p[0]===part.mark);
+  el('pin').textContent=mark?'Pad '+mark[0]+'   ·   X '+X(mark[1]).toFixed(3)+'   Y '+mark[2].toFixed(3)+'   ·   '+mark[5]:'Check footprint numbering';
+  el('note').textContent=part.mode==='Electrode'?'Keep covered by solder mask. Leave free of paste and parts.':part.note;
+  const xs=part.pads.map(p=>X(p[1])),ys=part.pads.map(p=>p[2]);
+  const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
+  const size=Math.max(12,Math.max(...xs)-Math.min(...xs)+9,Math.max(...ys)-Math.min(...ys)+9);
+  const map=el('map');
+  map.setAttribute('viewBox',(detail?[cx-size/2,cy-size/2,size,size]:[-2,-2,b.w+4,b.h+4]).join(' '));
+  el('zoom').textContent=detail?'Whole board':'Show detail';
+  function svg(parent,type,attrs){
+    const tag=document.createElementNS('http://www.w3.org/2000/svg',type);
+    for(const key in attrs)tag.setAttribute(key,attrs[key]);
+    parent.append(tag);return tag;
+  }
+  svg(map,'rect',{width:b.w,height:b.h,fill:'#143431',stroke:'#54807b','stroke-width':0.25});
+  for(const [r,item] of Object.entries(b.parts)){
+    if(item.face!==part.face)continue;
+    const g=svg(map,'g',{});
+    g.onclick=()=>{search.value='';filter.selectedIndex=0;refresh(r);el('list').querySelector('[aria-current=true]').scrollIntoView({block:'nearest'})};
+    for(const [n,x,y,w,h,net] of item.pads){
+      const pad=svg(g,'rect',{x:X(x)-w/2,y:y-h/2,width:w,height:h,fill:r!==ref?'#547973':n===part.mark?'#ffd47c':'#59f7cd'});
+      svg(pad,'title',{}).textContent=r+' · '+n+' · '+net;
+      if(detail && r===ref)svg(g,'text',{x:X(x),y,'text-anchor':'middle','dominant-baseline':'central','font-size':Math.min(.65,h*.68,w/(n.length*.8)),fill:'#10201f','pointer-events':'none'}).textContent=n;
+    }
+  }
+  if(!detail)svg(map,'circle',{cx,cy,r:Math.max(3,b.w*.023),stroke:'#ffcf74','stroke-width':b.w*.0028,fill:'none','pointer-events':'none'});
+}
+function refresh(preferred){
+  const b=boards[board.selectedIndex],q=search.value.trim().toLowerCase(),list=el('list');
+  list.replaceChildren();
+  const refs=Object.keys(b.parts).filter(r=>(!filter.selectedIndex||filter.value===b.parts[r].mode)&&(r+' '+b.parts[r].value).toLowerCase().includes(q));
+  refs.sort((a,c)=>a.localeCompare(c,'en',{numeric:true}));
+  for(const r of refs){
+    const p=b.parts[r],btn=document.createElement('button');
+    btn.dataset.ref=r;btn.onclick=()=>pick(r);
+    for(const [tag,t] of [['b',r],['span',p.value],['small',p.mode+'  ·  '+(p.face==='F.Cu'?'Front':'Back')]]){
+      const child=document.createElement(tag);child.textContent=t;btn.append(child)
+    }
+    list.append(btn)
+  }
+  el('count').textContent=refs.length+' of '+Object.keys(b.parts).length+' references';
+  list.scrollTop=0;
+  pick(refs.includes(preferred)?preferred:refs.find(r=>r.toLowerCase()===q)||refs[0])
+}
+board.onchange=()=>{search.value='';filter.selectedIndex=0;detail=false;refresh()};
+filter.onchange=search.oninput=()=>refresh();
+el('zoom').onclick=()=>{detail=!detail;pick(active)};
+refresh('U34');
+</script>
+</html>

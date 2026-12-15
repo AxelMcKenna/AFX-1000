@@ -81,10 +81,13 @@ def flashes(file):
     return sorted((int(x), int(y)) for x, y in re.findall(r"X(-?\d+)Y(-?\d+)D03", s))
 
 
-def plots(tmp, out, name, board):
+def plots(tmp, out, name, board, *, insert_layers=4):
     layers = ["F.Cu", "B.Cu", "F.Silkscreen", "B.Silkscreen", "F.Mask", "B.Mask", "F.Paste", "Edge.Cuts"]
     if name == "insert":
-        layers += ["In1.Cu", "In2.Cu", "B.Paste"]
+        assert insert_layers in (2, 4)
+        if insert_layers == 4:
+            layers += ["In1.Cu", "In2.Cu"]
+        layers.append("B.Paste")
     dest = tmp / name
     dest.mkdir()
 

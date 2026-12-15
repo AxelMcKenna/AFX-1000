@@ -2,11 +2,11 @@
 
 **[C10 render gallery](c10/GALLERY.md)** · [Design and pricing](c10/README.md) · [Assembly guide](c10/ASSEMBLY.md) · [Plug map](c10/underside.svg) · [Controller](c10/controller/panel.kicad_pro)
 
-**[C18 assembly review](c18/README.md)** · [Stencil alignment](c18/assembly.svg) · [Purchases](c18/orders.csv) · [Verification](c18/checks.json) · [Acceptance record](c18/TEST.md)
+**[C19 two-layer insert review](c19/README.md)** · [Assembly map](c19/assembly.html) · [Order list](c19/orders.csv) · [Checks](c19/checks.json) · [Release record](c19/TEST.md)
 
-**Hold fabrication.** One DIY unit is estimated at **NZ$646.78** including GST and delivery. The factory fits the lever sensor. The builder needs precision reflow for the touch chip. Supplier quotes, a stencil trial and hardware measurements are still open. The gallery below illustrates C10.
+**Hold fabrication.** One complete DIY build is estimated at **NZ$643.05** including GST and delivery. Both panel sensors are factory fitted. The insert and power board require skilled assembly. Delivered quotes, supplier review and physical tests remain open. Download the assembly map and open it locally to locate parts. The gallery below illustrates C10.
 
-[C17 electronics](c17/README.md) · [Insert PCB](c17/audio/insert.kicad_pcb) · [Circuit checks](c17/checks.json). C18 keeps the C17 circuit. Use C18 placement and paste files together. Earlier 162-placement files omit the opposite sensor.
+[Earlier C18 assembly](c18/README.md) · [C17 four-layer electronics](c17/README.md). C19 keeps the C17 circuit and uses the full 163-placement panel. Keep the earlier 162-placement variants separate.
 
 [Previous C16 insert](c16/README.md) · [Earlier independent review](c16/REVIEW.md). C17 adds high reference detection and a timer supply reserve. Keep earlier board sets separate.
 
