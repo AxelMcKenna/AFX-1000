@@ -1,6 +1,8 @@
 #include "BoardIO.h"
 #ifdef AFX_C43
 #include "../../models/afx-1000c/c43/firmware/Polarity.h"
+#elif defined(AFX_C44)
+#include "../../models/afx-1000c/c44/firmware/Input.h"
 #endif
 #ifdef AFX_C09
 #include "../../models/afx-1000c/c09/firmware/Tables.h"
@@ -48,6 +50,8 @@ daisy::DaisySeed hw;
 afx::c07::Insert insert;
 #ifdef AFX_C43
 afx::c43::Polarity polarity;
+#elif defined(AFX_C44)
+afx::c44::Input fixedInput;
 #endif
 #endif
 alignas(rmx::Engine) std::byte engineStorage[sizeof(rmx::Engine)];
@@ -109,7 +113,14 @@ void audio(daisy::AudioHandle::InputBuffer input, daisy::AudioHandle::OutputBuff
     // buffers in the callback. Stalled controls also revoke held DSP gestures.
     const auto reset = controlReset.begin(controlsFresh);
     const rmx::Event panic{rmx::EventType::Panic};
-#ifdef AFX_C07
+#ifdef AFX_C44
+    if (!fixedInput.prepare(input[0], input[1], frames, insert)) {
+        audioFault();
+        std::fill_n(output[0], frames, 0.f);
+        std::fill_n(output[1], frames, 0.f);
+        return;
+    }
+#elif defined(AFX_C07)
     if (!insert.inspect(input[0], input[1], frames)) {
         audioFault();
         std::fill_n(output[0], frames, 0.f);
@@ -125,6 +136,8 @@ void audio(daisy::AudioHandle::InputBuffer input, daisy::AudioHandle::OutputBuff
         return;
     }
     const float* corrected[] = {polarity.left, polarity.right};
+#elif defined(AFX_C44)
+    const float* corrected[] = {fixedInput.left, fixedInput.right};
 #else
     const auto corrected = input;
 #endif
@@ -354,7 +367,9 @@ int main() {
 #endif
         }
         io.connectionGain(gain.driveSendReturn);
-#ifdef AFX_C07
+#ifdef AFX_C44
+        fixedInput.select(gain.driveSendReturn);
+#elif defined(AFX_C07)
         insert.range(gain.driveSendReturn);
 #endif
 #if RMX_EXTERNAL_CONVERTER

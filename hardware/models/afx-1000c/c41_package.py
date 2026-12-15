@@ -27,7 +27,7 @@ Full verification needs the repository. No firmware binaries or enclosure parts 
 
 
 def package(out, archive, rev="c41"):
-    assert rev in ("c41", "c42", "c43")
+    assert rev in ("c41", "c42", "c43", "c44")
 
     def current(s):
         return s.replace("c41", rev).replace("C41", rev.upper())
@@ -76,15 +76,12 @@ def package(out, archive, rev="c41"):
         files[key] = doc.encode()
     files["START-HERE.txt"] = current(START.decode()).encode()
     tests = ["c40/screen.py", rev + "/bench.py"]
-    if rev == "c43":
-        files["START-HERE.txt"] = (
-            files["START-HERE.txt"]
-            .replace(b"  python3 c43/capture.py --test\n", b"")
-            .replace(
-                b"Read c43/",
-                b"C43 passive input requires its matching polarity profile. No firmware image included.\nRead c43/",
-            )
-        )
+    if rev in ("c43", "c44"):
+        files["START-HERE.txt"] = current(
+            START.decode()
+            .replace("  python3 c41/capture.py --test\n", "")
+            .replace("Read c41/", "Use PROFILE=c41 only. Use c41/pickup.csv with c38/ranges.csv.\nRead c41/")
+        ).encode()
     else:
         tests.append(rev + "/capture.py")
     checked_zip(archive, files, tests)

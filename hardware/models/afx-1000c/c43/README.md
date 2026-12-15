@@ -46,6 +46,8 @@ C43 requires the separate `PROFILE=c43` build. [Polarity.h](firmware/Polarity.h)
 
 The [host test](firmware/test.cpp) covers 8,256 stereo frames across block sizes 1–128. The [ARM build](firmware/build-check.json) uses 411,456 bytes of application SRAM. The C33 baseline reproduced its checksum and the packed 308,612-byte data region remained unchanged. The application still requires callback timing and physical boot tests. The linker warnings for RWX memory and newlib stubs remain open. No binary is included.
 
+Use the [C43 pickup sheet](pickup.csv) and measure the local supply at K3 pin 1. Earlier sheets referred to the removed U28.
+
 Keep the [C40 power checks](../c40/README.md), [C39 coil checks](../c39/README.md#verify-one-serial) with [C43 bench.py](bench.py), and [system tests](../c37/TEST.md). Recheck the 115 mA supply budget, startup, hot restart, retained charge, 28–33 Ω overload heating and bypass release at the changed load. Use a separate passive dummy load for any independently cleared overload experiment. Keep the Seed disconnected.
 
 ## Reproduce

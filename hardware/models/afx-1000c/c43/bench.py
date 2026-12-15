@@ -14,7 +14,7 @@ import ranges  # noqa: E402
 
 
 def check(windings, levels):
-    coils = pickup.review(windings, te=True)
+    coils = pickup.review(windings, te=True, passive=True)
     gain = ranges.review(levels, root=ROOT)
     if coils["serial"] != gain["serial"]:
         raise ValueError("Use the same C43 serial for both records")
@@ -30,7 +30,8 @@ def check(windings, levels):
 def tests():
     pickup.tests()
     ranges.tests(ROOT)
-    co = list(csv.reader(io.StringIO(pickup.template())))
+    assert pickup.template(passive=True) == (ROOT / "pickup.csv").read_text()
+    co = list(csv.reader(io.StringIO(pickup.template(passive=True))))
     lv = list(csv.reader(io.StringIO(ranges.template())))
     for r in co[1:]:
         r[0] = "demo"

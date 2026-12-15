@@ -17,19 +17,24 @@ FIELDS = (
 ).split()
 
 
-def template():
+def fields(passive):
+    # C43 and C44 remove U28. Read the local +5 V at the K3 winding feed.
+    return ["k3_pin1_min_mV" if passive and name == "u28_min_mV" else name for name in FIELDS]
+
+
+def template(*, passive=False, relays=RELAYS):
     f = io.StringIO()
     w = csv.writer(f, lineterminator="\n")
-    w.writerow(FIELDS)
+    w.writerow(fields(passive))
     for state in CORNERS:
-        for relay in RELAYS:
+        for relay in relays:
             w.writerow(["", state, relay] + [""] * (len(FIELDS) - 3))
     return f.getvalue()
 
 
-def review(stream, *, te=False):
+def review(stream, *, te=False, passive=False, relays=RELAYS):
     rows = csv.DictReader(stream, strict=True)
-    if rows.fieldnames != FIELDS:
+    if rows.fieldnames != fields(passive):
         raise ValueError("Use the pickup.csv columns in order")
     seen = {}
     serials = set()
@@ -40,16 +45,16 @@ def review(stream, *, te=False):
             raise ValueError(f"Incomplete record on line {n}")
         serials.add(row["serial"].strip())
         key = (row["condition"], row["relay"])
-        if key in seen or key[0] not in CORNERS or key[1] not in RELAYS:
+        if key in seen or key[0] not in CORNERS or key[1] not in relays:
             raise ValueError(f"Unexpected or duplicate relay record on line {n}")
-        nums = [float(row[f]) for f in FIELDS[3:11]]
+        nums = [float(row[f]) for f in rows.fieldnames[3:11]]
         if not all(math.isfinite(v) and v > 0 for v in nums):
             raise ValueError(f"Require positive finite measurements and errors on line {n}")
-        temp, coil, pickup, error, drop, out, u27, u28 = nums
+        temp, coil, pickup, error, drop, out, u27, local = nums
         if (
             not 0 < temp <= 150
-            or max(coil, pickup, drop, out, u27, u28, error) > 6000
-            or min(coil, pickup, out, u27, u28) < 1000
+            or max(coil, pickup, drop, out, u27, local, error) > 6000
+            or min(coil, pickup, out, u27, local) < 1000
         ):
             raise ValueError(f"Check Celsius and millivolt units on line {n}")
         if key[0] == "room" and abs(temp - 23) > 1:
@@ -65,18 +70,18 @@ def review(stream, *, te=False):
             flags.append(tag + " check ballast and 3 V winding measurement")
         if key[0] == "room" and pickup + error > (3750 if key[1] == "K1" else (2550 if gain_te else 4000)):
             flags.append(tag + " exceeds the room pickup screen")
-        if drop + error > 50 or out - error < 4770 or min(u27, u28) - error < 4750:
+        if drop + error > 50 or out - error < 4770 or min(u27, local) - error < 4750:
             flags.append(tag + " exceeds the diode loss or local voltage budget")
-        if max(out, u27, u28, coil) + error > 5250:
+        if max(out, u27, local, coil) + error > 5250:
             flags.append(tag + " minimum reading already reaches beyond the operating ceiling")
         for pole in ("left_transferred", "right_transferred"):
             if row[pole] not in ("yes", "no"):
                 raise ValueError(f"Use yes or no for {pole} on line {n}")
             if row[pole] == "no":
                 flags.append(tag + " contact not confirmed on " + pole.split("_")[0])
-    if len(seen) != 6 or len(serials) != 1:
+    if len(seen) != len(CORNERS) * len(relays) or len(serials) != 1:
         raise ValueError("Require one serial and a room and hot record for every relay")
-    for relay in RELAYS:
+    for relay in relays:
         if seen["hot", relay] <= seen["room", relay]:
             raise ValueError(f"{relay} hot reading must exceed its room temperature")
     return dict(

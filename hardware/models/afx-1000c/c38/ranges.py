@@ -29,21 +29,33 @@ def expected(root=ROOT):
             assert part["part"].split()[0] == value, ref
 
     check("J_AUD1", None, ["ADC_L", "ADC_R", "DAC_L", "DAC_R", "GND"])
-    passive = root.name == "c43"
+    fixed = root.name == "c44"
+    passive = fixed or root.name == "c43"
     te = passive or root.name in {"c39", "c41", "c42"}
     value = "IM21GR" if te else "G6K-2F-Y"
-    check(
-        "K2",
-        value,
-        "+5V NC_L ADC_L HI_L HI_R ADC_R NC_R K2_RETURN".split()
-        if passive
-        else ["+5V", "IP_L", "PAD_L", None, None, "PAD_R", "IP_R", "K2_RETURN" if te else "GAIN_LOW"],
-    )
+    if fixed:
+        assert "K2" not in parts
+    else:
+        check(
+            "K2",
+            value,
+            "+5V NC_L ADC_L HI_L HI_R ADC_R NC_R K2_RETURN".split()
+            if passive
+            else ["+5V", "IP_L", "PAD_L", None, None, "PAD_R", "IP_R", "K2_RETURN" if te else "GAIN_LOW"],
+        )
     check("K3", value, ["+5V", None, "FB_L", "OP_L", "OP_R", "FB_R", None, "K3_RETURN" if te else "GAIN_LOW"])
     for channel, offset, n in (("L", 0, 1), ("R", 20, 2)):
         check(f"J_IN{n}", None, ["IN_" + channel, "GND"])
         check(f"J_OUT{n}", None, ["OUT_" + channel, "GND"])
-        if passive:
+        if fixed:
+            nodes = [f"{name}_{channel}" for name in ("IN", "ATT1", "ATT2", "ATT3", "ATT4", "ADC")]
+            for i in range(10):
+                check(
+                    f"R{600 + 10 * (n - 1) + i}",
+                    "2.67k" if i < 5 else "11.3k",
+                    nodes[i : i + 2] if i < 5 else [nodes[-1], "GND"],
+                )
+        elif passive:
             for i, value, pins in [
                 (0, "11.3k", "IN HI"),
                 (1, "3.01k", "HI LO"),
@@ -74,6 +86,8 @@ def expected(root=ROOT):
         wrc = math.tau * 1000 * r * c
         return 10 * math.log10((4 + wrc**2) / (1 + wrc**2))
 
+    if fixed:
+        return 0.0, -step(36500, 15e-12)
     # The passive target is the ideal 2:1 tap ratio. Include load error in the tolerance.
     return (20 * math.log10(2) if passive else step(6190, 100e-12)), -step(36500, 15e-12)
 
@@ -108,6 +122,7 @@ def review(stream, *, root=ROOT):
             20 * math.log10(adc / vin),
             20 * math.log10(out / dac),
             20 * math.log10((1 + e) / (1 - e)),
+            20 * math.log10(dac / adc),
         )
     if len(serials) != 1 or set(points) != set(KEYS):
         raise ValueError("Require all 12 states for one serial")
@@ -123,7 +138,14 @@ def review(stream, *, root=ROOT):
             comparisons[tag] = dict(
                 input_dB=round(delta[0], 4), output_dB=round(delta[1], 4), error_dB=round(err, 4)
             )
-            for i, relay in enumerate(("K2", "K3")):
+            if targets[0] == 0:
+                # C44 at unity trim with effects off. Neither analogue test
+                # alone catches loading firmware without SEND compensation.
+                dsp = point[3] - main[3]
+                comparisons[tag]["dac_over_adc_dB"] = round(dsp, 4)
+                if abs(dsp - (20 * math.log10(2) if label == "send" else 0)) + err > TOL:
+                    flags.append(f"{tag} C44 digital gain outside diagnostic band or uncertainty too large")
+            for i, relay in enumerate(("fixed input" if targets[0] == 0 else "K2", "K3")):
                 if abs(delta[i] - wanted[i]) + err > TOL:
                     flags.append(f"{tag} {relay} stage outside diagnostic band or uncertainty too large")
     return dict(
