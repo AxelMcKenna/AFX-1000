@@ -10,6 +10,7 @@ from pathlib import Path
 
 import c34_feedback
 import c37_shop
+import c38_dc
 import c38_design
 import c38_pulse
 from c37_shop import index, natural, table
@@ -157,7 +158,8 @@ def limits():
     )
 
 
-def verify(out, save, spice):
+def verify(out, save, spice, mesh=False):
+    subprocess.run(["python3", ROOT / "pickup.py", "--test"], check=True)
     out.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as temp:
         tmp = Path(temp)
@@ -200,6 +202,7 @@ def verify(out, save, spice):
             plots=artwork,
             shopping=shopping(out, save),
             limits=limits(),
+            loaded_dc=c38_dc.study(mesh),
             pulse=c38_pulse.check(spice),
         )
     report = json.dumps(result, indent=2) + "\n"
@@ -215,7 +218,8 @@ if __name__ == "__main__":
     p.add_argument("--review", required=True, type=Path)
     p.add_argument("--save", action="store_true")
     p.add_argument("--spice", action="store_true")
+    p.add_argument("--mesh", action="store_true")
     a = p.parse_args()
     if not __debug__:
         p.error("Enable assertions")
-    print(verify(a.review, a.save, a.spice))
+    print(verify(a.review, a.save, a.spice, a.mesh))

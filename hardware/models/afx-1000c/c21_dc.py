@@ -172,7 +172,16 @@ def solve(
         "A.U29.4": analog,
         "W.A1.2": boost - analog,
     }
-    if coils and "coil_A" in data["W"]:
+    insert_returns = data["A"].get("insert_returns_A")
+    if insert_returns is not None:
+        # Optional multi-load insert. Keep the independent 24 V return on U29.
+        assert abs(sum(insert_returns.values()) - insert) < 1e-10
+        assert {"Q1.2", "Q2.2", "U28.4"} <= insert_returns.keys()
+        assert "U29.4" not in insert_returns
+        for pin, current in insert_returns.items():
+            assert current >= 0 and "A." + pin in names
+            inj["A." + pin] = current
+    elif coils and "coil_A" in data["W"]:
         k1, gain = data["W"]["coil_A"]
         assert insert >= k1 + gain
         inj.update({"A.Q1.2": k1, "A.Q2.2": gain, "A.U28.4": insert - k1 - gain})
@@ -308,6 +317,9 @@ def solve(
         control_ground_mV=ground["P.A1.40"] - ground["A.J_BP2.6"],
         dc_lead_mOhm=link["J4"],
         common_drop_mV=common,
+        **({"insert_ground_mV": {
+            n[2:]: value - ground["A.J_PWR1.2"] for n, value in ground.items() if n.startswith("A.")
+        }} if insert_returns is not None else {}),
         **({
             "amplifier_reference_ground_mV": ground["W.U16.2"] - ground["W.U10.1"],
             "pickup_mOhm": (pre["R39.1"] - pre["U16.4"] + post["U16.5"]) / after,

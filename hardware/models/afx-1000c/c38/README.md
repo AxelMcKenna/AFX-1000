@@ -41,7 +41,7 @@ A smaller 1 µF input part gave 68 possible reclosures in 384 timed comparisons.
 | Item | Evaluation assumption |
 | --- | --- |
 | Running current | C37 allocation of 117.59 mA plus 0.50 mA provisional U39 allowance gives 118.09 mA. Keep total insert draw within 125 mA. Measure U39 current over load and temperature. |
-| Forward voltage | The [C37 hot-fuse case](../c37/checks.json) had 77.69 mV above 4.77 V at F1 output. Reserving 50 mV for U39 and 10 mV for copper and contacts leaves **17.69 mV** at the new checkpoint, U39.5. These are allocations. The LTC4411 turn-on threshold alone does not bound loaded drop. Recheck DC distribution on C38. |
+| Forward voltage | The [C37 hot-fuse case](../c37/checks.json) had 77.69 mV above 4.77 V at F1 output. Reserving 50 mV for U39 and 10 mV for copper and contacts leaves **17.69 mV** at the new checkpoint, U39.5. These are allocations. The LTC4411 turn-on threshold alone does not bound loaded drop. The [loaded copper model](pickup.md) predicts 26.85 mV at the same checkpoint using the routed paths. Keep the original planning margin until measured. |
 | Charging | C500 and the three 100 nF parts total 120.33 µF at catalogue maxima. Adding C504 gives **125.50 µF**. Screen the total effective charging requirement on both sides of U39 to ≤125 µF and C504 to 2.5–5.17 µF under bias. Reject or revise a failing combination. At 125 µF plus W.C35 the ideal full-limit duration remains 2.730 ms. Measure the actual staged inrush and gate behaviour. |
 | One DIY unit | **NZ$873.94** including GST and existing delivery allowances. [element14 NZ 4026045](https://nz.element14.com/analog-devices/ltc4411es5-trpbf/ideal-diode-controller-40-to-125deg/dp/4026045) listed one LTC4411ES5#TRPBF at NZ$11.18 before GST. The NZ$12.86 increase assumes it ships with W.J1. Check stock and freight. [TDK C2012X7R1V475KT000E](https://www.lcsc.com/product-detail/C76651.html) uses a third part from the five already budgeted for W.C2 and W.C4. Free printer access, paid filament and owner assembly are assumed. Professional assembly and X-ray remain unpriced. |
 
@@ -49,16 +49,17 @@ A smaller 1 µF input part gave 68 possible reclosures in 384 timed comparisons.
 
 - [ ] Independently review the two node voltages, shared return, C504 effective capacitance, C500 path inductance and stability, surge and loss of either supply. Confirm U39 pulse limits and performance at the actual 5 V operating point. A channel short restores a reverse path. A channel open can leave W.J3 valid with a dead insert. Require safe dry bypass in both cases.
 - [ ] On a separately reviewed fixture with independent current and energy limits, record signed U15 and U39 currents, REG5, both U39 voltages, U16 recovery, relay gates and contacts during shutdown, dips, cold start and reclose. Resolve repeated conduction, voltage spikes, latch behaviour and heating. Verify loaded U39.5 at 4.77–5.25 V and local U27 and U28 at 4.75–5.25 V. Keep the [C37 release checks](../c37/TEST.md), including the persistent 25–27 Ω overload hazard. Repeat downstream overload tests with the extra series drop.
+- [ ] Check [warm restart at the relay pins](pickup.md) and record both poles of each relay in [pickup.csv](pickup.csv). At 75 °C winding temperature the estimated gain relay pickup requirement can exceed drive by 34 mV. Confirm actual winding temperatures, pickup voltages and local rail margins.
 - [ ] Verify both channels with the actual mixer. Check headroom, noise, clipping, transient clicks, latency, relay dropout and contact bounce. Signal tracks are unchanged. Supply impedance and timing can still affect audio.
 - [ ] Confirm the C38-specific parts, fabrication data and placement orientation. The insert is 100 × 100 mm, two layers. All 140 existing component locations are retained. The top stencil has 331 flashes for 120 placements. There are 22 manual locations. The native origin is upper left, with negative Y for exported positions. Do not submit the C37 quote package for C38.
 
 ## Reproduce
 
-From the model directory with the repository on PYTHONPATH, KiCad 9 including its system Python bindings, and ngspice 44, run the following against a new review directory.
+From the model directory with the repository on PYTHONPATH, KiCad 9 with its system Python bindings, NumPy, SciPy, Pillow, CVXOPT with CHOLMOD and ngspice 44, run the following against a new review directory.
 
 ```sh
-python3 verify_c38.py --review /tmp/c38-review --spice
+python3 verify_c38.py --review /tmp/c38-review --mesh --spice
 cmp c38/checks.json /tmp/c38-review/checks.json
 ```
 
-The verifier checks schematic and PCB parity, netlist, existing pad positions, unchanged signal routing, the relay logic and the Gerbers against every position and stencil flash. Run [verify_c37.py](../verify_c37.py) separately for the shared power and panel baseline. The [design generator](../c38_design.py) and [routing script](../c38_route.py) derive the insert from C37. Keep the two revisions in separate directories.
+The two flags rebuild the insert copper matrices and rerun the transient study. Omit both for a quicker check against the stored results. The verifier checks all 24 relay pins, schematic and PCB parity, netlist, existing pad positions, unchanged signal routing, the relay logic and the Gerbers against every position and stencil flash. Run [verify_c37.py](../verify_c37.py) separately for the shared power and panel baseline. The [design generator](../c38_design.py) and [routing script](../c38_route.py) derive the insert from C37. Keep the two revisions in separate directories.

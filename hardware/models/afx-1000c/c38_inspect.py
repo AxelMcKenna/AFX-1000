@@ -15,6 +15,33 @@ ROOT = BASE / "c38"
 OLD = BASE / "c37"
 
 
+def relay_land_patterns(b):
+    # Omron K046-E1 p4 is a bottom view. K106-E1 p6 is a top view.
+    # Compare each pin independently of the shared C37 footprints and symbols.
+    for ref, part, x, nets in (
+        ("K1", "G5V-2-H1 DC5", 80, "+5V OUT_L IN_L WET_L WET_R IN_R OUT_R COIL_LOW"),
+        ("K2", "G6K-2F-Y DC5", 24.5, "+5V IP_L PAD_L - - PAD_R IP_R GAIN_LOW"),
+        ("K3", "G6K-2F-Y DC5", 51.5, "+5V - FB_L OP_L OP_R FB_R - GAIN_LOW"),
+    ):
+        fp = b.FindFootprintByReference(ref)
+        assert fp.GetValue() == part and fp.GetLayer() == k.F_Cu and len(list(fp.Pads())) == 8
+        tht = ref == "K1"
+        pins = (1, 4, 6, 8, 9, 11, 13, 16) if tht else range(1, 9)
+        ys = (32, 39.62, 44.7, 49.78) if tht else (38.2, 41.4, 43.6, 45.8)
+        size = (1.5, 1.5) if tht else (1.8, 0.8)
+        drill = (1, 1) if tht else (0, 0)
+        for i, (pin, net) in enumerate(zip(pins, nets.split(), strict=True)):
+            pad = fp.FindPadByNumber(str(pin))
+            px = x if i < 4 else x + (7.62 if tht else 7)
+            assert k.ToMM(pad.GetPosition()) == (px, ys[min(i, 7 - i)])
+            assert k.ToMM(pad.GetSize()) == size and k.ToMM(pad.GetDrillSize()) == drill
+            assert pad.IsOnLayer(k.F_Mask) and pad.IsOnLayer(k.F_Paste) != tht
+            if net == "-":
+                throw = "NO" if ref == "K2" else "NC"
+                net = f"unconnected-({ref}-{throw}{1 if i < 4 else 2}-Pad{pin})"
+            assert pad.GetNetname().removeprefix("/") == net, (ref, pin)
+
+
 def check(out, save):
     result = compare(
         out,
@@ -49,6 +76,7 @@ def check(out, save):
     assert page == (ROOT / "assembly.html").read_text()
     b = k.LoadBoard(str(ROOT / "audio/insert.kicad_pcb"))
     prior = k.LoadBoard(str(OLD / "audio/insert.kicad_pcb"))
+    relay_land_patterns(b)
     assert parallels(b) == parallels(prior)
     assert b.GetCopperLayerCount() == 2
     expected = [
