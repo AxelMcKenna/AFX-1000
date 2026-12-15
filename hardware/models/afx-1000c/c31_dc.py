@@ -11,27 +11,27 @@ import c23_power
 import c29_branch
 import c29_ports
 from c29_design import POWER
-from c31_build import AUDIO, BASE, PREV, ROOT
+from c31_build import BASE, PREV, ROOT
 
 
-def fingerprint():
-    return hashlib.sha256((AUDIO / "insert.kicad_pcb").read_bytes()).hexdigest()
+def fingerprint(root):
+    return hashlib.sha256((root / "audio/insert.kicad_pcb").read_bytes()).hexdigest()
 
 
-def extract():
-    sha = fingerprint()
+def extract(root=ROOT):
+    sha = fingerprint(root)
     a = dict(sha256=sha, nets={})
     for name, pitches in [("GND", (8, 10)), ("VIN5", (20, 22))]:
         a["nets"][name] = [
             json.loads(
                 subprocess.check_output(
-                    ["/usr/bin/python3", BASE / "c21_mesh.py", "--c31", "A." + name, str(p)]
+                    ["/usr/bin/python3", BASE / "c21_mesh.py", "--" + root.name, "A." + name, str(p)]
                 )
             )
             for p in pitches
         ]
-    results = dict(A=a, coil=c19_copper.calculate(ROOT))
-    assert sha == fingerprint()
+    results = dict(A=a, coil=c19_copper.calculate(root))
+    assert sha == fingerprint(root)
     return results
 
 
@@ -39,11 +39,11 @@ if __name__ == "__main__":
     (ROOT / "copper.json").write_text(json.dumps(extract(), indent=2, sort_keys=True) + "\n")
 
 
-def check(history, mesh):
-    db = json.loads((ROOT / "copper.json").read_text())
+def check(history, mesh, root=ROOT):
+    db = json.loads((root / "copper.json").read_text())
     if mesh:
-        assert db == extract()
-    assert db["coil"]["board_sha256"] == db["A"]["sha256"] == fingerprint()
+        assert db == extract(root)
+    assert db["coil"]["board_sha256"] == db["A"]["sha256"] == fingerprint(root)
     data = c22_dc.copper(False, root=PREV, nets=c29_ports.NETS, flag="--c29")
     for net, runs in db["A"]["nets"].items():
         assert [r["pitch"] for r in runs] == ([8, 10] if net == "GND" else [20, 22])

@@ -23,11 +23,15 @@ parser.add_argument("--c27", action="store_true")
 parser.add_argument("--c28", action="store_true")
 parser.add_argument("--c29", action="store_true")
 parser.add_argument("--c31", action="store_true")
+parser.add_argument("--c32", action="store_true")
+parser.add_argument("--logic32", action="store_true")
 options, _ = parser.parse_known_args()
-if options.c31:
+if options.logic32:
+    from c32_rail import BOARDS, NETS
+elif options.c31 or options.c32:
     from c21_dc import NETS as all_nets
 
-    BOARDS = {"A": "c31/audio/insert"}
+    BOARDS = {"A": "c32/audio/insert" if options.c32 else "c31/audio/insert"}
     NETS = {k: v for k, v in all_nets.items() if k.startswith("A.")}
 elif options.c29:
     from c29_ports import BOARDS, NETS

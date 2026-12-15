@@ -9,7 +9,7 @@ from c31_build import BASE, NEW, PREV, rows
 from hardware.electronics.common.netlists import number
 
 
-def check(parts, pins):
+def check(parts, pins, *, filtered=False):
     def value(ref):
         return number(parts[ref].findtext("value"))
 
@@ -70,9 +70,11 @@ def check(parts, pins):
     }
     nets("D1", "COIL_LOW GND")
     nets("C500", "+5V GND")
-    assert parts["Q1"].findtext("value") == "DMN3023L-7"
+    assert parts["Q1"].findtext("value") == ("AO3400A" if filtered else "DMN3023L-7")
     assert parts["K1"].findtext("value") == "G5V-2 DC5"
-    assert [value(x) for x in ("R29", "R30", "R31")] == [10000, 4700, 47000]
+    assert [value(x) for x in ("R29", "R30", "R31")] == (
+        [10000, 3900, 34000] if filtered else [10000, 4700, 47000]
+    )
     # Receiver thresholds at VCC=3 V only. Measure thresholds over the full range.
     hi = 2.70 - 0.10 - 1.92
     lo = 0.89 - 0.10 - 0.20
@@ -82,9 +84,11 @@ def check(parts, pins):
     assert floor < 0.16 and fall < 5
     # Use 11 uA total gate-node leakage both ways. 100 uA output test
     # condition applies to settled operation with the reset clamp released.
-    leak = 11e-6
+    # C32 allows 1 uA when actively driven, 11 uA when floating.
+    leak = 1e-6 if filtered else 11e-6
+    tol = 0.002 if filtered else 0.015
     gate = []
-    for a, b in itertools.product((0.985, 1.015), repeat=2):
+    for a, b in itertools.product((0.985, 1.015), (1 - tol, 1 + tol)):
         series = value("R30") * a
         shunt = value("R31") * b
         z = series * shunt / (series + shunt)
@@ -93,15 +97,15 @@ def check(parts, pins):
                 z * (2.9 / series - leak),
                 z * (0.1 / series + leak),
                 3.6 / series + leak,
-                3.6 / shunt + leak,
-                shunt * leak,
+                (3.6 + leak * shunt) / (series + shunt) if filtered else 3.6 / shunt + leak,
+                shunt * 11e-6,
             )
         )
     on = min(x[0] for x in gate)
     off, clamp, load, floating = [max(x[i] for x in gate) for i in range(1, 5)]
     assert on > 2.57 and off < 0.14 and clamp < 0.001 and load < 100e-6
     # With no active high or clamp, leakage alone can violate the dry screen.
-    assert floating > 0.4
+    assert floating < 0.38 if filtered else floating > 0.4
     # TPS3808G18 and G33. Include 1.5% threshold error and 2.5% rising hysteresis.
     trips = []
     for a, b, j in itertools.product((0.998, 1.002), (0.998, 1.002), (-2e-6, 2e-6)):
@@ -129,7 +133,8 @@ def check(parts, pins):
         for L in (10, 50, 100, 200)
     }
     # Design allocation for 5 ms to stable dry, in microseconds.
-    remaining = {k: round(5000 - 20 - 50 - v - 3000, 2) for k, v in decay.items()}
+    delay = 250 if filtered else 50
+    remaining = {k: round(5000 - 20 - delay - v - 3000, 2) for k, v in decay.items()}
     assert remaining["100"] > 0 > remaining["200"]
     return dict(
         driver="A.U24.9",
@@ -139,7 +144,7 @@ def check(parts, pins):
         permission_floating_V=round(floor, 5),
         permission_to_400mV_us=round(fall, 3),
         high_Z_gate_11uA_V=round(floating, 5),
-        leakage_for_400mV_uA=round(0.4e6 / (value("R31") * 1.015), 4),
+        leakage_for_400mV_uA=round(0.4e6 / (value("R31") * (1 + tol)), 4),
         gate_min_on_V=round(on, 4),
         gate_max_settled_off_V=round(off, 4),
         U27_max_clamp_load_mA=round(clamp * 1000, 4),

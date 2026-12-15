@@ -5,8 +5,8 @@ import json
 from c31_build import ROOT
 
 
-def draw():
-    audio = json.JSONDecoder().raw_decode((ROOT / "assembly.html").read_text().split("const boards=")[1])[0][
+def draw(root=ROOT, revision="C31", gain=False):
+    audio = json.JSONDecoder().raw_decode((root / "assembly.html").read_text().split("const boards=")[1])[0][
         0
     ]
     assert (audio["w"], audio["h"]) == (100, 100)
@@ -17,6 +17,13 @@ def draw():
         ("U27   /   Reset clamp", 82, 62, 70, "U27.6 U27.2 U27.5 U27.1"),
         ("Q1   /   Coil switch", 82, 14, 75, "Q1.1 Q1.2 Q1.3"),
     ]
+    if gain:
+        groups = [
+            ("Q1   /   Bypass relay", 81, 14, 60, "Q1.1 Q1.2 Q1.3 C34.1 C34.2"),
+            ("Q2   /   Range relays", 44, 43, 33, "Q2.1 Q2.2 Q2.3 C35.1 C35.2"),
+            ("R30   /   Bypass drive", 76, 44, 33, "R30.1 R30.2 R31.1 R31.2"),
+            ("R55   /   Range drive", 39, 46, 46, "R55.1 R55.2 R56.1 R56.2"),
+        ]
     ink = "#182b40"
     s = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 1414 1000"><title>C31 insert relay probes</title><rect width="1414" height="1000" fill="white"/><g font-family="DejaVu Sans,sans-serif">'
@@ -91,7 +98,18 @@ def draw():
         "#a74514",
         700,
     )
-    return "\n".join(s + ["</g></svg>"]) + "\n"
+    svg = "\n".join(s + ["</g></svg>"]) + "\n"
+    if gain:
+        svg = svg.replace("RELAY PROBES", "GATE PROBES").replace("relay probes", "gate probes")
+        svg = svg.replace(
+            "D28 is a readback of U24.9. Verify both K1 poles separately. Measure Q1.1 relative to Q1.2, including switching transients.",
+            "Measure each gate relative to its source. Check both K1 poles and the actual range contacts on K2 and K3.",
+        )
+        svg = svg.replace(
+            "U26 pin 5 senses the 5 V divider. J_BP2 pin 3 carries permission to P.J6 pin 3. See assembly.html for other pads.",
+            "Use AO3400A at Q1 and Q2. R30 3.9 kΩ, R55 1.5 kΩ, R31 and R56 34 kΩ. C34 and C35 both 10 nF.",
+        )
+    return svg.replace("C31", revision)
 
 
 if __name__ == "__main__":
