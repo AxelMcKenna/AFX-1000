@@ -1,4 +1,4 @@
-"""C47 offline checks. Measure individual parts before fitting and the complete bank after reflow."""
+"""C47B offline checks. Measure individual parts before fitting and the complete bank after reflow."""
 
 import argparse
 import csv
@@ -100,7 +100,7 @@ if __name__ == "__main__":
         p.error("Enable assertions")
     if a.test:
         tests()
-        print("Synthetic C47 resistor, contact and gain checks passed")
+        print("Synthetic C47B resistor, contact and gain checks passed")
     else:
         try:
             with (a.bank or a.unit / "bank.csv").open(encoding="utf-8-sig", newline="") as f:

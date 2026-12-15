@@ -1,14 +1,16 @@
-# C47 · Stereo insert with shared resistor load
+# C47B · Stereo insert with shared resistor load
 
-**Engineering evaluation only. Hold orders, fabrication, flashing and powered use.** C47 spreads the heat from a shorted gain relay across four resistors. It keeps the C45B S2 power hardware, C21 controller, C44 firmware profile, mounting holes and harness. The [C46-M1 baseline](../c46/README.md) remains available for comparison.
+**Engineering evaluation only. Hold orders, fabrication, flashing and powered use.** C47B spreads the heat from a shorted gain relay across four resistors. It keeps the C45B S2 power hardware, C21 controller, C44 firmware profile, mounting holes and harness. The [C46-M1 baseline](../c46/README.md) remains available for comparison.
 
 [Interactive assembly map](assembly.html) · [Stereo schematic](audio/insert.kicad_sch) · [Stereo board](audio/insert.kicad_pcb) · [Inspection card](probes.svg) · [Contact diagram](relays.svg) · [Parts to buy](orders.csv) · [Verification results](checks.json)
 
-![C47 assembly locations and winding measurement points](probes.svg)
+![C47B assembly locations and winding measurement points](probes.svg)
 
 ## Decision
 
-Use C47 for the next engineering review. A shorted K3 winding can leave about **343 mW** in the ballast without guaranteed shutdown. The old design concentrated it in one resistor. The new design limits each of four devices to **85.75 mW** in that model. Total heating in the area is unchanged. Temperature and enclosure safety still need measurements, especially near the input circuitry and Q2.
+C47B supersedes [C47](https://github.com/AxelMcKenna/AFX-1000/tree/249e8faacf290939bb594f3dc924748983a245de/hardware/models/afx-1000c/c47). **Use the B placement file and inspection card together.** Both strings have rotated and exchanged locations. The measurement points have moved.
+
+A shorted K3 winding can leave about **343 mW** in the ballast without guaranteed shutdown. C46-M1 concentrated it in one resistor. C47 and C47B limit each of four devices to **85.75 mW** in that model. Total heating in the area is unchanged. Temperature and enclosure safety still need measurements, especially near the input circuitry and Q2.
 
 R541 and R543 form one 164 Ω path. R544 and R545 form another. The two paths connect in parallel from K3 pin 8 to Q2 pin 3. Both intermediate connections are private. Each part is a Vishay **CRCW120682R0FKEAHP**. The effective resistance stays at 82 Ω nominal, with the same 80.36–83.64 Ω operating screen. K3 stays TE IM21GR, pin 1 positive. **R542 belongs to the incoming supply and is 1.50 kΩ.**
 
@@ -16,19 +18,29 @@ The [one-unit estimate](orders.csv) stays **NZ$873.85**, including 15% GST, deli
 
 ## What the checks cover
 
-| Item | C46-M1 | C47 |
+| Item | C46-M1 | C47B |
 | --- | ---: | ---: |
 | Insert SMT positions | 122 | 125 |
 | Paste openings | 323 | 329 |
 | Maximum power per ballast part, intact circuit in sampled cases | 43.30 mW | 11.12 mW |
 | Maximum per ballast part with K3 shorted | 342.99 mW | 85.75 mW |
-| Lowest modelled supply across K3 plus ballast | 4.8068 V | 4.8061 V |
+| Lowest modelled supply across K3 plus ballast | 4.8068 V | 4.8060 V |
 | Estimated minimum hot pickup margin in coupled trials | 223.0 mV | 222.6 mV |
 | Remaining current with both coils on and other insert loads ≤25.5 mA | 7.88 mA | 7.88 mA |
 
-The [native comparison](../c47_inspect.py) checks pads outside the bank, all 304 vias and routed tracks outside the four affected nets. Audio traces did not move. Zone fills were regenerated. The new K3 return runs alongside the left feedback trace for **7.34 mm with a 1.00 mm edge gap**. Check left and right noise, switching transients and gain before accepting the layout. Geometry alone cannot establish audibility.
+## Relay routing
 
-The [supply calculation](../c46_dc.py) uses [C47 copper](copper.json) at two resolutions. To bound extra resistive loss, it sends the full K3 current down each string in turn and uses the largest path drop. Intermediate current splits are bounded by linearity. The [4,608 cases](current.csv) and [60 coupled trials](hot.csv) use the [C46 supply assumptions](../c46/CURRENT.md#reproduce-the-calculation). The [display sensitivity](display.csv) still warrants the [audio scan check](../c46/SCAN.md). No captures or physical relay measurements are represented here.
+![C47 and C47B projected front copper relative to the left input and feedback](routing.svg)
+
+The [layout check](../c47_spacing.py) projects the front resistor pads onto the rear input trace. The previous layout placed two pads over IN_L. C47B leaves a minimum **0.35 mm** gap in plan view. The input still passes under the two upper resistor bodies. One 0.30 mm trace crosses the input at right angles, now GAIN_LOW at x = 43.5 mm. The drawing shows selected nets only. Copper on opposite faces is separated by dielectric. The concern here is coupling.
+
+The relay bank previously ran parallel for **7.34 mm** within 2 mm of the long vertical FB_L trace, measured between trace centres. That length is now **zero**. The [native comparison](../c47_inspect.py) also checks the other pads, all 304 vias and routed tracks outside the four affected nets against C46-M1. The audio traces have not moved. Ground fills were regenerated.
+
+The new GAIN_LOW route passes beside C35 and the Q2 gate. Check for unintended Q2 switching during startup, shutdown and range changes. On a qualified fixture capture both outputs, the Q2 gate and relay drive together. Compare silent-input peaks, settling and channel noise in both ranges. Repeat with the display active. These geometry checks cannot predict audible clicks or certify channel performance.
+
+## Supply margin
+
+The [supply calculation](../c46_dc.py) uses [C47B copper](copper.json) at two resolutions. To bound extra resistive loss, it sends the full K3 current down each string in turn and uses the largest path drop. Intermediate current splits are bounded by linearity. The [four-state summary of 4,608 cases](current.csv) and [60 coupled trials](hot.csv) use the [C46 supply assumptions](../c46/CURRENT.md#reproduce-the-calculation). The [display sensitivity](display.csv) still warrants the [audio scan check](../c46/SCAN.md). No captures or physical relay measurements are represented here.
 
 ## Single faults
 
@@ -45,11 +57,11 @@ Do not induce faults on a powered insert. A separate qualification coupon must r
 
 ## Assembly and records
 
-1. Match the C47 silkscreen, [insert SMT list](insert-bom.csv), [placements](insert-positions.csv), [manual operations](non-smt.csv) and [shared lots](shared-lots.csv). There are 17 manual insert parts. Use the [C45B PCB](../c46/power/power.kicad_pcb) with the C47 pairing captions in `c47/power.kicad_sch`. In the review ZIP the matching schematic sits beside the PCB under `c46/power/`. The only power schematic change is the two pairing labels. Use the [power placements](../c46/power-positions.csv), [power parts](../c46/power-bom.csv), [C21 controller](../c21/controller/panel.kicad_pcb) and [wire schedule](../c33/wires.csv).
-2. The [unpowered mechanical trial](../c46/mechanical/README.md) uses the same board outlines, seats and plugs. Use it for fit only. It does not represent the new resistor bodies. Check clearance to the real harness and lid. Use the C47 map for insert work.
+1. Match the C47B silkscreen, [insert SMT list](insert-bom.csv), [placements](insert-positions.csv), [manual operations](non-smt.csv) and [shared lots](shared-lots.csv). There are 17 manual insert parts. Use the [C45B PCB](../c46/power/power.kicad_pcb) with the C47B pairing captions in `c47/power.kicad_sch`. In the review ZIP the matching schematic sits beside the PCB under `c46/power/`. The only power schematic change is the two pairing labels. Use the [power placements](../c46/power-positions.csv), [power parts](../c46/power-bom.csv), [C21 controller](../c21/controller/panel.kicad_pcb) and [wire schedule](../c33/wires.csv).
+2. The [unpowered mechanical trial](../c46/mechanical/README.md) uses the same board outlines, seats and plugs. Use it for fit only. It does not represent the new resistor bodies. Check clearance to the real harness and lid. Use the C47B map for insert work.
 3. Record all four **loose** resistances in [bank.csv](bank.csv) near room temperature. Include absolute uncertainty. After reflow inspect both private midpoints and all eight joints. With every supply removed and discharge verified, check the whole bank from A to B on the card. Use low bias with A positive. If parallel paths or junction conduction affect the reading, verify isolation on a separate fixture. Do not enter in-circuit single-part readings as loose values.
 4. The checker limits loose parts to 82 Ω ±1%. It compares the complete reading with the two measured sums in parallel at the same reference temperature. The additional 0.10 Ω is a diagnostic allowance for interconnects. Include instrument and lead uncertainty separately.
-5. On a cleared fixture, use the same serial for [pads.csv](../c44/pads.csv), [pickup.csv](../c44/pickup.csv), [ranges.csv](../c38/ranges.csv), [screen.csv](../c45/screen.csv), [operating.csv](../c46/operating.csv), [thermal.csv](thermal.csv) and [bank.csv](bank.csv). For C47, **ballast_mV is A minus B** and **ballast_ohm covers both complete strings in parallel**. Use effective values at the operating temperature. K3 voltage is C minus D. Record the hottest terminal of any of the four parts in max_bank_terminal_C. Use the [thermal method](../c46/HEAT.md#check-one-serial-after-independent-fixture-clearance) with these C47 substitutions. Never use the C46 single-resistor probe points here.
+5. On a cleared fixture, use the same serial for [pads.csv](../c44/pads.csv), [pickup.csv](../c44/pickup.csv), [ranges.csv](../c38/ranges.csv), [screen.csv](../c45/screen.csv), [operating.csv](../c46/operating.csv), [thermal.csv](thermal.csv) and [bank.csv](bank.csv). For C47B, **ballast_mV is A minus B** and **ballast_ohm covers both complete strings in parallel**. Use effective values at the operating temperature. K3 voltage is C minus D. Record the hottest terminal of any of the four parts in max_bank_terminal_C. Use the [thermal method](../c46/HEAT.md#check-one-serial-after-independent-fixture-clearance) with these C47B substitutions. Never use the C46 single-resistor probe points here.
 
 From the model or review archive root, with copies of the sheets in a separate directory, run the following offline checks.
 
@@ -63,10 +75,10 @@ Exit 0 covers the supplied records only, 1 flags a limit and 2 indicates incompl
 
 ## Rebuild the review
 
-Use the [C46 toolchain](../c46/README.md#reproduce) and a full repository checkout. Run from this model's parent directory with the repository root on PYTHONPATH. Use fresh output paths.
+Use the [C46 toolchain](../c46/README.md#reproduce) and a full repository checkout. Run from the `hardware/models/afx-1000c` directory with the repository root on PYTHONPATH. Use fresh output paths. The comparison uses selected coordinates from the previous board in [prior-routing.json](prior-routing.json). To recreate that fixture, pass the C47 insert PCB from commit 249e8faa to `/usr/bin/python3 c47_spacing.py`. The script checks the original board hash first.
 
 ```sh
 python3 c47_design.py
-python3 verify_c47.py --review /tmp/afx-c47 --mesh --archive /tmp/AFX-1000C-C47-REVIEW.zip
+python3 verify_c47.py --review /tmp/afx-c47 --mesh --archive /tmp/AFX-1000C-C47B-REVIEW.zip
 cmp c47/checks.json /tmp/afx-c47/checks.json
 ```

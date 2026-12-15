@@ -1,4 +1,4 @@
-"""A4 inspection card generated from top-side lands, looking down on C47."""
+"""A4 inspection card generated from top-side lands, looking down on C47B."""
 
 import json
 from html import escape
@@ -14,7 +14,7 @@ def drawing():
     green = "#08695f"
     amber = "#9e400c"
     s = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 1414 1000"><title>C47 relay resistor inspection</title><g font-family="DejaVu Sans,sans-serif">'
+        '<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 1414 1000"><title>C47B relay resistor inspection</title><g font-family="DejaVu Sans,sans-serif">'
     ]
 
     def rect(x, y, w, h, fill, r=0):
@@ -26,7 +26,7 @@ def drawing():
         )
 
     rect(0, 0, 1414, 1000, "white")
-    text(44, 49, "AFX-1000C    /    C47    /    STEREO INSERT", 19, green, True)
+    text(44, 49, "AFX-1000C    /    C47B    /    STEREO INSERT", 19, green, True)
     text(1370, 49, "ENGINEERING HOLD", 19, amber, True, "end")
     text(44, 108, "Four resistors share the K3 load", 41, ink, True)
     text(
@@ -109,7 +109,7 @@ def check(save=False):
     relay = (
         (BASE / "c44/relays.svg")
         .read_text()
-        .replace("C44", "C47")
+        .replace("C44", "C47B")
         .replace(
             "K3 pin 8 returns via R541 (82 Ω) to Q2. Never bypass R541.",
             "K3 pin 8 returns via both resistor strings to Q2. See probes.svg.",

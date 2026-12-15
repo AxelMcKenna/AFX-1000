@@ -2,9 +2,9 @@
 
 A standalone stereo DJ effector with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever.
 
-**[C47 engineering review](c47/README.md) · Hold orders, fabrication, flashing and powered use.** C47 shares the K3 relay load across four resistors from the existing pack. The estimated maximum per part with a shorted winding falls from 343 to 86 mW. Total fault heat remains the same. Physical fit, thermal behaviour, bypass timing, mixer limits and audio performance still need measurements.
+**[C47B engineering review](c47/README.md) · Hold orders, fabrication, flashing and powered use.** C47B moves the gain relay wiring away from the left feedback trace. No resistor pads in the relay bank overlap the left input trace. The four resistors share up to 343 mW in the shorted-winding model, with at most 86 mW per part. Physical fit, thermal behaviour, bypass timing, mixer limits and audio performance still need measurements.
 
-[Assembly map](c47/assembly.html) · [Resistor inspection card](c47/probes.svg) · [One-unit order list](c47/orders.csv) · [Verification results](c47/checks.json) · [C46-M1 baseline](c46/README.md)
+[Assembly map](c47/assembly.html) · [Routing comparison](c47/routing.svg) · [Resistor inspection card](c47/probes.svg) · [One-unit order list](c47/orders.csv) · [Verification results](c47/checks.json) · [C46-M1 baseline](c46/README.md)
 
 [Start with the unpowered fit trial](c46/mechanical/README.md) · [Printable plate guide](c46/mechanical/trial.svg) · [21-wire schedule](c46/mechanical/reach.csv)
 

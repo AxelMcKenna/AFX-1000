@@ -1,4 +1,4 @@
-"""C47 stereo insert. Two independent 164 ohm series strings in parallel."""
+"""C47B stereo insert. Two independent 164 ohm series strings in parallel."""
 
 import shutil
 import subprocess
@@ -11,7 +11,7 @@ from hardware.electronics.common.flat_schematic import generate
 BASE = old.BASE
 ROOT = BASE / "c47"
 AUDIO = ROOT / "audio"
-PCB_REVISION = "C47"
+PCB_REVISION = "C47B"
 PRIOR_REVISION = "C46-M1"
 DROP = set()
 INSERT_LANDS = (125, 329)
@@ -52,7 +52,7 @@ def build():
         "insert",
         contract(),
         [
-            (20.32, 17.78, "AFX-1000C C47 / DUAL SUPPLY MONITOR / ENGINEERING HOLD"),
+            (20.32, 17.78, "AFX-1000C C47B / DUAL SUPPLY MONITOR / ENGINEERING HOLD"),
             (20.32, 25.4, "C45B S2 POWER / C21 PANEL / C44 FIRMWARE ONLY / H1 BYPASS"),
             (20.32, 32.0, "K3 IM21GR ONLY / MAIN NC / SEND NO / CHECK BOTH POLES"),
             (20.32, 38.1, "U32 SENSES FUSED5 / U26 SENSES +5V / ENTRY AND LOCAL BLEEDS REQUIRED"),

@@ -1,4 +1,4 @@
-"""Audit a C47 evaluation set against the C46-M1 baseline without overwriting it."""
+"""Audit a C47B evaluation set against the C46-M1 baseline without overwriting it."""
 
 import argparse
 import json
@@ -50,7 +50,7 @@ def paired_power(out, save):
         f = paired / "power.kicad_sch"
         text = f.read_text()
         assert text.count("C46-M1") == 2
-        f.write_text(text.replace("C46-M1", "C47"))
+        f.write_text(text.replace("C46-M1", "C47B"))
         if save:
             shutil.copy(f, ROOT / "power.kicad_sch")
         assert (ROOT / "power.kicad_sch").read_bytes() == f.read_bytes()

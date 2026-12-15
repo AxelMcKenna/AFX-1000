@@ -1,9 +1,10 @@
-"""Audit C47 from KiCad 9 and compare every unchanged pad and route to C46-M1."""
+"""Audit C47B from KiCad 9 and compare every unchanged pad and route to C46-M1."""
 
 import json
 import sys
 from pathlib import Path
 
+import c47_spacing
 import pcbnew as k
 from c16_inspect import compare
 from c19_assembly import board
@@ -19,7 +20,7 @@ def check(out, save):
     report = compare(out, AUDIO, old.AUDIO, changed, set(REFS), set(), layers=2)
     relay_land_patterns(b, te=True, fixed=True)
     verify_returns(b, report)
-    assert any(isinstance(t, k.PCB_TEXT) and "C47    DUAL" in t.GetText() for t in b.GetDrawings())
+    assert any(isinstance(t, k.PCB_TEXT) and "C47B    DUAL" in t.GetText() for t in b.GetDrawings())
     previous = k.LoadBoard(str(old.AUDIO / "insert.kicad_pcb"))
 
     def vias(pcb):
@@ -35,24 +36,7 @@ def check(out, save):
     report["prior_parallel_mm"] = parallels(previous)
     assert report["near_parallel_mm"] == report["prior_parallel_mm"]
 
-    # Record the new run beside FB_L even though its centre spacing is
-    # outside the inherited 1 mm comparison window.
-    def vertical(net, x):
-        found = []
-        for t in b.GetTracks():
-            if isinstance(t, k.PCB_VIA) or t.GetNetname() != "/" + net or t.GetLayer() != k.F_Cu:
-                continue
-            a, c = k.ToMM(t.GetStart()), k.ToMM(t.GetEnd())
-            if a[0] == c[0] == x and abs(a[1] - c[1]) > 5:
-                found.append((min(a[1], c[1]), max(a[1], c[1]), k.ToMM(t.GetWidth())))
-        assert len(found) == 1
-        return found[0]
-
-    a, c, w = vertical("K3_RETURN", 49)
-    d, e, z = vertical("FB_L", 50.25)
-    report["K3_to_FB_L_edge_gap_mm"] = 1.25 - (w + z) / 2
-    report["K3_to_FB_L_parallel_mm"] = round(min(c, e) - max(a, d), 4)
-    assert report["K3_to_FB_L_edge_gap_mm"] >= 1
+    report["bank_spacing"] = c47_spacing.check(b, save)
     prefix, tail = (BASE / "c46/assembly.html").read_text().split("const boards=")
     boards, n = json.JSONDecoder().raw_decode(tail)
     fresh = board("c47/audio/insert", 100, 100)
@@ -63,14 +47,14 @@ def check(out, save):
         for key in ("value", "pads", "face"):
             assert prior[ref][key] == parts[ref][key], (ref, key)
     for i, ref in enumerate(REFS):
-        x = 44.5 if i < 2 else 47.5
-        y = 35.55 if i % 2 == 0 else 40.5
+        x = 47.7 if i < 2 else 45.0
+        y = 40.85 if i % 2 == 0 else 36.05
         assert parts[ref]["value"] == "82 1% 0.75W"
         for pin, px, py, w, h, _ in parts[ref]["pads"]:
-            assert (px, py, w, h) == (x, round(y + (-1.4625 if pin == "1" else 1.4625), 4), 1.75, 1.125)
+            assert (px, py, w, h) == (x, round(y + (1.4625 if pin == "1" else -1.4625), 4), 1.75, 1.125)
     boards[0] = fresh
     page = (
-        prefix.replace("C46-M1", "C47")
+        prefix.replace("C46-M1", "C47B")
         + "const boards="
         + json.dumps(boards, separators=(",", ":")).replace("<", "\\u003c")
         + tail[n:]

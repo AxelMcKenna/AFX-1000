@@ -2,9 +2,9 @@
 
 A standalone stereo DJ effector with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever.
 
-**[C47 engineering review](hardware/models/afx-1000c/c47/README.md) · Hold orders, fabrication, flashing and powered use.** C47 shares the K3 relay load across four resistors from the existing pack. The estimated maximum per part with a shorted winding falls from 343 to 86 mW. Total fault heat remains the same. Physical fit, thermal behaviour, bypass timing, mixer limits and audio performance still need measurements.
+**[C47B engineering review](hardware/models/afx-1000c/c47/README.md) · Hold orders, fabrication, flashing and powered use.** C47B moves the gain relay wiring away from the left feedback trace. No resistor pads in the relay bank overlap the left input trace. The four resistors share up to 343 mW in the shorted-winding model, with at most 86 mW per part. Physical fit, thermal behaviour, bypass timing, mixer limits and audio performance still need measurements.
 
-[Assembly map](hardware/models/afx-1000c/c47/assembly.html) · [Resistor inspection card](hardware/models/afx-1000c/c47/probes.svg) · [One-unit order list](hardware/models/afx-1000c/c47/orders.csv) · [Verification results](hardware/models/afx-1000c/c47/checks.json) · [C46-M1 baseline](hardware/models/afx-1000c/c46/README.md)
+[Assembly map](hardware/models/afx-1000c/c47/assembly.html) · [Routing comparison](hardware/models/afx-1000c/c47/routing.svg) · [Resistor inspection card](hardware/models/afx-1000c/c47/probes.svg) · [One-unit order list](hardware/models/afx-1000c/c47/orders.csv) · [Verification results](hardware/models/afx-1000c/c47/checks.json) · [C46-M1 baseline](hardware/models/afx-1000c/c46/README.md)
 
 [Start with the unpowered fit trial](hardware/models/afx-1000c/c46/mechanical/README.md) · [Printable plate guide](hardware/models/afx-1000c/c46/mechanical/trial.svg) · [21-wire schedule](hardware/models/afx-1000c/c46/mechanical/reach.csv)
 
@@ -12,7 +12,7 @@ A standalone stereo DJ effector with three-band isolation, ten scene effects, an
 
 [![Assembled C10 with three isolator knobs, a recessed beat strip, ten scene selectors and the orange swing release](hardware/models/afx-1000c/c10/renders/complete.jpg)](hardware/models/afx-1000c/c10/renders/complete.jpg)
 
-*The C10 render illustrates the shape and controls. Use the C47 files above for the current electronics. The C46-M1 trial plates share the same mounting geometry.*
+*The C10 render illustrates the shape and controls. Use the C47B files above for the current electronics. The C46-M1 trial plates share the same mounting geometry.*
 
 <details>
 <summary>Earlier hardware revisions and cost studies</summary>

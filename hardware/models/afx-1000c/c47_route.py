@@ -1,4 +1,4 @@
-"""C47 layout from C46-M1. No via changes. One common feed, two independent midpoints."""
+"""C47B layout from C46-M1. No via changes. One common feed, two independent midpoints."""
 
 import json
 import uuid
@@ -39,7 +39,7 @@ def link(n, *points, w=0.4):
 
 for d in b.GetDrawings():
     if isinstance(d, k.PCB_TEXT):
-        d.SetText(d.GetText().replace("C46-M1    DUAL", "C47    DUAL"))
+        d.SetText(d.GetText().replace("C46-M1    DUAL", "C47B    DUAL"))
 removed = []
 for t in list(b.GetTracks()):
     if isinstance(t, k.PCB_VIA):
@@ -52,7 +52,12 @@ for t in list(b.GetTracks()):
         b.Delete(t)
 assert sorted(removed) == ["/GAIN_LOW"] * 2 + ["/K3_RETURN"] * 2
 b.Delete(b.FindFootprintByReference("R541"))
-for ref, x, y in [("R541", 44.5, 35.55), ("R543", 44.5, 40.5), ("R544", 47.5, 35.55), ("R545", 47.5, 40.5)]:
+for ref, x, y, angle in [
+    ("R541", 47.7, 40.85, 90),
+    ("R543", 47.7, 36.05, 90),
+    ("R544", 45.0, 40.85, 90),
+    ("R545", 45.0, 36.05, 90),
+]:
     spec = parts[ref]
     lib, name = spec["footprint"].split(":")
     f = k.FootprintLoad("/usr/share/kicad/footprints/" + lib + ".pretty", name)
@@ -67,25 +72,37 @@ for ref, x, y in [("R541", 44.5, 35.55), ("R543", 44.5, 40.5), ("R544", 47.5, 35
             identify(item, f"{ref}.{group}.{i}")
     b.Add(f)
     f.SetPosition(pt((x, y)))
-    f.SetOrientationDegrees(-90)
+    f.SetOrientationDegrees(angle)
     for pin in spec["pins"]:
         f.FindPadByNumber(pin["number"]).SetNet(net(pin["net"]))
 
+
 link(
     "K3_RETURN",
-    (44.5, 34.0875),
-    (47.5, 34.0875),
-    (48.3, 34.0875),
-    (49, 34.7875),
-    (49, 46.3),
+    (45.0, 42.3125),
+    (47.7, 42.3125),
+    (48.1, 42.3125),
+    (48.9, 43.1125),
+    (48.9, 46.2),
     (49.7, 47),
     (53.2, 47),
+    w=0.35,
+)
+link("BALLAST_A", (47.7, 37.5125), (47.7, 39.3875))
+link("BALLAST_B", (45.0, 37.5125), (45.0, 39.3875))
+link(
+    "GAIN_LOW",
+    (47.7, 34.5875),
+    (45.0, 34.5875),
+    (44.05, 34.5875),
+    (43.5, 35.1375),
+    (43.5, 42.85),
+    (43.95, 43.3),
+    (45.5, 43.3),
+    (45.9, 43.7),
+    (45.9, 45),
     w=0.30,
 )
-link("BALLAST_A", (44.5, 37.0125), (44.5, 39.0375))
-link("BALLAST_B", (47.5, 37.0125), (47.5, 39.0375))
-link("GAIN_LOW", (44.5, 41.9625), (45.9, 41.9625), (47.5, 41.9625))
-link("GAIN_LOW", (45.9, 41.9625), (45.9, 45))
 b.BuildConnectivity()
 k.ZONE_FILLER(b).Fill(b.Zones())
 k.SaveBoard(str(dest / "insert.kicad_pcb"), b)

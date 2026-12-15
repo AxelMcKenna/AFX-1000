@@ -1,4 +1,4 @@
-"""C47 terminals. First pad is the reference for each copper network."""
+"""C47B terminals. First pad is the reference for each copper network."""
 
 import c46_ports
 
