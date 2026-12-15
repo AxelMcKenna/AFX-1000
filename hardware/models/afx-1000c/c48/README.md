@@ -17,7 +17,7 @@
 
 The [estimate](orders.csv) remains **NZ$873.85** for one DIY unit including minimum orders, 15% GST, delivery allowances and a paid spool with free printer use. The existing five-piece capacitor purchase covers C26. The panel outline, fabrication allowance and factory placement count are unchanged. No labour saving is credited. Refresh supplier prices, shipping and assembly charges before committing. Loose switch samples, tools, labour, professional inspection and rework are extra.
 
-**Optional indoor build.** The [C48B home option](../c48h/README.md) saves NZ$53.71 with a 0–70 °C timer at W.U5. Its NZ$820.14 estimate retains all delivery allowances. Use its own matched kit and confirm U5 temperatures. This page covers the industrial build.
+**Optional indoor build.** The [C48B home option](../c48h/README.md) saves NZ$53.71 with a 0–70 °C timer at W.U5. Its NZ$820.14 estimate retains all delivery allowances. The [combined NZ order](../c48h/nz/README.md) comes to NZ$792.11 if eligible for free standard delivery at element14. Use its own matched kit and confirm U5 temperatures. This page covers the industrial build.
 
 ## Cost since C10
 

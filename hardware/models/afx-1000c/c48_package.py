@@ -25,7 +25,8 @@ Install no trial pieces on a PCB. No manufacturing release or firmware binary en
 """
 
 
-def assemble(out, archive, *, home=False):
+def assemble(out, archive, *, home=False, nz=False):
+    assert not nz or home
     files = tracked(
         [
             "c48/",
@@ -119,4 +120,8 @@ def assemble(out, archive, *, home=False):
 
         apply_home(files)
         tests += ("c48h/qualify.py",)
+    if nz:
+        from nz_c48 import apply_nz
+
+        apply_nz(files)
     checked_zip(archive, files, tests, "c45")

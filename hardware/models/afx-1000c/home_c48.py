@@ -126,6 +126,10 @@ def apply_home(files):
         files["c48h/" + name] = (HOME / name).read_bytes()
     files["c48h/README.md"] = (
         files["c48h/README.md"]
+        .replace(
+            b"](nz/README.md)",
+            b"](https://github.com/AxelMcKenna/AFX-1000/blob/model/afx-1000c/hardware/models/afx-1000c/c48h/nz/README.md)",
+        )
         .replace(b"](orders.csv)", b"](../c48/orders.csv)")
         .replace(b"](power-", b"](../c46/power-")
     )

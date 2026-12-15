@@ -4,6 +4,8 @@
 
 [Whole-unit orders](orders.csv) · [Power BOM](power-bom.csv) · [Power placements](power-positions.csv) · [Timing model](timing.json) · [Blank qualification record](qualification.csv)
 
+**[Combined NZ order](nz/README.md)** reduces the estimate to NZ$792.11 if element14 confirms free delivery. Use the matching order sheet and both supplier BOMs for that option. The prices below cover separate purchases.
+
 ## What to fit
 
 Use **LTC6994CS6-1#TRMPBF** at W.U5, [element14 NZ 4023688](https://nz.element14.com/analog-devices/ltc6994cs6-1-trmpbf/delay-block-1-timer-tsot-23-6/dp/4023688). Check the full part number on the distributor label and retain its lot identity. Several grades carry the same LTFCV top marking. Confirm **S6**, six leads, TSOT-23 and suffix **-1**. Keep the controller marked C48B, insert C47B and power PCB C45B S2. Mark the assembly record and underside label **HOME / U5 C grade** because the bare PCBs are identical.
