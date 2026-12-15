@@ -57,7 +57,7 @@ For [example armature timing](release.csv), a 200 mH winding, 136.47 Ω cold res
 
 ## Load and overload
 
-The new bleeds and divider add at most 6.14 mA under the assumed tolerances. Charging the full increment against the earlier 87.12 mA estimate, without any credit for removed parts, gives **93.26 mA**. This leaves just **1.74 mA** below the C45 running allocation. Retain the stricter static screen of 25.5 mA for all measured non-coil current including the new branches. Confirm the actual allocation before accepting the design. Check both ranges, maximum output loading, cold windings, repeated starts, ripple and supply tolerances.
+The [routed current study](CURRENT.md) gives **87.12 mA** with both cold relays and all other insert 5 V loads held to 25.50 mA, including both bleeds and dividers. That leaves **7.88 mA** below 95 mA. If earlier loads already took the full 25.50 mA, adding the new 6.14 mA on top would instead use **93.26 mA** and leave **1.74 mA**. This extra stress case exceeds the non-coil limit. Check the actual current in both ranges, at maximum output loading, with cold windings, repeated starts, ripple and supply tolerances.
 
 The [384 ngspice cases](trip.csv) and [20 shorter-step repeats](fine.csv) use the [C45 monitor](../c45/README.md#where-protection-works) with the new loads. The remote fault tests include both voltage dividers and both bleeds. The low source already leaves the insert below its normal operating target, so these are overload tests only. Counts enumerate corners. KILL marks the electrical shutdown request.
 
@@ -74,12 +74,13 @@ All 64 normal inrush and load-step tests avoided shutdown. All 64 sustained 15 �
 ## Bench evidence still needed
 
 1. With no power or harnesses, inspect the four new resistor assignments, verify the divider paths and ground returns, and confirm both [relay contact pairs](../c44/relays.svg). Use [pads.csv](../c44/pads.csv) for the unchanged stereo input.
-2. On a separately cleared fixture use the [power screen](../c45/screen.csv), [pickup record](../c44/pickup.csv) and [range record](../c38/ranges.csv) for the same serial. Measure the real non-coil current. The isolated checks below accept static records only.
+2. On a separately cleared fixture use the [power screen](../c45/screen.csv), [pickup record](../c44/pickup.csv) and [range record](../c38/ranges.csv) for the same serial. Use the [operating record](CURRENT.md#record-one-unit) to bound the real non-coil current. The isolated checks below accept static records only.
 3. Capture U39.1 and U39.5, signed supply current, U32.5, U26.5, both reset outputs, gate and both physical contacts under unplugging, supply ramp, short interruption, hot restart and each missing rail. Check for premature permission after removing the old reference delay. Repeat across both ranges and all startup orders.
 4. Keep the [wet-to-dry test](../c37/TEST.md#wet-to-dry-fault-recording) with time zero at the measured fault threshold. Require both poles settled dry and gate ≤0.40 V within 5 ms including uncertainty. Record disconnection-to-dry time separately. Verify the 5 mV silent-output limit.
 5. Retain the [C44 mixer limits and noise tradeoff](../c44/README.md#where-the-margin-ends). The fixed divider and software gain are unchanged. Hot mixer outputs can exceed the converter rating. Verify actual noise, level, latency, polarity, separation, control scanning and dry bypass.
 
 ```sh
+python3 c46/bench.py --unit /path/to/one-serial
 python3 c46/bench.py --pads /path/to/pads.csv
 python3 c46/bench.py --records /path/to/pads.csv /path/to/pickup.csv /path/to/ranges.csv
 python3 c45/screen.py --measurements /path/to/screen.csv
@@ -93,6 +94,7 @@ The review archive includes the complete trial kit under `c46/mechanical`. Use t
 
 ```sh
 python3 c46_design.py
-python3 verify_c46.py --spice --review /tmp/afx-c46 --archive /tmp/AFX-1000C-C46-M1-C45B-REVIEW.zip
+python3 c46_dc.py --mesh
+python3 verify_c46.py --spice --review /tmp/afx-c46 --archive /tmp/AFX-1000C-C46-M1-C45B-DC-REVIEW.zip
 cmp c46/checks.json /tmp/afx-c46/checks.json
 ```

@@ -4,7 +4,7 @@ A standalone stereo DJ effector with three-band isolation, ten scene effects, an
 
 **[C46-M1 engineering review](hardware/models/afx-1000c/c46/README.md) · Hold orders, fabrication, flashing and powered use.** The earlier C46 insert was missing all four mounting holes. Use only the M1 layout with C45B POWER S2, the C21 controller and firmware profile `c44`. Physical clearance, bypass timing, thermal behaviour, mixer levels and audio performance still need measurements.
 
-[Start with the unpowered fit trial](hardware/models/afx-1000c/c46/mechanical/README.md) · [Printable plate guide](hardware/models/afx-1000c/c46/mechanical/trial.svg) · [Assembly map](hardware/models/afx-1000c/c46/assembly.html) · [21-wire schedule](hardware/models/afx-1000c/c46/mechanical/reach.csv) · [One-unit order list](hardware/models/afx-1000c/c46/orders.csv) · [Verification results](hardware/models/afx-1000c/c46/checks.json)
+[Start with the unpowered fit trial](hardware/models/afx-1000c/c46/mechanical/README.md) · [Printable plate guide](hardware/models/afx-1000c/c46/mechanical/trial.svg) · [Assembly map](hardware/models/afx-1000c/c46/assembly.html) · [21-wire schedule](hardware/models/afx-1000c/c46/mechanical/reach.csv) · [One-unit order list](hardware/models/afx-1000c/c46/orders.csv) · [Current and relay margins](hardware/models/afx-1000c/c46/CURRENT.md) · [Verification results](hardware/models/afx-1000c/c46/checks.json)
 
 **NZ$873.85 estimated for one DIY unit** includes minimum quantities, filament, GST and delivery allowances. This assumes free printer access. Labour, tools, professional assembly, inspection and rework are extra. NZ$650 remains a flexible target.
 

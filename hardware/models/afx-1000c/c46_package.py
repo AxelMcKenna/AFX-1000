@@ -21,7 +21,8 @@ Start with c46/mechanical/README.md. Print registration.pdf there at actual size
 Use the trial column of print.csv first. The four trial plates are disposable.
 Run sha256sum -c SHA256SUMS before editing any sheet.
 Run python3 c46/bench.py --test and python3 c45/screen.py --test.
-C46 uses c44/pads.csv, c44/pickup.csv and c38/ranges.csv. See c46/README.md for power limits.
+For the five-sheet record see c46/CURRENT.md. Run python3 c46/bench.py --unit DIRECTORY.
+Use c44/pads.csv, c44/pickup.csv, c38/ranges.csv, c45/screen.csv and c46/operating.csv.
 Full regeneration needs the repository.
 """
 
@@ -93,7 +94,7 @@ def assemble(out, archive, pack):
                 assert kit.read(name) == files["c46/mechanical/" + name]
         assert kit.read("assembly.html") == files["c46/assembly.html"]
     assert sum(k.endswith(".stl") and k.startswith("c46/mechanical/") for k in files) == 26
-    for guide in ("c46/README.md", "c46/mechanical/README.md", "c46/mechanical/display.md"):
+    for guide in ("c46/README.md", "c46/CURRENT.md", "c46/mechanical/README.md", "c46/mechanical/display.md"):
         resolve_links(files, guide)
     files["START-HERE.txt"] = START
     checked_zip(archive, files, ("c45/screen.py", "c46/bench.py"), "c45")

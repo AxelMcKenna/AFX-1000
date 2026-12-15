@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import io
 import json
 import sys
 from pathlib import Path
@@ -9,6 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent))
 from c44 import bench  # noqa: E402
+from c45 import screen  # noqa: E402
+from c46 import operating  # noqa: E402
 
 
 def verify(pads, coils, ranges):
@@ -25,10 +28,33 @@ def verify(pads, coils, ranges):
     return powered
 
 
+def unit(directory):
+    files = {
+        name: (directory / (name + ".csv")).read_text(encoding="utf-8-sig")
+        for name in ("screen", "pads", "pickup", "ranges", "operating")
+    }
+    static = bench.pads(io.StringIO(files["pads"]))
+    result = bench.check(io.StringIO(files["pickup"]), io.StringIO(files["ranges"]), root=ROOT)
+    screen.check(io.StringIO(files["screen"]))
+    serials = {row["serial"].strip() for row in csv.DictReader(io.StringIO(files["screen"]))}
+    limits = {
+        (row["condition"], row["relay"]): float(row["pickup_max_mV"]) + float(row["voltage_error_mV"])
+        for row in csv.DictReader(io.StringIO(files["pickup"]))
+    }
+    loads = operating.review(io.StringIO(files["operating"]), limits)
+    serials.update([static["serial"], result["serial"], loads["serial"]])
+    if len(serials) != 1:
+        raise ValueError("Require one serial across all five records")
+    result["current"] = loads["states"]
+    result["flags"] = static["flags"] + result["flags"] + loads["flags"]
+    return result
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     action = p.add_mutually_exclusive_group(required=True)
     action.add_argument("--test", action="store_true")
+    action.add_argument("--unit", type=Path, metavar="RECORD_DIRECTORY")
     action.add_argument("--pads", type=Path)
     action.add_argument("--records", nargs=3, type=Path, metavar=("PADS", "PICKUP", "RANGES"))
     a = p.parse_args()
@@ -36,10 +62,13 @@ if __name__ == "__main__":
         p.error("Enable assertions")
     if a.test:
         bench.tests(root=ROOT)
+        operating.tests()
         print("Synthetic C46 static, contact and gain checks passed")
     else:
         try:
-            if a.pads:
+            if a.unit:
+                result = unit(a.unit)
+            elif a.pads:
                 with a.pads.open(encoding="utf-8-sig", newline="") as f:
                     result = bench.pads(f)
             else:

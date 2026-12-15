@@ -97,6 +97,7 @@ def boards(out, save, spice):
 
 
 def verify(out, save, spice):
+    import c46_dc
     import c46_fault
     import c46_loss
 
@@ -106,6 +107,7 @@ def verify(out, save, spice):
     report["M3_NPTH_3p2mm"] = c46_drills.check(out)
     report.update(
         status="HOLD for supply loss, dry contact timing, thermal, mixer levels, fit and audio evidence.",
+        distribution=c46_dc.check(save),
         loss=c46_loss.check(save, spice),
         faults=c46_fault.verify(spice, save),
     )

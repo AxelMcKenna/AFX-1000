@@ -176,7 +176,11 @@ def solve(
     if insert_returns is not None:
         # Optional multi-load insert. Keep the independent 24 V return on U29.
         assert abs(sum(insert_returns.values()) - insert) < 1e-10
-        assert {"Q1.2", "Q2.2", "U28.4"} <= insert_returns.keys()
+        assert {"Q1.2", "Q2.2"} <= insert_returns.keys()
+        if "A.U28.4" in names:
+            assert "U28.4" in insert_returns
+        else:
+            del inj["A.U28.4"]
         assert "U29.4" not in insert_returns
         for pin, current in insert_returns.items():
             assert current >= 0 and "A." + pin in names
