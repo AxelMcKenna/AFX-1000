@@ -16,6 +16,7 @@ import c48_dc
 import c48_foil
 import c48_loss_card
 import c48_power
+import c48_rotary
 import c48_trial
 import c48_wave
 import verify_c47
@@ -63,7 +64,7 @@ def purchasing(save, index):
         elif ref.startswith("DS"):
             note = "Check pin 1, digit alignment and trimmed lead clearance at C26."
         elif ref.startswith("P"):
-            note = "Seat square, check bushing height and dial travel against lid."
+            note = "Terminal row left. Check snap tabs, flat, skirt gap and pointer at half travel."
         hand.append(
             dict(
                 board="P",
@@ -182,6 +183,7 @@ def verify(parent, out, save=False, mesh=False):
     author(ROOT / "power.svg", c48_wave.drawing(), save)
     author(ROOT / "foil.svg", c48_foil.drawing(out, report["fabrication"]), save)
     author(ROOT / "loss.svg", c48_loss_card.drawing(), save)
+    author(ROOT / "rotary.svg", c48_rotary.drawing(), save)
     subprocess.run(["python3", "-I", ROOT / "loss_test.py", "--test"], check=True)
     text = json.dumps(report, indent=2) + "\n"
     author(ROOT / "checks.json", text, save)

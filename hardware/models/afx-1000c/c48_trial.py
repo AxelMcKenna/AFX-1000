@@ -5,6 +5,7 @@ from zipfile import ZipFile
 
 import c47_plug_card
 import c47_plugs
+import c48_rotary
 import c48_selectors
 from c37_shop import table
 from c46_blanks import cyl, export
@@ -47,6 +48,7 @@ def check(kit, folder, save):
             solid_g_total=round(gauge.volume() * 0.00124, 2),
         )
     )
+    knobs = c48_rotary.check(folder, parts, save)
     switches = c48_selectors.check(folder, parts)
     for name in ("switchPlate", "switchDeck", "slide", "dry"):
         item = ROOT / "selector-fit" / (name + ".stl")
@@ -74,6 +76,7 @@ def check(kit, folder, save):
         min_sampled_gap_lower_mm=min(r["min_sampled_gap_lower_mm"] for r in rows),
         models=len(parts),
         selectors=switches,
+        rotary=knobs,
         solid_g=round(grams, 1),
         with_allowance_g=round(grams * 1.2, 1),
     )
