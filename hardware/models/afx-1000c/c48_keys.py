@@ -1,4 +1,4 @@
-"""C48 flat-backed keys and the free-standing two-switch fit trial."""
+"""C48B flat-backed keys and the free-standing two-switch fit trial."""
 
 import csv
 import json
@@ -110,6 +110,7 @@ def check(folder, parts):
         pos = {row["Designator"]: row for row in csv.DictReader(f)}
     with (factory / "assembly-bom.csv").open() as f:
         (order,) = [row for row in csv.DictReader(f) if row["LCSC Part #"] == "C2837531"]
+    assert order["Footprint"] == "KH_6x6_5_9mm"
     assert order["Designator"].split(",") == [f"S{i}" for i in range(1, 30)]
     nearby = []
     for i, (x, y) in enumerate(keys):
@@ -121,14 +122,14 @@ def check(folder, parts):
         assert np.allclose([float(row[f"Mid {a}"].removesuffix("mm")) for a in "XY"], [x - 4, 153 - y])
         pads = []
         for n, dy, net in [("1", -2.25, f"K{i:02}"), ("2", 2.25, "GND")]:
-            for dx in (-4, 4):
-                pads.append([n, round(x - 4 + dx, 3), round(y - 4 + dy, 3), 2, 1, net])
+            for dx in (-4.5, 4.5):
+                pads.append([n, round(x - 4 + dx, 3), round(y - 4 + dy, 3), 1, 1, net])
         assert sorted(pads) == sorted(switch["pads"]), ref
         actual = [g for tag, g in paste if tag == ref]
         assert len(actual) == 4
         for g in actual:
             x0, y0, x1, y1 = g.bounds
-            assert np.allclose([x1 - x0, y1 - y0, g.area], [2, 1, 2])
+            assert np.allclose([x1 - x0, y1 - y0, g.area], [1, 1, 1])
         assert sorted((round(g.centroid.x, 4), round(g.centroid.y, 4)) for g in actual) == sorted(
             (a, round(149 - b, 4)) for _, a, b, *_ in pads
         )
@@ -176,8 +177,8 @@ def check(folder, parts):
 def drawing():
     from c47_plug_card import AMBER, BLUE, GREEN, INK, PALE, sheet
 
-    s, text, line, rect, _ = sheet("C48 • Pushbutton trial at 13 mm pitch")
-    text(11, 14, "AFX–1000C     /     C48     •     PUSHBUTTONS", 3.5, BLUE, True)
+    s, text, line, rect, _ = sheet("C48B • Pushbutton trial at 13 mm pitch")
+    text(11, 14, "AFX–1000C     /     C48B     •     PUSHBUTTONS", 3.5, BLUE, True)
     text(199, 14, "UNPOWERED TRIAL", 3.5, AMBER, True, "end")
     text(11, 26, "Check two buttons before printing 29", 6.3, INK, True)
     text(11, 35, "Use two loose KH-6X6X5H-STM switches. Print two caps, one plate and one deck.", 3.5)

@@ -1,4 +1,4 @@
-"""C48 loose slide-switch trial using the actual panel plots and printed cap geometry."""
+"""C48B loose slide-switch trial using the actual panel plots and printed cap geometry."""
 
 import json
 from zipfile import ZipFile
@@ -159,8 +159,8 @@ def drawing(folder):
     from c47_plug_card import AMBER, BLUE, GREEN, INK, PALE, sheet
 
     positions = list(layout(folder))
-    s, text, line, rect, _ = sheet("C48 • Four loose selector switches")
-    text(11, 14, "AFX–1000C    /    C48     •     SELECTOR TRIAL", 3.5, BLUE, True)
+    s, text, line, rect, _ = sheet("C48B • Four loose selector switches")
+    text(11, 14, "AFX–1000C    /    C48B     •     SELECTOR TRIAL", 3.5, BLUE, True)
     text(199, 14, "NO POWER", 3.5, AMBER, True, "end")
     text(11, 26, "Test all four switches before soldering", 6.4, INK, True)
     text(11, 34, "Keep the notch at the back. Set each position from above, then turn the fixture over", 3.45)

@@ -1,4 +1,4 @@
-"""A4 stencil review generated from the actual C48 top paste Gerbers."""
+"""A4 stencil review generated from the actual C48B top paste Gerbers."""
 
 from zipfile import ZipFile
 
@@ -7,8 +7,8 @@ from c48.fab import JOBS, flashes, openings
 
 
 def drawing(out, report):
-    s, text, line, rect, _ = sheet("C48 • Stencil artwork review")
-    text(11, 14, "AFX–1000C    /    C48     •     STENCIL REVIEW", 3.55, BLUE, True)
+    s, text, line, rect, _ = sheet("C48B • Stencil artwork review")
+    text(11, 14, "AFX–1000C    /    C48B     •     STENCIL REVIEW", 3.55, BLUE, True)
     text(199, 14, "QUOTE ONLY", 3.55, AMBER, True, "end")
     text(11, 26, "Check the cuts before ordering", 6.8, INK, True)
     text(11, 35, "Top view of the Gerbers. Dark shapes show open foil. Orange marks the four smallest", 3.45)
@@ -54,7 +54,7 @@ def drawing(out, report):
                         for thick in [100, 120, 125]
                     ),
                 )
-                for name, key in [("P   C48", "P"), ("A   C47B", "A"), ("W  C45B S2", "W")]
+                for name, key in [("P   C48B", "P"), ("A   C47B", "A"), ("W  C45B S2", "W")]
             ],
         ]
     ):

@@ -1,6 +1,6 @@
-# C48 · Test the two closest buttons
+# C48B · Test the two closest buttons
 
-**Unpowered fit trial.** Use the flat-backed C48 keycap for S1–S29. It keeps the 9 mm stem, 11.4 mm captive flange and 8.5 mm height. The old 4.2 mm foot left a 3.6 mm overhang on each side when printed upright. The new cap sits on its wide face and has a 0.3 mm bevel around the bed edge. Use the same design for all 29 keys.
+**Unpowered fit trial.** Use the flat-backed C48B keycap for S1–S29. It keeps the 9 mm stem, 11.4 mm captive flange and 8.5 mm height. The old 4.2 mm foot left a 3.6 mm overhang on each side when printed upright. The new cap sits on its wide face and has a 0.3 mm bevel around the bed edge. Use the same design for all 29 keys.
 
 ## Print four pieces
 
@@ -41,4 +41,10 @@ The two guides match S4 and S5 at 13 mm pitch. The 10 mm guide in the 2.4 mm dec
 
 The [Kinghelm drawing](https://datasheet.lcsc.com/datasheet/pdf/bfb177cd029a53c4037704a4b28b8972.pdf) specifies 0.3 ± 0.1 mm travel. The calculation assumes the drawing's general ±0.15 mm tolerance applies to the 5 mm order height. Confirm the actual height and force grade. The rivet check uses 3.15 + 0.15 + 0.3 + 0.1 mm. Only S27 reaches another component's pad envelope. For [U5, Nexperia SO16, figure 11](https://assets.nexperia.com/documents/data-sheet/74HC_HCT165.pdf), the screen allows 1.75 mm package height plus 0.20 mm for mounting. Those figures exclude tilt and print error.
 
-The checker compares all 29 placements, the K00–K28 and ground connections and all 116 paste apertures. Kinghelm shows 1 × 1 mm lands with 8 mm between their inner edges and 10 mm across the outside. The C48 lands and paste openings are 2 × 1 mm with the same outside span. Have the assembler check the additional inward paste, actual foot contact and seating before approval. A good loose fit does not qualify the solder joints.
+## Switch lands and assembly
+
+Use **C48B** on both faces of the controller. The [Kinghelm drawing](https://datasheet.lcsc.com/datasheet/pdf/bfb177cd029a53c4037704a4b28b8972.pdf) shows 8 mm between the inner edges of the pads and 10 mm across the outside. Each land is 1 × 1 mm. The centre pitch is therefore 9 × 4.5 mm. The C48B library part is `KH_6x6_5_9mm`. Earlier boards and stencils used 2 × 1 mm lands on an 8 mm horizontal pitch. Do not mix them.
+
+The verifier checks each of the 29 placement centres, four copper flashes per switch with the assigned K00–K28 and ground nets, matching mask openings and the 116 paste apertures. The existing 0.16 mm traces meet the middle of the inner pad edges. The switch centres and the case holes have not moved.
+
+Request the supplier's actual orientation overlay, mask expansion and stencil cuts. Verify same-row continuity on loose samples and inspect seating, toe wetting and solder balls on the first assembled panel. A good loose fit does not qualify the solder joints.

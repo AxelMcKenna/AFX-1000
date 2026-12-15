@@ -1,4 +1,4 @@
-# C48 display power review
+# C48B display power review
 
 **Keep C26 on the controller. Hold fabrication, orders, flashing and powered use.** The model supports removing both cable splices. With the same 170 mm leads and matched component assumptions, the AC current through the plug fell by at least 26% and local LED rail ripple fell by at least 3% across the cases sampled. The current drawn from the power board sometimes **increased**. The audio outputs still need a noise test.
 
@@ -8,17 +8,17 @@
 
 The [C44 encoder study](../c46/SCAN.md) identified eight useful frames. At 71 BPM in the basic state, 20 input and 11 output bars light 2, 9, 16, 14, 3 and 2 sinks in successive rows. With 15 mA per sink, 8 µs on and 0.5 µs blank, the LEDs draw 108.24 mA on average. The first scan harmonic is 75.33 mA RMS. The controller draws other current too. Keep the 350 mA display budget.
 
-| Calculated at 71 BPM, basic, 20 / 11 | Earlier inline | C48 | C48 with shorter trial leads |
+| Calculated at 71 BPM, basic, 20 / 11 | Earlier inline | C48B | C48B with shorter trial leads |
 | --- | ---: | ---: | ---: |
 | J4 current at 19.61 kHz, mA RMS | 73.46 | 36.22 | 36.97 |
 | Local VLED ripple at 19.61 kHz, mV RMS | 15.66 | 13.32 | 13.30 |
 | Supply lead AC current through 1 MHz, mA RMS | 49.89 | 37.05 | 37.81 |
 | Reservoir AC current through 1 MHz, mA RMS | 42.71 | 45.92 | 45.54 |
 
-These are the reference parameters below. Before C48 the supply wire feeds a split beside the plug. The current in that wire differs from the current through the contacts. On C48 the wire and contacts carry the same supply current to the split on the board.
+These are the reference parameters below. On C21 the supply wire feeds a split beside the plug. The current in that wire differs from the current through the contacts. On C48B the wire and contacts carry the same supply current to the split on the board.
 
-- Also check **88 BPM active, 20 / 20**. This has the highest sampled mean, 181.18 mA. With 600 nH of lead inductance, 564 µF, low assumed ESR and the other parameters in the [paired table](scan-pairs.csv), the AC current in the supply wire rose from 10.47 to 11.95 mA RMS on C48. That is the largest relative increase, 14.1%, for equal lengths. The largest absolute C48 value across all sampled states was 59.61 mA RMS.
-- Check **211 BPM active, 20 / 11** for the highest sampled C48 VLED ripple through 1 MHz, 17.96 mV RMS. This is the driver supply. The 5 mV peak silent-output criterion applies at the audio outputs.
+- Also check **88 BPM active, 20 / 20**. This has the highest sampled mean, 181.18 mA. With 600 nH of lead inductance, 564 µF, low assumed ESR and the other parameters in the [paired table](scan-pairs.csv), the AC current in the supply wire rose from 10.47 to 11.95 mA RMS on C48B. That is the largest relative increase, 14.1%, for equal lengths. The largest absolute C48B value across all sampled states was 59.61 mA RMS.
+- Check **211 BPM active, 20 / 11** for the highest sampled C48B VLED ripple through 1 MHz, 17.96 mV RMS. This is the driver supply. The 5 mV peak silent-output criterion applies at the audio outputs.
 - The [cord trial](README.md#first-trial-with-no-electronics) shortens the display wires to 152 and 143 mm. Its highest supply current ratio is 1.163. The model changes wire resistance and sweeps the same inductance range for each layout. Keep all real leads uncut.
 
 ![Calculated connector current and local driver rail drop at 71 BPM](power.svg)
@@ -41,7 +41,7 @@ The model integrates C dV/dt = −I − V/R, assuming one common voltage, an iso
 
 Run `python3 c48_power.py` in the model directory or the extracted review root with NumPy installed. Run `python3 c48_spice.py` there with ngspice for an independent time-domain calculation. Neither uses hardware.
 
-The [frequency model](../c48_power.py) uses a stiff source at W.J4, a dedicated display pair and one lumped ceramic branch at the driver. It reduces the [C21](../c21/copper.json) and [C48](copper.json) copper matrices to loop resistances. For each grid, reference the supply to J4.3 and ground to J4.4. Sum the two matrices for the C26 and U1.16 / U1.41 loops. Their mutual resistance is the common branch. Subtract it from each diagonal for the remaining branches. The finer C48 grid gives 0.957 mΩ common, 8.899 mΩ to C26 and 142.160 mΩ to U1. Use 60 mΩ per metre of wire and 4 mΩ per conductor for terminations. The earlier inline tap is ideal, with zero splice loss.
+The [frequency model](../c48_power.py) uses a stiff source at W.J4, a dedicated display pair and one lumped ceramic branch at the driver. It reduces the [C21](../c21/copper.json) and [C48B](copper.json) copper matrices to loop resistances. For each grid, reference the supply to J4.3 and ground to J4.4. Sum the two matrices for the C26 and U1.16 / U1.41 loops. Their mutual resistance is the common branch. Subtract it from each diagonal for the remaining branches. The finer C48B grid gives 0.957 mΩ common, 8.899 mΩ to C26 and 142.160 mΩ to U1. Use 60 mΩ per metre of wire and 4 mΩ per conductor for terminations. The earlier inline tap is ideal, with zero splice loss.
 
 | Parameter | Reference | Values sampled |
 | --- | ---: | --- |
@@ -54,7 +54,7 @@ The [frequency model](../c48_power.py) uses a stiff source at W.J4, a dedicated 
 | Local ceramics, µF | 12 | 6, 12, 24 at 10 mΩ and 2 nH |
 | Route to driver, nH | 60 | 20, 60, 120 |
 
-The [Rubycon specification](https://datasheet.lcsc.com/datasheet/pdf/50f3a841f85dfb5d88741d8067095ef9.pdf) lists **impedance** of at most 56 mΩ at 100 kHz and 20 °C. Using that number as an illustrative series resistance does not establish ESR at 19.61 kHz. The 945 mA rating at 100 kHz and 105 °C needs frequency and temperature review. The highest calculated C48 capacitor current here was 77.74 mA RMS from display harmonics alone. Include converter ripple and actual temperature in qualification.
+The [Rubycon specification](https://datasheet.lcsc.com/datasheet/pdf/50f3a841f85dfb5d88741d8067095ef9.pdf) lists **impedance** of at most 56 mΩ at 100 kHz and 20 °C. Using that number as an illustrative series resistance does not establish ESR at 19.61 kHz. The 945 mA rating at 100 kHz and 105 °C needs frequency and temperature review. The highest calculated C48B capacitor current here was 77.74 mA RMS from display harmonics alone. Include converter ripple and actual temperature in qualification.
 
 For each of 15,552 cases per layout, sum squared RMS amplitudes over 51 harmonics of the 51 µs frame. Exclude DC. Each paired ratio uses the same frame and assumptions on both sides. These are sensitivities. They omit parallel ground paths, driver overhead, edge content above 1 MHz, distributed capacitance, source impedance, converter interaction and audio coupling. Parasitics can change when relocating the capacitor. Keep the [full DC return calculation](current.csv) for steady loads.
 

@@ -1,4 +1,4 @@
-"""A4 current paths and one calculated scan, using the C48 reference case."""
+"""A4 current paths and one calculated scan, using the C48B reference case."""
 
 import csv
 
@@ -8,15 +8,15 @@ from c48_power import ROOT, copper, patterns, transfer
 
 
 def drawing():
-    s, text, line, rect, _ = sheet("AFX-1000C C48 • Display current paths")
-    text(12, 14, "AFX–1000C    /    C48     •     POWER REVIEW", 3.5, BLUE, True)
+    s, text, line, rect, _ = sheet("AFX-1000C C48B • Display current paths")
+    text(12, 14, "AFX–1000C    /    C48B     •     POWER REVIEW", 3.5, BLUE, True)
     text(198, 14, "MODEL ONLY", 3.5, AMBER, True, "end")
     text(12, 26, "Where the display pulses go", 7, INK, True)
-    text(12, 34, "Same 470 µF capacitor, same 170 mm leads. Only the new layout belongs on C48.", 3.6)
+    text(12, 34, "Same 470 µF capacitor, same 170 mm leads. Only the new layout belongs on C48B.", 3.6)
     rect(12, 41, 186, 29, PALE)
     for y, label, colour, order in [
         (51, "Earlier", AMBER, ["Cable", "470 µF tap", "J4", "LED driver"]),
-        (64, "C48", GREEN, ["Cable", "J4", "P.C26 tap", "LED driver"]),
+        (64, "C48B", GREEN, ["Cable", "J4", "P.C26 tap", "LED driver"]),
     ]:
         text(17, y, label, 3.7, colour, True)
         line([(45, y - 1.5), (190, y - 1.5)], colour, 0.6)
@@ -34,7 +34,7 @@ def drawing():
             if r["controls"] == "basic" and r["selection"] == "max_scan"
         }
     waves = {}
-    for name, folder, key in [("inline", "c21", "N"), ("C48", "c48", "P")]:
+    for name, folder, key in [("inline", "c21", "N"), ("C48B", "c48", "P")]:
         spec = currents[j] * transfer(name, copper(folder, key, 1), 20, 300, 470, 56, 10, 12, 60)
         assert abs(abs(spec[0, 0]) - float(refs[name]["J4_scan_mA"])) < 1e-5
         waves[name] = np.fft.irfft(np.pad(spec, ((0, 0), (1, 0))), n=1024) * 1024 / np.sqrt(2)
@@ -59,11 +59,11 @@ def drawing():
             x = 27 + 129 * row / 6
             line([(x, y + 5), (x, y + 38)], GREY, 0.22)
             text(x, y + 43, f"{row * 8.5:g}", 2.9, INK, False, "middle")
-        for ix, (name, colour) in enumerate([("inline", AMBER), ("C48", GREEN)]):
+        for ix, (name, colour) in enumerate([("inline", AMBER), ("C48B", GREEN)]):
             samples = waves[name][k]
             assert lo < min(samples) and max(samples) < hi
             line([(27 + 129 * i / 1024, py(samples[i % 1024])) for i in range(1025)], colour, 0.57)
-            text(196, y + 11 + 17 * ix, ["Earlier", "C48"][ix], 3.4, colour, True, "end")
+            text(196, y + 11 + 17 * ix, ["Earlier", "C48B"][ix], 3.4, colour, True, "end")
             text(196, y + 18 + 17 * ix, f"{float(refs[name][field]):.2f}", 5.4, colour, True, "end")
     text(12, 207, "Time in µs. Traces include 51 harmonics through 1 MHz. Edge peaks are unresolved.", 3.3)
     rect(12, 215, 186, 44, PALE)
@@ -81,6 +81,6 @@ def drawing():
         True,
     )
     text(12, 277, "See c48/POWER.md for assumptions and bench limits. No powered test is authorised.", 3.4)
-    text(12, 287, "AFX–1000C    /    C48", 3.2, BLUE, True)
+    text(12, 287, "AFX–1000C    /    C48B", 3.2, BLUE, True)
     text(198, 287, "ENGINEERING HOLD", 3.2, AMBER, True, "end")
     return "\n".join(s + ["</g></svg>"]) + "\n"

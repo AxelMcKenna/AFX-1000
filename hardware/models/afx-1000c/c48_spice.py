@@ -1,4 +1,4 @@
-"""Independent time-domain cross-check of the C48 display calculation with ngspice."""
+"""Independent time-domain cross-check of the C48B display calculation with ngspice."""
 
 import csv
 import subprocess

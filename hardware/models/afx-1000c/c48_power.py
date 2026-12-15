@@ -1,4 +1,4 @@
-"""C48 display branch sensitivities. Run offline with Python 3 and NumPy."""
+"""C48B display branch sensitivities. Run offline with Python 3 and NumPy."""
 
 import csv
 import io
@@ -15,7 +15,7 @@ ROOT = BASE / "c48"
 H = np.arange(1, 52)
 JW = 2j * np.pi * H / 51e-6
 NAMES = ["J4_scan_mA", "VLED_scan_mV", "J4_band_mA", "VLED_band_mV", "bulk_band_mA", "feed_band_mA"]
-LAYOUTS = {"inline": (170, 170), "C48": (170, 170), "cord": (152, 143)}
+LAYOUTS = {"inline": (170, 170), "C48B": (170, 170), "cord": (152, 143)}
 
 
 def table(name, records, save):
@@ -132,7 +132,7 @@ def spectra(save):
                 )
             )
     pairs = []
-    for name in ["C48", "cord"]:
+    for name in ["C48B", "cord"]:
         delta = results[name] / results["inline"]
         report[name]["max_paired_ratio"] = dict(zip(NAMES, delta.max(axis=(1, 2)).round(5)))
         for ix, values in enumerate(delta):

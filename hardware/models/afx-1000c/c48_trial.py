@@ -1,4 +1,4 @@
-"""Recheck the unpowered C48 trial using common case geometry and a lid-mounted C26."""
+"""Recheck the unpowered C48B trial using common case geometry and a lid-mounted C26."""
 
 import csv
 from zipfile import ZipFile
@@ -27,7 +27,7 @@ def check(kit, folder, save):
             (folder / name).write_bytes(z.read("stl/" + name))
         for name in ("registration.pdf", "leads.pdf", "rca.svg", "run.svg"):
             (folder.parent / name).write_bytes(z.read(name))
-        trial = z.read("trial.svg").decode().replace("C47B + C45B", "C48 + C47B + C45B")
+        trial = z.read("trial.svg").decode().replace("C47B + C45B", "C48B + C47B + C45B")
         (folder.parent / "trial.svg").write_text(trial)
     inputs = {k: (doc / k).read_text() for k in ["mounts.csv", "reach.csv"]}
     rows = c47_plugs.check(folder, inputs, controller=ROOT)

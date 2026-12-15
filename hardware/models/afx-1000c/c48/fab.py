@@ -1,4 +1,4 @@
-"""Read the C48 KiCad 9 review plots. Check nominal geometry, not supplier tolerances."""
+"""Read the C48B KiCad 9 review plots. Check nominal geometry, not supplier tolerances."""
 
 import csv
 import json
@@ -141,6 +141,53 @@ def assignments(base, board, paste, out, name):
     return len(smt), len(manual)
 
 
+def switch_artwork(copper, mask, paste, folder):
+    """Verify the RS6647WA-LF pattern against the three X2 plots and placement centres."""
+    keys = {f"S{i}": i for i in range(1, 30)}
+    expected = {}
+    for row in table(folder / "positions.csv"):
+        r = row["Designator"]
+        if r not in keys:
+            continue
+        x, y = [round(float(row[f"Mid {a}"].removesuffix("mm")) * 1e6) for a in "XY"]
+        for pin, dy, net in [(1, 2250000, f"/K{keys[r] - 1:02}"), (2, -2250000, "/GND")]:
+            for dx in (-4500000, 4500000):
+                expected[r, x + dx, y + dy] = (str(pin), net)
+    assert len(expected) == 116
+    for layer in [mask, paste]:
+        seen = set()
+        for ref, g in layer:
+            if ref not in keys:
+                continue
+            x, y = g.centroid.coords[0]
+            assert g.symmetric_difference(box(x - 0.5, y - 0.5, x + 0.5, y + 0.5)).area < 1e-8
+            point = (ref, round(x * 1e6), round(y * 1e6))
+            assert point not in seen
+            seen.add(point)
+        assert seen == set(expected)
+    codes = set(re.findall(r"^%ADD(\d+)R,1\.000000X1\.000000\*%$", copper, re.M))
+    seen = {}
+    active = pad = net = None
+    for s in copper.splitlines():
+        if s.startswith("D"):
+            active = s[1:-1]
+        elif s.startswith("%TO.P,"):
+            pad = s[6:-2].split(",")
+            net = None
+        elif s.startswith("%TO.N,"):
+            net = s[6:-2]
+        elif s == "%TD*%":
+            pad = net = None
+        elif s.endswith("D03*") and pad and pad[0] in keys:
+            assert active in codes and len(pad) == 2
+            x, y = map(int, re.fullmatch(r"X(-?\d+)Y(-?\d+)D03\*", s).groups())
+            point = pad[0], x, y
+            assert point not in seen
+            seen[point] = (pad[1], net)
+    assert seen == expected
+    return dict(lands=len(seen), side_mm=1, inner_span_mm=8, outer_span_mm=10, row_pitch_mm=4.5)
+
+
 def analyse(out, base=Path(__file__).resolve().parents[1]):
     summary = {}
     for board, path in JOBS.items():
@@ -155,6 +202,8 @@ def analyse(out, base=Path(__file__).resolve().parents[1]):
             paste = flashes(read("F_Paste.gbr"))
             if name + "-B_Paste.gbr" in z.namelist():
                 assert not flashes(read("B_Paste.gbr"))
+            if board == "P":
+                switches = switch_artwork(read("F_Cu.gbr"), front, paste, out / "factory-163")
             pth = holes(read("PTH.drl"))
             vias = [d for d in pth if d[0] == "1"]
             drills = pth + holes(read("NPTH.drl"), False)
@@ -194,6 +243,7 @@ def analyse(out, base=Path(__file__).resolve().parents[1]):
             drill_xy_mm=list(paste_gap[2:]),
             area_ratio_by_foil_um=ratios,
         )
+    summary["P"]["pushbuttons"] = switches
     return summary
 
 

@@ -1,4 +1,4 @@
-"""Exercise simulated C48 paired records, including threshold choice, errors and late bounce."""
+"""Exercise simulated C48B paired records, including threshold choice, errors and late bounce."""
 
 import csv
 import json

@@ -1,4 +1,4 @@
-"""C48 A4 polarity and dry-fit guide. Face the back with the sockets at the top."""
+"""C48B A4 polarity and dry-fit guide. Face the back with the sockets at the top."""
 
 import json
 
@@ -18,12 +18,12 @@ def drawing():
     pins = pos("J4")
     assert a == (147.9, 39.4) and b == (145.42513, 41.87487)
     assert pins == [(163.5, 46), (161, 46), (158.5, 46), (156, 46)]
-    s, text, line, rect, _ = sheet("C48 • C26 polarity and J4 gauge")
+    s, text, line, rect, _ = sheet("C48B • C26 polarity and J4 gauge")
 
     def circle(x, y, r, fill, col=INK):
         s.append(f'<circle cx="{x}" cy="{y}" r="{r}" stroke="{col}" stroke-width=".35" fill="{fill}"/>')
 
-    text(11, 14, "AFX-1000C   /   C48    •    CONTROLLER", 3.55, GREEN, True)
+    text(11, 14, "AFX-1000C   /   C48B    •    CONTROLLER", 3.55, GREEN, True)
     text(199, 14, "UNPOWERED REVIEW", 3.55, AMBER, True, "end")
     text(11, 26, "Fit C26 on the socket side", 6.8, INK, True)
     text(

@@ -1,4 +1,4 @@
-"""Rebuild a C48 engineering set, retaining C47B audio and C45B S2 power."""
+"""Rebuild a C48B engineering set, retaining C47B audio and C45B S2 power."""
 
 import argparse
 import json
@@ -12,6 +12,7 @@ from zipfile import ZipFile
 import c37_shop
 import c46_drills
 import c48_card
+import c48_cost
 import c48_dc
 import c48_foil
 import c48_keys
@@ -42,14 +43,20 @@ def purchasing(save, index):
     assert not can["placements"] and can["paid_qty"] == "5"
     can.update(order=PART, placements="P.C26")
     (pcb,) = [r for r in orders if r["order"].startswith("C21 326")]
-    pcb["order"] = pcb["order"].replace("C21", "C48")
+    pcb["order"] = pcb["order"].replace("C21", "C48B")
     (service,) = [r for r in orders if r["group"] == "Board service"]
     service["order"] = "Owner reflow and inspection or quoted service per c48/service.md"
+    for row in orders:
+        if row["order"] == "Combined international and domestic delivery":
+            row["order"] = "Base freight allowance excluding Mouser, element14 and TI"
+        if row["order"] == "element14 NZ standard delivery for W.J1":
+            row["order"] = "element14 NZ parcel for W.J1 and insert parts"
     assigned = [part for r in orders for part in r["placements"].split() if part.startswith("P.")]
     assert sorted(assigned) == sorted("P." + item["ref"] for item in contract())
     total = sum(Decimal(r["nzd_incl_gst"]) for r in orders)
     assert total == Decimal("873.85")
     c37_shop.table(ROOT / "orders.csv", orders, save)
+    c48_cost.compare(save)
     hand = rows(old / "non-smt.csv")
     factory = {r["Designator"] for r in rows(PANEL / "positions.csv")}
     for item in contract():
@@ -69,7 +76,7 @@ def purchasing(save, index):
         hand.append(
             dict(
                 board="P",
-                revision="C48",
+                revision="C48B",
                 ref=ref,
                 operation="Owner",
                 side=r["side"],
@@ -84,7 +91,7 @@ def purchasing(save, index):
     hand.append(
         dict(
             board="P",
-            revision="C48",
+            revision="C48B",
             ref="C26",
             operation="Owner",
             side="B.Cu",
@@ -100,9 +107,9 @@ def purchasing(save, index):
         text = (
             (old / "mechanical" / name)
             .read_text()
-            .replace("C47B", "C48")
+            .replace("C47B", "C48B")
             .replace(
-                "Test before fitting the P.J4 capacitor.", "No wire taps. Fit C26 on the C48 panel only."
+                "Test before fitting the P.J4 capacitor.", "No wire taps. Fit C26 on the C48B panel only."
             )
             .replace(
                 "Insulate and secure the 470 µF 16 V capacitor after loose tests beside P.J4 at pin 3 (+) and pin 4 (−).",
@@ -148,7 +155,7 @@ def verify(parent, out, save=False, mesh=False):
         shutil.copytree(prior / "audio", paired)
         sch = paired / "insert.kicad_sch"
         assert sch.read_text().count("C21 PANEL") == 1
-        sch.write_text(sch.read_text().replace("C21 PANEL", "C48 PANEL"))
+        sch.write_text(sch.read_text().replace("C21 PANEL", "C48B PANEL"))
         author(ROOT / "insert.kicad_sch", sch.read_text(), save)
         check(paired, "insert", json.loads((prior / "audio/components.json").read_text()), temp)
         run("kicad-cli", "sch", "export", "pdf", "-o", out / "insert/insert-schematic.pdf", sch)
@@ -161,9 +168,15 @@ def verify(parent, out, save=False, mesh=False):
         paste = c37_shop.artwork(packet, "P", index, layout=("panel", 326, 149, 0, 194, 163, 568))
         assert "C26" not in paste and len(paste) == 163
         with ZipFile(packet) as z, ZipFile(parent / "factory-163" / packet.name) as old:
-            assert c37_shop.flashes(z.read("panel-F_Paste.gbr").decode(), "C") == c37_shop.flashes(
-                old.read("panel-F_Paste.gbr").decode(), "C"
-            )
+            before = c37_shop.flashes(old.read("panel-F_Paste.gbr").decode(), "C")
+            after = c37_shop.flashes(z.read("panel-F_Paste.gbr").decode(), "C")
+            assert {r for r in before if before[r] != after[r]} == {f"S{i}" for i in range(1, 30)}
+            for i in range(1, 30):
+                ref = f"S{i}"
+                origin = round(float(index[ref]["origin_x"]) * 1e6)
+                assert sorted(after[ref]) == sorted(
+                    (x + (500000 if x > origin else -500000), y) for x, y in before[ref]
+                )
             hits = z.read("panel-PTH.drl").decode().splitlines()
             for point in ("X141.425Y111.125", "X143.9Y113.6"):
                 assert hits.count(point) == 1

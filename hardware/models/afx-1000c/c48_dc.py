@@ -1,4 +1,4 @@
-"""C48 DC load screen. Eliminate only the unloaded capacitor ports for steady state."""
+"""C48B DC load screen. Eliminate only the unloaded capacitor ports for steady state."""
 
 import json
 

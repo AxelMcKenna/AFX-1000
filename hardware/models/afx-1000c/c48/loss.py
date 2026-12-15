@@ -1,4 +1,4 @@
-"""Offline C48 sustained insert-feed loss. Zero is physical disconnection in each trace."""
+"""Offline C48B sustained insert-feed loss. Zero is physical disconnection in each trace."""
 
 import argparse
 import csv

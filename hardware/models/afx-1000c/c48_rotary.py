@@ -1,4 +1,4 @@
-"""C48 indexed rotary caps. Working coordinates are shaft-centred with +Y at twelve o'clock."""
+"""C48B indexed rotary caps. Working coordinates are shaft-centred with +Y at twelve o'clock."""
 
 import json
 from math import cos, dist, radians, sin
@@ -177,8 +177,8 @@ def drawing():
     import trimesh
     from c47_plug_card import AMBER, BLUE, GREEN, INK, PALE, sheet
 
-    s, text, line, rect, _ = sheet("C48 rotary controls • Check pointer alignment")
-    text(11, 14, "AFX–1000C    /    C48     •     ROTARY CONTROLS", 3.55, BLUE, True)
+    s, text, line, rect, _ = sheet("C48B rotary controls • Check pointer alignment")
+    text(11, 14, "AFX–1000C    /    C48B     •     ROTARY CONTROLS", 3.55, BLUE, True)
     text(199, 14, "UNPOWERED TRIAL", 3.55, AMBER, True, "end")
     text(11, 26, "Check the pointer before printing ten", 6.45, INK, True)
     text(11, 35, "Look down on the shaft with all three pins on the left. Gently find the two stops.", 3.5)

@@ -1,4 +1,4 @@
-"""Build the matched C48 offline review. Exclude legacy cable assembly instructions."""
+"""Build the matched C48B offline review. Exclude legacy cable assembly instructions."""
 
 import subprocess
 
@@ -7,10 +7,10 @@ from c46_drills import check
 from c46_package import resolve_links
 from c48_design import ROOT
 
-START = b"""AFX-1000C C48 evaluation. Hold fabrication, orders, flashing and powered use.
+START = b"""AFX-1000C C48B evaluation. Hold fabrication, orders, flashing and powered use.
 Read c48/README.md. Run sha256sum -c SHA256SUMS in the extracted folder.
-P - C48 controller. Fit C26 on the board only. NEVER put a second part on the cable.
-A - C47B insert. The review schematic includes the C48 pairing caption.
+P - C48B controller. Fit C26 on the board only. NEVER put a second part on the cable.
+A - C47B insert. The review schematic includes the C48B pairing caption.
 Use c48/orders.csv for the whole unit. c47/orders.csv is the identical file for legacy
 part links in the insert schematic. Count those quantities only once.
 W - C45B S2 power. Use the C47B captioned schematic included with its PCB.
@@ -72,13 +72,13 @@ def assemble(out, archive):
     assert files["c48/checks.json"] == (out / "checks.json").read_bytes()
     for name, source, old, new in [
         ("c46/power/power.kicad_sch", "c47/power.kicad_sch", b"C46-M1", b"C47B"),
-        ("c47/audio/insert.kicad_sch", "c48/insert.kicad_sch", b"C21 PANEL", b"C48 PANEL"),
+        ("c47/audio/insert.kicad_sch", "c48/insert.kicad_sch", b"C21 PANEL", b"C48B PANEL"),
     ]:
         match = files.pop(source)
         assert new in match and files[name].replace(old, new) == match
         files[name] = match
     # Three unchanged insert part fields point to the old order pathname.
-    # Satisfy them with the same C48 quantities, never the inline capacitor list.
+    # Satisfy them with the same C48B quantities, never the inline capacitor list.
     assert files["c47/audio/insert.kicad_sch"].count(b"See c47/orders.csv") == 3
     files["c47/orders.csv"] = files["c48/orders.csv"]
     for stem in ["polarity", "bundle", "power", "loss", "foil", "selectors", "rotary", "keys"]:

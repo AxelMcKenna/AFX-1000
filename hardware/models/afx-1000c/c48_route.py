@@ -1,4 +1,4 @@
-"""Add two short parallel spurs without disturbing any C21 pad or routed track."""
+"""C48B panel. Keep C21 tracks, correct the key lands and add two C26 spurs."""
 
 import sys
 import uuid
@@ -18,7 +18,16 @@ def tag(item, key):
 b = k.LoadBoard("c21/controller/panel.kicad_pcb")
 for item in b.GetDrawings():
     if isinstance(item, k.PCB_TEXT):
-        item.SetText(item.GetText().replace("AFX-1000C    C21", "AFX-1000C    C48"))
+        item.SetText(item.GetText().replace("AFX-1000C    C21", "AFX-1000C    C48B"))
+for i in range(1, 30):
+    key = b.FindFootprintByReference(f"S{i}")
+    assert key.GetValue() == "KH-6X6X5H-STM" and key.GetOrientationDegrees() == 0
+    key.SetFPID(k.LIB_ID("RMX_C12", "KH_6x6_5_9mm"))
+    for pad in key.Pads():
+        dx, dy = k.ToMM(pad.GetPosition() - key.GetPosition())
+        assert abs(dx) == 4 and abs(dy) == 2.25
+        pad.SetPosition(key.GetPosition() + pt(4.5 if dx > 0 else -4.5, dy))
+        pad.SetSize(pt(1, 1))
 label = next(t for t in b.GetDrawings() if isinstance(t, k.PCB_TEXT) and t.GetText() == "4 DC").Duplicate()
 label.SetText("C26  470u  16V")
 label.SetPosition(pt(134, 41.5))

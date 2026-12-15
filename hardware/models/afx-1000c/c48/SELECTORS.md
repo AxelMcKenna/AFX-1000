@@ -1,4 +1,4 @@
-# C48 · Try the four slide switches
+# C48B · Try the four slide switches
 
 **Unpowered fit and continuity check.** This 64 × 48 mm fixture reproduces the four lid openings and the 7.6 mm space above the controller board. Use loose samples from the intended lot and a continuity meter. No controller, power source, solder or full-size lid is needed. The swing release stays in place. S33 selects its effect.
 
@@ -24,7 +24,7 @@ Use the intended material, layer height and print settings. Check both 64 mm edg
 
 ## What the meter should show
 
-These pin numbers refer to the C48 footprint. Use the illustrated pin view when probing. The table applies to **loose switches**. Every pair omitted at a detent should be open. Check both poles of S32 independently, including isolation between rows. Do not apply power or short the board connector to simulate a switch.
+These pin numbers refer to the C48B footprint. Use the illustrated pin view when probing. The table applies to **loose switches**. Every pair omitted at a detent should be open. Check both poles of S32 independently, including isolation between rows. Do not apply power or short the board connector to simulate a switch.
 
 | Switch | Left stop | Centre | Right stop |
 | --- | --- | --- | --- |
@@ -43,6 +43,6 @@ These pin numbers refer to the C48 footprint. Use the illustrated pin view when 
 | [S32 · C431542](https://datasheet.lcsc.com/datasheet/pdf/257b9c94564ec11493db9cf754f9732e.pdf) | 2.5 + 2.5 mm, rows 3.4 mm apart | None | 2 mm | 0.175 / 0.150 mm |
 | [S33 · C2681578](https://datasheet.lcsc.com/datasheet/pdf/39fcef34462917ff9922c33e708581d0.pdf) | 4 + 2 + 2 mm | 12.4 mm apart | 4 mm | 0.190 / 0.140 mm |
 
-The C48 verifier compares all 16 plated holes and six unplated slots against the controller drill files. It checks the full translating cap envelope against the exported right lid and fixture. With the body seated, a 2 mm square fin in a 2.32 mm pocket has 0.16 mm side play. S32 has 0.15 mm with a 1.5 mm fin in a 1.8 mm pocket. The table includes that play. Even with the flange against the lid, calculated fin engagement is 3 mm on the three standard caps and 1.25 mm on S32. These are nominal dimensions. Tilt, switch centring, mould tolerances, print shrinkage, wear and film registration can consume the remaining space.
+The C48B verifier compares all 16 plated holes and six unplated slots against the controller drill files. It checks the full translating cap envelope against the exported right lid and fixture. With the body seated, a 2 mm square fin in a 2.32 mm pocket has 0.16 mm side play. S32 has 0.15 mm with a 1.5 mm fin in a 1.8 mm pocket. The table includes that play. Even with the flange against the lid, calculated fin engagement is 3 mm on the three standard caps and 1.25 mm on S32. These are nominal dimensions. Tilt, switch centring, mould tolerances, print shrinkage, wear and film registration can consume the remaining space.
 
 **The printed plate does not certify the PCB holes.** Its bores are 1.30 mm and the tab reliefs are 1.50 × 2.40 mm rectangles. The PCB calls for 0.95 mm plated holes and 1.10 × 2.00 mm rounded unplated slots. Check actual pin sections, tab geometry, finished hole tolerances and alignment with the supplier. Recheck the completed unpowered lid before closing the case.

@@ -54,7 +54,33 @@ def check(out, save):
     b = k.LoadBoard(str(PANEL.with_suffix(".kicad_pcb")))
     report = audit(PANEL, (4, 153), 2, out)
     first, second = tracks(old), tracks(b)
-    assert first <= second and pads(old) == pads(b)
+    assert first <= second
+    # Each old switch track finishes on the midpoint of a new inner pad edge.
+    # Check net, layer and width independently of the normal DRC.
+    endpoints = {
+        (t.GetNetname(), tuple(q))
+        for t in b.GetTracks()
+        if not isinstance(t, k.PCB_VIA) and t.GetLayer() == k.F_Cu and t.GetWidth() == 160000
+        for q in [t.GetStart(), t.GetEnd()]
+    }
+    labels = [t for t in b.GetDrawings() if isinstance(t, k.PCB_TEXT) and "AFX-1000C    C48B" in t.GetText()]
+    assert sorted(t.GetLayer() for t in labels) == sorted([k.F_SilkS, k.B_SilkS])
+    count = 0
+    for before, after in zip(pads(old), pads(b), strict=True):
+        ref = before[0]
+        if before[1] != "KH-6X6X5H-STM":
+            assert before == after, ref
+            continue
+        key = b.FindFootprintByReference(ref)
+        assert key.GetFPID().GetLibItemName() == "KH_6x6_5_9mm"
+        assert before[:5] == after[:5] and before[7:] == after[7:]
+        x, y = before[5]
+        assert (before[4], (x, y)) in endpoints
+        assert before[6] == (2000000, 1000000) and after[6] == (1000000, 1000000)
+        assert after[5] == (x + (500000 if x > key.GetPosition().x else -500000), y)
+        count += 1
+    assert count == 116
+    report.update(switch_lands=count, switch_pitch_mm=[9, 4.5])
     additions = second - first
     assert additions.total() == 5
     assert all(
@@ -103,13 +129,20 @@ def check(out, save):
     assert "Cable capacitor" in boards[2]["parts"]["J4"]["note"]
     boards[2]["parts"]["J4"]["note"] = ""
     for ref, part in boards[2]["parts"].items():
+        if part["value"] == "KH-6X6X5H-STM":
+            for i in [0, 2]:
+                left, right = part["pads"][i : i + 2]
+                assert left[3:5] == right[3:5] == [2, 1]
+                left[1] = round(left[1] - 0.5, 5)
+                right[1] = round(right[1] + 0.5, 5)
+                left[3] = right[3] = 1.0
         assert part == fresh["parts"][ref], ref
     fresh["parts"]["J4"]["note"] = (
         "Unbroken 22 AWG leads only. Fit C26 on the controller. No cable capacitor."
     )
     boards[2] = fresh
     page = (
-        prefix.replace("C47B + C45B", "C48 + C47B + C45B").replace("C21 controller", "C48 controller")
+        prefix.replace("C47B + C45B", "C48B + C47B + C45B").replace("C21 controller", "C48B controller")
         + "const boards="
         + json.dumps(boards, separators=(",", ":")).replace("<", "\\u003c")
         + tail[n:]

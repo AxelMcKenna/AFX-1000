@@ -1,4 +1,4 @@
-"""Locate the monitored nodes from C47B pads in the matched C48 assembly map."""
+"""Locate the monitored nodes from C47B pads in the matched C48B assembly map."""
 
 import json
 from pathlib import Path
@@ -25,8 +25,8 @@ def drawing():
             "+5V COIL_LOW OUT_L OUT_R IN_L IN_R WET_L WET_R",
         ),
     }
-    s, text, line, rect, _ = sheet("AFX-1000C C48 • Insert loss probe locations")
-    text(11, 14, "AFX–1000C    /    C48     •     C47B STEREO INSERT", 3.45, BLUE, True)
+    s, text, line, rect, _ = sheet("AFX-1000C C48B • Insert loss probe locations")
+    text(11, 14, "AFX–1000C    /    C48B     •     C47B STEREO INSERT", 3.45, BLUE, True)
     text(199, 14, "ENGINEERING HOLD", 3.4, AMBER, True, "end")
     text(11, 26, "Dry bypass after insert power loss", 6.8, INK, True)
     text(11, 34, "Component side throughout. Locate pads with power removed. No live hand probing.", 3.45)

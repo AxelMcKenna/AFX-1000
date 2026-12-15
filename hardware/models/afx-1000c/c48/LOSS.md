@@ -1,6 +1,6 @@
-# C48 · Does the insert return to dry audio in time?
+# C48B · Does the insert return to dry audio in time?
 
-**No physical test results yet. Hold orders, fabrication, flashing and powered use.** This is an offline test for the C47B insert paired with C48. It checks recorded samples from a sustained loss of the insert's 5 V feed with 3.3 V logic maintained. A relay can settle within 5 ms of the fault threshold even if more than 5 ms have elapsed since disconnection. Record both times.
+**No physical test results yet. Hold orders, fabrication, flashing and powered use.** This is an offline test for the C47B insert paired with C48B. It checks recorded samples from a sustained loss of the insert's 5 V feed with 3.3 V logic maintained. A relay can settle within 5 ms of the fault threshold even if more than 5 ms have elapsed since disconnection. Record both times.
 
 [Probe map](loss.svg) · [Relay contacts](../c47/relays.svg) · [Checker](loss.py) · [Synthetic tests](loss_test.py) · [Main supply study](POWER.md) · [Assembly](README.md)
 

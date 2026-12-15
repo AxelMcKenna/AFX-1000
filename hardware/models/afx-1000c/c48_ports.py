@@ -1,4 +1,4 @@
-"""Include C26 as a measurement terminal on the C48 panel."""
+"""Include C26 as a measurement terminal on the C48B panel."""
 
 from c21_dc import NETS as original
 
