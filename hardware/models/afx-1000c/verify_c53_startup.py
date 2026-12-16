@@ -7,6 +7,7 @@ from itertools import product
 
 import numpy as np
 from c52.startup.verify import board, dump
+from c53.startup import limits, trace
 from c53.startup.chart import chart
 from c53.startup.network import HERE, load, matrix
 from c53.startup.ramp import TRIP, equilibrium
@@ -132,6 +133,8 @@ def main(save, mesh, spice):
             (HERE / name).write_text(content)
         assert (HERE / name).read_text() == content, name
     print(checks)
+    trace.test()
+    limits.main(spice=spice, save=save and spice)
 
 
 if __name__ == "__main__":

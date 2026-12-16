@@ -4,7 +4,7 @@
 
 ![Simulated time to the first 1.90 V crossing for two ramp speeds and four assumed load curves](timing.svg)
 
-[Results by load](summary.csv) · [192 transient runs](trials.csv) · [72 steady cases](static.csv) · [Checks](checks.json) · [Trace reader](trace.py)
+[Current-limit decision](LIMITS.md) · [Results by load](summary.csv) · [192 transient runs](trials.csv) · [72 steady cases](static.csv) · [Checks](checks.json) · [Trace reader](trace.py)
 
 ## What changed in the calculation
 
@@ -26,6 +26,8 @@ All times start when W.U1 begins to raise STAR5. With the earlier 42.02 ms switc
 ## Why leave W.R15 at 1.30 kΩ?
 
 The [TPS25947 data sheet](https://www.ti.com/lit/ds/symlink/tps25947.pdf) lists 1.9 V as the typical foldback exit in §6.5. The current during foldback is lower than the set limit. The 40% and 60% factors are sensitivity cases. Neither is a guaranteed lower bound. Using 2.0 V instead of 1.9 V in the steady calculation also stalls the original 1.9 V load curve at 40%.
+
+The [resistor comparison](LIMITS.md) adds 144 runs. At the highest trip setting covered by the adapter test’s lower acceptance edge, the early full-load case still misses the 67.98 ms screen. The 851.36 mA controller figure includes historical peripheral allowances. It has not been measured at low voltage. The trace reader reports time-weighted branch currents over a possible plateau in `plateau_mean`.
 
 Under the same provisional ±12% current and ±0.2% resistance assumptions, reducing R15 to 1.27 kΩ would raise the 40% ceiling from 901 to 922 mA. It would also raise the high trip estimate from 2.878 to 2.946 A, above the [adapter test's](../../c48/SUPPLY.md) 2.92 A step. It would leave little margin on a 3 A supply and require revisiting fault energy. Leave R15 unchanged pending measurements. If controller demand proves excessive before the eFuse exits foldback, investigate sequencing the Seed feed while checking backfeed through the controller and audio pins. Firmware cannot manage that load before boot.
 

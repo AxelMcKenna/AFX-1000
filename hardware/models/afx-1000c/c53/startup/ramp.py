@@ -41,7 +41,7 @@ def equilibrium(z, knee, fold, extra, exit_v=EXIT):
     )
 
 
-def circuit(z, knee, fold, extra, stress, step):
+def circuit(z, knee, fold, extra, stress, step, *, trip=TRIP, duration=None, loads=None):
     # Controller input storage is a sensitivity. Move the 10.1 uF shown
     # behind the onboard diode to VIN and allow +20% in the fast case.
     top, rise, caps, esr = (
@@ -50,10 +50,13 @@ def circuit(z, knee, fold, extra, stress, step):
         else (4.55, 0.05846, [10.1, 12, 20, 376], 0.056)
     )
     stop = 0.160 if knee == (1.7, 1.9) and fold == 0.4 else rise * 2.50 / top + 0.012
+    if duration is not None:
+        stop = duration
+    maximum = amps(extra) if loads is None else loads
     lines = [
         "C53 average early slew. Synthetic current ceiling held through the entire run.",
         f"Vcmd cmd 0 PWL(0 0 {rise * 2.50 / top} 2.50)",
-        f"Blim 0 bus I=min({fold * TRIP},max(0,(v(cmd)-v(bus))/.01))",
+        f"Blim 0 bus I=min({fold * trip},max(0,(v(cmd)-v(bus))/.01))",
     ]
     for i, name in enumerate(NODES):
         # Each controlled voltage source contributes Zij * Ij in series.
@@ -67,7 +70,7 @@ def circuit(z, knee, fold, extra, stress, step):
             lines.append(f"Resr bulk storage {esr}")
             node = "storage"
         else:
-            lines.append(f"B{name} {name} 0 I={amps(extra)[i]}*min(1,max(0,v({name})/{knees(knee)[i]}))")
+            lines.append(f"B{name} {name} 0 I={maximum[i]}*min(1,max(0,v({name})/{knees(knee)[i]}))")
             node = name
         lines.append(f"C{name} {node} 0 {caps[i]}u")
     lines.extend(
@@ -87,9 +90,9 @@ def circuit(z, knee, fold, extra, stress, step):
     return "\n".join(lines) + "\n", np.array(caps) * 1e-6, stop
 
 
-def simulate(args):
+def simulate(args, *, trip=TRIP, duration=None, loads=None):
     z, knee, fold, extra, stress, step = args
-    deck, c, stop = circuit(*args)
+    deck, c, stop = circuit(*args, trip=trip, duration=duration, loads=loads)
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder)
         (path / "trial.cir").write_text(deck)
@@ -101,10 +104,11 @@ def simulate(args):
     v = data[:, 2:6]
     i = data[:, 6:]
     assert t[-1] >= stop - 1e-9 and (np.diff(t) > 0).all() and np.isfinite(data).all()
-    assert i.sum(axis=1).max() < fold * TRIP + 1e-5
+    assert i.sum(axis=1).max() < fold * trip + 1e-5
     # Validate the netlist port signs and independent charge integrals.
     assert np.max(abs(bus[:, None] - v[:, :3] - i @ z[:3].T)) < 1e-6
-    load = amps(extra) * np.clip(v / knees(knee), 0, 1)
+    maximum = amps(extra) if loads is None else loads
+    load = maximum * np.clip(v / knees(knee), 0, 1)
     charge = np.trapezoid(i - load, t, axis=0)
     residual = max(abs(charge - c * (v[-1] - v[0]))) * 1e6
     reached = np.flatnonzero(bus >= EXIT)
