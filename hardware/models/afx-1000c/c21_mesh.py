@@ -32,6 +32,7 @@ parser.add_argument("--c48", action="store_true")
 parser.add_argument("--c49", action="store_true")
 parser.add_argument("--c51", action="store_true")
 parser.add_argument("--c53", action="store_true")
+parser.add_argument("--c54", action="store_true")
 parser.add_argument("--inrush", action="store_true")
 parser.add_argument("--c47", action="store_true")
 parser.add_argument("--c46", action="store_true")
@@ -52,6 +53,8 @@ elif options.c31 or options.c32 or options.c34:
     NETS = {k: v for k, v in all_nets.items() if k.startswith("A.")}
 elif options.inrush:
     from c53.startup.ports import BOARDS, NETS
+elif options.c54:
+    from c54_ports import BOARDS, NETS
 elif options.c53:
     from c53_ports import BOARDS, NETS
 elif options.c51:

@@ -34,7 +34,7 @@ def check(save=False, mesh=False):
     return dict(overlap=sweep[-1], layout_mV=offsets(data))
 
 
-def offsets(data):
+def offsets(data, *, readings=None):
     # Stress both ends of the display and insert load ranges, including full
     # limiter overlap. DC only. The insert current returns via its reservoir.
     samples = []
@@ -62,6 +62,8 @@ def offsets(data):
             coils=False,
         )
         assert result["local_mV"]["start"] > 4500
+        if readings is not None:
+            readings.append(result["local_mV"])
         d = result["enable_offsets_mV"]
         # Threshold referred to STAR5 at U4. R16's own loss is in the ramp fixture.
         d["rising"] = max(

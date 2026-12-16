@@ -125,6 +125,9 @@ def solve(
         # C53. Stress the enable comparator and the VANA network separately.
         retained["start"] = ("U18.5", "U18.2", 0.00010)
         monitor["enable"] = ("R16.1", "R44.2", 0.00015)
+    if "U19.3" in network("W", "PROTECTED")[0]:
+        # C54 BIAS is ahead of U1. The load current still flows through U1.
+        retained["seed_bias"] = ("U19.3", "U19.5", 0.00025)
     switched = "INSERT5" in data["W"]["nets"]
     if switched:
         # C29. Allow 200 uA at U15 including ILIM and the tied enable.

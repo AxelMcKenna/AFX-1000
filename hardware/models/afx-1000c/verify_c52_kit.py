@@ -35,7 +35,11 @@ def physical(tmp, boards, previous):
         required = set(CONNECTORS[key])
         required.update(dict(A=CANS | {"K1", "K3"}, W={"A1", "J1", "C7", "C8"}, P={"C26", "S33"})[key])
         for ref in required:
-            assert boards[key]["parts"][ref]["pads"] == model["parts"][ref]["pads"], (key, ref)
+            expected = model["parts"][ref]["pads"]
+            if key == "W" and ref == "J4" and "U19" in boards[key]["parts"]:
+                assert expected[0][0] == "1" and expected[0][-1] == "STAR5"
+                expected[0][-1] = "VIN_SEED"
+            assert boards[key]["parts"][ref]["pads"] == expected, (key, ref)
     shapes(boards)
     folder = tmp / "fit"
     folder.mkdir()

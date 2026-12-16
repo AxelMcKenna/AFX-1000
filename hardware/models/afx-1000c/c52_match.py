@@ -53,7 +53,7 @@ def audio(name, data):
 
 def stage(tmp, power_root=ROOT):
     rev = power_root.name.upper()
-    assert rev in ("C52", "C53")
+    assert rev in ("C52", "C53", "C54")
     for key, (folder, _) in PROJECTS.items():
         source = BASE / dict(A="c47", W=power_root.name, P="c48")[key] / folder
         for path in source.rglob("*"):
@@ -86,8 +86,10 @@ def stage(tmp, power_root=ROOT):
     hand = (BASE / "c49/non-smt.csv").read_bytes()
     hand = hand.replace(b"C47B with C45B S2", b"C49 insert with C52 power")
     hand = hand.replace(b"W,C45B S2,", b"W,C52 on C51 S2,").replace(b"A,C47B,", b"A,C49 on C47B,")
-    if rev == "C53":
-        hand = hand.replace(LABEL.encode(), b"C53 S2").replace(b"C52 power", b"C53 power")
+    if rev in ("C53", "C54"):
+        hand = hand.replace(LABEL.encode(), rev.encode() + b" S2").replace(b"C52 power", rev.encode() + b" power")
+    if rev == "C54":
+        hand = hand.replace(b"Anchor to tray.", b"Anchor to tray. Pin 1 switched by U19. Never join pins 1 and 3.")
     (tmp / "non-smt.csv").write_bytes(hand)
     for name in ["harness.html", "wiring.html"]:
         text = (
@@ -96,6 +98,9 @@ def stage(tmp, power_root=ROOT):
             .replace("C48B &nbsp;", "C52 Home &nbsp;")
             .replace("<title>C48B", "<title>C52 Home")
         )
+        if rev == "C54":
+            text = text.replace("Meter each loose wire", "W.J4 pin 1 is switched. Never bridge pins 1 and 3. Keep the 170 mm leads uncut pending the lid trial. Meter each loose wire")
+            text = text.replace("Seed 5 V", "Seed via U19").replace("No wire taps.", "No wire taps. W.J4.1 is switched. Never join 1 and 3. Do not cut to the estimated lengths.")
         (tmp / name).write_text(text.replace("C52 Home", rev + " Home"))
 
 
@@ -104,7 +109,8 @@ def check_xy(actual, x, y):
 
 
 def populate(tmp, power_root=ROOT, *, estimate=None):
-    c53 = power_root.name == "c53"
+    rev = power_root.name.upper()
+    power_count = {"C52": 100, "C53": 106, "C54": 110}[rev]
     boards = json.loads(subprocess.check_output(["/usr/bin/python3", BASE / "c52_locator.py", tmp]))
     cart = {}
     for line in rows(estimate or power_root / "estimate.csv"):
@@ -130,7 +136,7 @@ def populate(tmp, power_root=ROOT, *, estimate=None):
                 ), ref
                 bom[ref] = line["Comment" if panel else "mpn"]
         positions = rows(tmp / folder / ("insert-positions.csv" if key == "A" else "positions.csv"))
-        assert len(positions) == len(bom) == dict(A=125, W=106 if c53 else 100, P=163)[key]
+        assert len(positions) == len(bom) == dict(A=125, W=power_count, P=163)[key]
         seen = set()
         for line in positions + [r for r in hand if r["board"] == key]:
             ref = line.get("ref", line.get("Designator"))
@@ -162,7 +168,7 @@ def populate(tmp, power_root=ROOT, *, estimate=None):
                     )
                 else:
                     assert line["board"] == key and line["revision"] == (
-                        "C49 on C47B" if key == "A" else ("C53 S2" if c53 else LABEL)
+                        "C49 on C47B" if key == "A" else (rev+" S2" if rev!="C52" else LABEL)
                     )
                     check_xy(item["origin"], line["origin_x_mm"], line["origin_y_mm"])
                 assert (
@@ -208,9 +214,10 @@ def wires(tmp, boards):
     measured = re.findall(
         r"<td>([PW]\.J\d+\.\d)</td><td>([AW]\.J\w+\.\d)</td>", (tmp / "harness.html").read_text()
     )
+    seed = "VIN_SEED" if "U19" in boards["W"]["parts"] else "STAR5"
     expected = [
         ("P.J2", "A.J_BYP1", "MANUAL_N +3V3", 200, 26),
-        ("P.J4", "W.J4", "VIN5:STAR5 GND +5V:STAR5 GND", 170, 22),
+        ("P.J4", "W.J4", f"VIN5:{seed} GND +5V:STAR5 GND", 170, 22),
         ("P.J5", "A.J_AUD1", "ADC_L ADC_R DAC_L DAC_R GND", 150, 24),
         ("P.J6", "A.J_BP2", "D13:HEARTBEAT D26:DSP_READY D28 D14:SEND +3V3 GND", 200, 24),
         ("W.J3", "A.J_PWR1", "INSERT5:VIN5 GND", 250, 24),

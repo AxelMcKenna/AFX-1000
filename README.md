@@ -2,13 +2,17 @@
 
 A standalone stereo DJ effector with three-band isolation, ten scene effects, an X-Pad sampler and a spring-return release lever.
 
+**[C54 Home](hardware/models/afx-1000c/c54/README.md) · NZ$777.03 estimated for one DIY unit including GST and delivery allowances.** Hold orders, fabrication and powered use. The revised power board delays processor startup while the display supply charges. It adds NZ$2.52 without changing the audio board, controls, case or cable pin order. The narrow power margins still need bench measurements.
+
+[Switch orientation and J4 pinout](hardware/models/afx-1000c/c54/placement.svg) · [Assembly map](hardware/models/afx-1000c/c54/assembly.html) · [One-unit estimate](hardware/models/afx-1000c/c54/estimate.csv) · [Verification](hardware/models/afx-1000c/c54/kit.json)
+
+## Previous engineering reviews
+
 **[C53 Home 129k](hardware/models/afx-1000c/c53/precision/README.md) · [NZ$774.51 combined estimate](hardware/models/afx-1000c/c53/purchasing/README.md)** for one DIY unit including GST and delivery allowances, subject to inventory and shipping. [Offline freight checklist](hardware/models/afx-1000c/c53/purchasing/review.html) · [NZ$801.52 reference estimate](hardware/models/afx-1000c/c53/precision/estimate.csv)
 
 Both estimates include the NZ$0.78 precision resistor at W.R43. The board layout, audio and controls stay unchanged. Hold fabrication and powered use pending startup, thermal and audio tests. [Assembly map](hardware/models/afx-1000c/c53/precision/assembly.html) · [J4 lid trial and printable guide](hardware/models/afx-1000c/c53/cord/README.md) · [Controller startup study](hardware/models/afx-1000c/c53/startup/README.md) · [Proposed processor power delay](hardware/models/afx-1000c/c53/startup/stage/README.md) · [Gate results](hardware/models/afx-1000c/c53/precision/results.json) · [Firmware startup and memory tests](hardware/models/afx-1000c/c53/firmware/README.md) · [Verification](hardware/models/afx-1000c/c53/precision/kit.json)
 
 **[C53 Home · matched three-board review](hardware/models/afx-1000c/c53/README.md) · NZ$800.74 for one DIY unit including GST and delivery allowances.** The revised power board adds a startup delay with hysteresis for NZ$2.95. Audio, controls, case and cabling stay unchanged. Hold fabrication and powered use pending physical checks. [Assembly map](hardware/models/afx-1000c/c53/assembly.html) · [One-unit estimate](hardware/models/afx-1000c/c53/estimate.csv) · [Cost comparison](hardware/models/afx-1000c/c53/README.md#cost-for-one-delivered-diy-unit) · [Verification results](hardware/models/afx-1000c/c53/kit.json)
-
-## Previous engineering reviews
 
 **[C52 Home · matched three-board review](hardware/models/afx-1000c/c52/KIT.md) · NZ$797.79 for one DIY unit including GST and delivery allowances.** Hold fabrication and powered use. This pairs the C52 power assembly with the C49 insert population, C48B controller and C49 firmware. [Downloadable assembly map](hardware/models/afx-1000c/c52/assembly.html) · [Parts and cost](hardware/models/afx-1000c/c52/estimate.csv) · [Verification results](hardware/models/afx-1000c/c52/kit.json)
 
