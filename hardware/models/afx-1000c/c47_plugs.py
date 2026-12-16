@@ -122,7 +122,7 @@ def turn(row, height):
     )
 
 
-def check(folder, files, *, controller=None):
+def check(folder, files, *, controller=None, cord_trial=None):
     data = ((controller or ROOT) / "assembly.html").read_text().split("const boards=")[1]
     maps = dict(zip("AWP", json.JSONDecoder().raw_decode(data)[0], strict=True))
     entries = []
@@ -209,6 +209,9 @@ def check(folder, files, *, controller=None):
                 for b in more:
                     obj = sweep(a, (0, 0, LIFT)) if ref[0] != other[0] else a
                     clear(obj, b, (ref, other))
+    if cord_trial is not None:
+        assert controller is not None
+        return cord_trial(wires, paths, fixed, panel, rear)
     if controller:
         return c47_bundle.check(wires, paths, fixed, panel, onboard=True)
     return entries, limits, service_check(wires, paths, fixed), c47_bundle.check(wires, paths, fixed, panel)

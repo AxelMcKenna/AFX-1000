@@ -95,7 +95,7 @@ def measure(lift, step=STEP):
     return lines, crests, closest
 
 
-def check(wires, paths, fixed, panel, *, onboard=False):
+def check(wires, paths, fixed, panel, *, onboard=False, trial=None):
     # Interior crossing, separated skew lines, parallel runs and an end stop.
     axis = np.array([[-1, 0, 0], [1, 0, 0]], dtype=float)
     for line, d in [
@@ -137,10 +137,19 @@ def check(wires, paths, fixed, panel, *, onboard=False):
     if not onboard:
         moving.append(box(118, 135, 37.75, 50.25, 9.25, 21.75))
     records = []
-    for lift in range(MAX_LIFT + 1):
+    if trial is None:
+        heights = range(MAX_LIFT + 1)
+        spans = [170 - i * STEP for i in range(4)]
+        solver = solve
+        errors = ERRORS
+    else:
+        assert onboard
+        heights, spans, solver, errors = trial
+        assert len(errors) == 3 and errors[0] < errors[1] == 0 < errors[-1]
+    for lift in heights:
         # For every pair check the full 3 x 3 cross-product. Shell and
         # sleeve checks depend on one lead at a time, so three per pin.
-        runs = [[solve(i + 1, lift, 170 - i * STEP + err) for err in ERRORS] for i in range(4)]
+        runs = [[solver(i + 1, lift, spans[i] + err) for err in errors] for i in range(4)]
         crests = [run[1][1] for run in runs]
         closest = min(distance(a, b) for one, two in combinations(runs, 2) for a, _ in one for b, _ in two)
         gap = closest - 2 * SAG - OD
@@ -184,6 +193,8 @@ def check(wires, paths, fixed, panel, *, onboard=False):
                 min_sampled_gap_lower_mm=math.floor(gap * 1000) / 1000,
             )
         )
+    if trial is not None:
+        return records
     # A negative control for the same path family. Use upper bound for
     # overlap, since a chord can miss the real arc on either side.
     # 8 mm steps pass nominally but fail with only 0.2 mm opposing offsets.

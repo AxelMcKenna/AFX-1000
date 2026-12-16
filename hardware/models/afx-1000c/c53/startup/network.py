@@ -41,7 +41,7 @@ def load(mesh=False):
     return data
 
 
-def matrix(data, grid, contact):
+def matrix(data, grid, contact, *, j4_mm=None):
     def block(key, net):
         item = data[key]["nets"][net][grid]
         assert item["pitch"] == c46_dc.pitches(net)[grid]
@@ -65,9 +65,13 @@ def matrix(data, grid, contact):
         start += len(a)
     r = {ref: c21_dc.resistance(row, contact) for ref, row in c21_dc.HARNESS["direct"].items()}
     assert r["J4"] == 14.2 + contact
+    j4 = [r["J4"]] * 4
+    if j4_mm is not None:
+        assert len(j4_mm) == 4 and min(j4_mm) > 0
+        j4 = [c21_dc.resistance((n, 22, 1), contact) for n in j4_mm]
     for source, dest, res in [
-        ("P.J4.2", "W.J4.2", r["J4"]),
-        ("P.J4.4", "W.J4.4", r["J4"]),
+        ("P.J4.2", "W.J4.2", j4[1]),
+        ("P.J4.4", "W.J4.4", j4[3]),
         ("P.J5.5", "A.J_AUD1.5", r["J5"]),
         ("P.J6.6", "A.J_BP2.6", r["J6"]),
         ("A.J_PWR1.2", "W.J3.2", r["J3"]),
@@ -98,8 +102,8 @@ def matrix(data, grid, contact):
         m = np.array([[pin == ref for pin in dests] for ref in refs[1:]], float)
         assert m.sum() == sum(pin is not None for pin in dests)
         supply += m.T @ z @ m
-    supply[0, 0] += r["J4"]
-    supply[np.ix_([1, 3], [1, 3])] += r["J4"]
+    supply[0, 0] += j4[0]
+    supply[np.ix_([1, 3], [1, 3])] += j4[2]
     total = supply + returns
     assert np.min(np.linalg.eigvalsh((total + total.T) / 2)) > 0
     return total
