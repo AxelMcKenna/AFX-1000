@@ -48,6 +48,9 @@ ifneq ($(filter c09 c15 c33 c43 c44 c49 c53,$(PROFILE)),)
 C09_DIR := ../../models/afx-1000c/c09/firmware
 LDSCRIPT := $(BUILD_DIR)/c09.lds
 ifeq ($(PROFILE),c53)
+# nano.specs redirects -lstdc++ to a build without C++ unwind information.
+# Select the target multilib archive explicitly, retaining newlib-nano for C.
+LIBS += -l:libstdc++.a
 CPP_SOURCES += ../../models/afx-1000c/c53/firmware/Runtime.cpp
 endif
 CPP_SOURCES += ../../../src/core/NoiseModulator.cpp
@@ -64,6 +67,6 @@ endif
 CPPFLAGS += -fexceptions -frtti -funwind-tables
 $(BUILD_DIR)/startup_stm32h750xx.o: CFLAGS += -mgeneral-regs-only
 LDFLAGS += -T../StorageMemory.ld
-$(BUILD_DIR)/$(TARGET).elf: ../StorageMemory.ld
+$(BUILD_DIR)/$(TARGET).elf: ../StorageMemory.ld Makefile
 
 $(BUILD_DIR)/Spiral.o $(BUILD_DIR)/CutAdd.o $(BUILD_DIR)/TransRoll.o $(BUILD_DIR)/GateDrive.o $(BUILD_DIR)/FactoryRelease.o $(BUILD_DIR)/ReverbDown.o $(BUILD_DIR)/ReverbUp.o $(BUILD_DIR)/Kick.o $(BUILD_DIR)/Snare.o $(BUILD_DIR)/Clap.o $(BUILD_DIR)/Hat.o: CPPFLAGS += -ffp-contract=off

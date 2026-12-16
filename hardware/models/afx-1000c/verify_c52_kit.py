@@ -88,6 +88,7 @@ def firmware(tmp, sdk, *, test_runtime=False):
         p
         for p in paths
         if Path(p).suffix in (".h", ".hpp", ".cpp", ".inc", ".ld")
+        or p == model + "/c53/firmware/boot.py"
         or Path(p).name
         in ("LICENSE", "Makefile", "image.py", "check_image.py", "dependencies.json", "build-check.json")
     ]

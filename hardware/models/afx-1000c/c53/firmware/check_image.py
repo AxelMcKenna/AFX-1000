@@ -130,6 +130,7 @@ def check(c44, c49, c53):
     assert call("_getpid") == 1 and call("_kill", 1, 6) == MASK and word(sym["errno"]) == 88
     return dict(
         **result,
+        startup=runpy.run_path(str(Path(__file__).with_name("boot.py")))["check"](c53),
         heap_bytes=size,
         requests=len(requests),
         rejected=rejected,
