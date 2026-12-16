@@ -2,6 +2,8 @@
 
 **Engineering hold.** Use `PROFILE=c49` for C49 review builds. C44 is a historical reference. No flashing, power or manufacturing release is implied by these results.
 
+**Known startup limitation.** In a forced allocation failure at the first factory drum, the linked C49 image reached `std::terminate()` before its initialization fault handler. The [C53 comparison build](../../c53/firmware/README.md) corrects the linker selection and tests each startup allocation. Keep C49 as the historical reference.
+
 ## Why a healthy set could switch to dry
 
 The pinned libDaisy version reads a 32-bit TIM2 counter. Its [GetUs implementation](https://github.com/electro-smith/libDaisy/blob/f715e4875b2d28445d0c11a0a17f064a248f69d0/src/per/tim.cpp#L197-L220) divides each absolute count by the number of ticks per microsecond. At 240 MHz the counter wraps every 17.896 s. At 200 MHz it wraps every 21.475 s. The scaled timestamps restart at zero well before a 32-bit microsecond counter would wrap.

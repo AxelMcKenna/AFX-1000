@@ -1,6 +1,39 @@
-# C53 Home · SRAM allocation review
+# C53 Home · Startup and memory review
 
-**Review candidate only.** The 129k drawings retain C49 as their firmware reference. C53 is a separate build for comparison. Neither image is cleared for flashing or powered use. This change adds no parts.
+**Review candidate only.** The 129k drawings retain C49 as their firmware reference. C49 has a known startup fault. Use the separate C53 candidate for review of the correction. Neither image is cleared for flashing or powered use. This change adds no parts.
+
+## Why a failed allocation could stop startup silently
+
+During engine setup, the firmware catches `std::bad_alloc` to withdraw the relay request and signal a fault. The original C49 and first C53 binaries reached `std::terminate()` instead when the first factory drum allocation failed in emulation. The pinned compiler's nano C++ library puts `__cxa_throw` in a region marked `cantunwind`. The handler in `main` cannot be reached from there. This test forced memory exhaustion. It does not establish a failure under normal load or a relay transition.
+
+The C53 linker now selects the full target `libstdc++.a` before the SDK libraries while keeping newlib-nano for C. The linked `__cxa_throw` has an unwind entry. This costs 40,928 bytes of application SRAM. The image occupies 451,712 of 491,520 bytes in that region, leaving **39,808 bytes**. The ordinary heap, audio arena and stack are in separate regions.
+
+### Reset through audio setup
+
+The test starts at the packed reset vector with a nonzero RAM pattern. It runs the linked data copy, BSS clear, constructors, table checks, sample generation, control construction and engine preparation. It stops on entry to the sample-rate setter or the first fault LED call.
+
+| Case | Result in the emulator |
+| --- | --- |
+| Both supported timer rates, 200 and 240 MHz | Reached audio configuration with the processing request off. The engine reported 36,739,472 bytes in the 60 MiB audio arena. The ordinary heap cursor advanced 1,096 bytes. These readings are before audio starts. |
+| Board initialization fails or the timer reports 180 MHz | Entered the initialization fault handler before table restoration. |
+| One flipped bit in the reverb data, its checksum, or the RAM copy before comparison | Stopped before kernel decoding. |
+| One flipped bit at the start of the compressed sample kernels | Stopped before engine construction. |
+| One oversized request at each of 85 audio allocations at 240 MHz | All 85 threw, reached the fault handler, wrote the permit GPIO low and requested the fault LED. The processing request stayed off. |
+
+For each allocation the test saves the registers and writable memory, substitutes a 64 MiB request into the real 60 MiB arena, checks the fault path and restores the state for the original request. It checks the GPIO object against the pinned BoardIO layout. The 200 MHz case runs without injected failures.
+
+The startup test uses Unicorn's general Thumb CPU with double precision. Its Cortex-M7 model rejected a double-precision instruction in this build. Board setup, controller I/O initialization, GPIO output and the timer frequency use test doubles. Flash is a read-only memory mapping. This covers firmware decisions after the processor can run. It cannot establish bootloader behavior, physical relay state, cache or interrupt behavior, execution time or the ability of the supply to reach operating voltage.
+
+### Audio data at the handoff
+
+A separate comparison of the pinned C49 and revised C53 images used the same 240 MHz response, 0xA5 RAM fill and unmodified requests. At entry to `DaisySeed::SetAudioSampleRate`, both runs had byte-identical data across the two regions below. The automated test checks allocation totals and table restoration. These additional SHA-256 readings are from the comparison run with Unicorn 2.1.4.
+
+| SDRAM address | Length in bytes | SHA-256 in both images |
+| --- | ---: | --- |
+| 0xC0000000, full audio arena including unused bytes | 62,914,560 | `8bc4906874b6b6c35ae2d3445c13b757c414e2ac0b8b5928e7efbc4150a34e1d` |
+| 0xC3C00000, decoded sample kernels | 278,916 | `909a3f7edc05d6052906e407437c37afa3a64f9a8b763c582ed94ec2bda1df61` |
+
+This comparison covers the generated samples and filter data before the first block. It cannot verify the subsequent audio stream, converter or analogue path.
 
 ## Why bound the heap?
 
@@ -41,4 +74,4 @@ python3 ../../models/afx-1000c/c53/firmware/check_image.py \
     "$out/c44/afx_1000c_c44.elf" "$out/c49/afx_1000c_c49.elf" "$out/c53/afx_1000c_c53.elf"
 ```
 
-Compare with `c53_candidate` in the 129k kit report. The legacy builds still emit syscall and writable executable segment warnings. The emulator skips board startup, interrupts and peripherals. On a qualified fixture measure the actual heap and stack peaks, verify dry bypass after an allocation failure and test cold boot, sample loading, calibration recovery, peak callback time, noise, latency and distortion. A clean build cannot establish these results.
+Compare with `c53_candidate` in the 129k kit report. The legacy builds still emit syscall and writable executable segment warnings. The startup test in `boot.py` runs as part of the image check. Compare its section against `c53_candidate.startup`. On a qualified fixture measure the actual heap and stack peaks, verify dry bypass after an allocation failure and test cold boot, sample loading, calibration recovery, peak callback time, noise, latency and distortion. A clean build cannot establish these results.
