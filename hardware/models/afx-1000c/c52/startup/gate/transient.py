@@ -28,7 +28,7 @@ def simulate(deck):
         return values
 
 
-def fixture(args, *, r43=(128.05, 131.95), legs=0.002, extra_mV=0):
+def fixture(args, *, r43=(128.05, 131.95), legs=0.002, extra_mV=0, added_uA=0):
     bound, cap, leak, step = args
     early = bound == "early"
     params = dict(
@@ -52,6 +52,10 @@ def fixture(args, *, r43=(128.05, 131.95), legs=0.002, extra_mV=0):
             )
         elif line.startswith(".tran"):
             lines[idx] = f".tran {step}n 12.1m 0 {step}n"
+    if added_uA:
+        # Inject the worst additional current during the independent override too.
+        i = next(i for i, line in enumerate(lines) if line.startswith("Ben "))
+        lines[i] = lines[i].replace("-1u", f"-{1 + added_uA}u")
     return lines
 
 

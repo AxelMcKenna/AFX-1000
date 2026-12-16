@@ -4,7 +4,7 @@
 
 ![Simulated time to the first 1.90 V crossing for two ramp speeds and four assumed load curves](timing.svg)
 
-[Current-limit decision](LIMITS.md) · [Results by load](summary.csv) · [192 transient runs](trials.csv) · [72 steady cases](static.csv) · [Checks](checks.json) · [Trace reader](trace.py)
+[Current-limit decision](LIMITS.md) · [Compare three ways to delay the processor supply](stage/README.md) · [Results by load](summary.csv) · [192 transient runs](trials.csv) · [72 steady cases](static.csv) · [Checks](checks.json) · [Trace reader](trace.py)
 
 ## What changed in the calculation
 

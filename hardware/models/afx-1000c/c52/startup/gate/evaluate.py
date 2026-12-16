@@ -17,11 +17,12 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 
 
-def corners(tolerance, selected=False, *, nominal=130, legs=0.002, extra_mV=0):
+def corners(tolerance, selected=False, *, nominal=130, legs=0.002, extra_mV=0, added_uA=0, box=(4.57, 5.1)):
     # V, mA and kOhm. Each input current is positive into its pin.
     def ends(x, t=legs):
         return (x * (1 - t), x * (1 + t))
 
+    added = added_uA / 1000
     rows = []
     for a, b, f, d, p, v, i, j, low in itertools.product(
         (128.05, 130.0) if selected else ends(nominal, tolerance),
@@ -31,7 +32,7 @@ def corners(tolerance, selected=False, *, nominal=130, legs=0.002, extra_mV=0):
         ends(68.1, 0.015),
         (2.48175 - extra_mV / 1000, 2.51825 + extra_mV / 1000),
         (-0.00005, 0.00005),
-        (-0.012, 0.012),
+        (-0.012 - added, 0.012 + added),
         (0, 0.175),
     ):
         # At transition the non-inverting input equals effective reference v.
@@ -44,17 +45,17 @@ def corners(tolerance, selected=False, *, nominal=130, legs=0.002, extra_mV=0):
         assert abs((gate - down) / p + gate / d + (gate - v) / f + j) < 1e-12
         # U11 sinks at full rail, U18 off. Budget an additional 1 uA injection.
         sense = (5.5 / a - i) / (1 / a + 1 / b + 1 / f)
-        cut = 5.5 / p + sense / f + 0.001
+        cut = 5.5 / p + sense / f + 0.001 + added
         # Upper bound independent of how far SENSE decays during override.
-        hard = 5.5 / p + 5.51 / f + 0.001
+        hard = 5.5 / p + 5.51 / f + 0.001 + added
         # Bound charge on the sense node before KILL. With VANA <=5.5 and
         # worst positive injection, both node derivatives point inward at
         # the upper faces of the box. Static resistors only, no pickup.
-        sense_max, en_max = 4.57, 5.1
+        sense_max, en_max = box
         margin_s = (sense_max - 5.5) / a + sense_max / b + (sense_max - en_max) / f - 0.00005
-        margin_e = (en_max - 5.5) / p + en_max / d + (en_max - sense_max) / f - 0.012
+        margin_e = (en_max - 5.5) / p + en_max / d + (en_max - sense_max) / f - 0.012 - added
         assert margin_s > 0 and margin_e > 0
-        bounded = 5.5 / p + sense_max / f + 0.001
+        bounded = 5.5 / p + sense_max / f + 0.001 + added
         assert up > 4.05 and up < 4.3 and down < 3.4 and gate > 1.2 and bounded < 0.1
         rows.append(
             dict(
