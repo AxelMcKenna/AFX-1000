@@ -36,7 +36,7 @@ cmake --build build/full-engine-host --parallel 4
 ctest --test-dir build/full-engine-host --output-on-failure
 ```
 
-For ARM builds, use the [pinned libDaisy checkout instructions](../hardware/firmware/README.md#build) through the recursive submodule update. Skip the F05 make commands and run the [F06 verification script](../hardware/firmware/full_engine/README.md) with your SDK and ARM toolchain paths. The verification script rebuilds both profiles and checks memory placement without flashing a device.
+For ARM builds, use the [pinned libDaisy checkout instructions](../hardware/firmware/README.md#build) through the recursive submodule update. The engine files come from `engine/src/core/sources.txt`, so a new engine file needs no change here. Skip the F05 make commands and run the [F06 verification script](../hardware/firmware/full_engine/README.md) with your SDK and ARM toolchain paths. The verification script rebuilds both profiles and checks memory placement without flashing a device.
 
 ## Controls and wiring
 

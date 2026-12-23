@@ -114,14 +114,15 @@ def main():
     usage['QSPIFLASH'] = max(usage['QSPIFLASH'], binary.stat().st_size)
     if usage['QSPIFLASH'] > REGIONS['QSPIFLASH'][1]:
         raise ValueError('QSPI image exceeds application region')
-    cpp_sources = [ROOT / ('engine/src/core/' + file) for file in ('Spiral.cpp', 'CutAdd.cpp', 'TransRoll.cpp', 'GateDrive.cpp', 'FactoryRelease.cpp', 'Engine.cpp', 'Isolator.cpp', 'Scene.cpp', 'CardSamples.cpp', 'CardSettings.cpp', 'ReverbDown.cpp', 'ReverbUp.cpp')]
-    cpp_sources += sorted((ROOT / 'engine/src/core/drums').glob('*.cpp'))
+    core = ROOT / 'engine/src/core'
+    listed = [line.split(maxsplit=1) for line in (core / 'sources.txt').read_text().splitlines()]
+    cpp_sources = [core / entry[1] for entry in listed if entry and entry[0] in ('exact', 'core')]
     cpp_sources += sorted((ROOT / 'firmware/daisy').glob('*.cpp'))
-    makefiles = [ROOT / 'firmware/daisy/Makefile', args.sdk / 'core/Makefile']
+    makefiles = [ROOT / 'firmware/daisy/Makefile', ROOT / 'firmware/engine-sources.mk', args.sdk / 'core/Makefile']
     units = {str(source.relative_to(ROOT)): translation_unit(source, args.elf.parent, ROOT / 'firmware/daisy', args.elf, makefiles) for source in cpp_sources}
     source_paths = sorted((ROOT / 'engine/include/rmx').rglob('*.h')) + cpp_sources
     source_paths += list((ROOT / 'firmware/daisy').glob('*.h'))
-    source_paths += [ROOT / 'firmware/daisy/Makefile',
+    source_paths += [ROOT / 'firmware/daisy/Makefile', ROOT / 'firmware/engine-sources.mk', core / 'sources.txt',
                      ROOT / 'firmware/daisy/dependencies.lock.json', ROOT / 'hardware/generated/BoardConfig.h']
     source_paths += [ROOT / 'hardware/prototype.json']
     inputs = {str(path.relative_to(ROOT)): sha(path) for path in source_paths}
