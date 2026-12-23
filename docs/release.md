@@ -49,7 +49,7 @@ See [the dependency notices](../THIRD_PARTY_NOTICES.md). Restrictive distributio
 
 ## Runtime acceptance
 
-Build/signature checks do not establish DAW compatibility, FLX cue routing, physical round-trip latency or live-set reliability. Use [the reference and runtime workflow](reference-validation.md) to collect host, controller, reference-unit and hardware evidence. Offline soak reports must state simulated audio duration separately from wall-clock runtime.
+Build/signature checks do not establish DAW compatibility, FLX cue routing, physical round-trip latency or live-set reliability. Use [the reference and runtime workflow](https://github.com/AxelMcKenna/afx-engine/blob/main/docs/reference-validation.md) to collect host, controller, reference-unit and hardware evidence. Offline soak reports must state simulated audio duration separately from wall-clock runtime.
 
 ## Plugin runtime smoke host
 

@@ -5,9 +5,9 @@ TARGET = rmx_seed
 LIBDAISY_DIR ?= ../../.tools/libDaisy-8.1.0
 SYSTEM_FILES_DIR = $(LIBDAISY_DIR)/core
 APP_TYPE = BOOT_QSPI
-CPP_SOURCES = main.cpp CardStorage.cpp ../../src/core/CardSamples.cpp ../../src/core/CardSettings.cpp ../../src/core/Spiral.cpp ../../src/core/CutAdd.cpp ../../src/core/TransRoll.cpp ../../src/core/GateDrive.cpp ../../src/core/FactoryRelease.cpp ../../src/core/Engine.cpp ../../src/core/Isolator.cpp ../../src/core/Scene.cpp ../../src/core/ReverbDown.cpp ../../src/core/ReverbUp.cpp ../../src/core/drums/Kick.cpp ../../src/core/drums/Snare.cpp ../../src/core/drums/Clap.cpp ../../src/core/drums/Hat.cpp
+CPP_SOURCES = main.cpp CardStorage.cpp ../../engine/src/core/CardSamples.cpp ../../engine/src/core/CardSettings.cpp ../../engine/src/core/Spiral.cpp ../../engine/src/core/CutAdd.cpp ../../engine/src/core/TransRoll.cpp ../../engine/src/core/GateDrive.cpp ../../engine/src/core/FactoryRelease.cpp ../../engine/src/core/Engine.cpp ../../engine/src/core/Isolator.cpp ../../engine/src/core/Scene.cpp ../../engine/src/core/ReverbDown.cpp ../../engine/src/core/ReverbUp.cpp ../../engine/src/core/drums/Kick.cpp ../../engine/src/core/drums/Snare.cpp ../../engine/src/core/drums/Clap.cpp ../../engine/src/core/drums/Hat.cpp
 USE_FATFS = 1
-C_INCLUDES = -I../../include -I../../hardware/generated
+C_INCLUDES = -I../../engine/include -I../../hardware/generated
 CPP_STANDARD = -std=gnu++20
 OPT = -O3
 include $(SYSTEM_FILES_DIR)/Makefile

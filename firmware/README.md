@@ -53,12 +53,12 @@ The engine exposes 152 parameters. The card stores 122 advanced User settings. P
 
 The four factory drums remain available alongside 16 user slots. Each WAV is limited to 96,000 decoded frames and two seconds. DSP and sample storage share a 60 MiB SDRAM allocation. See the [storage formats and boot sequence](../hardware/firmware/STORAGE.md).
 
-After [building the desktop tools](../docs/software.md#core-tests-and-offline-audio), run these commands from the repository root with your preset and a new output folder.
+After [building the engine tools](../docs/software.md#engine-tests-and-offline-audio), run these commands from the repository root with your preset and a new output folder.
 
 ```sh
-./build/rmx_memory_budget
+./build/engine/rmx_memory_budget
 uv run --locked python tools/generate_hardware.py --check
-./build/rmx_card_export Performance.rmx /path/to/new-card-folder
+./build/engine/rmx_card_export Performance.rmx /path/to/new-card-folder
 ```
 
 Use `--settings-only` to export User settings without audio files or `--samples-only` to export samples. The exporter writes the AFX-1000 card layout. Original RSD/SD compatibility, card writing on the device, live card insertion, USB MIDI and complete lighting feedback remain unfinished.

@@ -40,4 +40,4 @@ The accelerated stress run includes blocks from 1 to 1024 frames and ran alongsi
 - Firmware has not been flashed. Codec, SDRAM/cache, SD, control wiring, watchdog/bypass, callback deadlines and analog carrier measurements require the physical board.
 - A project source license is awaiting the owner's choice. Dependency terms remain separate.
 
-See [synchronization](synchronization.md), [sample stretching](sample-stretching.md), [reference/runtime validation](reference-validation.md) and [Mac packaging](release.md).
+See [synchronization](synchronization.md), [sample stretching](https://github.com/AxelMcKenna/afx-engine/blob/main/docs/sample-stretching.md), [reference/runtime validation](https://github.com/AxelMcKenna/afx-engine/blob/main/docs/reference-validation.md) and [Mac packaging](release.md).

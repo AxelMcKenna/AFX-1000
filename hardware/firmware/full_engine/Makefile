@@ -14,9 +14,9 @@ APP_TYPE = BOOT_SRAM
 CPP_STANDARD = -std=gnu++20
 OPT = -O3
 DSP_UNITS = Spiral CutAdd TransRoll GateDrive FactoryRelease Engine Scene Isolator CardSamples CardSettings ReverbDown ReverbUp drums/Kick drums/Snare drums/Clap drums/Hat
-CPP_SOURCES = main.cpp Memory.cpp BootStorage.cpp KernelTransport.cpp ../BootCard.cpp $(addprefix ../../../src/core/,$(addsuffix .cpp,$(DSP_UNITS))) $(CPP_SOURCES_EXTRA)
+CPP_SOURCES = main.cpp Memory.cpp BootStorage.cpp KernelTransport.cpp ../BootCard.cpp $(addprefix ../../../engine/src/core/,$(addsuffix .cpp,$(DSP_UNITS))) $(CPP_SOURCES_EXTRA)
 C_DEFS += -DRMX_EMBEDDED_COMPRESSED_KERNELS=1
-C_INCLUDES = -Iinclude -I../../../include -I..
+C_INCLUDES = -Iinclude -I../../../engine/include -I..
 C_SOURCES += $(LIBDAISY_DIR)/Middlewares/Third_Party/FatFs/src/option/ccsbcs.c
 include $(LIBDAISY_DIR)/core/Makefile
 CPPFLAGS += -fexceptions -frtti -funwind-tables

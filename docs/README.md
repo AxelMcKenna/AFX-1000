@@ -8,7 +8,7 @@
 | Work on C10 | [Controller and insert](../hardware/models/afx-1000c/c10/README.md) · [Panel protocol](../hardware/models/afx-1000c/c09/firmware/) · [Verify C10](../hardware/models/README.md#check-c10) |
 | Review the original AFX-1000 | [Assembly and cooling](../AFX-1000.md) · [F06 firmware](../hardware/firmware/full_engine/README.md) · [Board history](../hardware/REVISIONS.md) |
 | Run the app or plugins | [Mac setup](software.md#run-it) · [Routing](routing.md) · [Plugin builds](software.md#plugin-builds) |
-| Work on DSP | [Source](../src/) · [Headers](../include/) · [DSP model](dsp-model.md) · [Synchronization](synchronization.md) · [Validation](validation.md) |
+| Work on DSP | [AFX engine](https://github.com/AxelMcKenna/afx-engine) · [DSP model](https://github.com/AxelMcKenna/afx-engine/blob/main/docs/dsp-model.md) · [Synchronization](synchronization.md) · [Validation](validation.md) |
 | Find an experiment | [Research](../research/README.md) · [Fabrication tools](../hardware/fabrication/TOOLS.md) · [Saved trials](../hardware/fabrication/experiments/INDEX.md) |
 | Reproduce a check | [Test suites](../tests/README.md) · [Developer tools](../tools/README.md) · [Archived snapshots](../hardware/archive/README.md) |
 
@@ -18,18 +18,18 @@ A full checkout includes historical routing trials. Choose a profile when starti
 
 ### Desktop app and engine
 
-This checkout includes the app, plugin and engine sources, the CMake probes and the engine tests. The full CTest suite also needs hardware inputs.
+This checkout includes the app and plugin sources and the engine. The CTest suite also needs hardware inputs, so it is turned off here.
 
 ```sh
 git clone --filter=blob:none --sparse https://github.com/AxelMcKenna/AFX-1000.git
 cd AFX-1000
-git sparse-checkout set src include tests tools assets docs firmware research/audio/experiments
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --target rmx_tests --parallel 2
-ctest --test-dir build -R '^engine$' --output-on-failure
+git sparse-checkout set src tools assets docs firmware engine
+git submodule update --init --depth 1
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRMX_BUILD_TESTS=OFF
+cmake --build build --parallel 2
 ```
 
-On macOS, continue with `./build-app.sh` and `open build/RMX.app`. See the [software guide](software.md#run-it) for prerequisites.
+To run the engine tests, see the [engine repository](https://github.com/AxelMcKenna/afx-engine). On macOS, continue with `./build-app.sh` and `open build/RMX.app`. See the [software guide](software.md#run-it) for prerequisites.
 
 ### C10 hardware
 

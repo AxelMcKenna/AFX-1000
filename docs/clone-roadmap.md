@@ -23,7 +23,7 @@ The offline stress run processed 7200 simulated seconds with no non-finite outpu
 - [ ] Flash and validate physical hardware, including audio, controls, storage and fault recovery.
 - [x] Add the proprietary project rights notice; retain third-party terms separately. Commercial permission for combined JUCE/Link distribution and legal review remain separate requirements.
 
-See the [engineering report](engineering-update-2026-10-22.md) for measurements and limitations, plus [synchronization](synchronization.md), [sample stretching](sample-stretching.md), [reference validation](reference-validation.md) and [release packaging](release.md).
+See the [engineering report](engineering-update-2026-10-22.md) for measurements and limitations, plus [synchronization](synchronization.md), [sample stretching](https://github.com/AxelMcKenna/afx-engine/blob/main/docs/sample-stretching.md), [reference validation](https://github.com/AxelMcKenna/afx-engine/blob/main/docs/reference-validation.md) and [release packaging](release.md).
 
 ## Performance state and timing
 
@@ -42,7 +42,7 @@ See the [engineering report](engineering-update-2026-10-22.md) for measurements 
 
 ## DSP and routing
 
-- [x] Implement the first [drum and Noise sound revision](dsp-model.md#sound-revision-23-october-2026): new drum sources and per-drum envelopes, asymmetric pitch endpoints, filtered one-shot downsampling, a shaped Noise sweep/echo and linked output protection. Separate builds and offline auditions are prepared. Reference sound matching, regression coverage and target CPU/deadline measurements remain open.
+- [x] Implement the first [drum and Noise sound revision](https://github.com/AxelMcKenna/afx-engine/blob/main/docs/dsp-model.md#sound-revision-23-october-2026): new drum sources and per-drum envelopes, asymmetric pitch endpoints, filtered one-shot downsampling, a shaped Noise sweep/echo and linked output protection. Separate builds and offline auditions are prepared. Reference sound matching, regression coverage and target CPU/deadline measurements remain open.
 - [x] FX SOURCE bypasses Release for unselected signals; Noise does not depend on source buttons. Regression-tested.
 - [x] User-configurable retention of Scene/Isolate/X-Pad after Release, exposed to native settings and plugin parameters. Regression-tested.
 - [x] Implement Cut/Add kick detection, residual filtering and additive band delays. Signal tests pass; detector constants and named tap patterns still require reference-unit matching.
@@ -85,7 +85,7 @@ See the [engineering report](engineering-update-2026-10-22.md) for measurements 
 - [ ] Render/export the OpenSCAD solids, inspect assembly interference and print a fit model. Current solid source is unrendered.
 - [ ] Assemble prototype; validate relay dry path on boot/crash/power loss, watchdog timeout, ADC settling, touch behavior, controls, audio levels, noise/THD and thermal/power budget.
 
-Current DSP behavior, User choices, signal tests and unmeasured algorithm details are documented in [dsp-model.md](dsp-model.md).
+Current DSP behavior, User choices, signal tests and unmeasured algorithm details are documented in [dsp-model.md](https://github.com/AxelMcKenna/afx-engine/blob/main/docs/dsp-model.md).
 
 ## Completion evidence
 

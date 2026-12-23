@@ -38,7 +38,7 @@
 ![C++20](https://img.shields.io/badge/C%2B%2B-20-167d8d?style=flat-square)
 ![Standalone hardware development](https://img.shields.io/badge/Hardware-Standalone_development-d69a36?style=flat-square)
 
-The shared C++20 audio engine runs as a native Mac app, AU and VST3. Use it with rekordbox through app capture or an audio interface. The effects and factory drums are original implementations. Matching the RMX-1000’s sound and timing remains a work in progress.
+The [AFX engine](https://github.com/AxelMcKenna/afx-engine) runs as a native Mac app, AU and VST3. It lives in its own repository and is pinned here as a submodule, so clone with `--recurse-submodules` or run `git submodule update --init --depth 1`. Use it with rekordbox through app capture or an audio interface. The effects and factory drums are original implementations. Matching the RMX-1000’s sound and timing remains a work in progress.
 
 C10 uses internal drum banks and has no card-based sample or preset import. See the [original AFX-1000 firmware](firmware/README.md) for F06 card support.
 
@@ -47,18 +47,19 @@ C10 uses internal drum banks and has no card-based sample or preset import. See 
 <a name="build"></a>
 <a name="python-tooling"></a>
 
-[AU and VST3 builds](docs/software.md#plugin-builds) · [Python tooling](docs/software.md#python-tooling) · [Core tests and offline audio](docs/software.md#core-tests-and-offline-audio) · [Firmware builds](firmware/README.md#build-and-test)
+[AU and VST3 builds](docs/software.md#plugin-builds) · [Python tooling](docs/software.md#python-tooling) · [Engine tests and offline audio](docs/software.md#engine-tests-and-offline-audio) · [Firmware builds](firmware/README.md#build-and-test)
 
 <details>
 <summary>Repository layout</summary>
 
 | Directory | Purpose |
 | --- | --- |
-| `src/`, `include/` | Shared audio engine, public headers and native/plugin adapters |
+| [`engine/`](https://github.com/AxelMcKenna/afx-engine) | The audio engine, its tests, tools and sound research (submodule) |
+| `src/` | Native Mac app and plugin adapters |
 | [`firmware/`](firmware/README.md), [`hardware/`](hardware/README.md) | Embedded targets, electronics, mechanics and qualification evidence |
-| [`tools/`](tools/README.md) | Audio tools grouped by effect, C++ probes, command-line utilities and packaging |
-| [`tests/`](tests/README.md) | Separate core, audio, hardware, packaging and tooling suites |
-| `research/` | Investigations, experiment sources and recorded measurements |
+| [`tools/`](tools/README.md) | Hardware generators, app and plugin probes, artwork and packaging |
+| [`tests/`](tests/README.md) | Separate hardware, packaging and tooling suites |
+| `research/` | Component and circuit investigations |
 | `docs/`, `assets/`, `prototypes/` | Guides and review records, product assets and earlier UI prototypes |
 
 Former source paths are listed in the [migration index](docs/path-migrations.json). Build outputs and large local artifacts remain under ignored `build*/` directories.
