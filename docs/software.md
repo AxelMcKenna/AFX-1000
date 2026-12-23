@@ -60,7 +60,7 @@ These features describe the desktop builds. C10 uses internal drum banks and has
 
 Auto BPM, tap tempo, quantized rolls, assignable X-Pad divisions including triplets, MIDI learn, soft takeover and DAW automation are included.
 
-Loop tempo and pitch have separate playback controls. AUTO can follow detected beat phase, and MIDI clock supports Start, Stop, Continue and Song Position Pointer. See [sync](synchronization.md) and [sample stretching](sample-stretching.md) for the implementation limits.
+Loop tempo and pitch have separate playback controls. AUTO can follow detected beat phase, and MIDI clock supports Start, Stop, Continue and Song Position Pointer. See [sync](synchronization.md) and [sample stretching](https://github.com/AxelMcKenna/afx-engine/blob/main/docs/sample-stretching.md) for the implementation limits.
 
 Overdub runs a four-beat pattern. Each bank holds 16 seconds of audio. Slot 1 supports BPM-tagged loops. Sample editing includes trim, reverse, normalization and BPM/loop settings. Pad one-shots trigger immediately.
 
@@ -69,7 +69,7 @@ Overdub runs a four-beat pattern. Each bank holds 16 seconds of audio. Slot 1 su
 
 Rebuilt kick, snare, clap and hat voices, with independent gain, decay and envelope choices. Noise now has a resonant filter sweep, shaped modulation and a damped echo return. Faster pitched playback uses a band-limited reader. A linked stereo peak limiter catches output overshoots.
 
-Pitch travel has separate up/down ranges from 1 to 24 semitones. The extra range is a project extension. These changes are implemented, but have not been matched against recordings of an RMX-1000. [DSP notes](dsp-model.md) cover the details and limits.
+Pitch travel has separate up/down ranges from 1 to 24 semitones. The extra range is a project extension. These changes are implemented, but have not been matched against recordings of an RMX-1000. [DSP notes](https://github.com/AxelMcKenna/afx-engine/blob/main/docs/dsp-model.md) cover the details and limits.
 
 </details>
 
@@ -106,16 +106,16 @@ Configure CMake through `uv run --locked cmake ...` so its Python tests use this
 
 The six hardware `requirements.txt` files remain frozen dependency snapshots referenced by historical source hashes. New development and CI use the root uv project. OpenSCAD, KiCad and the ARM toolchain remain separate native dependencies. Checks that need KiCad's `pcbnew` module still use KiCad's own Python interpreter.
 
-### Core tests and offline audio
+### Engine tests and offline audio
 
-The core builds on macOS and Linux. Set up the [Python tooling](#python-tooling) first.
+The engine, its tests, the benchmark and the offline renderer live in the [engine repository](https://github.com/AxelMcKenna/afx-engine). You can build them from the pinned copy here, on macOS or Linux.
 
 ```sh
-uv run --locked cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel 4
-ctest --test-dir build --output-on-failure
-./build/rmx_benchmark
-./build/rmx_render input.wav output.wav "assets/presets/Spiral Build.rmx"
+uv run --locked --project engine cmake -S engine -B build/engine -DCMAKE_BUILD_TYPE=Release
+cmake --build build/engine --parallel 4
+ctest --test-dir build/engine --output-on-failure
+./build/engine/rmx_benchmark
+./build/engine/rmx_render input.wav output.wav "assets/presets/Spiral Build.rmx"
 ```
 
 The renderer's preset argument is optional. Benchmarks measure DSP processing time.
@@ -123,11 +123,13 @@ The renderer's preset argument is optional. Benchmarks measure DSP processing ti
 Render 21 drum, pitch, roll and Noise audition clips without opening an audio device.
 
 ```sh
-cmake --build build --target rmx_sound_preview --parallel 4
-./build/rmx_sound_preview build/sound-audition
+cmake --build build/engine --target rmx_sound_preview --parallel 4
+./build/engine/rmx_sound_preview build/sound-audition
 ```
 
 Choose a new output directory each time. The current engine generates these clips.
+
+To move this repository to a newer engine, run `git submodule update --remote engine`, test, then commit the new pin.
 
 ## Status
 
@@ -143,8 +145,8 @@ The engine uses stereo floating-point audio and preallocated processing buffers.
 
 ## Reference
 
-[Controls](controls.md) / [Routing](routing.md) / [Specifications](specifications.md) / [Validation](validation.md) / [Hardware](../hardware/README.md) / [Roadmap](clone-roadmap.md)
+[Controls](https://github.com/AxelMcKenna/afx-engine/blob/main/docs/controls.md) / [Routing](routing.md) / [Specifications](specifications.md) / [Validation](validation.md) / [Hardware](../hardware/README.md) / [Roadmap](clone-roadmap.md)
 
-[Mac packages](release.md) / [Reference captures and runtime checks](reference-validation.md) / [Engineering update](engineering-update-2026-10-22.md)
+[Mac packages](release.md) / [Reference captures and runtime checks](https://github.com/AxelMcKenna/afx-engine/blob/main/docs/reference-validation.md) / [Engineering update](engineering-update-2026-10-22.md)
 
 The historical browser prototype is kept in `prototypes/web/`. See the [prototype guide](legacy-prototypes.md). The retired Swift prototype is available in Git history.

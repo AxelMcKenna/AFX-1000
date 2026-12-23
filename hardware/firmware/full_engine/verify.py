@@ -159,7 +159,7 @@ def main():
             hardware_verified=False,
         )
     files = []
-    for folder in [HERE, REPO / "include/rmx", REPO / "src/core"]:
+    for folder in [HERE, REPO / "engine/include/rmx", REPO / "engine/src/core"]:
         files += [
             p
             for p in folder.rglob("*")
@@ -173,7 +173,7 @@ def main():
             )
         ]
     files += [p for p in HERE.parent.iterdir() if p.is_file() and p.suffix in (".h", ".cpp", ".ld", ".json")]
-    files += list((REPO / "tests/core").glob("*_tests.cpp")) + [REPO / "tools/cli/memory_budget.cpp"]
+    files += list((REPO / "engine/tests/core").glob("*_tests.cpp")) + [REPO / "engine/tools/cli/memory_budget.cpp"]
     files += list((REPO / "hardware/runtime/tests/support").glob("*.h"))
     report = dict(
         revision="F06",

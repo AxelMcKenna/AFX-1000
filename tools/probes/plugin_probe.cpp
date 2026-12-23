@@ -1,6 +1,6 @@
 #include <juce_audio_utils/juce_audio_utils.h>
-#include "../../include/rmx/Parameters.h"
-#include "../hosts/audio_plugin_host.h"
+#include "../../engine/include/rmx/Parameters.h"
+#include "../../engine/tools/hosts/audio_plugin_host.h"
 #include <algorithm>
 #include <array>
 #include <atomic>

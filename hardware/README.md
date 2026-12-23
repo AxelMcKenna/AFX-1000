@@ -120,7 +120,7 @@ The [TBH01 r6 print package](cad/two_board_print_01/README.md) supplies checked 
 
 ### Build and check
 
-Build the shared engine and host tests using the [core build instructions](../docs/software.md#core-tests-and-offline-audio). The [firmware guide](../firmware/README.md) documents the pinned SDK, ARM toolchain and both profiles. Run board tools as Python modules from the repository root. Each board guide lists its regeneration and native KiCad checks.
+Build the shared engine and host tests using the [engine build instructions](../docs/software.md#engine-tests-and-offline-audio). The [firmware guide](../firmware/README.md) documents the pinned SDK, ARM toolchain and both profiles. Run board tools as Python modules from the repository root. Each board guide lists its regeneration and native KiCad checks.
 
 Keep current instructions in these guides, investigations in `research/`, and dated design narratives in `docs/hardware/history/`. Passing generated or host checks does not establish physical hardware performance.
 

@@ -45,7 +45,7 @@ def main():
             '#include "rmx/SampleReader.h"\n#include <iostream>\n#include <bit>\nint main(){static_assert(std::endian::native==std::endian::little);static_assert(sizeof(rmx::sample_reader::Level)==8452);static_assert(rmx::sample_reader::levels==33&&rmx::sample_reader::phases==32&&rmx::sample_reader::taps==64);for(auto* level:rmx::sample_reader::table)std::cout.write(reinterpret_cast<const char*>(level),sizeof(*level));}\n'
         )
         subprocess.run(
-            [args.cxx, "-std=c++20", "-O2", "-I" + str(REPO / "include"), str(source), "-o", str(binary)],
+            [args.cxx, "-std=c++20", "-O2", "-I" + str(REPO / "engine/include"), str(source), "-o", str(binary)],
             check=True,
             capture_output=True,
         )
@@ -72,7 +72,7 @@ def main():
         coefficient_quantization=False,
         source_sha256={
             str(p.relative_to(REPO)): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in [REPO / "include/rmx/SampleReader.h", Path(__file__)]
+            for p in [REPO / "engine/include/rmx/SampleReader.h", Path(__file__)]
         },
     )
     files = {"kernel_data.inc": header, "kernel_origin.json": json.dumps(report, indent=2) + "\n"}

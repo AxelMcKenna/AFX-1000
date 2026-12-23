@@ -8,6 +8,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
           version: '0.11.26'
@@ -34,10 +36,12 @@ jobs:
   core:
     strategy:
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
           version: '0.11.26'
@@ -46,11 +50,28 @@ jobs:
       - run: uv run --locked cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build --parallel 3
       - run: ctest --test-dir build --output-on-failure
-      - run: ./build/rmx_benchmark 2000
+  # The macOS runners do not have room for a full checkout, so this one takes only what the app needs.
+  mac-app:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          sparse-checkout: |
+            assets
+            engine
+            src
+            tools
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRMX_BUILD_PLUGINS=ON -DRMX_BUILD_TESTS=OFF
+      - run: cmake --build build --parallel 3
+      - run: cmake --build build --target RMXPluginProbe rmx_panel_art --parallel 3
+      - run: ./build/RMXPluginProbe_artefacts/Release/RMXPluginProbe "$PWD/build/RMXPlugin_artefacts/Release/VST3/RMX.vst3"
   plugins:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
           version: '0.11.26'
