@@ -40,6 +40,7 @@ class PackageTests(unittest.TestCase):
                          "tools/__pycache__/private.py", "docs/build/private.md",
                          "engine/research/audio/experiments/drums_control_probe.cpp", "engine/research/audio/drums.md",
                          "engine/include/rmx/drums/Kick.h", "engine/src/core/drums/Kick.cpp",
+                         "engine/cmake/EngineSources.cmake", "engine/src/core/sources.txt", "firmware/engine-sources.mk",
                          "assets/panel.png", "prototypes/web/app.js", "src/macos/Info.plist",
                          "build/src/private.cpp", "docs/.DS_Store"):
                 target = root / path
@@ -52,6 +53,7 @@ class PackageTests(unittest.TestCase):
                                           "assets/panel.png", "firmware/daisy/Makefile", "src/main.cpp",
                                           "engine/research/audio/experiments/drums_control_probe.cpp", "engine/research/audio/drums.md",
                                           "engine/include/rmx/drums/Kick.h", "engine/src/core/drums/Kick.cpp",
+                                          "engine/cmake/EngineSources.cmake", "engine/src/core/sources.txt", "firmware/engine-sources.mk",
                                           "pyproject.toml", "uv.lock", ".python-version",
                                           "prototypes/web/app.js", "src/macos/Info.plist"]))
 

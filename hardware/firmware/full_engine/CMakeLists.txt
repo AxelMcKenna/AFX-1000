@@ -3,15 +3,9 @@ project(RMXFullEngineFirmware LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 get_filename_component(RMX_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
-add_library(rmx_full_core
-  ${RMX_ROOT}/engine/src/core/drums/Kick.cpp ${RMX_ROOT}/engine/src/core/drums/Snare.cpp
-  ${RMX_ROOT}/engine/src/core/drums/Clap.cpp ${RMX_ROOT}/engine/src/core/drums/Hat.cpp
-  ${RMX_ROOT}/engine/src/core/NoiseModulator.cpp ${RMX_ROOT}/engine/src/core/Spiral.cpp ${RMX_ROOT}/engine/src/core/CutAdd.cpp ${RMX_ROOT}/engine/src/core/TransRoll.cpp ${RMX_ROOT}/engine/src/core/GateDrive.cpp ${RMX_ROOT}/engine/src/core/FactoryRelease.cpp ${RMX_ROOT}/engine/src/core/ReverbDown.cpp ${RMX_ROOT}/engine/src/core/ReverbUp.cpp
-  ${RMX_ROOT}/engine/src/core/Engine.cpp ${RMX_ROOT}/engine/src/core/Scene.cpp
-  ${RMX_ROOT}/engine/src/core/Isolator.cpp ${RMX_ROOT}/engine/src/core/CardSamples.cpp
-  ${RMX_ROOT}/engine/src/core/CardSettings.cpp ${RMX_ROOT}/engine/src/core/State.cpp
-  ${RMX_ROOT}/engine/src/core/Wav.cpp ${RMX_ROOT}/engine/src/core/CardExport.cpp BootStorage.cpp KernelTransport.cpp)
-set_source_files_properties(${RMX_ROOT}/engine/src/core/NoiseModulator.cpp ${RMX_ROOT}/engine/src/core/Spiral.cpp ${RMX_ROOT}/engine/src/core/CutAdd.cpp ${RMX_ROOT}/engine/src/core/TransRoll.cpp ${RMX_ROOT}/engine/src/core/GateDrive.cpp ${RMX_ROOT}/engine/src/core/FactoryRelease.cpp ${RMX_ROOT}/engine/src/core/ReverbDown.cpp ${RMX_ROOT}/engine/src/core/ReverbUp.cpp ${RMX_ROOT}/engine/src/core/drums/Kick.cpp ${RMX_ROOT}/engine/src/core/drums/Snare.cpp ${RMX_ROOT}/engine/src/core/drums/Clap.cpp ${RMX_ROOT}/engine/src/core/drums/Hat.cpp PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
+include(${RMX_ROOT}/engine/cmake/EngineSources.cmake)
+add_library(rmx_full_core ${RMX_CORE_SOURCES} BootStorage.cpp KernelTransport.cpp)
+set_source_files_properties(${RMX_EXACT_SOURCES} PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
 target_compile_definitions(rmx_full_core PUBLIC RMX_EMBEDDED_COMPRESSED_KERNELS=1)
 target_include_directories(rmx_full_core PUBLIC include ${RMX_ROOT}/engine/include ${RMX_ROOT})
 target_compile_options(rmx_full_core PRIVATE -Wall -Wextra -Wpedantic)

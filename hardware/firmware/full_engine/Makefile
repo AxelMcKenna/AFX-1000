@@ -13,8 +13,9 @@ SYSTEM_FILES_DIR = $(LIBDAISY_DIR)/core
 APP_TYPE = BOOT_SRAM
 CPP_STANDARD = -std=gnu++20
 OPT = -O3
-DSP_UNITS = Spiral CutAdd TransRoll GateDrive FactoryRelease Engine Scene Isolator CardSamples CardSettings ReverbDown ReverbUp drums/Kick drums/Snare drums/Clap drums/Hat
-CPP_SOURCES = main.cpp Memory.cpp BootStorage.cpp KernelTransport.cpp ../BootCard.cpp $(addprefix ../../../engine/src/core/,$(addsuffix .cpp,$(DSP_UNITS))) $(CPP_SOURCES_EXTRA)
+ENGINE_CORE = ../../../engine/src/core
+include ../../../firmware/engine-sources.mk
+CPP_SOURCES = main.cpp Memory.cpp BootStorage.cpp KernelTransport.cpp ../BootCard.cpp $(ENGINE_SOURCES) $(CPP_SOURCES_EXTRA)
 C_DEFS += -DRMX_EMBEDDED_COMPRESSED_KERNELS=1
 C_INCLUDES = -Iinclude -I../../../engine/include -I..
 C_SOURCES += $(LIBDAISY_DIR)/Middlewares/Third_Party/FatFs/src/option/ccsbcs.c
@@ -24,4 +25,4 @@ $(BUILD_DIR)/startup_stm32h750xx.o: CFLAGS += -mgeneral-regs-only
 LDFLAGS += -T../StorageMemory.ld
 $(BUILD_DIR)/$(TARGET).elf: ../StorageMemory.ld
 
-$(BUILD_DIR)/Spiral.o $(BUILD_DIR)/CutAdd.o $(BUILD_DIR)/TransRoll.o $(BUILD_DIR)/GateDrive.o $(BUILD_DIR)/FactoryRelease.o $(BUILD_DIR)/ReverbDown.o $(BUILD_DIR)/ReverbUp.o $(BUILD_DIR)/Kick.o $(BUILD_DIR)/Snare.o $(BUILD_DIR)/Clap.o $(BUILD_DIR)/Hat.o: CPPFLAGS += -ffp-contract=off
+$(ENGINE_EXACT_OBJECTS): CPPFLAGS += -ffp-contract=off
